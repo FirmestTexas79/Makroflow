@@ -3863,6 +3863,13 @@ class MakromonMapActivity : AppCompatActivity() {
                 addDecor(fv)
                 orchardFruit[spot] = fv
                 vh = fv.wantedHeight
+                // cedulka před kmenem: co na stromě roste, i bez klepnutí
+                addDecor(cz.uhk.macroflow.pokemon.skills.ui.OrchardSignView(this, place.artScale * geo.scale, spot.resource).apply {
+                    layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
+                    x = base.x - 3 * place.artScale * geo.scale - wantedWidth / 2f; y = base.y + 3 * place.artScale * geo.scale - wantedHeight
+                    elevation = 2.3f
+                    contentDescription = spot.label
+                })
             }
             // rybářské místo (Rybaření, docs/adr/0120): kroužky na vodě, při rybaření splávek se záběrem
             if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING) {

@@ -24,8 +24,8 @@ object GatherLayout {
         // Ztichlý sad (docs/adr/0119): paty ovocných stromů – musí sedět s tools/mapgen/gen_orchard.py (GATHER_TREES)
         GatherSpot.APPLE_TREE to Place(26, 92, 1f),
         GatherSpot.PEAR_TREE to Place(52, 96, 1f),
-        GatherSpot.ORANGE_TREE to Place(108, 136, 1f),
-        GatherSpot.BANANA_TREE to Place(134, 140, 1f),
+        GatherSpot.ORANGE_TREE to Place(26, 136, 1f),
+        GatherSpot.BANANA_TREE to Place(52, 140, 1f),
         // Ozvěnový kaňon (docs/adr/0120): místo ve vodě, kde plave splávek – musí sedět s tools/mapgen/gen_canyon.py (FISH_SPOTS)
         GatherSpot.SHALLOWS to Place(34, 233, 1f),
         GatherSpot.RAPIDS to Place(58, 225, 1f),

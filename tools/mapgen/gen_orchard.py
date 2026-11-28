@@ -40,16 +40,16 @@ NODES = {
     "s5": (80, 238), "stara_jablon": (52, 292), "trava_sad": (28, 270), "bouda": (124, 300),
     "fenn": (94, 306),                                       # zahradník Fenn v noci (story/Fenn.kt, ADR 0096)
     # Sadařství (ADR 0119): pod korunami ovocných stromů
-    "sad_jablon": (32, 96), "sad_hrusen": (60, 98), "sad_pomerancovnik": (104, 148), "sad_bananovnik": (130, 152),
+    "sad_jablon": (32, 96), "sad_hrusen": (60, 98), "sad_pomerancovnik": (30, 142), "sad_bananovnik": (58, 148),
 }
 EDGES = [
     ("vstup_ze_plane", "s1"), ("s1", "s2"), ("s2", "s3"), ("s2", "s4"), ("s3", "jezirko_sad"),
     ("s4", "ule"), ("s2", "studna"), ("s2", "s5"), ("s5", "stara_jablon"), ("s5", "trava_sad"), ("s5", "bouda"),
     ("s5", "fenn"),
-    ("s1", "sad_jablon"), ("s1", "sad_hrusen"), ("s4", "sad_pomerancovnik"), ("s4", "sad_bananovnik"),
+    ("s1", "sad_jablon"), ("s1", "sad_hrusen"), ("s3", "sad_pomerancovnik"), ("s3", "sad_bananovnik"),
 ]
 # Stromy Sadařství (ADR 0119) – v mapě bez ovoce, ovoce na nich kreslí aplikace (OrchardFruitView); = GatherLayout.PLACES
-GATHER_TREES = {(26, 92), (52, 96), (108, 136), (134, 140)}
+GATHER_TREES = {(26, 92), (52, 96), (26, 136), (52, 140)}          # všechny čtyři v levé části sadu, před nimi cedulky
 
 G = [c(0x3E5A2E), c(0x527438), c(0x648A44), c(0x7AA052), c(0xA6C67C)]
 TG = [c(0x14200E), c(0x2A4220), c(0x406432), c(0x5E8A48), c(0x86B266)]
