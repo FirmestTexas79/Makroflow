@@ -495,10 +495,10 @@ object GearCrafting {
         Gear.COPPER_PICKER -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.FRUIT_APPLE.itemId to 10, Resource.BERRY_GREEN.itemId to 5)
         Gear.SILVER_PICKER -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 18, Resource.FRUIT_PEAR.itemId to 12, Resource.BERRY_BLUE.itemId to 5)
         Gear.GOLD_PICKER -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 22, Resource.FRUIT_ORANGE.itemId to 14, Resource.BERRY_BLACK.itemId to 3)
-        // Pruty (docs/adr/0120): kovový naviják, dřevo, ryby z místa o stupeň snazšího a ovoce na návnadu
-        Gear.COPPER_ROD -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.FISH_PERCH.itemId to 12, Resource.FRUIT_APPLE.itemId to 6)
-        Gear.SILVER_ROD -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 18, Resource.FISH_TROUT.itemId to 10, Resource.FRUIT_PEAR.itemId to 8)
-        Gear.GOLD_ROD -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 22, Resource.FISH_GRAYLING.itemId to 8, Resource.FRUIT_ORANGE.itemId to 8)
+        // Pruty (docs/adr/0120): kovový naviják, dřevo, ryby z místa o stupeň snazšího, ovoce a bobule na návnadu
+        Gear.COPPER_ROD -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.FISH_PERCH.itemId to 12, Resource.FRUIT_APPLE.itemId to 6, Resource.BERRY_GREEN.itemId to 4)
+        Gear.SILVER_ROD -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 18, Resource.FISH_TROUT.itemId to 10, Resource.FRUIT_PEAR.itemId to 8, Resource.BERRY_BLUE.itemId to 4)
+        Gear.GOLD_ROD -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 22, Resource.FISH_GRAYLING.itemId to 8, Resource.FRUIT_ORANGE.itemId to 8, Resource.BERRY_BLACK.itemId to 2)
         // Rybářský set: ryby + ovoce + suroviny z regionu 1
         Gear.FISHER_HAT -> linkedMapOf(Resource.FISH_PERCH.itemId to 40, Resource.LEAF_DRY.itemId to 8, Resource.FRUIT_APPLE.itemId to 20)
         Gear.FISHER_VEST -> linkedMapOf(Resource.FISH_PERCH.itemId to 30, Resource.FISH_TROUT.itemId to 20, Resource.BUG_SPARK.itemId to 20, Resource.FRUIT_PEAR.itemId to 20)
