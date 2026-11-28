@@ -8,7 +8,7 @@ import android.view.View
 import cz.uhk.macroflow.pokemon.skills.Gathering
 
 /**
- * Rybářské místo na řece v Ozvěnovém kaňonu (Rybaření, docs/adr/0120). Kreslí se v art pixelech (k = velikost art pixelu):
+ * Rybářské místo – kaňon, rybník v Ozvěně, molo Mlžného jezera (Rybaření, docs/adr/0120). Kreslí se v art pixelech (k = velikost art pixelu):
  * na vodě se občas rozběhnou kroužky; když tu hráč rybaří, plave splávek, pohupuje se, a jak se blíží hotový úlovek,
  * škube čím dál víc (záběr) – po úlovku zase klidní.
  */

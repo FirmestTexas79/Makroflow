@@ -25,3 +25,15 @@ s jinou šancí na tři druhy ryb, a vzdálenější místa mají chtít vyšš�
 - **Grafika** nástrojů a vybavení regionu 2 (i česáků a Sadařova setu z ADR 0119) se kreslí sadou `tools/skillart/iconkit.py`:
   rampy 5–6 odstínů s posunem barvy, objemové stínování dílů, odlesky, tmavé linky mezi díly a obrys (styl referenčních
   RPG ikon vybavení).
+
+## Dodatek (2026-11-29): každé místo v jiné lokaci
+Místa nemají být tři vedle sebe v jedné řece, ale ve třech lokacích (a druhé místo na kamenech v peřejích navíc
+spouštělo souboj – oblast klepnutí uzlu `koryto` překrývala peřeje i brod). Proto:
+- **Mělčina** (`SHALLOWS`, 14) zůstává v Ozvěnovém kaňonu; řeka s peřejemi a tůní je dál jen kulisa.
+  Oblast klepnutí `koryto` je teď malá a leží na suchém břehu pod řekou.
+- **Rybník v parku** (`PARK_POND`, 15, dřív Peřeje): Ozvěna vlevo dole – rybník s dřevěnou lávkou od uličky, vrbou,
+  lavičkou, rákosím a lekníny (dům, který tam stál, ustoupil). 55 / 35 / 10, efektivita 40.
+- **Molo** (`LAKE_PIER`, 16, dřív Hluboká tůň): konec dlouhého mola na nové lokaci Mlžné jezero (ADR 0122).
+  30 / 30 / 40, efektivita 90.
+- Kódy 15 a 16 zůstaly, takže rozběhnuté rybaření se po aktualizaci jen přestěhuje.
+- Starý prut dostaneš u prvního místa, kam dojdeš – text se liší podle místa (most, lavička, rybář Merrin).

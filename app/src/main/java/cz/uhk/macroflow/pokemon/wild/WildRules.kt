@@ -22,7 +22,7 @@ object WildLevels {
         // Doly jsou hlouběji než jeskyně (docs/adr/0049)
         BiomeType.MINES -> (8..14).associateWith { 1 }
         BiomeType.ASH_PLAIN, BiomeType.QUIET_ORCHARD -> (12..18).associateWith { 1 }
-        BiomeType.ECHO_CANYON -> (14..20).associateWith { 1 }
+        BiomeType.ECHO_CANYON, BiomeType.MISTY_LAKE -> (14..20).associateWith { 1 }
         // Zóna 3 – Hlubina (docs/adr/0106)
         BiomeType.ROOT_WATCH -> (28..32).associateWith { 1 }
         BiomeType.ROOT_SLOPECAMP, BiomeType.ROOT_SIGNAL -> (30..34).associateWith { 1 }

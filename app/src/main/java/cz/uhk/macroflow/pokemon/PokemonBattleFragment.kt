@@ -152,7 +152,7 @@ class PokemonBattleFragment : Fragment() {
         val introOverlay = if (trainer != null) buildTrainerIntro(ctx, dp, battleContent, trainer) else when (biome) {
             BiomeType.MOUNTAINS -> buildMountainIntro(ctx, dp, battleContent)
             BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE -> buildCaveIntro(ctx, dp, battleContent)
-            BiomeType.WATER, BiomeType.LAKE -> buildWaterIntro(ctx, dp, battleContent)
+            BiomeType.WATER, BiomeType.LAKE, BiomeType.MISTY_LAKE -> buildWaterIntro(ctx, dp, battleContent)
             BiomeType.FOREST -> buildForestIntro(ctx, dp, battleContent)
             else -> cz.uhk.macroflow.pokemon.encounter.LocationIntros.forBiome(biome.name)?.let { buildKitIntro(ctx, dp, battleContent, it) }
                 ?: buildIntroOverlay(ctx, dp, battleContent, biome)

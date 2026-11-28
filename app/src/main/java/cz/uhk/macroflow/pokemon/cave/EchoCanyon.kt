@@ -13,6 +13,8 @@ object EchoCanyon {
     const val BONES_NODE = "kosti"
     /** Uzel na Popelavé pláni, odkud se do kaňonu chodí. */
     const val PLAIN_NODE = "ke_kanonu"
+    /** Rybářské místo na mělčině (Rybaření, docs/adr/0120). */
+    const val FISH_NODE = "ryby_melcina"
 
     val MAP = CaveMap(
         artW = 160, artH = 384,
@@ -21,14 +23,14 @@ object EchoCanyon {
             CaveNode("jeskynka", 104, 186), CaveNode("rimsa", 40, 168), CaveNode(BRIDGE_NODE, 80, 196), CaveNode("k3", 80, 228),
             CaveNode("koryto", 40, 250), CaveNode("k4", 40, 264), CaveNode("k5", 120, 264), CaveNode(WALL_NODE, 80, 328),
             CaveNode(BONES_NODE, 44, 344),
-            // Rybaření (docs/adr/0120): stojí se na břehu řeky
-            CaveNode("ryby_melcina", 30, 220), CaveNode("ryby_pereje", 60, 242), CaveNode("ryby_tun", 104, 222)
+            // Rybaření (docs/adr/0120): stojí se na břehu mělčiny (další místa: rybník v Ozvěně, molo u Mlžného jezera)
+            CaveNode(FISH_NODE, 30, 220)
         ),
         edges = listOf(
             ENTRY_NODE to "k1", "k1" to "hnizdo", "k1" to "k2", "k2" to "jeskynka", "k2" to "rimsa", "k2" to BRIDGE_NODE,
             BRIDGE_NODE to "k3", "k3" to "koryto", "k3" to "k4", "k3" to "k5", "k4" to WALL_NODE, "k5" to WALL_NODE,
             WALL_NODE to BONES_NODE,
-            "k3" to "ryby_pereje", "k3" to "ryby_tun", BRIDGE_NODE to "ryby_melcina", "k3" to "ryby_melcina"
+            BRIDGE_NODE to FISH_NODE, "k3" to FISH_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = PLAIN_NODE,
@@ -38,19 +40,19 @@ object EchoCanyon {
         parentBiome = "ASH_PLAIN",
         isCave = false,
         tapAreas = mapOf(
-            "ryby_melcina" to Triple(34, 233, 9), "ryby_pereje" to Triple(58, 225, 9), "ryby_tun" to Triple(116, 235, 11),
+            FISH_NODE to Triple(34, 233, 10),
             ENTRY_NODE to Triple(20, 58, 20),
             "hnizdo" to Triple(54, 78, 12),
             "jeskynka" to Triple(104, 166, 12),
             "rimsa" to Triple(38, 156, 14),
             BRIDGE_NODE to Triple(80, 197, 14),
-            "koryto" to Triple(64, 228, 18),
+            "koryto" to Triple(40, 256, 9),
             WALL_NODE to Triple(88, 300, 22),
             BONES_NODE to Triple(46, 358, 18)
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, "ryby_melcina", "ryby_pereje", "ryby_tun")
+    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, FISH_NODE)
 
     const val BRIDGE_TEXT = "🌉 Visutý most se zhoupne. Z průrvy pod ním stoupá teplý vzduch a ozvěna tvých kroků přichází o krok dřív než ty."
     const val BONES_TEXT = "🦴 Obří kosti napůl zavátá pískem. Na žebru je vypálené razítko Kustodiátu a číslo 019."
@@ -71,7 +73,7 @@ object EchoCanyon {
         "hnizdo" -> "V hnízdě se pohnula vejce… ale nic se nevylíhlo. Zkus to znovu."
         "jeskynka" -> "Z jeskyňky zafoukal vítr a vrátil ti tvůj dech. Zkus to znovu."
         "rimsa" -> "Z římsy se sesypalo pár kamínků. Zkus to znovu."
-        "koryto" -> "Ve vyschlém korytě zachrastily oblázky. Zkus to znovu."
+        "koryto" -> "Na břehu řeky zachrastily oblázky. Zkus to znovu."
         else -> null
     }
 }

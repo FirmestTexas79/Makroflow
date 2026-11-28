@@ -20,8 +20,8 @@ enum class Skill(val id: String, val label: String, val verb: String) {
     BUG_CATCHING("bugcatching", "Chytání hmyzu", "chytáním hmyzu síťkou v Dolech"),
     /** Region 2 (docs/adr/0119) – česákem ze stromů ve Ztichlém sadu, ovoce na stromech roste, i když jsi pryč (AFK). */
     ORCHARD("orchard", "Sadařství", "sklizní ovoce česákem ve Ztichlém sadu"),
-    /** Region 2 (docs/adr/0120) – prutem v řece Ozvěnového kaňonu; každé místo má jiné šance na tři druhy ryb. */
-    FISHING("fishing", "Rybaření", "rybařením prutem v řece Ozvěnového kaňonu");
+    /** Region 2 (docs/adr/0120, 0122) – prutem v kaňonu, v rybníku v Ozvěně a z mola Mlžného jezera; každé místo má jiné šance na tři druhy ryb. */
+    FISHING("fishing", "Rybaření", "rybařením prutem v kaňonu, v Ozvěně a u Mlžného jezera");
 
     /** Předmět v user_items, jehož množství = celkové nasbírané XP (synchronizuje se s Firebase). */
     val xpItemId: String get() = "skill_xp_$id"

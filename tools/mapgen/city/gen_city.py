@@ -18,6 +18,8 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "ashplain"
 import city_parts as C, pix, tiles, objects  # noqa: E402
 from pix import c, Spr  # noqa: E402
 from pixart import STN, stones  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "tower")); sys.path.insert(0, os.path.join(HERE, "..", "lake"))
+import water_parts as Wp, lake_parts as LP  # noqa: E402
 
 VER = sys.argv[1] if len(sys.argv) > 1 else "v7"
 AW, AH = 384, 656
@@ -51,7 +53,7 @@ STREETS = [   # (body, poloměr)
     ([(10, 580), (100, 584), (192, 578), (290, 584), (374, 580)], 11),              # promenáda nad propastí
     ([(64, 332), (28, 300), (24, 250)], 7),                                          # ulička do parku
     ([(300, 176), (338, 220), (352, 270)], 7),                                       # ulička na východ
-    ([(150, 500), (110, 540), (60, 556)], 7),
+    ([(150, 500), (110, 540), (90, 548)], 7),                                         # k rybníku (lávka)
 ]
 street = np.zeros((AH, AW), bool)
 yy, xx = np.mgrid[0:AH, 0:AW]
@@ -89,6 +91,33 @@ for y in range(1, AH - 1):
             img[y, x] = STN[1]
         elif paved[y, x] and (not paved[y, x - 1] or not paved[y, x + 1]):
             img[y, x] = STN[2]
+
+# ── rybník v parku (Rybaření, docs/adr/0120): voda, břeh z oblázků, dřevěná lávka od uličky ──
+POND = (50, 550, 34, 16)
+POND_DECK = (62, 90, 545, 552)          # lávka: x od–do, y od–do
+pond = ((xx - POND[0]) / POND[2]) ** 2 + ((yy - POND[1]) / POND[3]) ** 2 <= 1
+deck = np.zeros((AH, AW), bool); deck[POND_DECK[2]:POND_DECK[3], POND_DECK[0]:POND_DECK[1]] = True
+img[pond] = Wp.WATER[2]
+Wp.water(img, pond, 0)
+bank = (((xx - POND[0]) / (POND[2] + 2.5)) ** 2 + ((yy - POND[1]) / (POND[3] + 2.5)) ** 2 <= 1) & ~pond
+for y, x in zip(*np.nonzero(bank)):
+    img[y, x] = STN[3] if (x * 3 + y * 5) % 4 else STN[2] if y > POND[1] else c(0x8C8466)
+for y, x in zip(*np.nonzero(pond)):
+    if not pond[y - 1, x]:
+        img[y, x] = Wp.WATER[5]                          # světlá linka u horního břehu
+for y in range(POND_DECK[2], POND_DECK[3]):
+    for x in range(POND_DECK[0], POND_DECK[1]):
+        col = Wp.WOOD[3] if (x // 3) % 2 else Wp.WOOD[2]
+        if x % 3 == 0:
+            col = Wp.WOOD[1]
+        if y == POND_DECK[2]:
+            col = Wp.WOOD[4]
+        img[y, x] = col
+for x in range(POND_DECK[0], POND_DECK[1]):
+    if pond[POND_DECK[3], x]:
+        img[POND_DECK[3], x] = Wp.WOOD[1]; img[POND_DECK[3] + 1, x] = Wp.WOOD[0]
+for (x, y) in ((POND_DECK[0], POND_DECK[3]), (POND_DECK[0] + 12, POND_DECK[3])):
+    img[y:y + 3, x] = Wp.WOOD[2]; img[y + 3, x - 1] = Wp.WATER[5]; img[y + 3, x + 1] = Wp.WATER[5]
 
 # ── propast dole ──
 for y in range(VOID_Y, AH):
@@ -197,14 +226,20 @@ place(C.bunting(150), SQ[0], 270, z=900, cast=False, foot=None)
 for (x, y, kw) in ((70, 316, dict(w=40, wall_h=22, rows=5, roof_pal=C.ROOF_OCHRE, wall="plaster", shut="green", windows=1, seed=31)),
                    (92, 420, dict(w=44, wall_h=34, roof_pal=C.ROOF_TEAL, wall="timber", shut="blue", seed=32, storeys=2)),
                    (24, 460, dict(w=40, wall_h=24, roof_pal=C.ROOF_RED, wall="plaster", shut="red", windows=1, seed=33)),
-                   (110, 532, dict(w=44, wall_h=24, roof_pal=C.ROOF_SLATE, wall="stone", shut="green", seed=34)),
-                   (40, 548, dict(w=36, wall_h=20, rows=5, roof_pal=C.ROOF_OCHRE, wall="plaster", shut="blue", windows=1, seed=35))):
+                   (110, 532, dict(w=44, wall_h=24, roof_pal=C.ROOF_SLATE, wall="stone", shut="green", seed=34))):
     house(x, y, **kw)
 place(C.flower_bed(36), 92, 432); place(C.flower_bed(30), 110, 544)
 # východ: Aréna a domy
 place(C.shade_building(C.arena()), 318, 486)
 house(352, 330, w=40, wall_h=24, roof_pal=C.ROOF_RED, wall="plaster", shut="ochre", windows=1, seed=41)
 house(276, 420, w=40, wall_h=22, rows=5, roof_pal=C.ROOF_TEAL, wall="plaster", shut="green", windows=1, seed=42)
+# rybník: vrba nad vodou, lavička, rákos a lekníny
+place(LP.willow(4, 40, 50), 28, 541)
+place(C.bench(), 84, 571, foot=(18, 4))
+for i, (x, y) in enumerate(((78, 541), (26, 562))):
+    place(Wp.reeds(i + 3), x, y, foot=None)
+for i, (x, y, r) in enumerate(((40, 555, 4), (60, 560, 3), (36, 546, 3))):
+    place(Wp.lily_pad(i + 2, r), x, y, z=0, cast=False, foot=None)
 # jih: věž s náměstíčkem, sklad schovaný za stromy
 place(C.shade_building(C.scale_tower()), 192, 562)
 house(258, 556, w=40, wall_h=24, roof_pal=C.ROOF_SLATE, wall="stone", shut="red", windows=1, seed=51)
@@ -213,12 +248,15 @@ place(C.shed(), 352, 548)
 place(C.cliff_edge(AW), 192, VOID_Y + 34, z=0, cast=False, foot=None)
 # zábradlí přes celou šířku, mezera jen u výtahu; hráč stojí před ním, takže blokuje jen spodek
 bl, br = C.balustrade(152), C.balustrade(200)
+# branka ke schodům k Mlžnému jezeru (docs/adr/0122): v pravém zábradlí mezi 2. a 3. sloupkem
+br.a[:, 29:48] = 0
+place(LP.cairn_marker(), 212, 596, cast=False, foot=(4, 3))
 place(bl, 76, VOID_Y + 2, cast=False, foot=(bl.w, bl.h // 2)); place(br, 288, VOID_Y + 2, cast=False, foot=(br.w, br.h // 2))
 place(C.elevator(), 170, VOID_Y + 14, cast=False, foot=(30, 18))
 # stromy B/W: husté okraje, park, kolem Arény a věže
 TREES = [(x, y) for y in range(130, 600, 22) for x in (6, 378)]
 TREES += [(22, 214), (40, 226), (18, 260), (40, 270), (24, 296), (150, 440), (130, 470), (236, 470), (256, 500),
-          (360, 400), (372, 470), (330, 556), (366, 540), (300, 578), (68, 600), (230, 140), (154, 140), (212, 260), (172, 262)]
+          (360, 400), (372, 470), (330, 556), (366, 540), (300, 578), (230, 140), (154, 140), (212, 260), (172, 262)]
 for i, (x, y) in enumerate(TREES):
     place(C.tree_bw(i, 50 if i % 3 else 56), x, y)
 
@@ -253,6 +291,23 @@ for (spr, cx, by, z, cast) in placed:
 for (spr, cx, by, z, cast) in sorted(placed, key=lambda p: p[3]):
     pix.paste(img, spr, int(cx - spr.w // 2), int(by - spr.h))
 
+# schody dolů skalní hranou k Mlžnému jezeru (mizí v mlze propasti)
+GATE = (219, 234)
+for y in range(VOID_Y + 2, VOID_Y + 34):
+    f = min(1.0, (y - VOID_Y - 2) / 30)
+    e = (y - VOID_Y - 2) % 4
+    for x in range(GATE[0], GATE[1]):
+        col = STN[3] if e == 0 else STN[2] if e < 3 else STN[0]
+        if x in (GATE[0], GATE[1] - 1):
+            col = STN[1]
+        k = 0.55 + 0.45 * (1 - f)
+        img[y, x, :3] = (np.array(col[:3]) * k * (1 - f * 0.6) + np.array([40, 36, 52]) * f * 0.6).astype(np.uint8)
+    img[y, GATE[0] - 1, :3] = STN[0][:3]; img[y, GATE[1], :3] = STN[0][:3]
+for y in range(VOID_Y + 20, VOID_Y + 40):                                   # mlha z propasti spolkne spodek schodů
+    k = min(1.0, (y - VOID_Y - 20) / 18) * 0.85
+    for x in range(GATE[0] - 1, GATE[1] + 1):
+        img[y, x, :3] = (img[y, x, :3] * (1 - k) + np.array([110, 104, 128]) * k).astype(np.uint8)
+
 out = Image.fromarray(img[:, :, :3])
 out.resize((AW * 2, AH * 2), Image.NEAREST).save(os.path.join(HERE, f"ozvena_{VER}.png"))
 
@@ -263,12 +318,14 @@ NODES = {
     "arena": (318, 494), "vez": (192, 572), "vytah": (170, 588), "sklad": (352, 560),
     "lida": (164, 310), "jarda": (220, 208), "korinek": (252, 398),    # obyvatelé – Makromoni (OzvenaCity.TOWNSFOLK)
     "corra": (76, 336), "oswin": (321, 349), "pell": (184, 406), "pip": (200, 406), "lio": (164, 180), "sabeth": (296, 286),   # ADR 0101
+    "ryby_rybnik": (68, 548), "k_jezeru": (226, 602),                    # Rybaření (ADR 0120) a schody k Mlžnému jezeru (ADR 0122)
 }
 EDGES = [("vstup_z_plane", "c_sever"), ("c_sever", "venka"), ("c_sever", "pekarna"), ("c_sever", "namesti"),
          ("namesti", "vyveska"), ("namesti", "kasna"), ("namesti", "c_jih"), ("c_jih", "arena"), ("c_jih", "vez"),
          ("vez", "vytah"), ("vez", "sklad"),
          ("namesti", "lida"), ("c_sever", "jarda"), ("c_jih", "korinek"),
-         ("namesti", "corra"), ("c_jih", "oswin"), ("c_jih", "pell"), ("c_jih", "pip"), ("c_sever", "lio"), ("pekarna", "sabeth")]
+         ("namesti", "corra"), ("c_jih", "oswin"), ("c_jih", "pell"), ("c_jih", "pip"), ("c_sever", "lio"), ("pekarna", "sabeth"),
+         ("vez", "ryby_rybnik"), ("vez", "k_jezeru")]
 # obyvatelé (Makromoni v OzvenaCity.TOWNSFOLK – pata x, y): nejde se skrz ně
 for (x, y) in ((298, 256), (78, 256), (150, 308), (206, 208), (234, 392),
                (62, 332), (335, 345), (172, 404), (212, 404), (150, 178), (310, 282)):   # + ADR 0101
@@ -277,6 +334,9 @@ block[:100, :] = True
 block[:112, 180:205] = False                            # průjezd branou
 block[VOID_Y - 10:, :] = True                           # zábradlí a propast
 block[VOID_Y - 22:VOID_Y - 8, 154:186] = False          # mezera u výtahu
+block[VOID_Y - 22:VOID_Y + 8, GATE[0] + 2:GATE[1] - 2] = False   # branka a schody k jezeru
+block[pond & ~deck] = True                              # rybník (lávka je průchozí)
+block[deck] = False
 block[:, :6] = True; block[:, -6:] = True
 walk = ~block
 ROOT = os.path.join(HERE, "..", "..", "..")

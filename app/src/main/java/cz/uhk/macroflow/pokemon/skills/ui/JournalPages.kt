@@ -341,7 +341,7 @@ object JournalPages {
             Section("Z dolů", "#5A5F6B", res(Resource.ORE_SILVER), listOf(res(Resource.ORE_COPPER), res(Resource.ORE_SILVER), res(Resource.ORE_GOLD))),
             Section("Ze stromů", "#7A5428", res(Resource.LOG_OAK), listOf(res(Resource.LOG_OAK), res(Resource.LOG_BIRCH), res(Resource.LOG_MAPLE))),
             Section("Hmyz z Dolů", "#2E5A8A", res(Resource.BUG_CRYSTAL), listOf(res(Resource.BUG_SPARK), res(Resource.BUG_CRYSTAL), res(Resource.BUG_MAGMA))),
-            Section("Z řeky", "#2A5A8A", res(Resource.FISH_GRAYLING), listOf(res(Resource.FISH_PERCH), res(Resource.FISH_TROUT), res(Resource.FISH_GRAYLING))),
+            Section("Z vody", "#2A5A8A", res(Resource.FISH_GRAYLING), listOf(res(Resource.FISH_PERCH), res(Resource.FISH_TROUT), res(Resource.FISH_GRAYLING))),
             Section("Ze sadu", "#8A3A2A", res(Resource.FRUIT_APPLE), listOf(res(Resource.FRUIT_APPLE), res(Resource.FRUIT_PEAR), res(Resource.FRUIT_ORANGE), res(Resource.FRUIT_BANANA))),
             Section("Vyrobené", "#6B4A8A", Makroball.entries.first().let { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) },
                 Makroball.entries.map { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) })

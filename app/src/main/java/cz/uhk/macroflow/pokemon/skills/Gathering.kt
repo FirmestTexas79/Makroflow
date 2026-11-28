@@ -265,8 +265,9 @@ enum class GatherSpot(
     BANANA_TREE(13, "sad_bananovnik", Skill.ORCHARD, "Banánovník", Resource.FRUIT_BANANA, 120, 1080, 110, "QUIET_ORCHARD"),
     // Rybaření v řece Ozvěnového kaňonu (docs/adr/0120) – [resource] je nejčastější ryba, úlovky podle [catchTable]
     SHALLOWS(14, "ryby_melcina", Skill.FISHING, "Mělčina", Resource.FISH_PERCH, 10, 240, 12, "ECHO_CANYON"),
-    RAPIDS(15, "ryby_pereje", Skill.FISHING, "Peřeje", Resource.FISH_PERCH, 40, 480, 30, "ECHO_CANYON"),
-    DEEP_POOL(16, "ryby_tun", Skill.FISHING, "Hluboká tůň", Resource.FISH_GRAYLING, 90, 840, 70, "ECHO_CANYON");
+    // každé rybářské místo je v jiné lokaci: kaňon → Ozvěna → Mlžné jezero (docs/adr/0120, 0122)
+    PARK_POND(15, "ryby_rybnik", Skill.FISHING, "Rybník v parku", Resource.FISH_PERCH, 40, 480, 30, "OZVENA"),
+    LAKE_PIER(16, "ryby_molo", Skill.FISHING, "Molo", Resource.FISH_GRAYLING, 90, 840, 70, "MISTY_LAKE");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -274,8 +275,8 @@ enum class GatherSpot(
      */
     val catchTable: List<Pair<Resource, Int>> get() = when (this) {
         SHALLOWS -> listOf(Resource.FISH_PERCH to 80, Resource.FISH_TROUT to 15, Resource.FISH_GRAYLING to 5)
-        RAPIDS -> listOf(Resource.FISH_PERCH to 55, Resource.FISH_TROUT to 35, Resource.FISH_GRAYLING to 10)
-        DEEP_POOL -> listOf(Resource.FISH_PERCH to 30, Resource.FISH_TROUT to 30, Resource.FISH_GRAYLING to 40)
+        PARK_POND -> listOf(Resource.FISH_PERCH to 55, Resource.FISH_TROUT to 35, Resource.FISH_GRAYLING to 10)
+        LAKE_PIER -> listOf(Resource.FISH_PERCH to 30, Resource.FISH_TROUT to 30, Resource.FISH_GRAYLING to 40)
         else -> listOf(resource to 100)
     }
 
@@ -301,7 +302,9 @@ enum class GatherSpot(
         "FOREST" -> "Hvozd nad loukou"
         "MINES" -> "Doly (za Starým dolem v horách)"
         "QUIET_ORCHARD" -> "Ztichlý sad (vlevo od Popelavé pláně)"
-        "ECHO_CANYON" -> "Ozvěnový kaňon – řeka pod visutým mostem"
+        "ECHO_CANYON" -> "Ozvěnový kaňon – mělčina pod visutým mostem"
+        "OZVENA" -> "Ozvěna – rybník v parku vlevo dole, lávka od uličky"
+        "MISTY_LAKE" -> "Mlžné jezero – konec mola (schody od výtahu v Ozvěně)"
         else -> biome
     }
 

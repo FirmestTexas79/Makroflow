@@ -118,6 +118,7 @@ class MakromonMapActivity : AppCompatActivity() {
         cz.uhk.macroflow.pokemon.cave.AshPlain.MAP.encounterNodes +
         cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.encounterNodes +
         cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.encounterNodes +
+        cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.encounterNodes +
         cz.uhk.macroflow.pokemon.cave.TowerPlain.MAP.encounterNodes +
         cz.uhk.macroflow.pokemon.cave.TowerForest.MAP.encounterNodes +
         cz.uhk.macroflow.pokemon.cave.TowerRock.MAP.encounterNodes +
@@ -141,7 +142,7 @@ class MakromonMapActivity : AppCompatActivity() {
         const val EXTRA_PORTAL = "portal"
         private const val DOUBLE_CLICK_TIME = 300L
         /** Lokace s vlastní scénou přechodu (docs/adr/0042). */
-        private val LOCATION_SCENES = setOf("TOWN", "MEADOW", "FOREST", "MOUNTAINS", "SKY_PASS", "HIDDEN_GROVE", "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA")
+        private val LOCATION_SCENES = setOf("TOWN", "MEADOW", "FOREST", "MOUNTAINS", "SKY_PASS", "HIDDEN_GROVE", "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE")
         /** Dosah klepnutí na uzel v podílu obrazovky. */
         private const val TAP_RADIUS = 0.1f
         /** V jeskyních a lese jsou body husté a mezi nimi se chodí volně – menší dosah. */
@@ -155,7 +156,7 @@ class MakromonMapActivity : AppCompatActivity() {
         ) + cz.uhk.macroflow.pokemon.cave.SkyPass.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.GroveMap.ACTION_NODES + "skryta_stezka" +
             cz.uhk.macroflow.pokemon.cave.MinesMap.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MinesMap.MAZE_NODE +
-            cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES +
+            cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MistyLake.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
@@ -1026,7 +1027,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 MinesMap.DOOR_NODE -> onInspectTap()
                 Vendelin.NODE -> { questManager.loadQuest(Vendelin.QUEST_ID); mapWorld.postDelayed({ if (!isFinishing) questManager.checkNpcInteraction() }, 150) }
                 Vendelin.BOOK_NODE -> onMinerBook()
-                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
+                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
                     walkInto(BiomeType.valueOf(it.parentBiome), it.mountainNode,
                         if (it.isCave) MapTransition.CAVE_OUT else MapTransition.FADE)
                 }
@@ -1034,7 +1035,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.skills.MeadowLayout.TABLE_NODE -> openCraftingTable()
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
-                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_pereje", "ryby_tun" ->
+                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo" ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
@@ -1171,6 +1172,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.LIFT_NODE -> onCityLift()
                 cz.uhk.macroflow.pokemon.cave.TowerAbyss.LIFT_NODE -> walkInto(BiomeType.OZVENA, cz.uhk.macroflow.pokemon.cave.OzvenaCity.LIFT_NODE)
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.SHED_NODE -> onInspectTap()
+                // Mlžné jezero pod Ozvěnou (docs/adr/0122)
+                cz.uhk.macroflow.pokemon.cave.OzvenaCity.LAKE_NODE -> walkInto(BiomeType.MISTY_LAKE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, MapTransition.FADE)
+                cz.uhk.macroflow.pokemon.cave.MistyLake.FISHER_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.MistyLake.fisherLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)))
+                cz.uhk.macroflow.pokemon.cave.MistyLake.WRECK_NODE -> onInspectTap()
                 in cz.uhk.macroflow.pokemon.cave.OzvenaCity.RESIDENT_NODES -> when {
                     nodeName == cz.uhk.macroflow.pokemon.cave.OzvenaCity.KORINEK_NODE && StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.story.Fenn.END_A_KEY) -> showMapToast(cz.uhk.macroflow.pokemon.story.Fenn.TOBBEN_GONE)
                     nodeName == cz.uhk.macroflow.pokemon.cave.OzvenaCity.LIDA_NODE && StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.story.Fenn.NELLE_TRUTH_KEY) -> showMapToast(cz.uhk.macroflow.pokemon.story.Fenn.NELLE_AFTER_TRUTH)
@@ -1233,10 +1238,12 @@ class MakromonMapActivity : AppCompatActivity() {
                         // Jeskyně ukládají svůj biom (vlastní intro); Makromoni a questy jsou horské (wildBiome)
                         // Jezírka ve Hvozdu jsou vodní setkání
                         val encounterBiome = if (nodeName == "voda" || nodeName.startsWith("jezirko_")) BiomeType.WATER else currentBiome
-                        // U vody se nejdřív rybaří: nahození, „!“, záběr a pak vodní souboj (docs/adr/0054)
+                        // U vody se nejdřív rybaří: nahození, „!“, záběr a pak vodní souboj (docs/adr/0054);
+                        // v leknínech Mlžného jezera stejně, ale s Makromony jezera (docs/adr/0122)
                         if (encounterBiome == BiomeType.WATER) fishForEncounter(nodeName, bite = true)
+                        else if (lakeLilies(nodeName)) fishForEncounter(nodeName, bite = true, battle = BiomeType.MISTY_LAKE)
                         else startWildEncounter(encounterBiome)
-                    } else if (nodeName == "voda" || nodeName.startsWith("jezirko_")) {
+                    } else if (nodeName == "voda" || nodeName.startsWith("jezirko_") || lakeLilies(nodeName)) {
                         fishForEncounter(nodeName, bite = false)
                     } else {
                         // Dřív se v 10 % nestalo nic a bod působil rozbitě
@@ -1274,7 +1281,7 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
-    private fun emptyEncounterText(node: String): String = cz.uhk.macroflow.pokemon.cave.AshPlain.emptyEncounterText(node) ?: cz.uhk.macroflow.pokemon.cave.QuietOrchard.emptyEncounterText(node) ?: cz.uhk.macroflow.pokemon.cave.EchoCanyon.emptyEncounterText(node) ?: when (node) {
+    private fun emptyEncounterText(node: String): String = cz.uhk.macroflow.pokemon.cave.AshPlain.emptyEncounterText(node) ?: cz.uhk.macroflow.pokemon.cave.QuietOrchard.emptyEncounterText(node) ?: cz.uhk.macroflow.pokemon.cave.EchoCanyon.emptyEncounterText(node) ?: cz.uhk.macroflow.pokemon.cave.MistyLake.emptyEncounterText(node) ?: when (node) {
         in cz.uhk.macroflow.pokemon.cave.TowerIce.DRIFT_NODES -> cz.uhk.macroflow.pokemon.cave.TowerIce.EMPTY_TEXT
         in cz.uhk.macroflow.pokemon.cave.TowerFire.ASH_NODES -> cz.uhk.macroflow.pokemon.cave.TowerFire.EMPTY_TEXT
         in cz.uhk.macroflow.pokemon.cave.TowerFairy.RING_NODES -> cz.uhk.macroflow.pokemon.cave.TowerFairy.EMPTY_TEXT
@@ -1426,6 +1433,7 @@ class MakromonMapActivity : AppCompatActivity() {
             if (newBiome == BiomeType.QUIET_ORCHARD) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.QuietOrchard.VISITED_KEY)
             if (newBiome == BiomeType.ECHO_CANYON) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.EchoCanyon.VISITED_KEY)
             if (newBiome == BiomeType.OZVENA) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VISITED_KEY)
+            if (newBiome == BiomeType.MISTY_LAKE) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.MistyLake.VISITED_KEY)
             if (newBiome == BiomeType.FOREST) {
                 val ctx = applicationContext
                 lifecycleScope.launch {
@@ -1751,7 +1759,16 @@ class MakromonMapActivity : AppCompatActivity() {
                     addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_TRUNK)
                     if (trpitelEnding() != cz.uhk.macroflow.pokemon.story.Trpitel.Ending.BLOOM) placeTrpitel()
                 }
-                currentBiome == BiomeType.OZVENA -> if (worldScale > 0) placeTownsfolk()
+                currentBiome == BiomeType.OZVENA -> if (worldScale > 0) { placeTownsfolk(); placeGatherSpots() }
+                currentBiome == BiomeType.MISTY_LAKE -> if (worldScale > 0) {
+                    val ML = cz.uhk.macroflow.pokemon.cave.MistyLake
+                    addGroundDecor(cz.uhk.macroflow.pokemon.cave.LakeFxView(this@MakromonMapActivity, worldScale,
+                        ML.thickMist(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))).apply {
+                        layoutParams = FrameLayout.LayoutParams(ML.MAP.artW * worldScale, ML.MAP.artH * worldScale)
+                    })
+                    placeGatherSpots()
+                    placeMakromonNpc(R.drawable.makromon_05_aqulind, ML.FISHER_X, ML.FISHER_Y, "Rybář Merrin")
+                }
                 currentBiome == BiomeType.ECHO_CANYON -> if (worldScale > 0) placeGatherSpots().also { addGroundDecor(cz.uhk.macroflow.pokemon.cave.CanyonFxView(this@MakromonMapActivity, worldScale).apply {
                     layoutParams = FrameLayout.LayoutParams(cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artW * worldScale, cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artH * worldScale)
                 }) }
@@ -2660,6 +2677,7 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.TOWER_LOBBY to mapOf(TL.WAITING_NODE to { TL.WAITING_TEXT }, TL.FILES_NODE to { TL.FILES_TEXT }, TL.FILES2_NODE to { TL.FILES2_TEXT },
                 TL.PORTRAITS_NODE to { TL.PORTRAITS_TEXT + if (StoryFlags.insight(this) >= 3) TL.PORTRAITS_INSIGHT else "" }),
             BiomeType.ARENA_HALL to mapOf(cz.uhk.macroflow.pokemon.cave.ArenaHall.WANTED_NODE to { cz.uhk.macroflow.pokemon.cave.ArenaHall.WANTED_TEXT }),
+            BiomeType.MISTY_LAKE to mapOf(cz.uhk.macroflow.pokemon.cave.MistyLake.WRECK_NODE to { cz.uhk.macroflow.pokemon.cave.MistyLake.WRECK_TEXT }),
             BiomeType.ECHO_CANYON to mapOf(EC.BRIDGE_NODE to { EC.BRIDGE_TEXT }, EC.BONES_NODE to { EC.BONES_TEXT },
                 EC.WALL_NODE to { EC.echo(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) }),
             BiomeType.QUIET_ORCHARD to mapOf(cz.uhk.macroflow.pokemon.cave.QuietOrchard.WELL_NODE to {
@@ -3966,7 +3984,11 @@ class MakromonMapActivity : AppCompatActivity() {
             val rodFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING && kotlinx.coroutines.withContext(Dispatchers.IO) {
                 SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_ROD.id)
             }
-            if (rodFound) showMapToast("🎣 Na zábradlí visutého mostu visí starý bambusový prut. Vlasec je zauzlovaný, ale okouna z mělčiny vytáhne – bereš si ho.")
+            if (rodFound) showMapToast(when (spot) {
+                cz.uhk.macroflow.pokemon.skills.GatherSpot.PARK_POND -> "🎣 Pod lavičkou u rybníka leží zapomenutý starý bambusový prut. Vlasec je zauzlovaný, ale okouna vytáhne – bereš si ho."
+                cz.uhk.macroflow.pokemon.skills.GatherSpot.LAKE_PIER -> "🎣 Rybář Merrin ti podá starý bambusový prut: „Na, ať tu nestojíš s holýma rukama. Až budeš mít lepší, vrať ho jezeru.“"
+                else -> "🎣 Na zábradlí visutého mostu visí starý bambusový prut. Vlasec je zauzlovaný, ale okouna z mělčiny vytáhne – bereš si ho."
+            })
             if (pickerFound) showMapToast("🧺 Na žebříku u jabloní visí starý česák. Drátěný koš je pokroucený, ale jablko utrhne – bereš si ho.")
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
                 val st = SS.state(ctx)
@@ -5397,7 +5419,9 @@ class MakromonMapActivity : AppCompatActivity() {
      * Setkání u vody: postava nahodí a párkrát zatáhne za prut. Při záběru vyskočí „!“,
      * postava zabere a teprve pak naskočí vodní souboj. Bez záběru se jen nic nechytí.
      */
-    private fun fishForEncounter(nodeName: String, bite: Boolean) {
+    private fun lakeLilies(node: String) = currentBiome == BiomeType.MISTY_LAKE && node == cz.uhk.macroflow.pokemon.cave.MistyLake.LILY_NODE
+
+    private fun fishForEncounter(nodeName: String, bite: Boolean, battle: BiomeType = BiomeType.WATER) {
         if (cinematic) return
         startCinematic()
         val right = waterOnRight()
@@ -5417,7 +5441,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 mapWorld.postDelayed({
                     if (isFinishing) return@postDelayed
                     endCinematic()
-                    startWildEncounter(BiomeType.WATER)
+                    startWildEncounter(battle)
                     mapWorld.postDelayed({ movementEngine.resetIdle() }, 500)
                 }, t + 120)
             }

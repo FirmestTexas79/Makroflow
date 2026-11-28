@@ -43,8 +43,10 @@ object ExitMarkers {
             Exit(EchoCanyon.PLAIN_NODE, "Ozvěnový kaňon", R), Exit(AshPlain.CITY_GATE_NODE, "Ozvěna", D)),
         "QUIET_ORCHARD" to listOf(Exit(QuietOrchard.ENTRY_NODE, "Popelavá pláň", R)),
         "ECHO_CANYON" to listOf(Exit(EchoCanyon.ENTRY_NODE, "Popelavá pláň", L)),
+        "MISTY_LAKE" to listOf(Exit(MistyLake.ENTRY_NODE, "Ozvěna", U)),
         "OZVENA" to listOf(Exit(OzvenaCity.ENTRY_NODE, "Popelavá pláň", U), Exit(OzvenaCity.ARENA_NODE, "Aréna", U),
-            Exit(OzvenaCity.TOWER_NODE, "Věž Řádu Váhy", U), Exit(OzvenaCity.LIFT_NODE, "Výtah nad propastí", D)),
+            Exit(OzvenaCity.TOWER_NODE, "Věž Řádu Váhy", U), Exit(OzvenaCity.LIFT_NODE, "Výtah nad propastí", D),
+            Exit(OzvenaCity.LAKE_NODE, "Mlžné jezero", D)),
         "ARENA_HALL" to listOf(Exit(ArenaHall.ENTRY_NODE, "Ozvěna", D)),
         "TOWER_LOBBY" to listOf(Exit(TowerLobby.ENTRY_NODE, "Ozvěna", D), Exit(TowerLobby.ELEVATOR_NODE, "Výtah", U)),
         // Věž −2 a zóna 3

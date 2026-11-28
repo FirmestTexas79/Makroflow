@@ -19,7 +19,7 @@ enum class ArenaTheme {
             "MOUNTAINS", "SKY_PASS", "ASH_PLAIN", "ECHO_CANYON", "TOWER_ROCK", "TOWER_ICE", "TOWER_FIRE" -> MOUNTAINS
             "CAVE_OPEN", "TOWER_CAVE" -> CAVE_OPEN
             "CAVE_MAZE", "MINES", "TOWER_DORM", "TOWER_POISON" -> CAVE_MAZE
-            "WATER", "LAKE", "TOWER_WATER" -> WATER
+            "WATER", "LAKE", "TOWER_WATER", "MISTY_LAKE" -> WATER
             else -> MEADOW
         }
     }

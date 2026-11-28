@@ -27,6 +27,8 @@ enum class BiomeType {
     ECHO_CANYON,
     /** Město Ozvěna – střed aktu II (docs/adr/0092). */
     OZVENA,
+    /** Mlžné jezero pod Ozvěnou – vedlejší lokace, 3. rybářské místo (docs/adr/0122). */
+    MISTY_LAKE,
     /** Vstupní hala Arény v Ozvěně (docs/adr/0092). */
     ARENA_HALL,
     /** Stará kovárna v Horách – minihra Výheň (docs/adr/0118). */
@@ -189,6 +191,8 @@ object BiomeRegistry {
                 cave = cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP, nightRes = R.drawable.quiet_orchard_night),
             BiomeDefinition(BiomeType.ECHO_CANYON, R.drawable.echo_canyon, graphOf(cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP), questId = null,
                 cave = cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP),
+            BiomeDefinition(BiomeType.MISTY_LAKE, R.drawable.misty_lake, graphOf(cz.uhk.macroflow.pokemon.cave.MistyLake.MAP), questId = null,
+                cave = cz.uhk.macroflow.pokemon.cave.MistyLake.MAP),
             BiomeDefinition(BiomeType.OZVENA, R.drawable.ozvena, graphOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP),
             BiomeDefinition(BiomeType.SMITHY, R.drawable.smithy, graphOf(cz.uhk.macroflow.pokemon.cave.Smithy.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Smithy.MAP),
             BiomeDefinition(BiomeType.ARENA_HALL, R.drawable.arena_hall, graphOf(cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP),

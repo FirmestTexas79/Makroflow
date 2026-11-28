@@ -38,21 +38,22 @@ CELL = 2
 NODES = {
     "vstup_z_plane": (6, 58), "k1": (80, 58), "hnizdo": (72, 88), "k2": (88, 120),
     "jeskynka": (104, 186), "rimsa": (40, 168), "most": (80, 196), "k3": (80, 228), "koryto": (40, 250),
-    # Rybaření (ADR 0120): stojí se na břehu řeky, splávek je ve vodě (GatherLayout.PLACES)
-    "ryby_melcina": (30, 220), "ryby_pereje": (60, 242), "ryby_tun": (104, 222),
+    # Rybaření (ADR 0120): stojí se na břehu mělčiny, splávek je ve vodě (GatherLayout.PLACES);
+    # další dvě místa jsou v Ozvěně (rybník) a u Mlžného jezera (molo)
+    "ryby_melcina": (30, 220),
     "k4": (40, 264), "k5": (120, 264), "ozvenova_stena": (80, 328), "kosti": (44, 344),
 }
 EDGES = [
     ("vstup_z_plane", "k1"), ("k1", "hnizdo"), ("k1", "k2"), ("k2", "jeskynka"), ("k2", "rimsa"), ("k2", "most"),
     ("most", "k3"), ("k3", "koryto"), ("k3", "k4"), ("k3", "k5"), ("k4", "ozvenova_stena"), ("k5", "ozvenova_stena"),
     ("ozvenova_stena", "kosti"),
-    ("k3", "ryby_pereje"), ("k3", "ryby_tun"), ("most", "ryby_melcina"), ("k3", "ryby_melcina"),
+    ("most", "ryby_melcina"), ("k3", "ryby_melcina"),
 ]
 # řeka v korytě (ADR 0120): střed a pološířka koryta, brod pod mostem, tři rybářská místa (body ve vodě)
 def river_c(x): return 230 + 6 * np.sin(x / 14)
 def river_hw(x): return 7.5 - abs(x - 80) / 30
 FORD = (73, 87)
-FISH_SPOTS = {"melcina": (34, 233), "pereje": (58, 225), "tun": (116, 235)}
+FISH_SPOTS = {"melcina": (34, 233)}
 
 rng = np.random.default_rng(90)
 img = np.zeros((AH, AW, 4), np.uint8)
