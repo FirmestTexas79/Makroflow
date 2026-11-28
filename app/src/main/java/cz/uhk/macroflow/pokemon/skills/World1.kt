@@ -60,6 +60,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     FRUIT_APPLE("fruit_apple", "Jablko", "Červené a křupavé, se žíhanou slupkou. Roste na staré jabloni u vchodu do sadu."),
     FRUIT_PEAR("fruit_pear", "Hruška", "Šťavnatá hruška s rezavými tečkami a červeným líčkem. Hrušeň chce lepší česák."),
     FRUIT_ORANGE("fruit_orange", "Pomeranč", "Voní ještě dřív, než ho utrhneš. Pomerančovník v sadu je vybíravý – jen pro zkušené sadaře."),
+    // Ryby z řeky v Ozvěnovém kaňonu – chytají se prutem (docs/adr/0120)
+    FISH_PERCH("fish_perch", "Kaňonový okoun", "Zlatozelený okoun s tmavými pruhy a rudými ploutvemi. V mělčině ho chytí každý."),
+    FISH_TROUT("fish_trout", "Ozvěnový pstruh", "Stříbrný pstruh s růžovým pruhem a tečkami. Drží se v proudu peřejí."),
+    FISH_GRAYLING("fish_grayling", "Duhový lipan", "Vzácný lipan s plachtou hřbetní ploutve, která se leskne všemi barvami. Nejvíc jich je v hluboké tůni."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
 
     // Materiály z Makromonů (docs/adr/0040)
@@ -86,6 +90,8 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     val isBug: Boolean get() = itemId.startsWith("bug_")
     /** Ovoce ze sadu. */
     val isFruit: Boolean get() = itemId.startsWith("fruit_")
+    /** Ryba z řeky. */
+    val isFish: Boolean get() = itemId.startsWith("fish_")
 
     companion object {
         fun from(itemId: String?): Resource? = entries.firstOrNull { it.itemId == itemId }

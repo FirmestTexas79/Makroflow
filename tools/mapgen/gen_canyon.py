@@ -37,14 +37,22 @@ CELL = 2
 
 NODES = {
     "vstup_z_plane": (6, 58), "k1": (80, 58), "hnizdo": (72, 88), "k2": (88, 120),
-    "jeskynka": (104, 186), "rimsa": (40, 168), "most": (80, 196), "k3": (80, 226), "koryto": (52, 232),
+    "jeskynka": (104, 186), "rimsa": (40, 168), "most": (80, 196), "k3": (80, 228), "koryto": (40, 250),
+    # Rybaření (ADR 0120): stojí se na břehu řeky, splávek je ve vodě (GatherLayout.PLACES)
+    "ryby_melcina": (30, 220), "ryby_pereje": (60, 242), "ryby_tun": (104, 222),
     "k4": (40, 264), "k5": (120, 264), "ozvenova_stena": (80, 328), "kosti": (44, 344),
 }
 EDGES = [
     ("vstup_z_plane", "k1"), ("k1", "hnizdo"), ("k1", "k2"), ("k2", "jeskynka"), ("k2", "rimsa"), ("k2", "most"),
     ("most", "k3"), ("k3", "koryto"), ("k3", "k4"), ("k3", "k5"), ("k4", "ozvenova_stena"), ("k5", "ozvenova_stena"),
     ("ozvenova_stena", "kosti"),
+    ("k3", "ryby_pereje"), ("k3", "ryby_tun"), ("most", "ryby_melcina"), ("k3", "ryby_melcina"),
 ]
+# řeka v korytě (ADR 0120): střed a pološířka koryta, brod pod mostem, tři rybářská místa (body ve vodě)
+def river_c(x): return 230 + 6 * np.sin(x / 14)
+def river_hw(x): return 7.5 - abs(x - 80) / 30
+FORD = (73, 87)
+FISH_SPOTS = {"melcina": (34, 233), "pereje": (58, 225), "tun": (116, 235)}
 
 rng = np.random.default_rng(90)
 img = np.zeros((AH, AW, 4), np.uint8)
@@ -53,11 +61,42 @@ block = np.zeros((AH, AW), bool)
 for r in range(ROWS):
     for q in range(COLS):
         img[r * T:(r + 1) * T, q * T:(q + 1) * T] = K.floor_tile(int(rng.choice([0, 0, 1, 2]))).a
-# suché koryto: pruh oblázků přes dno
-for y in range(214, 246):
-    for x in range(16, 144):
-        if abs(y - (230 + 6 * np.sin(x / 14))) < 7 - abs(x - 80) / 30:
-            img[y, x] = K.FLOOR[1] if (x + y) % 3 else K.FLOOR[4] if (x * y) % 7 == 0 else K.FLOOR[0]
+# řeka (dřív suché koryto): proud, mělčina vlevo, peřeje uprostřed, hluboká tůň vpravo, brod z plochých kamenů pod mostem
+WATER = [c(0x10324A), c(0x16466A), c(0x1E5E86), c(0x2E7AA4), c(0x58A8C8), c(0xB8E4F0)]
+SHALLOW = [c(0x3A6A70), c(0x4E8A88), c(0x72A8A0), c(0xA8D0C0)]
+for y in range(206, 252):
+    for x in range(12, 148):
+        d = y - river_c(x); hw = river_hw(x)
+        tun = ((x - 116) / 15) ** 2 + ((y - 235) / 9) ** 2
+        inside = abs(d) <= hw or tun <= 1
+        if inside:
+            edge = hw - abs(d) if tun > 1 else 3
+            if x < 38 + (x * 3 + y * 7) % 9:                                # mělčina: vidět písčité dno (rozmělněný přechod)
+                col = SHALLOW[1] if (x * 3 + y * 5) % 11 else SHALLOW[2]
+                if edge < 1.2: col = SHALLOW[0]
+            elif tun <= 1:                                                   # tůň: hluboká, tmavá do středu
+                col = WATER[0] if tun < 0.35 else WATER[1] if tun < 0.7 else WATER[2]
+            else:
+                col = WATER[2] if edge > 1.5 else WATER[1]
+            # proud: šikmé světlé čárky po směru toku
+            if (x - 2 * y) % 17 == 0 and edge > 1: col = WATER[4] if x >= 44 else SHALLOW[3]
+            if 50 <= x <= 68 and edge > 0.6 and ((x + y) % 4 == 0 or (x * 7 + y) % 9 == 0):   # peřeje: pěna
+                col = WATER[5] if (x + y) % 3 else WATER[4]
+            img[y, x] = col
+            block[y, x] = True
+        elif abs(d) <= hw + 1.6 and tun > 1:                                   # mokrý břeh a oblázky
+            img[y, x] = K.FLOOR[0] if (x + y) % 3 else K.FLOOR[4]
+for (x, y) in ((54, 222), (61, 228), (65, 223), (52, 229)):                    # kameny v peřejích
+    for (dx, dy) in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 1), (2, 1)):
+        img[y + dy, x + dx] = K.FACE[3] if dy == 0 else K.FACE[1]
+    img[y - 1, x] = WATER[5]; img[y - 1, x + 1] = WATER[5]
+# brod: ploché kameny přes řeku, průchozí
+for (x, y) in ((76, 220), (82, 224), (77, 229), (83, 233), (78, 237)):
+    for dy in range(-2, 3):
+        for dx in range(-3, 4):
+            if (dx / 3.4) ** 2 + (dy / 2.4) ** 2 <= 1:
+                img[y + dy, x + dx] = K.FLOOR[4] if dy < 0 else K.FLOOR[2] if dy == 0 else K.FACE[1]
+block[214:246, FORD[0]:FORD[1]] = False
 K.draw_cliffs(img, H, block)
 # Ozvěnová stěna: čelo plošiny uprostřed dole (řádky 18–19)
 K.echo_marks(img, 66, 290, 44)
@@ -87,7 +126,7 @@ place(K.cave_mouth(), 104, 174, None, False)
 place(K.bones(), 46, 368, (40, 6), False)
 for (x, y, big) in ((34, 160, True), (48, 164, False), (126, 128, False), (24, 300, True), (132, 312, False), (118, 352, True)):
     place(objects.rock(big), x, y, (10 if big else 8, 4))
-for (x, y) in ((100, 56), (120, 238), (30, 330), (128, 290)):
+for (x, y) in ((100, 56), (142, 256), (30, 330), (128, 290)):
     place(objects.bush(x + y), x, y, (10, 4))
 for (x, y) in ((24, 26), (120, 24), (138, 362)):
     place(objects.dead_tree(x, mushrooms=False), x, y, None)

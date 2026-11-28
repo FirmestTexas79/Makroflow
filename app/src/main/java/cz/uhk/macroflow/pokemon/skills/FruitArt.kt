@@ -97,157 +97,157 @@ object FruitArt {
             ".......8........",
             "................"))
 
-    private val PICKER_OLD = Grid(16, 16, longArrayOf(0xFFC8C0B0, 0xFF8C8478, 0xFF9C5A2E, 0xFF5A524A, 0xFF8A6A40, 0xFFC4A070, 0xFFC8262C, 0xFFF87E5C, 0xFF5A3E22, 0xFFA87A48, 0xFF6C4420),
+    private val PICKER_OLD = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5A341E, 0xFF4EA43A, 0xFFFFB08E, 0xFFD4343A, 0xFF8AD05A, 0xFFF86850, 0xFF961E34, 0xFFE0DACC, 0xFFB8AEA2, 0xFF2C2430, 0xFF4E1230, 0xFF887C7A, 0xFFB85E2A, 0xFF564C54, 0xFFECC080, 0xFF883A1E, 0xFFCC8E52, 0xFF6A362A, 0xFF9C5E38),
         listOf(
-            "................",
-            "..........0.0.0.",
-            ".........0121010",
-            ".........1.....3",
-            ".........2456743",
-            ".........1468643",
-            "..........14443.",
-            "...........333..",
-            "..........9a....",
-            ".........9a.....",
-            "........9a......",
-            ".......9a.......",
-            "......9a........",
-            ".....9a.........",
-            "....9a..........",
-            "...9a..........."))
+            "..........0120..",
+            ".........034050.",
+            ".......0036470.0",
+            "......0808477808",
+            "......09a6bbba09",
+            "......089aaaa9c0",
+            "......09dc9c9de0",
+            "......0acacaeae0",
+            ".....0faaagada0.",
+            "....0fhie0ee00..",
+            "...0fjii0.00....",
+            "..0fhii0........",
+            ".0fjii0.........",
+            "0fhii0..........",
+            "0hii0...........",
+            "0ii0............"))
 
-    private val PICKER_COPPER = Grid(16, 16, longArrayOf(0xFFF2B07A, 0xFFC8743C, 0xFF7E4220, 0xFF4A7A34, 0xFF7EB05A, 0xFFC8262C, 0xFFF87E5C, 0xFFC48A4A, 0xFF6C4420),
+    private val PICKER_COPPER = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5A341E, 0xFF4EA43A, 0xFFFFB08E, 0xFFD4343A, 0xFF8AD05A, 0xFFF86850, 0xFF961E34, 0xFFFFD09C, 0xFFEC9C5C, 0xFF461A26, 0xFF4E1230, 0xFFFFF2DC, 0xFFC46638, 0xFF86362A, 0xFFECC080, 0xFFCC8E52, 0xFF6A362A, 0xFF9C5E38),
         listOf(
-            "................",
-            "..........0.0.0.",
-            ".........0101010",
-            ".........1.....2",
-            ".........1345632",
-            ".........1356532",
-            "..........13332.",
-            "...........222..",
-            "..........78....",
-            ".........78.....",
-            "........78......",
-            ".......78.......",
-            "......78........",
-            ".....78.........",
-            "....78..........",
-            "...78..........."))
+            "..........0120..",
+            ".........034050.",
+            ".......0036470.0",
+            "......0808477808",
+            "......09a4bbba09",
+            "......0c8aaaa8d0",
+            "......088d9d9ee0",
+            "......0ededeeae0",
+            ".....0feaaeaea0.",
+            "....0fghe0ee00..",
+            "...0fihh0.00....",
+            "..0fghh0........",
+            ".0fihh0.........",
+            "0fghh0..........",
+            "0ghh0...........",
+            "0hh0............"))
 
-    private val PICKER_SILVER = Grid(16, 16, longArrayOf(0xFFF8FBFF, 0xFFC4CCD8, 0xFF78828E, 0xFF4E88A8, 0xFF8EC8E0, 0xFFC8262C, 0xFFF87E5C, 0xFFE4DECE, 0xFF8E8676),
+    private val PICKER_SILVER = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5A341E, 0xFF4EA43A, 0xFFFFB08E, 0xFFD4343A, 0xFF8AD05A, 0xFFF86850, 0xFF961E34, 0xFFF0F6FF, 0xFFC8D4E8, 0xFF262848, 0xFF4E1230, 0xFFFFFFFF, 0xFF8E9EBE, 0xFF525C84, 0xFFFAEECC, 0xFFE4CC9C, 0xFF86685C, 0xFFC0A07A),
         listOf(
-            "................",
-            "..........0.0.0.",
-            ".........0101010",
-            ".........1.....2",
-            ".........1345632",
-            ".........1356532",
-            "..........13332.",
-            "...........222..",
-            "..........78....",
-            ".........78.....",
-            "........78......",
-            ".......78.......",
-            "......78........",
-            ".....78.........",
-            "....78..........",
-            "...78..........."))
+            "..........0120..",
+            ".........034050.",
+            ".......0036470.0",
+            "......0808477808",
+            "......09a6bbba09",
+            "......0c8aaaa8d0",
+            "......088d9d9ee0",
+            "......0ededeeae0",
+            ".....0feaaeaea0.",
+            "....0fghe0ee00..",
+            "...0fihh0.00....",
+            "..0fghh0........",
+            ".0fihh0.........",
+            "0fghh0..........",
+            "0ghh0...........",
+            "0hh0............"))
 
-    private val PICKER_GOLD = Grid(16, 16, longArrayOf(0xFFFFF2A8, 0xFFE8B42E, 0xFF9A6A10, 0xFF9A263A, 0xFFE85A6A, 0xFFC8262C, 0xFFF87E5C, 0xFFC0643A, 0xFF6E2E18),
+    private val PICKER_GOLD = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5A341E, 0xFF4EA43A, 0xFFFFB08E, 0xFFD4343A, 0xFF8AD05A, 0xFFF86850, 0xFF961E34, 0xFFFFF09C, 0xFFFFD044, 0xFF5A221E, 0xFF4E1230, 0xFFFFFFE8, 0xFFE09C22, 0xFFA05A16, 0xFFDEA66C, 0xFF3CD8F0, 0xFFBA7642, 0xFF5E2E24, 0xFF1E8CB4, 0xFF8E4E2E),
         listOf(
-            "................",
-            "..........0.0.0.",
-            ".........0101010",
-            ".........1.....2",
-            ".........1345632",
-            ".........1356532",
-            "..........13332.",
-            "...........222..",
-            "..........78....",
-            ".........78.....",
-            "........78......",
-            ".......78.......",
-            "......78........",
-            ".....78.........",
-            "....78..........",
-            "...78..........."))
+            "..........0120..",
+            ".........034050.",
+            ".......0036470.0",
+            "......0808477808",
+            "......09a6bbba09",
+            "......0c8aaaa8d0",
+            "......088d9d9ee0",
+            "......0ededeeae0",
+            ".....0feaaegea0.",
+            "....0fhie0ej00..",
+            "...0fkii0.00....",
+            "..0fhii0........",
+            ".0fkii0.........",
+            "0fhii0..........",
+            "0hii0...........",
+            "0ii0............"))
 
-    private val SET_HAT = Grid(16, 16, longArrayOf(0xFF96722E, 0xFFF0D47A, 0xFFC8A048, 0xFFC8262C, 0xFFF05A48, 0xFFFFE0EA, 0xFFFFD84A),
+    private val SET_HAT = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFFFE696, 0xFFEEC056, 0xFFFFF8D8, 0xFFCC8C3A, 0xFF96562C, 0xFFF8B8CC, 0xFFFFF0F4, 0xFFD4343A, 0xFFFFD040, 0xFFF86850, 0xFF961E34, 0xFF4E1230, 0xFF5C302E),
         listOf(
-            "................",
-            "................",
             "................",
             "................",
             "......0000......",
-            ".....011112.....",
-            "....01121112....",
-            "....01111212....",
-            "....344444435...",
-            "....3333333565..",
-            "..002111111250..",
-            ".01112111211112.",
-            "0112111111121112",
-            ".02222222222222.",
-            "................",
-            "................"))
-
-    private val SET_APRON = Grid(16, 16, longArrayOf(0xFFD8C8A0, 0xFF6EB44A, 0xFF3E7E2E, 0xFFD0DE52, 0xFF8EA81E, 0xFFA8946A, 0xFF2A5822),
-        listOf(
-            "................",
-            "................",
-            "...0........0...",
-            "....0......0....",
-            ".....1111112....",
-            ".....1341112....",
-            ".....1431112....",
-            "..0552111112550.",
-            "....211111112...",
-            "....2111111126..",
-            "...21166666112..",
-            "...21161116112..",
-            "...211666661126.",
-            "...211111111126.",
-            "...666666666666.",
-            "................"))
-
-    private val SET_PANTS = Grid(16, 16, longArrayOf(0xFF8A5E30, 0xFFA68E62, 0xFFD8C49A, 0xFF746040, 0xFFF28C1E, 0xFFB8520C),
-        listOf(
-            "................",
-            "................",
-            "................",
+            ".....011120.....",
+            "....03114240....",
+            "...0321122540...",
+            "...0111424450...",
+            "..006722455580..",
+            ".011797aaaa81b0.",
+            "0124b7bbbbbc8d40",
+            "0311121111211140",
+            "0122111211114450",
+            "04545444454555d0",
+            ".00455d5555d500.",
             "...0000000000...",
-            "...1222222223...",
-            "...1222222223...",
-            "...1244222223...",
-            "...1254221223...",
-            "...122221.1223..",
-            "...12223..1223..",
-            "...12223..12453.",
-            "..122223..125423",
-            "..12223....12223",
-            "..33333....33333",
-            "................",
             "................"))
 
-    private val SET_BOOTS = Grid(16, 16, longArrayOf(0xFFF6DA48, 0xFF5EA046, 0xFF346E2C, 0xFF2A2420),
+    private val SET_APRON = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFD6DCE8, 0xFFF0FFC8, 0xFFBEE880, 0xFF3C9640, 0xFF5A341E, 0xFF78C454, 0xFF22603C, 0xFFFFEA7A, 0xFFF4C42C, 0xFFFFFAD0, 0xFFC8861A, 0xFF5A5A78, 0xFF9CA4BC, 0xFF16343A),
+        listOf(
+            ".....011110.....",
+            ".....0100100....",
+            "....023333340...",
+            "....033353670...",
+            "....033383770...",
+            "...02369a9770...",
+            "...0367b9b770...",
+            "..0111111111c00.",
+            "..0cccccccccc1d0",
+            "..03333333367cc0",
+            ".0333222226444c0",
+            ".033662346e4470.",
+            ".0364364e477770.",
+            "03647e7777e77440",
+            "0477777777777770",
+            ".00000000000000."))
+
+    private val SET_PANTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFB08856, 0xFFD8B87E, 0xFFF0DCAA, 0xFF7E5A3C, 0xFF4A302A, 0xFFE4CC9C, 0xFF86685C, 0xFFC0A07A, 0xFFFAEECC, 0xFFFFC45A, 0xFFC0501C, 0xFF6A2226, 0xFFF08C28),
         listOf(
             "................",
-            "................",
-            "................",
-            "................",
-            "....0000..0000..",
-            "....1112..1112..",
-            "....1122..1122..",
-            "....1112..1112..",
-            "....1122..1122..",
-            "...11112.11112..",
-            "..111112111112..",
-            "..222222222222..",
-            "..333333.333333.",
-            "................",
-            "................",
+            "..000000000000..",
+            ".01212134212120.",
+            ".04555545555550.",
+            "..0666678666870.",
+            "..0666828168770.",
+            ".09666778487770.",
+            ".06668778687770.",
+            ".066aab706ac770.",
+            ".068adc706ac770.",
+            ".088ccc706cc770.",
+            "..066777067770..",
+            "..066666066660..",
+            "..077777077770..",
+            "...00000.0000...",
             "................"))
+
+    private val SET_BOOTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFFFEA7A, 0xFF7A3C18, 0xFFA8E688, 0xFFEEFFCC, 0xFF5ABC5C, 0xFF2E8C48, 0xFF1C5A40, 0xFFF4C42C, 0xFF382E3C, 0xFF1C1624),
+        listOf(
+            ".....0000000....",
+            "....011111110...",
+            "....022222220...",
+            "....034556770...",
+            "....034556770...",
+            "....033556770...",
+            "....033556870...",
+            "....033556170...",
+            "....033556770...",
+            ".000033556770...",
+            "0433333333360...",
+            "0334333333670...",
+            "03677777777660..",
+            "09999999999990..",
+            "0aaaaaaaaaaaa0..",
+            ".000000000000..."))
 
     private val TINY_APPLE_0 = Grid(6, 7, longArrayOf(0xFFF4B8C8, 0xFFFFF4F6, 0xFFFFD84A),
         listOf(
@@ -420,18 +420,18 @@ object FruitArt {
     fun skillIcon(): IntArray = decode(SKILL)
 
     fun picker(g: Gear): IntArray? = when (g) {
-        Gear.OLD_PICKER -> decode(PICKER_OLD)
-        Gear.COPPER_PICKER -> decode(PICKER_COPPER)
-        Gear.SILVER_PICKER -> decode(PICKER_SILVER)
-        Gear.GOLD_PICKER -> decode(PICKER_GOLD)
-        Gear.ORCHARD_HAT -> decode(SET_HAT)
-        Gear.ORCHARD_APRON -> decode(SET_APRON)
-        Gear.ORCHARD_PANTS -> decode(SET_PANTS)
-        Gear.ORCHARD_BOOTS -> decode(SET_BOOTS)
+        Gear.OLD_PICKER -> decode(PICKER_OLD, outline = false)
+        Gear.COPPER_PICKER -> decode(PICKER_COPPER, outline = false)
+        Gear.SILVER_PICKER -> decode(PICKER_SILVER, outline = false)
+        Gear.GOLD_PICKER -> decode(PICKER_GOLD, outline = false)
+        Gear.ORCHARD_HAT -> decode(SET_HAT, outline = false)
+        Gear.ORCHARD_APRON -> decode(SET_APRON, outline = false)
+        Gear.ORCHARD_PANTS -> decode(SET_PANTS, outline = false)
+        Gear.ORCHARD_BOOTS -> decode(SET_BOOTS, outline = false)
         else -> null
     }
 
-    fun oldPicker(): IntArray = decode(PICKER_OLD)
+    fun oldPicker(): IntArray = decode(PICKER_OLD, outline = false)
 
     const val TINY_W = 6
     const val TINY_H = 7

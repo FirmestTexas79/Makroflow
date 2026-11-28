@@ -18,14 +18,17 @@ object EchoCanyon {
         artW = 160, artH = 384,
         nodes = listOf(
             CaveNode(ENTRY_NODE, 6, 58), CaveNode("k1", 80, 58), CaveNode("hnizdo", 72, 88), CaveNode("k2", 88, 120),
-            CaveNode("jeskynka", 104, 186), CaveNode("rimsa", 40, 168), CaveNode(BRIDGE_NODE, 80, 196), CaveNode("k3", 80, 226),
-            CaveNode("koryto", 52, 232), CaveNode("k4", 40, 264), CaveNode("k5", 120, 264), CaveNode(WALL_NODE, 80, 328),
-            CaveNode(BONES_NODE, 44, 344)
+            CaveNode("jeskynka", 104, 186), CaveNode("rimsa", 40, 168), CaveNode(BRIDGE_NODE, 80, 196), CaveNode("k3", 80, 228),
+            CaveNode("koryto", 40, 250), CaveNode("k4", 40, 264), CaveNode("k5", 120, 264), CaveNode(WALL_NODE, 80, 328),
+            CaveNode(BONES_NODE, 44, 344),
+            // Rybaření (docs/adr/0120): stojí se na břehu řeky
+            CaveNode("ryby_melcina", 30, 220), CaveNode("ryby_pereje", 60, 242), CaveNode("ryby_tun", 104, 222)
         ),
         edges = listOf(
             ENTRY_NODE to "k1", "k1" to "hnizdo", "k1" to "k2", "k2" to "jeskynka", "k2" to "rimsa", "k2" to BRIDGE_NODE,
             BRIDGE_NODE to "k3", "k3" to "koryto", "k3" to "k4", "k3" to "k5", "k4" to WALL_NODE, "k5" to WALL_NODE,
-            WALL_NODE to BONES_NODE
+            WALL_NODE to BONES_NODE,
+            "k3" to "ryby_pereje", "k3" to "ryby_tun", BRIDGE_NODE to "ryby_melcina", "k3" to "ryby_melcina"
         ),
         exitNode = ENTRY_NODE,
         mountainNode = PLAIN_NODE,
@@ -35,6 +38,7 @@ object EchoCanyon {
         parentBiome = "ASH_PLAIN",
         isCave = false,
         tapAreas = mapOf(
+            "ryby_melcina" to Triple(34, 233, 9), "ryby_pereje" to Triple(58, 225, 9), "ryby_tun" to Triple(116, 235, 11),
             ENTRY_NODE to Triple(20, 58, 20),
             "hnizdo" to Triple(54, 78, 12),
             "jeskynka" to Triple(104, 166, 12),
@@ -46,7 +50,7 @@ object EchoCanyon {
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, "ryby_melcina", "ryby_pereje", "ryby_tun")
 
     const val BRIDGE_TEXT = "🌉 Visutý most se zhoupne. Z průrvy pod ním stoupá teplý vzduch a ozvěna tvých kroků přichází o krok dřív než ty."
     const val BONES_TEXT = "🦴 Obří kosti napůl zavátá pískem. Na žebru je vypálené razítko Kustodiátu a číslo 019."

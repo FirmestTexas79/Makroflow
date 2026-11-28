@@ -25,7 +25,11 @@ object GatherLayout {
         GatherSpot.APPLE_TREE to Place(26, 92, 1f),
         GatherSpot.PEAR_TREE to Place(52, 96, 1f),
         GatherSpot.ORANGE_TREE to Place(108, 136, 1f),
-        GatherSpot.BANANA_TREE to Place(134, 140, 1f)
+        GatherSpot.BANANA_TREE to Place(134, 140, 1f),
+        // Ozvěnový kaňon (docs/adr/0120): místo ve vodě, kde plave splávek – musí sedět s tools/mapgen/gen_canyon.py (FISH_SPOTS)
+        GatherSpot.SHALLOWS to Place(34, 233, 1f),
+        GatherSpot.RAPIDS to Place(58, 225, 1f),
+        GatherSpot.DEEP_POOL to Place(116, 235, 1f)
     )
 
     /** Rozměr obrázku mapy lokace, ve kterém jsou souřadnice [PLACES]. */
@@ -35,6 +39,7 @@ object GatherLayout {
         "FOREST" -> ForestSpots.W to ForestSpots.H
         "MINES" -> cz.uhk.macroflow.pokemon.cave.MinesMap.W to cz.uhk.macroflow.pokemon.cave.MinesMap.H
         "QUIET_ORCHARD" -> cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artW to cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artH
+        "ECHO_CANYON" -> cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artW to cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artH
         else -> 688 to 1536
     }
 }

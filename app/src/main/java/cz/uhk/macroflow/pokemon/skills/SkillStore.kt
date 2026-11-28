@@ -240,7 +240,11 @@ object SkillStore {
 
     fun stopActivity(ctx: Context) { set(ctx, Gathering.SPOT_ITEM, 0) }
 
-    data class GatherResult(val spot: GatherSpot, val claim: Gathering.Claim, val xp: XpResult?)
+    data class GatherResult(val spot: GatherSpot, val claim: Gathering.Claim, val xp: XpResult?,
+                            /** Co přesně padlo (u rybaření víc druhů ryb). */
+                            val got: Map<Resource, Int> = emptyMap()) {
+        val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) })
+    }
 
     /**
      * Vybere hotové kusy probíhající činnosti (suroviny + XP) a posune začátek počítání.
@@ -258,10 +262,13 @@ object SkillStore {
         // odpracovaný čas (docs/adr/0050) – jen spotřebované kusy, zbytek se započte příště
         if (c.units > 0) add(ctx, Gathering.workedId(a.spot.skill), (c.units * sec).toInt())
         if (c.units == 0) return GatherResult(a.spot, c, null)
-        add(ctx, a.spot.resource.itemId, c.amount)
-        add(ctx, AwardStore.gatheredId(a.spot.resource.itemId), c.amount)
+        val got = Gathering.split(a.spot.catchTable, c.amount)
+        for ((r, n) in got) {
+            add(ctx, r.itemId, n)
+            add(ctx, AwardStore.gatheredId(r.itemId), n)
+        }
         val xp = addXp(ctx, a.spot.skill, st.gain(a.spot.skill, a.spot.xp.toDouble() * c.units))
-        return GatherResult(a.spot, c, xp)
+        return GatherResult(a.spot, c, xp, got)
     }
 
     /**

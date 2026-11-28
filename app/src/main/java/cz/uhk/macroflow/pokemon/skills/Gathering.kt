@@ -28,7 +28,7 @@ enum class GearSlot(val id: String, val label: String, val tab: GearTab, val loc
     LANTERN("lantern", "Lucerna", GearTab.TOOLS),
     // Nástroje regionu 2 (docs/adr/0119): česák na Sadařství; prut a lopatka se štětcem pro Rybaření a Archeologii
     PICKER("picker", "Česák", GearTab.TOOLS2),
-    ROD("rod", "Prut", GearTab.TOOLS2, locked = true),
+    ROD("rod", "Prut", GearTab.TOOLS2),
     TROWEL("trowel", "Lopatka", GearTab.TOOLS2, locked = true),
     BRUSH("brush", "Štětec", GearTab.TOOLS2, locked = true);
 
@@ -195,7 +195,33 @@ enum class Gear(
         xpBonus = mapOf(Skill.ORCHARD to 0.25), afkHours = mapOf(Skill.ORCHARD to 3)),
     ORCHARD_BOOTS("gear_orchard_boots", 40, GearSlot.BOOTS, "Sadařovy holínky",
         "Zelené holínky se žlutým lemem – v mokré trávě pod stromy k nezaplacení. +200 k efektivitě česáku a +30 % XP za sadařství.", 0,
-        xpBonus = mapOf(Skill.ORCHARD to 0.30), efficiencyBonus = mapOf(Skill.ORCHARD to 200));
+        xpBonus = mapOf(Skill.ORCHARD to 0.30), efficiencyBonus = mapOf(Skill.ORCHARD to 200)),
+
+    // ── Pruty (docs/adr/0120): starý bambusový + tři kovové stupně ──
+    OLD_ROD("tool_rod_old", 41, GearSlot.ROD, "Starý bambusový prut",
+        "Visí na zábradlí visutého mostu. Bambus je popraskaný a vlasec zauzlovaný, ale okouna z mělčiny vytáhne. Síla 10.", 10),
+    COPPER_ROD("tool_rod_copper", 42, GearSlot.ROD, "Měděný prut",
+        "Dubový prut s měděným navijákem a očky. Síla 25, +5 % XP za rybaření.", 25, xpBonus = mapOf(Skill.FISHING to 0.05)),
+    SILVER_ROD("tool_rod_silver", 43, GearSlot.ROD, "Stříbrný prut",
+        "Pružný březový prut se stříbrným navijákem – vlasec se v proudu peřejí nezamotá. Síla 60, +10 % XP, +5 % šance na dvojitý úlovek.", 60,
+        xpBonus = mapOf(Skill.FISHING to 0.10), multiBonus = mapOf(Skill.FISHING to 0.05)),
+    GOLD_ROD("tool_rod_gold", 44, GearSlot.ROD, "Zlatý prut",
+        "Javorový prut se zlatým navijákem a rubínovým splávkem. Síla 150, +20 % XP a +8 % dvojitý úlovek, rybaří o 4 h déle bez tebe.", 150,
+        xpBonus = mapOf(Skill.FISHING to 0.20), multiBonus = mapOf(Skill.FISHING to 0.08), afkHours = mapOf(Skill.FISHING to 4)),
+
+    // ── Rybářský set (docs/adr/0120): ryby z řeky, ovoce ze sadu a suroviny z regionu 1 ──
+    FISHER_HAT("gear_fisher_hat", 45, GearSlot.HELMET, "Rybářský klobouk",
+        "Plandavý klobouk s muškami zapíchnutými za páskou. +25 % XP za rybaření, +60 k efektivitě prutu.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.25), efficiencyBonus = mapOf(Skill.FISHING to 60)),
+    FISHER_VEST("gear_fisher_vest", 46, GearSlot.CHEST, "Rybářská vesta",
+        "Vesta s dvanácti kapsami na háčky, olůvka a splávky. +25 % XP za rybaření, +8 % šance na dvojitý úlovek.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.25), multiBonus = mapOf(Skill.FISHING to 0.08)),
+    FISHER_WADERS("gear_fisher_waders", 47, GearSlot.LEGS, "Brodicí kalhoty",
+        "Gumové kalhoty až na prsa se šlemi – stojíš v řece a nezmokneš. +25 % XP za rybaření, rybaří o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.25), afkHours = mapOf(Skill.FISHING to 3)),
+    FISHER_BOOTS("gear_fisher_boots", 48, GearSlot.BOOTS, "Brodicí boty",
+        "Těžké kožené boty s plstěnou podrážkou, na kluzkých kamenech v peřejích nesklouznou. +200 k efektivitě prutu a +30 % XP za rybaření.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.30), efficiencyBonus = mapOf(Skill.FISHING to 200));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -236,19 +262,35 @@ enum class GatherSpot(
     APPLE_TREE(10, "sad_jablon", Skill.ORCHARD, "Jabloň", Resource.FRUIT_APPLE, 10, 180, 10, "QUIET_ORCHARD"),
     PEAR_TREE(11, "sad_hrusen", Skill.ORCHARD, "Hrušeň", Resource.FRUIT_PEAR, 30, 360, 25, "QUIET_ORCHARD"),
     ORANGE_TREE(12, "sad_pomerancovnik", Skill.ORCHARD, "Pomerančovník", Resource.FRUIT_ORANGE, 70, 720, 60, "QUIET_ORCHARD"),
-    BANANA_TREE(13, "sad_bananovnik", Skill.ORCHARD, "Banánovník", Resource.FRUIT_BANANA, 120, 1080, 110, "QUIET_ORCHARD");
+    BANANA_TREE(13, "sad_bananovnik", Skill.ORCHARD, "Banánovník", Resource.FRUIT_BANANA, 120, 1080, 110, "QUIET_ORCHARD"),
+    // Rybaření v řece Ozvěnového kaňonu (docs/adr/0120) – [resource] je nejčastější ryba, úlovky podle [catchTable]
+    SHALLOWS(14, "ryby_melcina", Skill.FISHING, "Mělčina", Resource.FISH_PERCH, 10, 240, 12, "ECHO_CANYON"),
+    RAPIDS(15, "ryby_pereje", Skill.FISHING, "Peřeje", Resource.FISH_PERCH, 40, 480, 30, "ECHO_CANYON"),
+    DEEP_POOL(16, "ryby_tun", Skill.FISHING, "Hluboká tůň", Resource.FISH_GRAYLING, 90, 840, 70, "ECHO_CANYON");
+
+    /**
+     * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
+     * ostatní jen [resource].
+     */
+    val catchTable: List<Pair<Resource, Int>> get() = when (this) {
+        SHALLOWS -> listOf(Resource.FISH_PERCH to 80, Resource.FISH_TROUT to 15, Resource.FISH_GRAYLING to 5)
+        RAPIDS -> listOf(Resource.FISH_PERCH to 55, Resource.FISH_TROUT to 35, Resource.FISH_GRAYLING to 10)
+        DEEP_POOL -> listOf(Resource.FISH_PERCH to 30, Resource.FISH_TROUT to 30, Resource.FISH_GRAYLING to 40)
+        else -> listOf(resource to 100)
+    }
 
     /** Nástroj, bez kterého to nejde. */
     val toolSlot: GearSlot get() = when (skill) {
         Skill.MINING -> GearSlot.PICKAXE
         Skill.BUG_CATCHING -> GearSlot.NET
         Skill.ORCHARD -> GearSlot.PICKER
+        Skill.FISHING -> GearSlot.ROD
         else -> GearSlot.AXE
     }
-    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; else -> "Kácet" }
+    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; Skill.FISHING -> "Rybařit"; else -> "Kácet" }
     /** „Právě tu …“ */
-    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; else -> "kácíš" }
-    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; else -> "🪓" }
+    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; Skill.FISHING -> "rybaříš"; else -> "kácíš" }
+    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; Skill.FISHING -> "🎣"; else -> "🪓" }
 
     /** Kde to na mapě je (pro cedule a deník). */
     val placeLabel: String get() = when (biome) {
@@ -259,6 +301,7 @@ enum class GatherSpot(
         "FOREST" -> "Hvozd nad loukou"
         "MINES" -> "Doly (za Starým dolem v horách)"
         "QUIET_ORCHARD" -> "Ztichlý sad (vlevo od Popelavé pláně)"
+        "ECHO_CANYON" -> "Ozvěnový kaňon – řeka pod visutým mostem"
         else -> biome
     }
 
@@ -327,6 +370,22 @@ object Gathering {
         return Claim(units, amount, newSince, counted, capped)
     }
 
+    /** Rozdělí [amount] kusů podle tabulky úlovků (šance v %) – rybářská místa (docs/adr/0120). */
+    fun split(table: List<Pair<Resource, Int>>, amount: Int, rng: Random = Random.Default): Map<Resource, Int> {
+        if (table.size == 1) return if (amount > 0) mapOf(table[0].first to amount) else emptyMap()
+        val total = table.sumOf { it.second }.coerceAtLeast(1)
+        val out = LinkedHashMap<Resource, Int>()
+        repeat(amount) {
+            var r = rng.nextInt(total)
+            val pick = table.first { (_, w) -> (r < w).also { r -= w } }.first
+            out[pick] = (out[pick] ?: 0) + 1
+        }
+        return out
+    }
+
+    /** „3× Kaňonový okoun, 1× Ozvěnový pstruh“. */
+    fun gotText(got: Map<Resource, Int>): String = got.entries.joinToString(", ") { (r, n) -> "${n}× ${r.label}" }
+
     /** Postup rozpracovaného kusu 0–1 a sekundy do dalšího. */
     fun partial(a: Activity, now: Long, secPerUnit: Long): Pair<Float, Long> {
         val into = ((now - a.since).coerceAtLeast(0)) % secPerUnit.coerceAtLeast(1)
@@ -374,13 +433,19 @@ enum class GearSet(
         xp = mapOf(Skill.MINING to 0.10, Skill.LOGGING to 0.10, Skill.BUG_CATCHING to 0.10),
         multi = mapOf(Skill.MINING to 0.05, Skill.LOGGING to 0.05, Skill.BUG_CATCHING to 0.05)),
     ORCHARD("Sadařův set", listOf(Gear.ORCHARD_HAT, Gear.ORCHARD_APRON, Gear.ORCHARD_PANTS, Gear.ORCHARD_BOOTS),
-        xp = mapOf(Skill.ORCHARD to 0.10), multi = mapOf(Skill.ORCHARD to 0.05), afkHours = mapOf(Skill.ORCHARD to 2));
+        xp = mapOf(Skill.ORCHARD to 0.10), multi = mapOf(Skill.ORCHARD to 0.05), afkHours = mapOf(Skill.ORCHARD to 2)),
+    FISHER("Rybářský set", listOf(Gear.FISHER_HAT, Gear.FISHER_VEST, Gear.FISHER_WADERS, Gear.FISHER_BOOTS),
+        xp = mapOf(Skill.FISHING to 0.10), multi = mapOf(Skill.FISHING to 0.05), afkHours = mapOf(Skill.FISHING to 2));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
     /** Bonus sady jednou větou (do dílny). */
     val bonusText: String get() = buildList {
-        xp.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % XP za " + if (Skill.ORCHARD in xp) "sadařství" else "těžbu, kácení i chytání hmyzu") }
+        xp.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % XP za " + when {
+            Skill.ORCHARD in xp -> "sadařství"
+            Skill.FISHING in xp -> "rybaření"
+            else -> "těžbu, kácení i chytání hmyzu"
+        }) }
         multi.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % dvojitý kus") }
         afkHours.values.firstOrNull()?.let { add("všechno běží o $it h déle bez tebe") }
     }.joinToString(", ")
@@ -398,9 +463,11 @@ object GearCrafting {
     val SPARK_SET = GearSet.SPARK.pieces
     val PRISM_SET = GearSet.PRISM.pieces
     val ORCHARD_SET = GearSet.ORCHARD.pieces
+    val FISHER_SET = GearSet.FISHER.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
-        Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER)
+        Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
+        Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD)
 
     fun recipe(g: Gear): Map<String, Int>? = when (g) {
         Gear.ADV_CAP -> linkedMapOf(Resource.ENERGY.itemId to 5, Resource.BERRY_BLUE.itemId to 3)
@@ -428,6 +495,15 @@ object GearCrafting {
         Gear.COPPER_PICKER -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.FRUIT_APPLE.itemId to 10, Resource.BERRY_GREEN.itemId to 5)
         Gear.SILVER_PICKER -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 18, Resource.FRUIT_PEAR.itemId to 12, Resource.BERRY_BLUE.itemId to 5)
         Gear.GOLD_PICKER -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 22, Resource.FRUIT_ORANGE.itemId to 14, Resource.BERRY_BLACK.itemId to 3)
+        // Pruty (docs/adr/0120): kovový naviják, dřevo, ryby z místa o stupeň snazšího a ovoce na návnadu
+        Gear.COPPER_ROD -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.FISH_PERCH.itemId to 12, Resource.FRUIT_APPLE.itemId to 6)
+        Gear.SILVER_ROD -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 18, Resource.FISH_TROUT.itemId to 10, Resource.FRUIT_PEAR.itemId to 8)
+        Gear.GOLD_ROD -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 22, Resource.FISH_GRAYLING.itemId to 8, Resource.FRUIT_ORANGE.itemId to 8)
+        // Rybářský set: ryby + ovoce + suroviny z regionu 1
+        Gear.FISHER_HAT -> linkedMapOf(Resource.FISH_PERCH.itemId to 40, Resource.LEAF_DRY.itemId to 8, Resource.FRUIT_APPLE.itemId to 20)
+        Gear.FISHER_VEST -> linkedMapOf(Resource.FISH_PERCH.itemId to 30, Resource.FISH_TROUT.itemId to 20, Resource.BUG_SPARK.itemId to 20, Resource.FRUIT_PEAR.itemId to 20)
+        Gear.FISHER_WADERS -> linkedMapOf(Resource.FISH_TROUT.itemId to 35, Resource.ORE_SILVER.itemId to 30, Resource.FRUIT_ORANGE.itemId to 20)
+        Gear.FISHER_BOOTS -> linkedMapOf(Resource.FISH_GRAYLING.itemId to 25, Resource.ORE_GOLD.itemId to 30, Resource.BUG_CRYSTAL.itemId to 24, Resource.FRUIT_BANANA.itemId to 15)
         // Sadařův set: každý kus z jednoho druhu ovoce + suroviny z regionu 1
         Gear.ORCHARD_HAT -> linkedMapOf(Resource.FRUIT_APPLE.itemId to 40, Resource.LOG_OAK.itemId to 30, Resource.LEAF_DRY.itemId to 8)
         Gear.ORCHARD_APRON -> linkedMapOf(Resource.FRUIT_PEAR.itemId to 40, Resource.LOG_BIRCH.itemId to 30, Resource.BUG_SPARK.itemId to 20)
@@ -458,6 +534,8 @@ object GearCrafting {
         Gear.PRISM_HELM, Gear.PRISM_GREAVES -> 420; Gear.PRISM_CUIRASS -> 480; Gear.MAGMA_BOOTS -> 560
         Gear.COPPER_PICKER -> 80; Gear.SILVER_PICKER -> 180; Gear.GOLD_PICKER -> 360
         Gear.ORCHARD_HAT -> 260; Gear.ORCHARD_APRON -> 300; Gear.ORCHARD_PANTS -> 380; Gear.ORCHARD_BOOTS -> 480
+        Gear.COPPER_ROD -> 80; Gear.SILVER_ROD -> 180; Gear.GOLD_ROD -> 360
+        Gear.FISHER_HAT -> 260; Gear.FISHER_VEST -> 300; Gear.FISHER_WADERS -> 380; Gear.FISHER_BOOTS -> 480
         else -> 0
     }
 

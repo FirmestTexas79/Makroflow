@@ -144,6 +144,7 @@ object WorkshopMenus {
                 "Jiskřivý set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET,
                 "Duhový set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET,
                 "Sadařův set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET,
+                "Rybářský set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.FISHER_SET,
                 "Doplňky" to cz.uhk.macroflow.pokemon.skills.GearCrafting.ACCESSORIES,
                 "Nástroje" to cz.uhk.macroflow.pokemon.skills.GearCrafting.TOOLS)
             for ((title, items) in sections) {
@@ -204,9 +205,10 @@ object WorkshopMenus {
             val top = ui.row()
             top.addView(ui.icon(px, w, h, 56f))
             val col = ui.column().apply { setPadding(ui.px(12f), 0, 0, 0) }
-            col.addView(ui.row().apply {
-                addView(ui.icon(cz.uhk.macroflow.pokemon.skills.SkillArt.resourceIcon(spot.resource), cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, 22f))
-                addView(ui.text("  ${spot.resource.label}", 19f))
+            // úlovky: u rybářských míst tři ryby se šancí (docs/adr/0120)
+            for ((r, pct) in spot.catchTable) col.addView(ui.row().apply {
+                addView(ui.icon(cz.uhk.macroflow.pokemon.skills.SkillArt.resourceIcon(r), cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, 22f))
+                addView(ui.text("  ${r.label}" + if (pct < 100) "  $pct %" else "", 19f))
             })
             fun line(label: String, value: String, color: Int = ui.ink) {
                 val r = ui.row().apply { setPadding(0, ui.px(2f), 0, 0) }
@@ -253,7 +255,7 @@ object WorkshopMenus {
             val c = card(ui)
             c.addView(ui.icon(cz.uhk.macroflow.pokemon.skills.SkillArt.resourceIcon(spot.resource), cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, cz.uhk.macroflow.pokemon.skills.SkillArt.ITEM, 44f))
             val col = ui.column().apply { setPadding(ui.px(12f), 0, 0, 0) }
-            col.addView(ui.text("${spot.label}: ${res.claim.amount}× ${spot.resource.label}", 20f))
+            col.addView(ui.text("${spot.label}: ${res.gotText}", 20f))
             if (res.claim.amount > res.claim.units) col.addView(ui.text("z toho ${res.claim.amount - res.claim.units}× navíc (dvojitý kus)", 15f, ui.olive))
             res.xp?.let { x ->
                 col.addView(ui.text("+${x.gained} XP ${spot.skill.label}", 17f, ui.inkSoft))

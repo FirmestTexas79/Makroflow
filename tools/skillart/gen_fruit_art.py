@@ -376,8 +376,9 @@ def write_kotlin():
     grids = []
     icons = {"APPLE": apple(), "PEAR": pear(), "ORANGE": orange(), "BANANA": banana(), "SKILL": apple(16)}
     for k_, v in icons.items(): grids.append(kotlin_grid(k_, v))
-    for t in ("old", "copper", "silver", "gold"): grids.append(kotlin_grid("PICKER_" + t.upper(), picker(t)))
-    for n in SET_ROWS: grids.append(kotlin_grid("SET_" + n.upper(), set_piece(n)))
+    # česáky a Sadařův set: objemový styl (region2_gear.py / iconkit.py), obrys už v obrázku
+    sys.path.insert(0, HERE); import region2_gear as G
+    for name, f in {**G.ORCHARD_TOOLS, **G.ORCHARD_SET}.items(): grids.append(kotlin_grid(name, f()))
     for kind in ("apple", "pear", "orange", "banana"):
         for st in range(4): grids.append(kotlin_grid(f"TINY_{kind.upper()}_{st}", tiny(kind, st)))
     src = """package cz.uhk.macroflow.pokemon.skills
@@ -412,18 +413,18 @@ object FruitArt {
     fun skillIcon(): IntArray = decode(SKILL)
 
     fun picker(g: Gear): IntArray? = when (g) {
-        Gear.OLD_PICKER -> decode(PICKER_OLD)
-        Gear.COPPER_PICKER -> decode(PICKER_COPPER)
-        Gear.SILVER_PICKER -> decode(PICKER_SILVER)
-        Gear.GOLD_PICKER -> decode(PICKER_GOLD)
-        Gear.ORCHARD_HAT -> decode(SET_HAT)
-        Gear.ORCHARD_APRON -> decode(SET_APRON)
-        Gear.ORCHARD_PANTS -> decode(SET_PANTS)
-        Gear.ORCHARD_BOOTS -> decode(SET_BOOTS)
+        Gear.OLD_PICKER -> decode(PICKER_OLD, outline = false)
+        Gear.COPPER_PICKER -> decode(PICKER_COPPER, outline = false)
+        Gear.SILVER_PICKER -> decode(PICKER_SILVER, outline = false)
+        Gear.GOLD_PICKER -> decode(PICKER_GOLD, outline = false)
+        Gear.ORCHARD_HAT -> decode(SET_HAT, outline = false)
+        Gear.ORCHARD_APRON -> decode(SET_APRON, outline = false)
+        Gear.ORCHARD_PANTS -> decode(SET_PANTS, outline = false)
+        Gear.ORCHARD_BOOTS -> decode(SET_BOOTS, outline = false)
         else -> null
     }
 
-    fun oldPicker(): IntArray = decode(PICKER_OLD)
+    fun oldPicker(): IntArray = decode(PICKER_OLD, outline = false)
 
     const val TINY_W = 6
     const val TINY_H = 7

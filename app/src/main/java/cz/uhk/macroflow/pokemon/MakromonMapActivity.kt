@@ -229,7 +229,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val ctx = applicationContext
             lifecycleScope.launch(Dispatchers.IO) {
                 val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
-                (cz.uhk.macroflow.pokemon.skills.GearCrafting.SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET +
+                (cz.uhk.macroflow.pokemon.skills.GearCrafting.SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.FISHER_SET +
                     cz.uhk.macroflow.pokemon.skills.GearCrafting.ACCESSORIES + cz.uhk.macroflow.pokemon.skills.GearCrafting.TOOLS).forEach { g ->
                     cz.uhk.macroflow.pokemon.skills.GearCrafting.recipe(g)?.forEach { (id, n) -> SS.add(ctx, id, n) }
                 }
@@ -1034,7 +1034,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.skills.MeadowLayout.TABLE_NODE -> openCraftingTable()
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
-                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik" ->
+                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_pereje", "ryby_tun" ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
@@ -1752,9 +1752,9 @@ class MakromonMapActivity : AppCompatActivity() {
                     if (trpitelEnding() != cz.uhk.macroflow.pokemon.story.Trpitel.Ending.BLOOM) placeTrpitel()
                 }
                 currentBiome == BiomeType.OZVENA -> if (worldScale > 0) placeTownsfolk()
-                currentBiome == BiomeType.ECHO_CANYON -> if (worldScale > 0) addGroundDecor(cz.uhk.macroflow.pokemon.cave.CanyonFxView(this@MakromonMapActivity, worldScale).apply {
+                currentBiome == BiomeType.ECHO_CANYON -> if (worldScale > 0) placeGatherSpots().also { addGroundDecor(cz.uhk.macroflow.pokemon.cave.CanyonFxView(this@MakromonMapActivity, worldScale).apply {
                     layoutParams = FrameLayout.LayoutParams(cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artW * worldScale, cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artH * worldScale)
-                })
+                }) }
                 currentBiome == BiomeType.MINES -> { placeMinesDecor(); placeEncounterGlows(cave!!); placeGatherSpots(); placeVendelin() }
                 cave != null -> {
                     placeCrystal(cave, progress); if (cave.isCave) placeEncounterGlows(cave); placeGatherSpots()
@@ -3840,6 +3840,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     private val gatherPlaques = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.GatherPlaqueView>()
     private val orchardFruit = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.OrchardFruitView>()
+    private val fishingSpots = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.FishingSpotView>()
 
     private fun placeGatherSpots() {
         if (mapWorld.width == 0) return
@@ -3862,6 +3863,24 @@ class MakromonMapActivity : AppCompatActivity() {
                 addDecor(fv)
                 orchardFruit[spot] = fv
                 vh = fv.wantedHeight
+            }
+            // rybářské místo (Rybaření, docs/adr/0120): kroužky na vodě, při rybaření splávek se záběrem
+            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING) {
+                val k = place.artScale * geo.scale
+                val fv = cz.uhk.macroflow.pokemon.skills.ui.FishingSpotView(this, k).apply {
+                    layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
+                    x = base.x - wantedWidth / 2f; y = base.y - wantedHeight / 2f
+                    elevation = 1.5f
+                    // vlasec vede k břehu, kde hráč stojí
+                    BiomeRegistry.definition(currentBiome)?.graph?.find { it.id == spot.node }?.let { n ->
+                        val nx = n.pos.x * mapWorld.width; val ny = n.pos.y * mapWorld.height
+                        val len = kotlin.math.hypot(nx - base.x, ny - base.y).coerceAtLeast(1f)
+                        lineDx = (nx - base.x) / len * 1.2f; lineDy = (ny - base.y) / len * 1.2f
+                    }
+                }
+                addGroundDecor(fv)
+                fishingSpots[spot] = fv
+                vh = (8 * k).toInt()
             }
             if (art != null) {
                 val (px, w, h) = art
@@ -3895,6 +3914,11 @@ class MakromonMapActivity : AppCompatActivity() {
                 val on = info != null && info.first.spot == spot && info.second != null
                 v.visibility = if (on) View.VISIBLE else View.GONE
                 if (on) { v.secPerUnit = info!!.second!!; v.capHours = info.third; v.activity = info.first }
+            }
+            fishingSpots.forEach { (spot, v) ->
+                val on = info != null && info.first.spot == spot && info.second != null
+                v.secPerUnit = if (on) info!!.second!! else 0
+                v.activity = if (on) info!!.first else null
             }
             // ovoce na stromech v sadu roste jen na stromě, kde se zrovna češe
             orchardFruit.forEach { (spot, v) ->
@@ -3932,6 +3956,10 @@ class MakromonMapActivity : AppCompatActivity() {
             val pickerFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ORCHARD && kotlinx.coroutines.withContext(Dispatchers.IO) {
                 SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_PICKER.id)
             }
+            val rodFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING && kotlinx.coroutines.withContext(Dispatchers.IO) {
+                SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_ROD.id)
+            }
+            if (rodFound) showMapToast("🎣 Na zábradlí visutého mostu visí starý bambusový prut. Vlasec je zauzlovaný, ale okouna z mělčiny vytáhne – bereš si ho.")
             if (pickerFound) showMapToast("🧺 Na žebříku u jabloní visí starý česák. Drátěný koš je pokroucený, ale jablko utrhne – bereš si ho.")
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
                 val st = SS.state(ctx)
@@ -3954,7 +3982,7 @@ class MakromonMapActivity : AppCompatActivity() {
                             SS.startActivity(ctx, spot, now)
                             r
                         }
-                        val got = prev?.takeIf { it.claim.amount > 0 }?.let { "\nZ ${it.spot.label}: ${it.claim.amount}× ${it.spot.resource.label}." } ?: ""
+                        val got = prev?.takeIf { it.claim.amount > 0 }?.let { "\nZ ${it.spot.label}: ${it.gotText}." } ?: ""
                         showMapToast("${spot.emoji} ${spot.doing.replaceFirstChar { it.uppercase() }}: ${spot.label}. Běží dál, i když Makrosvět zavřeš.$got")
                         refreshGatherPlaque()
                     }
@@ -3975,7 +4003,7 @@ class MakromonMapActivity : AppCompatActivity() {
             }
             val msg = when {
                 r == null -> null
-                r.claim.amount > 0 -> "Vybráno: ${r.claim.amount}× ${r.spot.resource.label}" +
+                r.claim.amount > 0 -> "Vybráno: ${r.gotText}" +
                     (if (r.claim.amount > r.claim.units) " (dvojité kusy!)" else "") +
                     (r.xp?.let { "\n+${it.gained} XP ${it.skill.label}" + skillLevelText(it) } ?: "")
                 else -> null
@@ -4002,7 +4030,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 SS.stopActivity(ctx)
                 res
             } ?: return@launch
-            showMapToast("Odešel jsi od: ${r.spot.label}." + if (r.claim.amount > 0) "\nVybráno ${r.claim.amount}× ${r.spot.resource.label}" +
+            showMapToast("Odešel jsi od: ${r.spot.label}." + if (r.claim.amount > 0) "\nVybráno ${r.gotText}" +
                 (r.xp?.let { ", +${it.gained} XP ${it.skill.label}" } ?: "") else "")
             refreshGatherPlaque()
             questManager.recheck()
