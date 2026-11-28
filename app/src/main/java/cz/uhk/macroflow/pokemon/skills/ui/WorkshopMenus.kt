@@ -24,6 +24,9 @@ object WorkshopMenus {
 
     fun isOpen(root: ViewGroup) = root.findViewWithTag<View>(TAG) != null
 
+    /** Část obsahu označená touto značkou stojí nad posuvným seznamem (záložky, filtry) a panel má pevnou výšku. */
+    const val PINNED = "wood_pinned"
+
     /** Menu může ležet i hlouběji (v deníku) – odebere se z vlastního rodiče. */
     fun close(root: ViewGroup) { root.findViewWithTag<View>(TAG)?.let { (it.parent as? ViewGroup)?.removeView(it) } }
 
@@ -55,8 +58,11 @@ object WorkshopMenus {
         subtitle?.let { panel.addView(ui.text(it, 15f, ui.inkSoft).apply { setPadding(0, ui.px(2f), 0, ui.px(8f)) }) }
         val body = ui.column()
         build(ui, body, closeFn)
+        val pinned = body.findViewWithTag<View>(PINNED)?.takeIf { it.parent === body }
+        pinned?.let { body.removeView(it); panel.addView(it) }
         val scroll = ScrollView(root.context).apply { addView(body); isVerticalScrollBarEnabled = false }
-        panel.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        panel.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            if (pinned != null) (root.height * 0.58f).toInt() else ViewGroup.LayoutParams.WRAP_CONTENT))
         dim.addView(panel, FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
             topMargin = ui.px(40f); bottomMargin = ui.px(40f)
         })
@@ -102,81 +108,200 @@ object WorkshopMenus {
         }
     }
 
-    /** Pracovní stůl: výroba Makroballů z fragmentu energie a bobule. */
+    // ── Pracovní stůl (docs/adr/0121): záložky, filtry, karty s mřížkou ingrediencí ──────────────────────────
+
+    /** Záložky stolu; poslední vybraná se pamatuje po dobu běhu aplikace. */
+    enum class BenchTab(val label: String) { BALLS("Makrobally"), TOOLS("Nástroje"), ARMOR("Výbava"), ACCESS("Doplňky") }
+
+    private var lastTab = BenchTab.BALLS
+    private var lastToolSlot: cz.uhk.macroflow.pokemon.skills.GearSlot? = null
+    private var lastSet: cz.uhk.macroflow.pokemon.skills.GearSet? = null
+    private var onlyCraftable = false
+
+    private val TOOL_SLOTS = listOf(cz.uhk.macroflow.pokemon.skills.GearSlot.AXE, cz.uhk.macroflow.pokemon.skills.GearSlot.PICKAXE,
+        cz.uhk.macroflow.pokemon.skills.GearSlot.NET, cz.uhk.macroflow.pokemon.skills.GearSlot.PICKER, cz.uhk.macroflow.pokemon.skills.GearSlot.ROD)
+
+    /** Malý přepínač (štítek) – vybraný je tmavé dřevo se světlým písmem, ostatní pergamen. */
+    private fun chip(ui: WoodUi, label: String, selected: Boolean, icon: IntArray? = null, iconW: Int = 16, onClick: () -> Unit): View {
+        val r = ui.row().apply {
+            setPadding(ui.px(8f), ui.px(5f), ui.px(9f), ui.px(6f))
+            background = if (selected) WoodPanelDrawable(1.2f * ui.dp, parchment = false)
+            else android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 3 * ui.dp; setColor(Color.parseColor("#33BC6C25")); setStroke((1.5f * ui.dp).toInt(), Color.parseColor("#88BC6C25"))
+            }
+            setOnClickListener { onClick() }
+        }
+        icon?.let { r.addView(ui.icon(it, iconW, iconW, 20f)); r.addView(View(ui.ctx), LinearLayout.LayoutParams(ui.px(4f), 1)) }
+        r.addView(ui.text(label, 16f, if (selected) ui.cream else ui.ink))
+        return r
+    }
+
+    /** Řada štítků, která se při nedostatku místa posouvá do strany. */
+    private fun chipRow(ui: WoodUi, chips: List<View>): View {
+        val row = ui.row()
+        chips.forEachIndexed { i, c -> row.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) leftMargin = ui.px(6f) }) }
+        return android.widget.HorizontalScrollView(ui.ctx).apply {
+            isHorizontalScrollBarEnabled = false; addView(row)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(6f) }
+        }
+    }
+
+    /** Ingredience po dvou v řádku: ikona + „mám/potřeba“ (červeně, když chybí) – vejdou se i čtyři. */
+    private fun ingredientGrid(ui: WoodUi, items: List<Triple<IntArray, Int, Int>>, w: Int = SkillArt.ITEM): LinearLayout {
+        val grid = ui.column()
+        items.chunked(2).forEach { pair ->
+            val row = ui.row()
+            pair.forEach { (icon, got, need) ->
+                val cell = ui.row().apply { setPadding(ui.px(4f), ui.px(2f), ui.px(4f), ui.px(2f)) }
+                cell.addView(ui.icon(icon, w, w, 20f))
+                cell.addView(ui.text(" $got / $need", 16f, if (got >= need) ui.inkSoft else 0xFFB03A2E.toInt()))
+                row.addView(cell, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            if (pair.size == 1) row.addView(View(ui.ctx), ui.lp(0, 1, 1f))
+            grid.addView(row)
+        }
+        return grid
+    }
+
+    /** Karta výrobku: nahoře ikona v políčku + název a popis, pod tím mřížka ingrediencí, dole XP a tlačítko. */
+    private fun benchCard(ui: WoodUi, icon: IntArray, iw: Int, title: String, desc: String?, grid: View, xp: String?,
+                          ready: Boolean, buttons: List<View>): LinearLayout {
+        val card = ui.column().apply {
+            setPadding(ui.px(10f), ui.px(8f), ui.px(10f), ui.px(8f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 4 * ui.dp
+                setColor(Color.parseColor(if (ready) "#3B7FA04A" else "#26BC6C25"))
+                setStroke((if (ready) 2.5f else 1.5f).let { (it * ui.dp).toInt() }, Color.parseColor(if (ready) "#CC606C38" else "#55BC6C25"))
+            }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(8f) }
+        }
+        val top = ui.row()
+        val slot = FrameLayout(ui.ctx).apply {
+            background = BevelDrawable.slot(1.5f * ui.dp)
+            setPadding(ui.px(5f), ui.px(5f), ui.px(5f), ui.px(5f))
+            addView(ui.icon(icon, iw, iw, 40f))
+        }
+        top.addView(slot)
+        val info = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
+        info.addView(ui.text(title, 20f))
+        desc?.let { info.addView(ui.text(it, 14f, ui.olive)) }
+        top.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(top)
+        card.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(6f) })
+        val bottom = ui.row().apply { setPadding(0, ui.px(4f), 0, 0) }
+        bottom.addView(ui.text(xp ?: "", 14f, ui.inkSoft), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.forEachIndexed { i, b -> bottom.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) leftMargin = ui.px(6f) }) }
+        card.addView(bottom)
+        return card
+    }
+
+    /**
+     * Pracovní stůl: Makrobally, nástroje, výbava (sety) a doplňky v záložkách; filtry podle druhu nástroje / setu
+     * a „jen co jde vyrobit“. Záložky a filtry stojí nahoře, posouvá se jen seznam.
+     */
     fun craftMenu(root: FrameLayout, owned: Map<String, Int>, state: SkillState, onCraft: (Makroball, Int) -> Unit,
                   onCraftGear: (cz.uhk.macroflow.pokemon.skills.Gear) -> Unit = {}) {
+        val GC = cz.uhk.macroflow.pokemon.skills.GearCrafting
         val frags = owned[Resource.ENERGY.itemId] ?: 0
         val multi = (state.multiChance(Skill.CRAFTING) * 100).toInt()
+        val sets = cz.uhk.macroflow.pokemon.skills.GearSet.entries.filter { s -> s.pieces.all { GC.recipe(it) != null } }
+        fun canGear(g: cz.uhk.macroflow.pokemon.skills.Gear) = state.basicEquipment && (owned[g.id] ?: 0) == 0 && GC.canCraft(g, owned)
+        fun tabItems(t: BenchTab): Int = when (t) {
+            BenchTab.BALLS -> Makroball.entries.count { Crafting.maxCraftable(it, owned) > 0 }
+            BenchTab.TOOLS -> GC.TOOLS.count(::canGear)
+            BenchTab.ARMOR -> sets.sumOf { s -> s.pieces.count(::canGear) }
+            BenchTab.ACCESS -> GC.ACCESSORIES.count(::canGear)
+        }
         show(root, "Pracovní stůl", "Fragmenty energie: $frags · šance na dvojitou výrobu $multi %") { ui, body, close ->
-            Makroball.entries.forEach { ball ->
-                val berry = Berry.forBall(ball)
-                val max = Crafting.maxCraftable(ball, owned)
-                val c = card(ui)
-                c.addView(ui.icon(ball.pixels, Makroball.SIZE, Makroball.SIZE, 40f))
-                val info = ui.column().apply { setPadding(ui.px(10f), 0, ui.px(6f), 0) }
-                info.addView(ui.text(ball.label, 20f))
-                val recipe = ui.row()
-                recipe.addView(ui.icon(SkillArt.energyFragment(), SkillArt.ITEM, SkillArt.ITEM, 18f))
-                recipe.addView(ui.text(" 1  + ", 15f, ui.inkSoft))
-                recipe.addView(ui.icon(SkillArt.berry(berry), SkillArt.ITEM, SkillArt.ITEM, 18f))
-                recipe.addView(ui.text(" 1 (${owned[berry.berryItemId] ?: 0})", 15f, ui.inkSoft))
-                info.addView(recipe)
-                info.addView(ui.text("+${state.gain(Skill.CRAFTING, Crafting.baseXp(ball).toDouble())} XP Výroba", 15f, ui.inkSoft))
-                c.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                val buttons = ui.column()
-                buttons.addView(ui.button("Vyrobit", max > 0) { close(); onCraft(ball, 1) })
-                if (max > 1) buttons.addView(ui.button("Vše ×$max") { close(); onCraft(ball, max) }.apply {
-                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                        .apply { topMargin = ui.px(6f) }
-                })
-                c.addView(buttons)
-                body.addView(c)
-            }
-            // Dobrodruhův set a doplňky – odemyká strom Výroby (docs/adr/0039, 0041)
-            if (!state.basicEquipment) {
-                val lock = card(ui).apply { alpha = 0.75f }
-                lock.addView(ui.icon(SkillArt.skillIcon(Skill.CRAFTING), SkillArt.ICON, SkillArt.ICON, 40f))
-                lock.addView(ui.text("🔒 Odemkni uzel „Základní vybavení“ ve stromu Výroby (deník → Postava).", 16f, ui.inkSoft)
-                    .apply { setPadding(ui.px(10f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                body.addView(lock)
-            }
-            val sections = listOf("Dobrodruhův set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.SET,
-                "Jiskřivý set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET,
-                "Duhový set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET,
-                "Sadařův set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET,
-                "Rybářský set" to cz.uhk.macroflow.pokemon.skills.GearCrafting.FISHER_SET,
-                "Doplňky" to cz.uhk.macroflow.pokemon.skills.GearCrafting.ACCESSORIES,
-                "Nástroje" to cz.uhk.macroflow.pokemon.skills.GearCrafting.TOOLS)
-            for ((title, items) in sections) {
-            body.addView(ui.text(title, 21f, ui.rust).apply { setPadding(ui.px(2f), ui.px(10f), 0, ui.px(4f)) })
-            // bonus celé sady (docs/adr/0053)
-            items.firstOrNull()?.let { cz.uhk.macroflow.pokemon.skills.GearSet.of(it) }?.takeIf { it.hasBonus }?.let { set ->
-                body.addView(ui.text("Celá sada: ${set.bonusText}", 14f, ui.olive).apply { setPadding(ui.px(2f), 0, 0, ui.px(6f)) })
-            }
-            items.forEach { g ->
-                val recipe = cz.uhk.macroflow.pokemon.skills.GearCrafting.recipe(g) ?: return@forEach
-                val have = (owned[g.id] ?: 0) > 0
-                val can = state.basicEquipment && !have && cz.uhk.macroflow.pokemon.skills.GearCrafting.canCraft(g, owned)
-                val c = card(ui).apply { if (!state.basicEquipment) alpha = 0.6f }
-                c.addView(ui.icon(cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(g), 16, 16, 40f))
-                val info = ui.column().apply { setPadding(ui.px(10f), 0, ui.px(6f), 0) }
-                info.addView(ui.text(g.label, 19f))
-                info.addView(ui.text(bonusText(g), 14f, ui.olive))
-                val row = ui.row()
-                recipe.forEach { (id, n) ->
-                    val r = Resource.from(id) ?: return@forEach
-                    val got = owned[id] ?: 0
-                    row.addView(ui.icon(SkillArt.resourceIcon(r), SkillArt.ITEM, SkillArt.ITEM, 18f))
-                    row.addView(ui.text(" $got/$n  ", 15f, if (got >= n) ui.inkSoft else 0xFFB03A2E.toInt()))
+            val header = ui.column().apply { tag = PINNED }
+            val list = ui.column()
+            body.addView(header)
+            body.addView(list)
+
+            fun render() {
+                header.removeAllViews(); list.removeAllViews()
+                (list.parent?.parent as? ScrollView)?.scrollTo(0, 0)
+                // záložky (číslo = kolik toho teď jde vyrobit)
+                val tabIcons = mapOf(
+                    BenchTab.BALLS to (Makroball.entries.first().pixels to Makroball.SIZE),
+                    BenchTab.TOOLS to (cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(cz.uhk.macroflow.pokemon.skills.Gear.COPPER_PICKAXE) to 16),
+                    BenchTab.ARMOR to (cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(cz.uhk.macroflow.pokemon.skills.Gear.ADV_TUNIC) to 16),
+                    BenchTab.ACCESS to (cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(cz.uhk.macroflow.pokemon.skills.Gear.GRASS_RING) to 16))
+                header.addView(chipRow(ui, BenchTab.entries.map { t ->
+                    val n = tabItems(t)
+                    chip(ui, t.label + if (n > 0) " ($n)" else "", t == lastTab, tabIcons[t]!!.first, tabIcons[t]!!.second) { lastTab = t; render() }
+                }))
+                // druhá řada: filtr podle záložky
+                when (lastTab) {
+                    BenchTab.TOOLS -> header.addView(chipRow(ui, listOf(chip(ui, "Vše", lastToolSlot == null) { lastToolSlot = null; render() }) +
+                        TOOL_SLOTS.map { sl -> chip(ui, sl.label, lastToolSlot == sl, cz.uhk.macroflow.pokemon.skills.GearArt.ghost(sl)) { lastToolSlot = sl; render() } }))
+                    BenchTab.ARMOR -> {
+                        if (lastSet == null) lastSet = sets.firstOrNull { s -> s.pieces.any { (owned[it.id] ?: 0) == 0 } } ?: sets.first()
+                        header.addView(chipRow(ui, sets.map { st ->
+                            val done = st.pieces.count { (owned[it.id] ?: 0) > 0 }
+                            chip(ui, "${st.label.removeSuffix(" set")} $done/${st.pieces.size}", st == lastSet,
+                                cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(st.pieces[1])) { lastSet = st; render() }
+                        }))
+                    }
+                    else -> {}
                 }
-                info.addView(row)
-                if (!have) info.addView(ui.text("+${state.gain(Skill.CRAFTING, cz.uhk.macroflow.pokemon.skills.GearCrafting.xp(g).toDouble())} XP Výroba", 14f, ui.inkSoft))
-                c.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                c.addView(ui.button(if (have) "Máš ✓" else "Vyrobit", can) { close(); onCraftGear(g) })
-                body.addView(c)
+                header.addView(chipRow(ui, listOf(chip(ui, if (onlyCraftable) "☑ Jen co můžu vyrobit" else "☐ Jen co můžu vyrobit", onlyCraftable) {
+                    onlyCraftable = !onlyCraftable; render() })))
+
+                when (lastTab) {
+                    BenchTab.BALLS -> {
+                        var shown = 0
+                        Makroball.entries.forEach { ball ->
+                            val berry = Berry.forBall(ball)
+                            val max = Crafting.maxCraftable(ball, owned)
+                            if (onlyCraftable && max == 0) return@forEach
+                            shown++
+                            val grid = ingredientGrid(ui, listOf(Triple(SkillArt.energyFragment(), frags, 1), Triple(SkillArt.berry(berry), owned[berry.berryItemId] ?: 0, 1)))
+                            val btns = mutableListOf<View>(ui.button("Vyrobit", max > 0) { close(); onCraft(ball, 1) })
+                            if (max > 1) btns += ui.button("Vše ×$max") { close(); onCraft(ball, max) }
+                            list.addView(benchCard(ui, ball.pixels, Makroball.SIZE, ball.label, null, grid,
+                                "+${state.gain(Skill.CRAFTING, Crafting.baseXp(ball).toDouble())} XP Výroba", max > 0, btns))
+                        }
+                        if (shown == 0) list.addView(ui.text("Teď nemáš na žádný Makroball – chybí fragmenty energie nebo bobule.", 16f, ui.inkSoft))
+                        list.addView(ui.text("Fragmenty energie padají z Makromonů, bobule sklidíš na záhonech vpravo pod mostem.", 15f, ui.inkSoft).apply { setPadding(0, ui.px(4f), 0, 0) })
+                    }
+                    else -> {
+                        if (!state.basicEquipment) {
+                            val lock = card(ui).apply { alpha = 0.85f }
+                            lock.addView(ui.icon(SkillArt.skillIcon(Skill.CRAFTING), SkillArt.ICON, SkillArt.ICON, 40f))
+                            lock.addView(ui.text("🔒 Odemkni uzel „Základní vybavení“ ve stromu Výroby (deník → Postava).", 16f, ui.inkSoft)
+                                .apply { setPadding(ui.px(10f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                            list.addView(lock)
+                        }
+                        val items = when (lastTab) {
+                            BenchTab.TOOLS -> GC.TOOLS.filter { lastToolSlot == null || it.slot == lastToolSlot }
+                            BenchTab.ARMOR -> lastSet!!.pieces
+                            else -> GC.ACCESSORIES
+                        }
+                        if (lastTab == BenchTab.ARMOR) lastSet?.takeIf { it.hasBonus }?.let { set ->
+                            list.addView(ui.text("Celá sada: ${set.bonusText}", 15f, ui.olive).apply { setPadding(ui.px(2f), 0, 0, ui.px(6f)) })
+                        }
+                        var shown = 0
+                        items.forEach { g ->
+                            val recipe = GC.recipe(g) ?: return@forEach
+                            val have = (owned[g.id] ?: 0) > 0
+                            val can = canGear(g)
+                            if (onlyCraftable && !can) return@forEach
+                            shown++
+                            val grid = ingredientGrid(ui, recipe.mapNotNull { (id, n) ->
+                                Resource.from(id)?.let { Triple(SkillArt.resourceIcon(it), owned[id] ?: 0, n) }
+                            })
+                            val c = benchCard(ui, cz.uhk.macroflow.pokemon.skills.GearArt.gearIcon(g), 16, g.label, bonusText(g), grid,
+                                if (have) null else "+${state.gain(Skill.CRAFTING, GC.xp(g).toDouble())} XP Výroba", can,
+                                listOf(ui.button(if (have) "Máš ✓" else "Vyrobit", can) { close(); onCraftGear(g) }))
+                            if (!state.basicEquipment || have) c.alpha = if (have) 0.75f else 0.6f
+                            list.addView(c)
+                        }
+                        if (shown == 0) list.addView(ui.text(if (onlyCraftable) "Teď tu nemáš na nic suroviny." else "Nic tu není.", 16f, ui.inkSoft))
+                    }
+                }
             }
-            }
-            body.addView(ui.text("Fragmenty energie padají z Makromonů, bobule sklidíš na záhonech vpravo pod mostem.", 15f, ui.inkSoft))
+            render()
         }
     }
 
