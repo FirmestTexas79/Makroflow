@@ -119,7 +119,8 @@ object WorkshopMenus {
     private var onlyCraftable = false
 
     private val TOOL_SLOTS = listOf(cz.uhk.macroflow.pokemon.skills.GearSlot.AXE, cz.uhk.macroflow.pokemon.skills.GearSlot.PICKAXE,
-        cz.uhk.macroflow.pokemon.skills.GearSlot.NET, cz.uhk.macroflow.pokemon.skills.GearSlot.PICKER, cz.uhk.macroflow.pokemon.skills.GearSlot.ROD)
+        cz.uhk.macroflow.pokemon.skills.GearSlot.NET, cz.uhk.macroflow.pokemon.skills.GearSlot.PICKER, cz.uhk.macroflow.pokemon.skills.GearSlot.ROD,
+        cz.uhk.macroflow.pokemon.skills.GearSlot.TROWEL, cz.uhk.macroflow.pokemon.skills.GearSlot.BRUSH)
 
     /** Malý přepínač (štítek) – vybraný je tmavé dřevo se světlým písmem, ostatní pergamen. */
     private fun chip(ui: WoodUi, label: String, selected: Boolean, icon: IntArray? = null, iconW: Int = 16, onClick: () -> Unit): View {

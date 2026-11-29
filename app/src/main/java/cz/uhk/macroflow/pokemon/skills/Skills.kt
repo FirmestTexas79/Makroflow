@@ -21,7 +21,9 @@ enum class Skill(val id: String, val label: String, val verb: String) {
     /** Region 2 (docs/adr/0119) – česákem ze stromů ve Ztichlém sadu, ovoce na stromech roste, i když jsi pryč (AFK). */
     ORCHARD("orchard", "Sadařství", "sklizní ovoce česákem ve Ztichlém sadu"),
     /** Region 2 (docs/adr/0120, 0122) – prutem v kaňonu, v rybníku v Ozvěně a z mola Mlžného jezera; každé místo má jiné šance na tři druhy ryb. */
-    FISHING("fishing", "Rybaření", "rybařením prutem v kaňonu, v Ozvěně a u Mlžného jezera");
+    FISHING("fishing", "Rybaření", "rybařením prutem v kaňonu, v Ozvěně a u Mlžného jezera"),
+    /** Region 2 (docs/adr/0123) – lopatkou v Písečné hrobce (AFK), nálezy se vykopávají štětcem (aktivně). */
+    ARCHAEOLOGY("archaeology", "Archeologie", "vykopávkami v Písečné hrobce");
 
     /** Předmět v user_items, jehož množství = celkové nasbírané XP (synchronizuje se s Firebase). */
     val xpItemId: String get() = "skill_xp_$id"
@@ -136,6 +138,18 @@ object SkillTree {
         data class DropRate(val add: Double) : Effect()
         /** Menší šance, že Makromon uteče z ballu (0,02 = −2 %). */
         data class CatchBonus(val add: Double) : Effect()
+        /** Archeologie (docs/adr/0123): šance na nález při TIKu (0,04 = ×1,04). */
+        data class FindChance(val add: Double) : Effect()
+        /** Archeologie: štěstí na vzácné nálezy. */
+        data class RarityLuck(val add: Double) : Effect()
+        /** Archeologie: širší pásmo tempa štětce. */
+        data class BrushBand(val add: Double) : Effect()
+        /** Archeologie: místo navíc pro čekající nález. */
+        object FindSlot : Effect()
+        /** Archeologie: pokus sondou navíc při prospektorování. */
+        object ExtraProbe : Effect()
+        /** Archeologie: při vykopávce je vidět obrys nálezu pod pískem. */
+        object Outline : Effect()
         /** Víc efektů najednou (vrcholné uzly). */
         data class Many(val list: List<Effect>) : Effect()
     }
@@ -251,7 +265,22 @@ object SkillTree {
             Triple("Rybář I", "Rybář II", "Rybář III"),
             "Pevné zápěstí" to "Dlouhý hod", "Plný vezírek" to "Hejno pod hladinou", "Noční nástraha" to "Řeka nespí",
             Node("fishg_bait", Skill.FISHING, "Červi z kompostu", "Návnada ze záhonů – XP za sklizeň i rybaření.", 1, "fishg_xp", Effect.XpFor(Skill.HARVESTING, 0.05), maxRank = 3, minLevel = 12, needs = 3),
-            "Mistr rybář")
+            "Mistr rybář") +
+        // Archeologie v Písečné hrobce (docs/adr/0123) – vlastní strom: lopatka, nálezy, štětec, prospektor
+        listOf(
+            Node("arch_eff", Skill.ARCHAEOLOGY, "Ostrá lopatka", "Efektivita lopatky.", 1, effect = Effect.Efficiency(0.10), maxRank = 5),
+            Node("arch_eff2", Skill.ARCHAEOLOGY, "Obsidiánová hrana", "Efektivita lopatky.", 2, "arch_eff", Effect.Efficiency(0.20), maxRank = 5, minLevel = 20),
+            Node("arch_multi", Skill.ARCHAEOLOGY, "Bohatá vrstva", "Šance na dvojitý kus.", 1, "arch_eff", Effect.MultiChance(0.02), maxRank = 5, minLevel = 8, needs = 2),
+            Node("arch_afk", Skill.ARCHAEOLOGY, "Dlouhá výprava", "Když jsi pryč, kope se déle.", 1, "arch_eff", Effect.AfkHours(3), maxRank = 4, minLevel = 5, needs = 1),
+            Node("arch_nose", Skill.ARCHAEOLOGY, "Čich na nález", "Větší šance, že TIK odhalí nález.", 1, effect = Effect.FindChance(0.06), maxRank = 5, minLevel = 3),
+            Node("arch_luck", Skill.ARCHAEOLOGY, "Šťastná vrstva", "Častěji vzácné nálezy.", 2, "arch_nose", Effect.RarityLuck(0.10), maxRank = 3, minLevel = 15, needs = 3),
+            Node("arch_probe", Skill.ARCHAEOLOGY, "Prospektor", "Pokus sondou navíc při hledání naleziště.", 1, "arch_nose", Effect.ExtraProbe, maxRank = 2, minLevel = 10, needs = 2),
+            Node("arch_hand", Skill.ARCHAEOLOGY, "Jemná ruka", "Širší pásmo tempa štětce.", 1, effect = Effect.BrushBand(0.05), maxRank = 5, minLevel = 4),
+            Node("arch_cart", Skill.ARCHAEOLOGY, "Trpělivost", "Na vykopání může čekat o nález víc.", 2, "arch_hand", Effect.FindSlot, maxRank = 2, minLevel = 18, needs = 3),
+            Node("arch_sight", Skill.ARCHAEOLOGY, "Oko pod písek", "Při vykopávce tušíš obrys nálezu pod hlínou.", 2, "arch_hand", Effect.Outline, minLevel = 25, needs = 5),
+            Node("arch_master", Skill.ARCHAEOLOGY, "Mistr archeolog", "Vrchol stromu: efektivita +50 %, XP +25 % a šance na nález +20 %.", 5, "arch_eff2",
+                Effect.Many(listOf(Effect.Efficiency(0.50), Effect.XpBonus(0.25), Effect.FindChance(0.20))), minLevel = 50, needs = 1)
+        ) + xpLine(Skill.ARCHAEOLOGY, "arch_xp", Triple("Archeolog I", "Archeolog II", "Archeolog III"), "archeologii")
 
     fun node(id: String): Node? = NODES.firstOrNull { it.id == id }
     fun of(skill: Skill): List<Node> = NODES.filter { it.skill == skill }
@@ -276,6 +305,12 @@ object SkillTree {
             is Effect.MultiChance -> "+${pct(e.add)} dvojitý kus"
             is Effect.DropRate -> "+${pct(e.add)} kořist"
             is Effect.CatchBonus -> "−${pct(e.add)} útěk z ballu"
+            is Effect.FindChance -> "+${pct(e.add)} šance na nález"
+            is Effect.RarityLuck -> "+${pct(e.add)} štěstí na vzácnost"
+            is Effect.BrushBand -> "+${pct(e.add)} tolerance štětce"
+            is Effect.FindSlot -> "+$rank místo pro nález"
+            is Effect.ExtraProbe -> "+$rank pokus sondou"
+            is Effect.Outline -> "obrys nálezu pod pískem"
             is Effect.Many -> e.list.joinToString(", ") { effectText(it, rank, own) }
         }
     }
@@ -287,7 +322,9 @@ data class SkillState(
     /** Úroveň uzlů stromu (id → 1..maxRank); chybějící = 0 (docs/adr/0059). */
     val ranks: Map<String, Int> = emptyMap(),
     /** Nasazené vybavení – jeho bonusy se přičítají (docs/adr/0039). */
-    val gear: Set<Gear> = emptySet()
+    val gear: Set<Gear> = emptySet(),
+    /** Vykopané nálezy z Archeologie a jejich kvalita – jejich bonusy se přičítají (docs/adr/0123). */
+    val finds: Map<Artifact, Quality> = emptyMap()
 ) {
     fun totalXp(skill: Skill): Long = xp[skill] ?: 0L
     fun level(skill: Skill): Int = SkillMath.levelOf(totalXp(skill))
@@ -350,18 +387,44 @@ data class SkillState(
     fun xpAdditive(skill: Skill): List<Double> =
         listOf(treeXp(skill)).filter { it > 0 } +
             gear.mapNotNull { it.xpBonus[skill] } +
-            GearSet.complete(gear).mapNotNull { it.xp[skill] }          // bonus celé sady (docs/adr/0053)
+            GearSet.complete(gear).mapNotNull { it.xp[skill] } +          // bonus celé sady (docs/adr/0053)
+            listOf(artXp(skill)).filter { it > 0 }                         // nálezy z Archeologie (docs/adr/0123)
+
+    // ── Nálezy z Archeologie (docs/adr/0123) ──
+    fun artXp(skill: Skill): Double =
+        Archaeology.sum<ArtBonus.Xp>(finds) { if (it.skill == skill) it.add else 0.0 } + Archaeology.sum<ArtBonus.XpAll>(finds) { it.add }
+    private fun artEff(skill: Skill): Double =
+        Archaeology.sum<ArtBonus.Eff>(finds) { if (it.skill == skill) it.add else 0.0 } +
+            (if (skill in GATHERING) Archaeology.sum<ArtBonus.EffAll>(finds) { it.add } else 0.0)
+    private fun artMulti(skill: Skill): Double = Archaeology.sum<ArtBonus.Multi>(finds) { if (it.skill == skill) it.add else 0.0 }
+    private fun artAfk(skill: Skill): Int =
+        (Archaeology.sum<ArtBonus.Afk>(finds) { if (it.skill == skill) it.hours.toDouble() else 0.0 } +
+            (if (skill in GATHERING) Archaeology.sum<ArtBonus.AfkAll>(finds) { it.hours.toDouble() } else 0.0)).toInt()
+
+    /** Šance na nález při TIKu: strom + nálezy. */
+    val findBonus: Double get() = sum<SkillTree.Effect.FindChance> { it.add } + Archaeology.sum<ArtBonus.Find>(finds) { it.add }
+    /** Štěstí na vzácnost: strom + nálezy. */
+    val rarityLuck: Double get() = sum<SkillTree.Effect.RarityLuck> { it.add } + Archaeology.sum<ArtBonus.Luck>(finds) { it.add }
+    /** Rozšíření pásma štětce: strom + nálezy. */
+    val brushBand: Double get() = sum<SkillTree.Effect.BrushBand> { it.add } + Archaeology.sum<ArtBonus.Band>(finds) { it.add }
+    /** Kolik nálezů může čekat na vykopání. */
+    val findSlots: Int get() = Archaeology.slots(finds, sum<SkillTree.Effect.FindSlot> { 1.0 }.toInt())
+    /** Pokusy sondou při prospektorování. */
+    val probes: Int get() = Archaeology.BASE_PROBES + sum<SkillTree.Effect.ExtraProbe> { 1.0 }.toInt()
+    /** Obrys nálezu pod hlínou při vykopávce. */
+    val outline: Boolean get() = active.any { it.second is SkillTree.Effect.Outline }
 
     /** Násobitel šance na kořist z Makromonů: vybavení + strom Chytání. */
-    val dropRate: Double get() = 1.0 + gear.sumOf { it.dropRate } + sum<SkillTree.Effect.DropRate> { it.add }
+    val dropRate: Double get() = 1.0 + gear.sumOf { it.dropRate } + sum<SkillTree.Effect.DropRate> { it.add } + Archaeology.sum<ArtBonus.Drop>(finds) { it.add }
 
     /** Snížení šance na útěk z ballu: pasivní bonus Chytání + vybavení + strom, nejvýš 90 %. */
     val catchReduction: Double get() =
-        (passive(Skill.CATCHING) + gear.sumOf { it.catchBonus } + sum<SkillTree.Effect.CatchBonus> { it.add }).coerceAtMost(0.9)
+        (passive(Skill.CATCHING) + gear.sumOf { it.catchBonus } + sum<SkillTree.Effect.CatchBonus> { it.add } +
+            Archaeology.sum<ArtBonus.Catch>(finds) { it.add }).coerceAtMost(0.9)
 
     /** Bonus vybavení k šanci na dvojitý kus (Makromonova sekera / krumpáč). */
     fun gearMulti(skill: Skill): Double = gear.sumOf { it.multiBonus[skill] ?: 0.0 } +
-        GearSet.complete(gear).sumOf { it.multi[skill] ?: 0.0 }
+        GearSet.complete(gear).sumOf { it.multi[skill] ?: 0.0 } + artMulti(skill)
 
     /** Plochý bonus k efektivitě z vybavení (pantofle +50). */
     fun gearEfficiency(skill: Skill): Int = gear.sumOf { it.efficiencyBonus[skill] ?: 0 }
@@ -369,11 +432,11 @@ data class SkillState(
     /** Bonus efektivity nástroje ze stromu (0,2 = +20 %): vlastní uzly + Nástrojář z Výroby. */
     fun efficiencyBonus(skill: Skill): Double =
         sum<SkillTree.Effect.Efficiency>({ n, _ -> n.skill == skill }) { it.add } +
-            (if (skill in GATHERING) sum<SkillTree.Effect.EfficiencyAll> { it.add } else 0.0)
+            (if (skill in GATHERING) sum<SkillTree.Effect.EfficiencyAll> { it.add } else 0.0) + artEff(skill)
 
     /** Kolik hodin AFK se nejvýš započítá (základ 12 h + strom). */
     fun afkCapHours(skill: Skill): Int = 12 + sum<SkillTree.Effect.AfkHours>({ n, _ -> n.skill == skill }) { it.hours.toDouble() }.toInt() +
-        gear.sumOf { it.afkHours[skill] ?: 0 } + GearSet.complete(gear).sumOf { it.afkHours[skill] ?: 0 }
+        gear.sumOf { it.afkHours[skill] ?: 0 } + GearSet.complete(gear).sumOf { it.afkHours[skill] ?: 0 } + artAfk(skill)
 
     /** Šance na dvojitý kus ze stromu (Plná síťka, Dvojitá výroba, Bohatá úroda…). */
     fun treeMulti(skill: Skill): Double = sum<SkillTree.Effect.MultiChance>({ n, _ -> n.skill == skill }) { it.add }
@@ -395,6 +458,6 @@ data class SkillState(
     fun withNode(id: String): SkillState = copy(ranks = ranks + (id to rank(id) + 1))
 
     private companion object {
-        val GATHERING = setOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING)
+        val GATHERING = setOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY)
     }
 }

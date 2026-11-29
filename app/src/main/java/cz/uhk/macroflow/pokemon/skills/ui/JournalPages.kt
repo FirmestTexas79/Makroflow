@@ -252,6 +252,14 @@ object JournalPages {
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita prutu", "+" + pct(state.efficiencyBonus(s)))
                 stat("AFK nejvýš", "${state.afkCapHours(s)} h")
             }
+            Skill.ARCHAEOLOGY -> {
+                stat("Dvojitý kus", pct(state.multiChance(s)))
+                if (state.efficiencyBonus(s) > 0) stat("Efektivita lopatky", "+" + pct(state.efficiencyBonus(s)))
+                stat("Šance na nález", pct(cz.uhk.macroflow.pokemon.skills.Archaeology.findChance(state.findBonus)) + " za TIK")
+                if (state.rarityLuck > 0) stat("Štěstí na vzácnost", "+" + pct(state.rarityLuck))
+                stat("Čekající nálezy", "nejvýš ${state.findSlots}")
+                stat("AFK nejvýš", "${state.afkCapHours(s)} h")
+            }
             Skill.ORCHARD -> {
                 stat("Dvojitý kus ovoce", pct(state.multiChance(s)))
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita česáku", "+" + pct(state.efficiencyBonus(s)))
@@ -343,6 +351,7 @@ object JournalPages {
             Section("Hmyz z Dolů", "#2E5A8A", res(Resource.BUG_CRYSTAL), listOf(res(Resource.BUG_SPARK), res(Resource.BUG_CRYSTAL), res(Resource.BUG_MAGMA))),
             Section("Z vody", "#2A5A8A", res(Resource.FISH_GRAYLING), listOf(res(Resource.FISH_PERCH), res(Resource.FISH_TROUT), res(Resource.FISH_GRAYLING))),
             Section("Ze sadu", "#8A3A2A", res(Resource.FRUIT_APPLE), listOf(res(Resource.FRUIT_APPLE), res(Resource.FRUIT_PEAR), res(Resource.FRUIT_ORANGE), res(Resource.FRUIT_BANANA))),
+            Section("Z hrobky", "#8A6A3A", res(Resource.DIG_SHARD), listOf(res(Resource.DIG_SHARD), res(Resource.DIG_BONE), res(Resource.DIG_VERTEBRA), res(Resource.DIG_AMBER), res(Resource.DIG_COIN))),
             Section("Vyrobené", "#6B4A8A", Makroball.entries.first().let { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) },
                 Makroball.entries.map { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) })
         )

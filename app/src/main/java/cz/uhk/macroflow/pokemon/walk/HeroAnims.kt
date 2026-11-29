@@ -36,6 +36,7 @@ object HeroAnims {
         "bugcatching" -> "casting"
         "orchard" -> "casting"                       // zvednutý česák ke koruně stromu
         "fishing" -> "reeling"                       // nahozený prut, naviják
+        "archaeology" -> "mining"                    // kopání lopatkou v sondě
         else -> "doing"
     }
 

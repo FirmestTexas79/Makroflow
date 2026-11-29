@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 object SkillStore {
 
     /** ID předmětů, které nejsou vidět v inventáři (interní stav). */
-    fun isInternal(itemId: String) = listOf("skill_", "garden_", "equip_", "gather_", "starter_", "stat_", "award_", "story_", "quest_afk_", "forge_").any { itemId.startsWith(it) }
+    fun isInternal(itemId: String) = listOf("skill_", "garden_", "equip_", "gather_", "starter_", "stat_", "award_", "story_", "quest_afk_", "forge_", "arch_").any { itemId.startsWith(it) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -58,7 +58,8 @@ object SkillStore {
         return SkillState(
             xp = Skill.entries.associateWith { (all[it.xpItemId] ?: 0).toLong() },
             ranks = SkillTree.NODES.mapNotNull { n -> (all[n.itemId] ?: 0).takeIf { it > 0 }?.let { n.id to it } }.toMap(),
-            gear = GearSlot.entries.mapNotNull { Gear.fromCode(all[it.itemId] ?: 0) }.toSet()
+            gear = GearSlot.entries.mapNotNull { Gear.fromCode(all[it.itemId] ?: 0) }.toSet(),
+            finds = ArchStore.finds(all)
         )
     }
 
@@ -242,7 +243,9 @@ object SkillStore {
 
     data class GatherResult(val spot: GatherSpot, val claim: Gathering.Claim, val xp: XpResult?,
                             /** Co přesně padlo (u rybaření víc druhů ryb). */
-                            val got: Map<Resource, Int> = emptyMap()) {
+                            val got: Map<Resource, Int> = emptyMap(),
+                            /** Nové nálezy čekající na vykopání (Archeologie, docs/adr/0123). */
+                            val finds: List<Artifact> = emptyList()) {
         val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) })
     }
 
@@ -268,7 +271,11 @@ object SkillStore {
             add(ctx, AwardStore.gatheredId(r.itemId), n)
         }
         val xp = addXp(ctx, a.spot.skill, st.gain(a.spot.skill, a.spot.xp.toDouble() * c.units))
-        return GatherResult(a.spot, c, xp, got)
+        // Archeologie: na každém TIKu hod na nález, jen do volných míst (docs/adr/0123)
+        val finds = if (a.spot.skill == Skill.ARCHAEOLOGY)
+            Archaeology.rollFinds(a.spot, c.units, st.findBonus, st.rarityLuck, st.findSlots - ArchStore.pending(ctx).size).also { ArchStore.addPending(ctx, it) }
+        else emptyList()
+        return GatherResult(a.spot, c, xp, got, finds)
     }
 
     /**

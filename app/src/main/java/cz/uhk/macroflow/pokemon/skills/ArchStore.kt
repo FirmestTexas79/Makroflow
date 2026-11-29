@@ -1,0 +1,122 @@
+package cz.uhk.macroflow.pokemon.skills
+
+import android.content.Context
+import cz.uhk.macroflow.data.AppDatabase
+import cz.uhk.macroflow.data.FirebaseRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/**
+ * Úložiště Archeologie (docs/adr/0123) v user_items (záloha do Firebase jako vše ostatní). Volat mimo hlavní vlákno.
+ * `arch_art_<kód>` = kvalita nálezu (0 = nemáš), `arch_pend_<i>` = kód nálezu čekajícího na vykopání,
+ * `arch_site_<kód místa>` = naleziště odkryté, `arch_clue_<kód>` = stopa k nalezišti nalezena,
+ * `arch_dug_<kód>` = kolik nálezů tu bylo vykopáno, `arch_revived` = Prastarý vzkříšen.
+ */
+object ArchStore {
+    private const val PEND = "arch_pend_"
+    private fun artId(a: Artifact) = "arch_art_${a.code}"
+    private fun siteId(s: GatherSpot) = "arch_site_${s.code}"
+    private fun clueId(s: GatherSpot) = "arch_clue_${s.code}"
+    private fun dugId(s: GatherSpot) = "arch_dug_${s.code}"
+    const val REVIVED = "arch_revived"
+    const val MET = "arch_met"
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Vykopané nálezy a jejich kvalita (z mapy všech předmětů). */
+    fun finds(all: Map<String, Int>): Map<Artifact, Quality> =
+        Artifact.entries.mapNotNull { a -> Quality.fromCode(all[artId(a)] ?: 0)?.let { a to it } }.toMap()
+
+    fun finds(ctx: Context): Map<Artifact, Quality> = finds(SkillStore.counts(ctx))
+
+    /** Čekající nálezy v pořadí slotů. */
+    fun pending(ctx: Context): List<Artifact> {
+        val all = SkillStore.counts(ctx)
+        return (0 until Archaeology.MAX_SLOTS).mapNotNull { Artifact.fromCode(all["$PEND$it"] ?: 0) }
+    }
+
+    /** Uloží nové čekající nálezy do volných slotů. */
+    fun addPending(ctx: Context, list: List<Artifact>) {
+        if (list.isEmpty()) return
+        val all = SkillStore.counts(ctx)
+        val queue = list.toMutableList()
+        for (i in 0 until Archaeology.MAX_SLOTS) {
+            if (queue.isEmpty()) break
+            if (Artifact.fromCode(all["$PEND$i"] ?: 0) == null) SkillStore.set(ctx, "$PEND$i", queue.removeAt(0).code)
+        }
+    }
+
+    /** Odebere jeden čekající nález (po vykopání). */
+    fun removePending(ctx: Context, a: Artifact): Boolean {
+        val all = SkillStore.counts(ctx)
+        for (i in 0 until Archaeology.MAX_SLOTS) if ((all["$PEND$i"] ?: 0) == a.code) { SkillStore.set(ctx, "$PEND$i", 0); return true }
+        return false
+    }
+
+    fun isRevealed(ctx: Context, s: GatherSpot): Boolean = DigSites.index(s) == 0 || SkillStore.count(ctx, siteId(s)) > 0
+    fun revealed(ctx: Context): List<GatherSpot> = DigSites.ALL.filter { isRevealed(ctx, it) }
+    fun reveal(ctx: Context, s: GatherSpot) = SkillStore.set(ctx, siteId(s), 1)
+
+    fun hasClue(ctx: Context, s: GatherSpot): Boolean = SkillStore.count(ctx, clueId(s)) > 0
+    fun dug(ctx: Context, s: GatherSpot): Int = SkillStore.count(ctx, dugId(s))
+
+    /** Naleziště, ke kterému je stopa, ale ještě není odkryté (oblast pro prospektorování). */
+    fun prospectTarget(ctx: Context): GatherSpot? = DigSites.ALL.firstOrNull { !isRevealed(ctx, it) && hasClue(ctx, it) }
+
+    /**
+     * Po vykopání: zapíše kvalitu (nová / lepší), nebo duplikát rozloží na Střepy; započítá vykopávku na nalezišti
+     * a po [Archaeology.CLUE_AFTER] vykopávkách odhalí stopu k dalšímu nalezišti. Vrací výsledek a jestli přibyla stopa.
+     */
+    data class Saved(val outcome: Archaeology.Outcome, val newClue: GatherSpot?, val xp: SkillStore.XpResult)
+
+    fun saveFind(ctx: Context, a: Artifact, q: Quality): Saved {
+        val owned = Quality.fromCode(SkillStore.count(ctx, artId(a)))
+        val out = Archaeology.outcome(a, q, owned)
+        when (out) {
+            is Archaeology.Outcome.New -> SkillStore.set(ctx, artId(a), q.code)
+            is Archaeology.Outcome.Upgraded -> SkillStore.set(ctx, artId(a), q.code)
+            is Archaeology.Outcome.Duplicate -> SkillStore.add(ctx, Resource.DIG_SHARD.itemId, out.shards)
+        }
+        removePending(ctx, a)
+        SkillStore.add(ctx, dugId(a.site), 1)
+        var clue: GatherSpot? = null
+        DigSites.next(a.site)?.let { n ->
+            if (dug(ctx, a.site) >= Archaeology.CLUE_AFTER && !hasClue(ctx, n)) { SkillStore.set(ctx, clueId(n), 1); clue = n }
+        }
+        val st = SkillStore.state(ctx)
+        val xp = SkillStore.addXp(ctx, Skill.ARCHAEOLOGY, st.gain(Skill.ARCHAEOLOGY, excavationXp(a, q).toDouble()))
+        return Saved(out, clue, xp)
+    }
+
+    /** XP za vykopávku: podle vzácnosti a kvality. */
+    fun excavationXp(a: Artifact, q: Quality): Int =
+        (listOf(40, 80, 160, 320, 700)[a.rarity.ordinal] * when (q) { Quality.PERFECT -> 1.5; Quality.GOOD -> 1.0; Quality.DAMAGED -> 0.6 }).toInt()
+
+    /** Restaurování poškozeného nálezu na „dobrý“ za Střepy. */
+    fun restore(ctx: Context, a: Artifact): Boolean {
+        if (Quality.fromCode(SkillStore.count(ctx, artId(a))) != Quality.DAMAGED) return false
+        if (!SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, a.rarity.restoreShards)) return false
+        SkillStore.set(ctx, artId(a), Quality.GOOD.code)
+        return true
+    }
+
+    /** Prospektorování: zaplatí Střepy (vrací false, když chybí). */
+    fun payProspect(ctx: Context, s: GatherSpot): Boolean {
+        val cost = Archaeology.prospectCost(DigSites.index(s))
+        return cost <= 0 || SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, cost)
+    }
+
+    /** Výměna všech Starých mincí za 🪙. Vrací počet připsaných 🪙. */
+    fun exchangeCoins(ctx: Context): Int {
+        val n = SkillStore.count(ctx, Resource.DIG_COIN.itemId)
+        if (n <= 0 || !SkillStore.consume(ctx, Resource.DIG_COIN.itemId, n)) return 0
+        val coins = AppDatabase.getDatabase(ctx).coinDao()
+        coins.addCoins(n * Archaeology.COIN_VALUE)
+        if (FirebaseRepository.isLoggedIn) coins.getBalance()?.let { b -> scope.launch { runCatching { FirebaseRepository.uploadCoins(b) } } }
+        return n * Archaeology.COIN_VALUE
+    }
+
+    fun isRevived(ctx: Context) = SkillStore.count(ctx, REVIVED) > 0
+}

@@ -64,6 +64,12 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     FISH_PERCH("fish_perch", "Kaňonový okoun", "Zlatozelený okoun s tmavými pruhy a rudými ploutvemi. V mělčině ho chytí každý."),
     FISH_TROUT("fish_trout", "Ozvěnový pstruh", "Stříbrný pstruh s růžovým pruhem a tečkami. Drží se v proudu peřejí."),
     FISH_GRAYLING("fish_grayling", "Duhový lipan", "Vzácný lipan s plachtou hřbetní ploutve, která se leskne všemi barvami. Nejvíc jich je v hluboké tůni."),
+    // Písečná hrobka – kope se lopatkou (docs/adr/0123); Střepy jsou měna Archeologie
+    DIG_SHARD("dig_shard", "Střep", "Úlomek keramiky z Písečné hrobky. Archeoložka za Střepy prospektoruje nová naleziště a restauruje poškozené nálezy."),
+    DIG_BONE("dig_bone", "Drobná kost", "Kůstka z písku hrobky. Nikdo neví, komu patřila – a právě proto se hodí do dílny i do alchymie."),
+    DIG_VERTEBRA("dig_vertebra", "Prastarý obratel", "Těžký zkamenělý obratel. Hlouběji v hrobce jich je víc."),
+    DIG_AMBER("dig_amber", "Jantar", "Kapka zlaté pryskyřice, která pamatuje dobu, kdy tu rostl les."),
+    DIG_COIN("dig_coin", "Stará mince", "Ohlazená mince bez čitelného nápisu. Archeoložka ti ji vymění za 5 🪙."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
 
     // Materiály z Makromonů (docs/adr/0040)
@@ -92,6 +98,8 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     val isFruit: Boolean get() = itemId.startsWith("fruit_")
     /** Ryba z řeky. */
     val isFish: Boolean get() = itemId.startsWith("fish_")
+    /** Z Písečné hrobky (Archeologie). */
+    val isDig: Boolean get() = itemId.startsWith("dig_")
 
     companion object {
         fun from(itemId: String?): Resource? = entries.firstOrNull { it.itemId == itemId }
