@@ -51,7 +51,7 @@ class ProspectView(ctx: Context, private val probes: Int, seed: Int) : View(ctx)
         repeat(6) { val x = rng.nextInt(N); val y = rng.nextInt(N); sand[y * N + x] = 0xFFF4ECD8.toInt() }
     }
 
-    val left: Int get() = probes - hits.size
+    val probesLeft: Int get() = probes - hits.size
 
     private fun put(x: Int, y: Int, c: Int) { if (x in 0 until N && y in 0 until N) buf[y * N + x] = c }
 
@@ -96,8 +96,8 @@ class ProspectView(ctx: Context, private val probes: Int, seed: Int) : View(ctx)
         hits += Triple(x, y, strength)
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if (d < 0.09f) { found = true; foundAt = System.currentTimeMillis(); onFound?.invoke(); return true }
-        onProbe?.invoke(strength, prev?.let { strength > it }, left)
-        if (left <= 0) { over = true; onFail?.invoke() }
+        onProbe?.invoke(strength, prev?.let { strength > it }, probesLeft)
+        if (probesLeft <= 0) { over = true; onFail?.invoke() }
         return true
     }
 }
