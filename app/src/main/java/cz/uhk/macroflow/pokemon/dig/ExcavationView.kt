@@ -124,7 +124,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             if (L == 0) {
                 if (dig.glint(i)) {                                                  // lesk hrany nálezu ve stěně
                     val t = (System.currentTimeMillis() % 1200) / 1200f
-                    px(c, cellX(col) + 2 + (t * 10).toInt(), cellY(r) + 2f, Color.argb(160, 255, 248, 220))
+                    px(c, (cellX(col) + 2 + (t * 10).toInt()).toFloat(), cellY(r) + 2f, Color.argb(160, 255, 248, 220))
                 }
                 continue
             }
