@@ -189,6 +189,27 @@ class QuestManager(
     /** Debug: splní aktuální fázi aktivního questu (i s odměnou a úvodem další fáze). */
     fun debugCompleteStage() = mutate { _, stage -> QuestProgression.satisfyingMetadata(stage) }
 
+    /**
+     * Debug (vývojářské nástroje): načte [questId] a splní jeho aktuální fázi. [prepare] dostane fázi ještě před
+     * splněním (nastaví příznaky, dá předmět – aby ji přepočet hned nevrátil). [onDone] dostane název splněné fáze,
+     * nebo null, když byl quest už hotový.
+     */
+    fun debugComplete(questId: String, prepare: suspend (QuestStage) -> Unit, onDone: (String?) -> Unit) {
+        loadQuest(questId)
+        scope.launch(Dispatchers.Main) {
+            var done: String? = null
+            progressMutex.withLock {
+                val progress = currentProgress ?: return@withLock
+                if (activeQuest?.id != questId || progress.isCompleted) return@withLock
+                val stage = getActiveStage() ?: return@withLock
+                prepare(stage)
+                commit(progress, QuestProgression.satisfyingMetadata(stage), silent = false)
+                done = stage.title
+            }
+            onDone(done)
+        }
+    }
+
     /** Zapomene načtený quest (po debug resetu v DB se příště načte znovu od začátku). */
     fun forget(questId: String) {
         if (activeQuest?.id == questId) { activeQuest = null; currentProgress = null }

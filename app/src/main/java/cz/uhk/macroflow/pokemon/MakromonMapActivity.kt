@@ -2380,7 +2380,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private var trpitelView: ImageView? = null
 
     /** Kmen: Trpitel se probudí jen nádobě v rovnováze (dnes 90–110 % cíle energie), pak volba konce – nevratně. */
-    private fun onTrpitel() {
+    private fun onTrpitel(force: Boolean = false) {
         val T = cz.uhk.macroflow.pokemon.story.Trpitel
         trpitelEnding()?.let { showMapToast(T.after(it)); return }
         lifecycleScope.launch {
@@ -2397,7 +2397,7 @@ class MakromonMapActivity : AppCompatActivity() {
             }
             if (isFinishing) return@launch
             val root = findViewById<FrameLayout>(R.id.mapRootContainer)
-            if (!T.balanced(pct) && !devKeycard()) {
+            if (!T.balanced(pct) && !devKeycard() && !force) {
                 cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, T.TITLE, T.SUBTITLE) { ui, body, _ -> body.addView(ui.text(T.asleep(pct), 15f)) }
                 return@launch
             }
@@ -4319,148 +4319,232 @@ class MakromonMapActivity : AppCompatActivity() {
     /** Zlatý kupón (jen debug build, zapínatelný): otevře každou lokaci zamčenou postupem, kroky i výdrží. */
     private fun coupon() = BuildConfig.DEBUG && gamePrefs.getBoolean(DEBUG_COUPON_KEY, false)
 
+    /**
+     * Vývojářské nástroje (podržení deníku, jen debug build; docs/adr/0124): dřevěný panel se záložkami.
+     * První záložka = úkoly mapy, na které hráč stojí (splnit fázi / reset), dál příběh, odemčení, předměty a cutscény.
+     */
     private fun showDebugMenu() {
-        val boots = gamePrefs.getBoolean(DEBUG_BOOTS_KEY, false)
-        val lift = gamePrefs.getBoolean(DEBUG_LIFT_KEY, false)
-        val items = arrayOf(
-            if (boots) "👢 Sedmimílové boty: ZAPNUTO (sundat)" else "👢 Obout sedmimílové boty (hory bez kroků)",
-            "✦ Příští setkání bude shiny",
-            "💎 Reset krystalů, strážců a legendy",
-            "⚔ Porazit oba strážce",
-            "🎒 Dát oba krystaly do inventáře",
-            "🐉 Legenda odletěla nad Hvozd (odemkne Mydruse)",
-            "🌳 Splnit aktuální fázi questu",
-            "🍃 Dát Srdce Hvozdu do inventáře",
-            "🍂 Reset příběhu Hvozdu",
-            "🍄 Soulord poražen (otevře háj)",
-            "🌕 Bdění u oltáře splněno (noc)",
-            "🗝 Reset Zapomenutého háje",
-            "🎬 Cutscény a videa ›",
-            "🕯 Reset questu Fenna (Ztichlý sad)",
-            "🕯 Fenn: skok na Noc bez měsíce",
-            "🍫 +5× Proteinová tyčinka (+250 XP)",
-            "💪 +5× Preworkout (+1 level)",
-            "🥫 +5× Bílý Monster (+3 levely)",
-            if (coupon()) "🎟️ Zlatý kupón: ZAPNUTO – vše odemčeno (vypnout)" else "🎟️ Zlatý kupón (odemkne všechny lokace)",
-            if (lift) "🛗 Výtah volně: ZAPNUTO (vypnout)" else "🛗 Výtah volně (všechna patra)",
-            if (gamePrefs.getBoolean(DEBUG_KEYCARD_KEY, false)) "🪪 Dev keycard: ZAPNUTO (vypnout)" else "🪪 Dev keycard (otevře závory a gondolu v Hlubině)",
-            "🐉 Drakirra na Prahu poražena (otevře Kmen)"
-        )
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Debug – Makrosvět")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> {
-                        gamePrefs.edit().putBoolean(DEBUG_BOOTS_KEY, !boots).apply()
-                        showMapToast(if (boots) "👢 Boty sundány – do hor zase jen po svých."
-                            else "👢 Sedmimílové boty obuty! Do hor se dostaneš i bez dnešních kroků.")
-                    }
-                    1 -> {
-                        gamePrefs.edit().putBoolean("DEBUG_FORCE_SHINY", true).apply()
-                        showMapToast("✦ Debug: příští setkání bude shiny")
-                    }
-                    2 -> debugResetLegend()
-                    3 -> {
-                        CrystalColor.entries.forEach { StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it)) }
-                        showMapToast("⚔ Debug: strážci poraženi – krystaly jdou vzít")
-                        refreshStoryDecor()
-                    }
-                    4 -> lifecycleScope.launch {
-                        kotlinx.coroutines.withContext(Dispatchers.IO) {
-                            CrystalColor.entries.forEach { c ->
-                                if ((db.userItemDao().getItemCount(c.itemId) ?: 0) == 0) db.userItemDao().addItem(c.itemId, 1)
-                            }
-                        }
-                        CrystalColor.entries.forEach {
-                            StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it))
-                            StoryFlags.set(this@MakromonMapActivity, LegendProgress.takenKey(it))
-                        }
-                        showMapToast("🎒 Debug: oba krystaly jsou v inventáři")
-                        refreshStoryDecor()
-                    }
-                    5 -> {
-                        CrystalColor.entries.forEach {
-                            StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it))
-                            StoryFlags.set(this@MakromonMapActivity, LegendProgress.takenKey(it))
-                        }
-                        StoryFlags.set(this@MakromonMapActivity, LegendProgress.PLACED_KEY)
-                        StoryFlags.set(this@MakromonMapActivity, LegendProgress.LEGEND_KEY)
-                        showMapToast("🐉 Debug: Drakirra odletěla nad Hvozd – Mydrus čeká na mýtině")
-                        if (currentBiome == BiomeType.FOREST) questManager.loadQuest(ForestHeart.QUEST_ID)
-                        refreshStoryDecor()
-                    }
-                    6 -> { questManager.debugCompleteStage(); showMapToast("🌳 Debug: fáze splněna") }
-                    7 -> lifecycleScope.launch {
-                        kotlinx.coroutines.withContext(Dispatchers.IO) {
-                            cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(applicationContext, ForestHeart.ITEM_ID)
-                        }
-                        showMapToast("🍃 Debug: Srdce Hvozdu je v inventáři")
-                    }
-                    8 -> debugResetForest()
-                    9 -> { StoryFlags.set(this@MakromonMapActivity, ForestHeart.ROT_DEFEATED_KEY); showMapToast("🍄 Debug: kletba padla, v trní svítí houby"); refreshStoryDecor() }
-                    10 -> {
-                        StoryFlags.set(this@MakromonMapActivity, SecretGrove.VIGIL_KEY)
-                        questManager.recheck(); refreshStoryDecor()
-                        showMapToast("🌕 Debug: bdění splněno")
-                    }
-                    11 -> debugResetGrove()
-                    12 -> showDebugCutscenes()
-                    13 -> debugResetFenn()
-                    14 -> debugFennFinale()
-                    15, 16, 17 -> debugGiveBoost(cz.uhk.macroflow.pokemon.boost.RareBoost.entries[which - 15])
-                    18 -> {
-                        val on = coupon()
-                        gamePrefs.edit().putBoolean(DEBUG_COUPON_KEY, !on).apply()
-                        showMapToast(if (on) "🎟️ Zlatý kupón uschován – lokace zase podle postupu."
-                            else "🎟️ Zlatý kupón! Otevře každou zamčenou lokaci: Věž, výtah, Hlubinu, gondolu, Kmen, kroky i výdrž.")
-                        refreshStoryDecor()
-                    }
-                    19 -> {
-                        gamePrefs.edit().putBoolean(DEBUG_LIFT_KEY, !lift).apply()
-                        showMapToast(if (lift) "🛗 Výtah zase jen po kalibraci." else "🛗 Výtah jezdí volně do všech hotových pater.")
-                    }
-                    20 -> {
-                        val on = gamePrefs.getBoolean(DEBUG_KEYCARD_KEY, false)
-                        gamePrefs.edit().putBoolean(DEBUG_KEYCARD_KEY, !on).apply()
-                        showMapToast(if (on) "🪪 Keycard odevzdána – Hlubina zase podle příběhu."
-                            else "🪪 Keycard Řádu: klec na −2, závora UZÁVĚRA i gondola ke Kořenovému mostu se otevřou.")
-                        refreshStoryDecor()
-                    }
-                    21 -> {
-                        StoryFlags.set(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY)
-                        showMapToast("🐉 Debug: Drakirra na Prahu poražena – větev ke Kmeni je volná.")
-                        refreshStoryDecor()
-                    }
-                }
+        val lines = cz.uhk.macroflow.pokemon.debug.DebugStory.linesFor(currentBiome)
+        lifecycleScope.launch {
+            val progress = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                lines.mapNotNull { it.questId }.associateWith { db.questDao().getQuestById(it) }
             }
-            .show()
+            if (isFinishing) return@launch
+            val mapLines = lines.map { l ->
+                val (status, done) = debugLineStatus(l, progress[l.questId])
+                cz.uhk.macroflow.pokemon.debug.DevToolsMenu.MapLine(l, status, done, { debugCompleteLine(l) }, { debugResetLine(l) })
+            }
+            cz.uhk.macroflow.pokemon.debug.DevToolsMenu.show(findViewById(R.id.mapRootContainer),
+                cz.uhk.macroflow.pokemon.zone.ZoneOne.NAMES[currentBiome.name] ?: currentBiome.name, mapLines) { debugActions() }
+        }
     }
 
-    /** Podsložka debug menu: všechny cutscény v pořadí příběhu. */
-    private fun showDebugCutscenes() {
+    /** Stav linky do karty: fáze questu, nebo kolik kroků příběhu je hotových. */
+    private fun debugLineStatus(l: cz.uhk.macroflow.pokemon.debug.DebugStory.Line, p: QuestProgressEntity?): Pair<String, Boolean> {
+        l.questId?.let { id ->
+            val q = cz.uhk.macroflow.pokemon.quests.QuestRegistry.byId(id) ?: return "Neznámý quest $id" to false
+            val n = q.stages.size
+            return when {
+                p == null -> "Nezačato · fáze 1/$n · ${q.stages.firstOrNull()?.title.orEmpty()}" to false
+                p.isCompleted -> "Hotovo ✓ · $n/$n fází" to true
+                else -> "Fáze ${p.currentStageIndex + 1}/$n · ${q.stages.getOrNull(p.currentStageIndex)?.title.orEmpty()}" to false
+            }
+        }
+        val isSet = { k: String -> StoryFlags.isSet(this, k) }
+        val doneSteps = l.steps.count { isSet(it.key) }
+        val next = l.nextStep(isSet)
+        return if (next == null) "Hotovo ✓ · ${l.steps.size}/${l.steps.size}" to true
+        else "Krok ${doneSteps + 1}/${l.steps.size} · ${next.label}" to false
+    }
+
+    /** Splní další fázi linky: u questu jeho aktuální fázi (s příznaky a předměty, které chce), jinak další krok příběhu. */
+    private fun debugCompleteLine(l: cz.uhk.macroflow.pokemon.debug.DebugStory.Line) {
+        val ctx = applicationContext
+        l.questId?.let { id ->
+            questManager.debugComplete(id, prepare = { stage ->
+                val keys = stage.targetId.orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                when (stage.requirementType) {
+                    cz.uhk.macroflow.pokemon.quests.RequirementType.STORY_FLAG -> keys.forEach { StoryFlags.set(this, it) }
+                    cz.uhk.macroflow.pokemon.quests.RequirementType.FLAGS_COUNT -> keys.take(maxOf(stage.targetValue, 1)).forEach { StoryFlags.set(this, it) }
+                    cz.uhk.macroflow.pokemon.quests.RequirementType.HAVE_ITEM -> keys.forEach { item ->
+                        kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(ctx, item) }
+                    }
+                    else -> {}
+                }
+            }) { title ->
+                if (isFinishing) return@debugComplete
+                showMapToast(if (title != null) "✔ Debug: splněno – „$title“" else "✔ Debug: ${l.title} je už celý hotový. Reset ho vrátí na začátek.")
+                refreshStoryDecor()
+            }
+            return
+        }
+        // Bůh ve Stromu: na Kmeni se rovnou probudí (bez vyváženého dne) a nabídne volbu konce
+        if (l.id == cz.uhk.macroflow.pokemon.debug.DebugStory.TRPITEL.id && currentBiome == BiomeType.ROOT_TRUNK && trpitelEnding() == null) {
+            onTrpitel(force = true); return
+        }
+        val step = l.nextStep { StoryFlags.isSet(this, it) } ?: run { showMapToast("✔ Debug: ${l.title} – všechny kroky jsou hotové."); return }
+        StoryFlags.set(this, step.key)
+        step.item?.let { item -> lifecycleScope.launch(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(ctx, item) } }
+        questManager.recheck()
+        refreshStoryDecor()
+        showMapToast("✔ Debug: ${step.label}")
+    }
+
+    /** Vrátí linku na začátek: postup questu v DB, příznaky (i synchronizované), pomocné GamePrefs. */
+    private fun debugResetLine(l: cz.uhk.macroflow.pokemon.debug.DebugStory.Line) {
+        val S = cz.uhk.macroflow.pokemon.debug.DebugStory.Special
+        when (l.special) {
+            S.LEGEND -> { debugResetLegend(); return }
+            S.FOREST -> { debugResetForest(); return }
+            S.GROVE -> { debugResetGrove(); return }
+            S.FENN -> { debugResetFenn(); return }
+            null -> {}
+        }
+        val ctx = applicationContext
+        val flags = l.resetFlags + l.steps.map { it.key }
+        gamePrefs.edit().apply { (flags + l.resetPrefs).forEach { remove(it) } }.apply()   // decor čte GamePrefs hned
+        l.questId?.let { questManager.forget(it) }
+        lifecycleScope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.IO) {
+                flags.forEach { StoryFlags.clear(ctx, it) }
+                l.steps.mapNotNull { it.item }.forEach { item ->
+                    cz.uhk.macroflow.pokemon.skills.SkillStore.count(ctx, item).takeIf { it > 0 }?.let { cz.uhk.macroflow.pokemon.skills.SkillStore.consume(ctx, item, it) }
+                }
+                l.questId?.let { db.questDao().deleteById(it) }
+            }
+            if (isFinishing) return@launch
+            BiomeRegistry.definition(currentBiome)?.questId?.takeIf { it == l.questId }?.let { questManager.loadQuest(it) }
+            if (currentBiome == BiomeType.ROOT_TRUNK && l.id == cz.uhk.macroflow.pokemon.debug.DebugStory.TRPITEL.id) {
+                if (trpitelView?.parent == null) placeTrpitel()      // po Dni kvetení se rozpadl v popel – vrátí se
+                trpitelView?.animate()?.cancel(); trpitelView?.alpha = 1f
+            }
+            refreshStoryDecor()
+            showMapToast("↺ Debug: ${l.title} začíná znovu od začátku.")
+        }
+    }
+
+    /** Ostatní záložky nástrojů (sestaví se znovu po každém přepnutí, aby přepínače ukazovaly stav). */
+    private fun debugActions(): List<cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Action> {
+        val T = cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Tab
+        fun act(tab: cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Tab, group: String, icon: String, title: String, desc: String? = null,
+                button: String = "Spustit", on: Boolean? = null, danger: Boolean = false, stay: Boolean = false, run: () -> Unit) =
+            cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Action(tab, group, icon, title, desc, button, on, danger, stay, run)
+        val boots = gamePrefs.getBoolean(DEBUG_BOOTS_KEY, false)
+        val lift = gamePrefs.getBoolean(DEBUG_LIFT_KEY, false)
+        val keycard = gamePrefs.getBoolean(DEBUG_KEYCARD_KEY, false)
+        val shiny = gamePrefs.getBoolean("DEBUG_FORCE_SHINY", false)
+        val active = questManager.getActiveQuestId()?.let { cz.uhk.macroflow.pokemon.quests.QuestRegistry.byId(it) }
         val root = findViewById<ViewGroup>(android.R.id.content)
         fun play(v: cz.uhk.macroflow.pokemon.cutscene.CutsceneView) = cz.uhk.macroflow.pokemon.cutscene.CutsceneView.play(root, v)
-        val list: List<Pair<String, () -> Unit>> = listOf(
-            "🎬 Úvod do Makrosvěta" to { IntroFlyoverView.play(root) },
-            "🐉 Oči (Drakirra na vrcholu)" to { play(cz.uhk.macroflow.pokemon.cutscene.DrakirraCutsceneView(this)) },
-            "🍄 Pád Soulorda (Hvozd)" to { play(cz.uhk.macroflow.pokemon.cutscene.SoulordCutsceneView(this)) },
-            "💙 Modré světlo v trní (Hvozd)" to { play(cz.uhk.macroflow.pokemon.cutscene.GroveCutsceneView(this)) },
-            "🌀 Brána se otevírá (průsmyk)" to { play(cz.uhk.macroflow.pokemon.cutscene.GateCutsceneView(this)) },
-            "🕯 Světlo mezi stromy (Ztichlý sad)" to { play(cz.uhk.macroflow.pokemon.cutscene.FennCutsceneView(this)) },
-            "🌑 Bezejmenní (finále sadu)" to { play(cz.uhk.macroflow.pokemon.cutscene.NamelessCutsceneView(this)) },
-            "⚖️ Dveře Věže (Ozvěna)" to { play(cz.uhk.macroflow.pokemon.cutscene.TowerDoorCutsceneView(this)) },
-            "🌳 Sjezd do Hlubiny (Věž −2)" to { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) },
-            "🗡 Konec I · Kopí" to { debugEnding(cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR) },
-            "🌸 Konec II · Den kvetení" to { debugEnding(cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM) },
-            "✨ Konec III · Poslední přání" to { debugEnding(cz.uhk.macroflow.pokemon.story.Finale.End.WISH) },
-            "🌙 Konec IV · Probuzení" to { debugEnding(cz.uhk.macroflow.pokemon.story.Finale.End.SECRET) },
-            "📚 Archiv okruhů – patro 1 (test)" to { enterBiomeAtNode(BiomeType.TOWER_ARCHIVE, cz.uhk.macroflow.pokemon.cave.TowerArchive.ELEVATOR_NODE, MapTransition.FADE) }
+        val list = mutableListOf(
+            // ── Příběh ──
+            act(T.STORY, "Deník", "📖", "Splnit fázi aktivního úkolu",
+                active?.let { "Teď načtený: ${it.chapter} · ${questManager.getActiveStage()?.title.orEmpty()}" } ?: "Žádný úkol není načtený.", "Splnit") {
+                questManager.debugCompleteStage(); showMapToast("📖 Debug: fáze aktivního úkolu splněna")
+            },
+            act(T.STORY, "Hory a krystaly", "⚔", "Porazit oba strážce", "Krystaly pak jdou vzít z oltářů.") {
+                CrystalColor.entries.forEach { StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it)) }
+                showMapToast("⚔ Debug: strážci poraženi – krystaly jdou vzít"); refreshStoryDecor()
+            },
+            act(T.STORY, "Hory a krystaly", "💎", "Oba krystaly do batohu", "Strážci padnou a krystaly zmizí z oltářů.") { debugGiveCrystals() },
+            act(T.STORY, "Hory a krystaly", "🐉", "Legenda odletěla nad Hvozd", "Krystaly ve svatyni, odemkne Mydruse.") { debugLegendFlown() },
+            act(T.STORY, "Hory a krystaly", "↺", "Reset krystalů, strážců a legendy", danger = true, button = "Reset") { debugResetLegend() },
+            act(T.STORY, "Hvozd", "🍃", "Srdce Hvozdu do batohu") {
+                lifecycleScope.launch {
+                    kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(applicationContext, ForestHeart.ITEM_ID) }
+                    showMapToast("🍃 Debug: Srdce Hvozdu je v inventáři")
+                }
+            },
+            act(T.STORY, "Hvozd", "🍄", "Soulord poražen", "Kletba padne, otevře se háj.") {
+                StoryFlags.set(this@MakromonMapActivity, ForestHeart.ROT_DEFEATED_KEY); showMapToast("🍄 Debug: kletba padla, v trní svítí houby"); refreshStoryDecor()
+            },
+            act(T.STORY, "Hvozd", "↺", "Reset příběhu Hvozdu", danger = true, button = "Reset") { debugResetForest() },
+            act(T.STORY, "Zapomenutý háj", "🌕", "Bdění u oltáře splněno", "Jako by hráč probděl noc.") {
+                StoryFlags.set(this@MakromonMapActivity, SecretGrove.VIGIL_KEY); questManager.recheck(); refreshStoryDecor(); showMapToast("🌕 Debug: bdění splněno")
+            },
+            act(T.STORY, "Zapomenutý háj", "↺", "Reset Zapomenutého háje", danger = true, button = "Reset") { debugResetGrove() },
+            act(T.STORY, "Ztichlý sad", "🌑", "Fenn: skok na Noc bez měsíce", "Všechny stopy a Nelle jako pravda.") { debugFennFinale() },
+            act(T.STORY, "Ztichlý sad", "↺", "Reset questu Fenna", danger = true, button = "Reset") { debugResetFenn() },
+            act(T.STORY, "Hlubina", "🐉", "Drakirra na Prahu poražena", "Větev ke Kmeni je volná.") {
+                StoryFlags.set(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY)
+                showMapToast("🐉 Debug: Drakirra na Prahu poražena – větev ke Kmeni je volná."); refreshStoryDecor()
+            },
+            // ── Odemčení ──
+            act(T.UNLOCK, "Cestování", "👢", "Sedmimílové boty", "Hory bez dnešních kroků.", on = boots) {
+                gamePrefs.edit().putBoolean(DEBUG_BOOTS_KEY, !boots).apply()
+            },
+            act(T.UNLOCK, "Cestování", "🛗", "Výtah volně", "Do všech hotových pater Věže bez kalibrace.", on = lift) {
+                gamePrefs.edit().putBoolean(DEBUG_LIFT_KEY, !lift).apply()
+            },
+            act(T.UNLOCK, "Zámky příběhu", "🎟️", "Zlatý kupón", "Odemkne každou lokaci: Věž, výtah, Hlubinu, gondolu, Kmen, kroky i výdrž.", on = coupon()) {
+                gamePrefs.edit().putBoolean(DEBUG_COUPON_KEY, !coupon()).apply(); refreshStoryDecor()
+            },
+            act(T.UNLOCK, "Zámky příběhu", "🪪", "Dev keycard", "Závory a gondola v Hlubině, Trpitel i bez vyváženého dne.", on = keycard) {
+                gamePrefs.edit().putBoolean(DEBUG_KEYCARD_KEY, !keycard).apply(); refreshStoryDecor()
+            },
+            // ── Předměty ──
+            act(T.ITEMS, "Setkání", "✦", "Příští setkání bude shiny", on = shiny) {
+                gamePrefs.edit().apply { if (shiny) remove("DEBUG_FORCE_SHINY") else putBoolean("DEBUG_FORCE_SHINY", true) }.apply()
+            },
+            act(T.ITEMS, "Makrobally a mince", "⚪", "+5× Makroball", button = "Přidat", stay = true) { debugAddItem("poke_ball", 5, "⚪ +5× Makroball") },
+            act(T.ITEMS, "Makrobally a mince", "🔵", "+5× Great Ball", button = "Přidat", stay = true) { debugAddItem("great_ball", 5, "🔵 +5× Great Ball") },
+            act(T.ITEMS, "Makrobally a mince", "🪙", "+100 mincí", button = "Přidat", stay = true) {
+                lifecycleScope.launch { kotlinx.coroutines.withContext(Dispatchers.IO) { db.coinDao().addCoins(100) }; showMapToast("🪙 Debug: +100 mincí") }
+            }
         )
-        android.app.AlertDialog.Builder(this)
-            .setTitle("🎬 Cutscény a videa")
-            .setItems(list.map { it.first }.toTypedArray()) { _, which -> list[which].second() }
-            .setNegativeButton("Zpět") { _, _ -> showDebugMenu() }
-            .show()
+        cz.uhk.macroflow.pokemon.boost.RareBoost.entries.forEach { b ->
+            list += act(T.ITEMS, "Nakopávače", "⚡", "+5× ${b.label}", b.description, button = "Přidat", stay = true) { debugGiveBoost(b) }
+        }
+        // ── Cutscény a konce ──
+        listOf<Triple<String, String, () -> Unit>>(
+            Triple("🎬", "Úvod do Makrosvěta") { IntroFlyoverView.play(root) },
+            Triple("🐉", "Oči (Drakirra na vrcholu)") { play(cz.uhk.macroflow.pokemon.cutscene.DrakirraCutsceneView(this)) },
+            Triple("🍄", "Pád Soulorda (Hvozd)") { play(cz.uhk.macroflow.pokemon.cutscene.SoulordCutsceneView(this)) },
+            Triple("💙", "Modré světlo v trní (Hvozd)") { play(cz.uhk.macroflow.pokemon.cutscene.GroveCutsceneView(this)) },
+            Triple("🌀", "Brána se otevírá (průsmyk)") { play(cz.uhk.macroflow.pokemon.cutscene.GateCutsceneView(this)) },
+            Triple("🕯", "Světlo mezi stromy (Ztichlý sad)") { play(cz.uhk.macroflow.pokemon.cutscene.FennCutsceneView(this)) },
+            Triple("🌑", "Bezejmenní (finále sadu)") { play(cz.uhk.macroflow.pokemon.cutscene.NamelessCutsceneView(this)) },
+            Triple("⚖️", "Dveře Věže (Ozvěna)") { play(cz.uhk.macroflow.pokemon.cutscene.TowerDoorCutsceneView(this)) },
+            Triple("🌳", "Sjezd do Hlubiny (Věž −2)") { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) }
+        ).forEach { (icon, title, run) -> list += act(T.SCENES, "Cutscény podle příběhu", icon, title, button = "▶", run = run) }
+        listOf("🗡" to cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR, "🌸" to cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM,
+            "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
+            list += act(T.SCENES, "Konce hry (videa)", icon, "Konec ${end.roman} · ${end.title}", button = "▶") { debugEnding(end) }
+        }
+        list += act(T.SCENES, "Testovací skoky", "📚", "Archiv okruhů – patro 1", button = "Jít") {
+            enterBiomeAtNode(BiomeType.TOWER_ARCHIVE, cz.uhk.macroflow.pokemon.cave.TowerArchive.ELEVATOR_NODE, MapTransition.FADE)
+        }
+        return list
+    }
+
+    private fun debugAddItem(id: String, n: Int, label: String) {
+        lifecycleScope.launch { kotlinx.coroutines.withContext(Dispatchers.IO) { db.userItemDao().addItem(id, n) }; showMapToast("$label (debug)") }
+    }
+
+    private fun debugGiveCrystals() {
+        lifecycleScope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.IO) {
+                CrystalColor.entries.forEach { c -> if ((db.userItemDao().getItemCount(c.itemId) ?: 0) == 0) db.userItemDao().addItem(c.itemId, 1) }
+            }
+            CrystalColor.entries.forEach {
+                StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it))
+                StoryFlags.set(this@MakromonMapActivity, LegendProgress.takenKey(it))
+            }
+            showMapToast("💎 Debug: oba krystaly jsou v inventáři")
+            refreshStoryDecor()
+        }
+    }
+
+    private fun debugLegendFlown() {
+        CrystalColor.entries.forEach {
+            StoryFlags.set(this, LegendProgress.bossKey(it))
+            StoryFlags.set(this, LegendProgress.takenKey(it))
+        }
+        StoryFlags.set(this, LegendProgress.PLACED_KEY)
+        StoryFlags.set(this, LegendProgress.LEGEND_KEY)
+        showMapToast("🐉 Debug: Drakirra odletěla nad Hvozd – Mydrus čeká na mýtině")
+        if (currentBiome == BiomeType.FOREST) questManager.loadQuest(ForestHeart.QUEST_ID)
+        refreshStoryDecor()
     }
 
     /** Quest Fenna rovnou ve fázi Noc bez měsíce (všechny stopy a Nelle jako pravda). */
