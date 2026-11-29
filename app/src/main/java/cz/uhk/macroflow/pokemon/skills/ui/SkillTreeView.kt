@@ -370,6 +370,13 @@ class SkillTreeView(ctx: Context) : View(ctx) {
         is SkillTree.Effect.MultiChance -> icon("double") { TreeArt.DOUBLE }
         is SkillTree.Effect.DropRate -> icon("coin") { TreeArt.COIN }
         is SkillTree.Effect.CatchBonus -> icon("ball2") { Makroball.entries.last().pixels }
+        // Archeologie (docs/adr/0123): ikony nálezů a nástrojů
+        is SkillTree.Effect.FindChance -> icon("find_ammonite", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.AMMONITE) }
+        is SkillTree.Effect.RarityLuck -> icon("find_mask", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.DEATH_MASK) }
+        is SkillTree.Effect.BrushBand -> icon("brush", SkillArt.ICON, SkillArt.ICON) { cz.uhk.macroflow.pokemon.skills.DigArt.gear(cz.uhk.macroflow.pokemon.skills.Gear.COPPER_BRUSH)!! }
+        is SkillTree.Effect.FindSlot -> icon("find_skull", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.SMALL_SKULL) }
+        is SkillTree.Effect.ExtraProbe -> icon("trowel", SkillArt.ICON, SkillArt.ICON) { cz.uhk.macroflow.pokemon.skills.DigArt.oldTrowel() }
+        is SkillTree.Effect.Outline -> icon("find_glyph", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.BLUE_GLYPH) }
         is SkillTree.Effect.Many -> icon(n, e.list.first())
     }
 
