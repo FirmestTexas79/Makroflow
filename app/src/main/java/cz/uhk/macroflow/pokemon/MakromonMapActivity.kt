@@ -37,6 +37,8 @@ import cz.uhk.macroflow.pokemon.cave.CrystalColor
 import cz.uhk.macroflow.pokemon.cave.Crystals
 import cz.uhk.macroflow.pokemon.cave.MapCamera
 import cz.uhk.macroflow.pokemon.legend.LegendProgress
+import cz.uhk.macroflow.pokemon.debug.DebugStory.Special as DbgSpecial
+import cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Tab as DevTab
 import cz.uhk.macroflow.pokemon.legend.PeakShrine
 import cz.uhk.macroflow.pokemon.legend.SpecialBattle
 import cz.uhk.macroflow.pokemon.ui.StepProgressBar
@@ -4392,12 +4394,11 @@ class MakromonMapActivity : AppCompatActivity() {
 
     /** Vrátí linku na začátek: postup questu v DB, příznaky (i synchronizované), pomocné GamePrefs. */
     private fun debugResetLine(l: cz.uhk.macroflow.pokemon.debug.DebugStory.Line) {
-        val S = cz.uhk.macroflow.pokemon.debug.DebugStory.Special
         when (l.special) {
-            S.LEGEND -> { debugResetLegend(); return }
-            S.FOREST -> { debugResetForest(); return }
-            S.GROVE -> { debugResetGrove(); return }
-            S.FENN -> { debugResetFenn(); return }
+            DbgSpecial.LEGEND -> { debugResetLegend(); return }
+            DbgSpecial.FOREST -> { debugResetForest(); return }
+            DbgSpecial.GROVE -> { debugResetGrove(); return }
+            DbgSpecial.FENN -> { debugResetFenn(); return }
             null -> {}
         }
         val ctx = applicationContext
@@ -4425,7 +4426,6 @@ class MakromonMapActivity : AppCompatActivity() {
 
     /** Ostatní záložky nástrojů (sestaví se znovu po každém přepnutí, aby přepínače ukazovaly stav). */
     private fun debugActions(): List<cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Action> {
-        val T = cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Tab
         fun act(tab: cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Tab, group: String, icon: String, title: String, desc: String? = null,
                 button: String = "Spustit", on: Boolean? = null, danger: Boolean = false, stay: Boolean = false, run: () -> Unit) =
             cz.uhk.macroflow.pokemon.debug.DevToolsMenu.Action(tab, group, icon, title, desc, button, on, danger, stay, run)
@@ -4438,62 +4438,62 @@ class MakromonMapActivity : AppCompatActivity() {
         fun play(v: cz.uhk.macroflow.pokemon.cutscene.CutsceneView) = cz.uhk.macroflow.pokemon.cutscene.CutsceneView.play(root, v)
         val list = mutableListOf(
             // ── Příběh ──
-            act(T.STORY, "Deník", "📖", "Splnit fázi aktivního úkolu",
+            act(DevTab.STORY, "Deník", "📖", "Splnit fázi aktivního úkolu",
                 active?.let { "Teď načtený: ${it.chapter} · ${questManager.getActiveStage()?.title.orEmpty()}" } ?: "Žádný úkol není načtený.", "Splnit") {
                 questManager.debugCompleteStage(); showMapToast("📖 Debug: fáze aktivního úkolu splněna")
             },
-            act(T.STORY, "Hory a krystaly", "⚔", "Porazit oba strážce", "Krystaly pak jdou vzít z oltářů.") {
+            act(DevTab.STORY, "Hory a krystaly", "⚔", "Porazit oba strážce", "Krystaly pak jdou vzít z oltářů.") {
                 CrystalColor.entries.forEach { StoryFlags.set(this@MakromonMapActivity, LegendProgress.bossKey(it)) }
                 showMapToast("⚔ Debug: strážci poraženi – krystaly jdou vzít"); refreshStoryDecor()
             },
-            act(T.STORY, "Hory a krystaly", "💎", "Oba krystaly do batohu", "Strážci padnou a krystaly zmizí z oltářů.") { debugGiveCrystals() },
-            act(T.STORY, "Hory a krystaly", "🐉", "Legenda odletěla nad Hvozd", "Krystaly ve svatyni, odemkne Mydruse.") { debugLegendFlown() },
-            act(T.STORY, "Hory a krystaly", "↺", "Reset krystalů, strážců a legendy", danger = true, button = "Reset") { debugResetLegend() },
-            act(T.STORY, "Hvozd", "🍃", "Srdce Hvozdu do batohu") {
+            act(DevTab.STORY, "Hory a krystaly", "💎", "Oba krystaly do batohu", "Strážci padnou a krystaly zmizí z oltářů.") { debugGiveCrystals() },
+            act(DevTab.STORY, "Hory a krystaly", "🐉", "Legenda odletěla nad Hvozd", "Krystaly ve svatyni, odemkne Mydruse.") { debugLegendFlown() },
+            act(DevTab.STORY, "Hory a krystaly", "↺", "Reset krystalů, strážců a legendy", danger = true, button = "Reset") { debugResetLegend() },
+            act(DevTab.STORY, "Hvozd", "🍃", "Srdce Hvozdu do batohu") {
                 lifecycleScope.launch {
                     kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(applicationContext, ForestHeart.ITEM_ID) }
                     showMapToast("🍃 Debug: Srdce Hvozdu je v inventáři")
                 }
             },
-            act(T.STORY, "Hvozd", "🍄", "Soulord poražen", "Kletba padne, otevře se háj.") {
+            act(DevTab.STORY, "Hvozd", "🍄", "Soulord poražen", "Kletba padne, otevře se háj.") {
                 StoryFlags.set(this@MakromonMapActivity, ForestHeart.ROT_DEFEATED_KEY); showMapToast("🍄 Debug: kletba padla, v trní svítí houby"); refreshStoryDecor()
             },
-            act(T.STORY, "Hvozd", "↺", "Reset příběhu Hvozdu", danger = true, button = "Reset") { debugResetForest() },
-            act(T.STORY, "Zapomenutý háj", "🌕", "Bdění u oltáře splněno", "Jako by hráč probděl noc.") {
+            act(DevTab.STORY, "Hvozd", "↺", "Reset příběhu Hvozdu", danger = true, button = "Reset") { debugResetForest() },
+            act(DevTab.STORY, "Zapomenutý háj", "🌕", "Bdění u oltáře splněno", "Jako by hráč probděl noc.") {
                 StoryFlags.set(this@MakromonMapActivity, SecretGrove.VIGIL_KEY); questManager.recheck(); refreshStoryDecor(); showMapToast("🌕 Debug: bdění splněno")
             },
-            act(T.STORY, "Zapomenutý háj", "↺", "Reset Zapomenutého háje", danger = true, button = "Reset") { debugResetGrove() },
-            act(T.STORY, "Ztichlý sad", "🌑", "Fenn: skok na Noc bez měsíce", "Všechny stopy a Nelle jako pravda.") { debugFennFinale() },
-            act(T.STORY, "Ztichlý sad", "↺", "Reset questu Fenna", danger = true, button = "Reset") { debugResetFenn() },
-            act(T.STORY, "Hlubina", "🐉", "Drakirra na Prahu poražena", "Větev ke Kmeni je volná.") {
+            act(DevTab.STORY, "Zapomenutý háj", "↺", "Reset Zapomenutého háje", danger = true, button = "Reset") { debugResetGrove() },
+            act(DevTab.STORY, "Ztichlý sad", "🌑", "Fenn: skok na Noc bez měsíce", "Všechny stopy a Nelle jako pravda.") { debugFennFinale() },
+            act(DevTab.STORY, "Ztichlý sad", "↺", "Reset questu Fenna", danger = true, button = "Reset") { debugResetFenn() },
+            act(DevTab.STORY, "Hlubina", "🐉", "Drakirra na Prahu poražena", "Větev ke Kmeni je volná.") {
                 StoryFlags.set(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY)
                 showMapToast("🐉 Debug: Drakirra na Prahu poražena – větev ke Kmeni je volná."); refreshStoryDecor()
             },
             // ── Odemčení ──
-            act(T.UNLOCK, "Cestování", "👢", "Sedmimílové boty", "Hory bez dnešních kroků.", on = boots) {
+            act(DevTab.UNLOCK, "Cestování", "👢", "Sedmimílové boty", "Hory bez dnešních kroků.", on = boots) {
                 gamePrefs.edit().putBoolean(DEBUG_BOOTS_KEY, !boots).apply()
             },
-            act(T.UNLOCK, "Cestování", "🛗", "Výtah volně", "Do všech hotových pater Věže bez kalibrace.", on = lift) {
+            act(DevTab.UNLOCK, "Cestování", "🛗", "Výtah volně", "Do všech hotových pater Věže bez kalibrace.", on = lift) {
                 gamePrefs.edit().putBoolean(DEBUG_LIFT_KEY, !lift).apply()
             },
-            act(T.UNLOCK, "Zámky příběhu", "🎟️", "Zlatý kupón", "Odemkne každou lokaci: Věž, výtah, Hlubinu, gondolu, Kmen, kroky i výdrž.", on = coupon()) {
+            act(DevTab.UNLOCK, "Zámky příběhu", "🎟️", "Zlatý kupón", "Odemkne každou lokaci: Věž, výtah, Hlubinu, gondolu, Kmen, kroky i výdrž.", on = coupon()) {
                 gamePrefs.edit().putBoolean(DEBUG_COUPON_KEY, !coupon()).apply(); refreshStoryDecor()
             },
-            act(T.UNLOCK, "Zámky příběhu", "🪪", "Dev keycard", "Závory a gondola v Hlubině, Trpitel i bez vyváženého dne.", on = keycard) {
+            act(DevTab.UNLOCK, "Zámky příběhu", "🪪", "Dev keycard", "Závory a gondola v Hlubině, Trpitel i bez vyváženého dne.", on = keycard) {
                 gamePrefs.edit().putBoolean(DEBUG_KEYCARD_KEY, !keycard).apply(); refreshStoryDecor()
             },
             // ── Předměty ──
-            act(T.ITEMS, "Setkání", "✦", "Příští setkání bude shiny", on = shiny) {
+            act(DevTab.ITEMS, "Setkání", "✦", "Příští setkání bude shiny", on = shiny) {
                 gamePrefs.edit().apply { if (shiny) remove("DEBUG_FORCE_SHINY") else putBoolean("DEBUG_FORCE_SHINY", true) }.apply()
             },
-            act(T.ITEMS, "Makrobally a mince", "⚪", "+5× Makroball", button = "Přidat", stay = true) { debugAddItem("poke_ball", 5, "⚪ +5× Makroball") },
-            act(T.ITEMS, "Makrobally a mince", "🔵", "+5× Great Ball", button = "Přidat", stay = true) { debugAddItem("great_ball", 5, "🔵 +5× Great Ball") },
-            act(T.ITEMS, "Makrobally a mince", "🪙", "+100 mincí", button = "Přidat", stay = true) {
+            act(DevTab.ITEMS, "Makrobally a mince", "⚪", "+5× Makroball", button = "Přidat", stay = true) { debugAddItem("poke_ball", 5, "⚪ +5× Makroball") },
+            act(DevTab.ITEMS, "Makrobally a mince", "🔵", "+5× Great Ball", button = "Přidat", stay = true) { debugAddItem("great_ball", 5, "🔵 +5× Great Ball") },
+            act(DevTab.ITEMS, "Makrobally a mince", "🪙", "+100 mincí", button = "Přidat", stay = true) {
                 lifecycleScope.launch { kotlinx.coroutines.withContext(Dispatchers.IO) { db.coinDao().addCoins(100) }; showMapToast("🪙 Debug: +100 mincí") }
             }
         )
         cz.uhk.macroflow.pokemon.boost.RareBoost.entries.forEach { b ->
-            list += act(T.ITEMS, "Nakopávače", "⚡", "+5× ${b.label}", b.description, button = "Přidat", stay = true) { debugGiveBoost(b) }
+            list += act(DevTab.ITEMS, "Nakopávače", "⚡", "+5× ${b.label}", b.description, button = "Přidat", stay = true) { debugGiveBoost(b) }
         }
         // ── Cutscény a konce ──
         listOf<Triple<String, String, () -> Unit>>(
@@ -4506,12 +4506,12 @@ class MakromonMapActivity : AppCompatActivity() {
             Triple("🌑", "Bezejmenní (finále sadu)") { play(cz.uhk.macroflow.pokemon.cutscene.NamelessCutsceneView(this)) },
             Triple("⚖️", "Dveře Věže (Ozvěna)") { play(cz.uhk.macroflow.pokemon.cutscene.TowerDoorCutsceneView(this)) },
             Triple("🌳", "Sjezd do Hlubiny (Věž −2)") { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) }
-        ).forEach { (icon, title, run) -> list += act(T.SCENES, "Cutscény podle příběhu", icon, title, button = "▶", run = run) }
+        ).forEach { (icon, title, run) -> list += act(DevTab.SCENES, "Cutscény podle příběhu", icon, title, button = "▶", run = run) }
         listOf("🗡" to cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR, "🌸" to cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM,
             "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
-            list += act(T.SCENES, "Konce hry (videa)", icon, "Konec ${end.roman} · ${end.title}", button = "▶") { debugEnding(end) }
+            list += act(DevTab.SCENES, "Konce hry (videa)", icon, "Konec ${end.roman} · ${end.title}", button = "▶") { debugEnding(end) }
         }
-        list += act(T.SCENES, "Testovací skoky", "📚", "Archiv okruhů – patro 1", button = "Jít") {
+        list += act(DevTab.SCENES, "Testovací skoky", "📚", "Archiv okruhů – patro 1", button = "Jít") {
             enterBiomeAtNode(BiomeType.TOWER_ARCHIVE, cz.uhk.macroflow.pokemon.cave.TowerArchive.ELEVATOR_NODE, MapTransition.FADE)
         }
         return list
