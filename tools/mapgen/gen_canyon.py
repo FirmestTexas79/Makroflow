@@ -28,7 +28,7 @@ ROWS_H = [
     "1111111122", "1111111122", "0000000022", "0000000122", "2221000122", "2221000012",
     "2210000012", "2100000112", "2100001122", "2100001222", "2100000122", "2000000012",
     "2000000012", "2100000012", "2100000012", "2100222012", "2000222002", "2000222002",
-    "2000000002", "2000000002", "2000000002", "2100000012", "2210000122", "2222222222",
+    "2000000002", "2000000002", "2000000002", "2100000012", "2210000122", "2222220222",
 ]
 H = np.array([[int(ch) for ch in row] for row in ROWS_H])
 ROWS, COLS = H.shape
@@ -42,11 +42,13 @@ NODES = {
     # další dvě místa jsou v Ozvěně (rybník) a u Mlžného jezera (molo)
     "ryby_melcina": (30, 220),
     "k4": (40, 264), "k5": (120, 264), "ozvenova_stena": (80, 328), "kosti": (44, 344),
+    # štěrbina ve skále dole – vede do Písečné hrobky (Archeologie, ADR 0123)
+    "ke_hrobce": (104, 378),
 }
 EDGES = [
     ("vstup_z_plane", "k1"), ("k1", "hnizdo"), ("k1", "k2"), ("k2", "jeskynka"), ("k2", "rimsa"), ("k2", "most"),
     ("most", "k3"), ("k3", "koryto"), ("k3", "k4"), ("k3", "k5"), ("k4", "ozvenova_stena"), ("k5", "ozvenova_stena"),
-    ("ozvenova_stena", "kosti"),
+    ("ozvenova_stena", "kosti"), ("ozvenova_stena", "ke_hrobce"),
     ("most", "ryby_melcina"), ("k3", "ryby_melcina"),
 ]
 # řeka v korytě (ADR 0120): střed a pološířka koryta, brod pod mostem, tři rybářská místa (body ve vodě)
@@ -139,6 +141,18 @@ for (spr, cx, by, foot, shade) in sorted(placed, key=lambda p: p[2]):
     if foot:                                            # silueta, ne jen pata (walkmask.py, ADR 0094)
         walkmask.silhouette(block, spr.a[:, :, 3], int(cx - spr.w // 2), int(by - spr.h))
 block[186:210, 66:94] = False                       # most je průchozí
+# štěrbina do Písečné hrobky: úzká tmavá spára dolů skalou (ADR 0123)
+for y in range(366, AH):
+    for x in range(96, 112):
+        d = abs(x - 104) - (6 - (y - 366) * 0.22)
+        if d < -1.5:
+            img[y, x, :3] = (np.array([60, 34, 24]) * max(0.25, 1 - (y - 366) / 22)).astype(np.uint8)
+        elif d < 0.5:
+            img[y, x] = K.FACE[3] if x < 104 else K.FACE[1]
+        else:
+            img[y, x] = K.TOP[1]; block[y, x] = True
+for x in range(96, 112):
+    if img[365, x][0] != 0: img[365, x] = K.TOP[4]
 
 # ── 3) mapa chůze ──
 walk = ~block

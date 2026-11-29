@@ -30,7 +30,16 @@ object GatherLayout {
         // rybník v Ozvěně (city/gen_city.py POND) a molo Mlžného jezera (gen_lake.py, ADR 0122)
         GatherSpot.SHALLOWS to Place(34, 233, 1f),
         GatherSpot.PARK_POND to Place(46, 556, 1f),
-        GatherSpot.LAKE_PIER to Place(124, 262, 1f)
+        GatherSpot.LAKE_PIER to Place(124, 262, 1f),
+        // Písečná hrobka (docs/adr/0123): střed sondy nad místem, kde hráč stojí – musí sedět s tools/mapgen/gen_tomb.py
+        GatherSpot.DIG_RIBS to Place(150, 200 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_DUNE to Place(262, 156 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_STELE to Place(64, 306 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_STEPS to Place(236, 318 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_OSSUARY to Place(72, 372 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_RAVINE to Place(160, 452 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_CHAMBER to Place(250, 582 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        GatherSpot.DIG_HEART to Place(156, 596 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f)
     )
 
     /** Rozměr obrázku mapy lokace, ve kterém jsou souřadnice [PLACES]. */
@@ -43,6 +52,7 @@ object GatherLayout {
         "ECHO_CANYON" -> cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artW to cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artH
         "OZVENA" -> cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artW to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artH
         "MISTY_LAKE" -> cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artW to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artH
+        "SAND_TOMB" -> cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artW to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artH
         else -> 688 to 1536
     }
 }

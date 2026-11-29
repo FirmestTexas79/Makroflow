@@ -142,7 +142,7 @@ class MakromonMapActivity : AppCompatActivity() {
         const val EXTRA_PORTAL = "portal"
         private const val DOUBLE_CLICK_TIME = 300L
         /** Lokace s vlastní scénou přechodu (docs/adr/0042). */
-        private val LOCATION_SCENES = setOf("TOWN", "MEADOW", "FOREST", "MOUNTAINS", "SKY_PASS", "HIDDEN_GROVE", "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE")
+        private val LOCATION_SCENES = setOf("TOWN", "MEADOW", "FOREST", "MOUNTAINS", "SKY_PASS", "HIDDEN_GROVE", "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB")
         /** Dosah klepnutí na uzel v podílu obrazovky. */
         private const val TAP_RADIUS = 0.1f
         /** V jeskyních a lese jsou body husté a mezi nimi se chodí volně – menší dosah. */
@@ -156,7 +156,7 @@ class MakromonMapActivity : AppCompatActivity() {
         ) + cz.uhk.macroflow.pokemon.cave.SkyPass.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.GroveMap.ACTION_NODES + "skryta_stezka" +
             cz.uhk.macroflow.pokemon.cave.MinesMap.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MinesMap.MAZE_NODE +
-            cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MistyLake.ACTION_NODES +
+            cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MistyLake.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.SandTomb.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
@@ -488,6 +488,8 @@ class MakromonMapActivity : AppCompatActivity() {
         startRestTimer()
         // AFK těžba / kácení: po návratu ukázat, co se za tu dobu udělalo (docs/adr/0035)
         mapWorld.postDelayed({ reportAfk() }, 700)
+        // návrat z vykopávky (Archeologie): naleziště a nálezy znovu
+        if (currentBiome == BiomeType.SAND_TOMB) mapWorld.postDelayed({ if (!isFinishing) refreshDigSites() }, 300)
         // návrat z Výhně: po přetavení se na podstavci objeví nová relikvie
         if (currentBiome == BiomeType.SMITHY && worldScale > 0) placeSmithyRelics()
     }
@@ -1027,7 +1029,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 MinesMap.DOOR_NODE -> onInspectTap()
                 Vendelin.NODE -> { questManager.loadQuest(Vendelin.QUEST_ID); mapWorld.postDelayed({ if (!isFinishing) questManager.checkNpcInteraction() }, 150) }
                 Vendelin.BOOK_NODE -> onMinerBook()
-                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
+                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
                     walkInto(BiomeType.valueOf(it.parentBiome), it.mountainNode,
                         if (it.isCave) MapTransition.CAVE_OUT else MapTransition.FADE)
                 }
@@ -1173,6 +1175,12 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.TowerAbyss.LIFT_NODE -> walkInto(BiomeType.OZVENA, cz.uhk.macroflow.pokemon.cave.OzvenaCity.LIFT_NODE)
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.SHED_NODE -> onInspectTap()
                 // Mlžné jezero pod Ozvěnou (docs/adr/0122)
+                // Písečná hrobka – Archeologie (docs/adr/0123)
+                cz.uhk.macroflow.pokemon.cave.EchoCanyon.TOMB_NODE -> walkInto(BiomeType.SAND_TOMB, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, MapTransition.FADE)
+                in cz.uhk.macroflow.pokemon.cave.SandTomb.DIG_NODES -> onDigSite(nodeName)
+                cz.uhk.macroflow.pokemon.cave.SandTomb.SARIA_NODE -> onSaria()
+                cz.uhk.macroflow.pokemon.cave.SandTomb.TABLE_NODE -> openArchCollection()
+                cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_NODE -> onColossusSkull()
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.LAKE_NODE -> walkInto(BiomeType.MISTY_LAKE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, MapTransition.FADE)
                 cz.uhk.macroflow.pokemon.cave.MistyLake.FISHER_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.MistyLake.fisherLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)))
                 cz.uhk.macroflow.pokemon.cave.MistyLake.WRECK_NODE -> onInspectTap()
@@ -1434,6 +1442,7 @@ class MakromonMapActivity : AppCompatActivity() {
             if (newBiome == BiomeType.ECHO_CANYON) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.EchoCanyon.VISITED_KEY)
             if (newBiome == BiomeType.OZVENA) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VISITED_KEY)
             if (newBiome == BiomeType.MISTY_LAKE) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.MistyLake.VISITED_KEY)
+            if (newBiome == BiomeType.SAND_TOMB) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.SandTomb.VISITED_KEY)
             if (newBiome == BiomeType.FOREST) {
                 val ctx = applicationContext
                 lifecycleScope.launch {
@@ -1760,6 +1769,15 @@ class MakromonMapActivity : AppCompatActivity() {
                     if (trpitelEnding() != cz.uhk.macroflow.pokemon.story.Trpitel.Ending.BLOOM) placeTrpitel()
                 }
                 currentBiome == BiomeType.OZVENA -> if (worldScale > 0) { placeTownsfolk(); placeGatherSpots() }
+                currentBiome == BiomeType.SAND_TOMB -> if (worldScale > 0) {
+                    val TB = cz.uhk.macroflow.pokemon.cave.SandTomb
+                    addGroundDecor(cz.uhk.macroflow.pokemon.cave.TombFxView(this@MakromonMapActivity, worldScale).apply {
+                        layoutParams = FrameLayout.LayoutParams(TB.MAP.artW * worldScale, TB.MAP.artH * worldScale)
+                    })
+                    placeGatherSpots()
+                    placeMakromonNpc(R.drawable.makromon_33_mysnor, TB.SARIA_X, TB.SARIA_Y, "Archeoložka Saria")
+                    startDigTicker()
+                }
                 currentBiome == BiomeType.MISTY_LAKE -> if (worldScale > 0) {
                     val ML = cz.uhk.macroflow.pokemon.cave.MistyLake
                     addGroundDecor(cz.uhk.macroflow.pokemon.cave.LakeFxView(this@MakromonMapActivity, worldScale,
@@ -3859,6 +3877,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private val gatherPlaques = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.GatherPlaqueView>()
     private val orchardFruit = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.OrchardFruitView>()
     private val fishingSpots = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.FishingSpotView>()
+    private val digSites = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.DigSiteView>()
 
     private fun placeGatherSpots() {
         if (mapWorld.width == 0) return
@@ -3888,6 +3907,20 @@ class MakromonMapActivity : AppCompatActivity() {
                     elevation = 2.3f
                     contentDescription = spot.label
                 })
+            }
+            // naleziště (Archeologie, docs/adr/0123): kolíky a sonda, nález nad ní; skrytá místa se kreslí až po odkrytí
+            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ARCHAEOLOGY) {
+                val k = place.artScale * geo.scale
+                val dv = cz.uhk.macroflow.pokemon.skills.ui.DigSiteView(this, k).apply {
+                    layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
+                    x = base.x - centerX * k; y = base.y - centerY * k
+                    elevation = 1.5f
+                    visibility = View.GONE
+                    contentDescription = spot.label
+                }
+                addGroundDecor(dv)
+                digSites[spot] = dv
+                vh = (14 * k).toInt()
             }
             // rybářské místo (Rybaření, docs/adr/0120): kroužky na vodě, při rybaření splávek se záběrem
             if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING) {
@@ -3935,6 +3968,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 val st = SS.state(ctx)
                 Triple(a, cz.uhk.macroflow.pokemon.skills.Gathering.secondsPerUnit(a.spot, SS.efficiency(ctx, a.spot, st)), st.afkCapHours(a.spot.skill))
             }
+            if (digSites.isNotEmpty()) refreshDigSites()
             gatherPlaques.forEach { (spot, v) ->
                 val on = info != null && info.first.spot == spot && info.second != null
                 v.visibility = if (on) View.VISIBLE else View.GONE
@@ -4011,7 +4045,7 @@ class MakromonMapActivity : AppCompatActivity() {
                             SS.startActivity(ctx, spot, now)
                             r
                         }
-                        val got = prev?.takeIf { it.claim.amount > 0 }?.let { "\nZ ${it.spot.label}: ${it.gotText}." } ?: ""
+                        val got = (prev?.takeIf { it.claim.amount > 0 }?.let { "\nZ ${it.spot.label}: ${it.gotText}." } ?: "") + findsText(prev)
                         showMapToast("${spot.emoji} ${spot.doing.replaceFirstChar { it.uppercase() }}: ${spot.label}. Běží dál, i když Makrosvět zavřeš.$got")
                         refreshGatherPlaque()
                     }
@@ -4037,7 +4071,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     (r.xp?.let { "\n+${it.gained} XP ${it.skill.label}" + skillLevelText(it) } ?: "")
                 else -> null
             }
-            showMapToast((msg ?: "Zatím nic hotového.") + if (stop) "\nPřestal jsi." else "")
+            showMapToast((msg ?: "Zatím nic hotového.") + findsText(r) + if (stop) "\nPřestal jsi." else "")
             refreshGatherPlaque()
             questManager.recheck()
             checkAwards()
@@ -4059,15 +4093,198 @@ class MakromonMapActivity : AppCompatActivity() {
                 SS.stopActivity(ctx)
                 res
             } ?: return@launch
-            showMapToast("Odešel jsi od: ${r.spot.label}." + if (r.claim.amount > 0) "\nVybráno ${r.gotText}" +
-                (r.xp?.let { ", +${it.gained} XP ${it.skill.label}" } ?: "") else "")
+            showMapToast("Odešel jsi od: ${r.spot.label}." + (if (r.claim.amount > 0) "\nVybráno ${r.gotText}" +
+                (r.xp?.let { ", +${it.gained} XP ${it.skill.label}" } ?: "") else "") + findsText(r))
             refreshGatherPlaque()
             questManager.recheck()
         }
     }
 
+    // ── Písečná hrobka: Archeologie (docs/adr/0123) ──
+
+    private fun findsText(r: cz.uhk.macroflow.pokemon.skills.SkillStore.GatherResult?): String =
+        if (r == null || r.finds.isEmpty()) "" else "\n🦴 Nález! Nad sondou ${r.spot.label} čeká ${r.finds.joinToString { it.rarity.label.lowercase() }} nález na vykopání."
+
+    private data class DigState(val revealed: Set<cz.uhk.macroflow.pokemon.skills.GatherSpot>, val target: cz.uhk.macroflow.pokemon.skills.GatherSpot?,
+                                val pending: List<cz.uhk.macroflow.pokemon.skills.Artifact>, val digging: cz.uhk.macroflow.pokemon.skills.GatherSpot?)
+
+    private fun refreshDigSites() {
+        if (digSites.isEmpty()) return
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+            val d = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                DigState(AS.revealed(ctx).toSet(), AS.prospectTarget(ctx), AS.pending(ctx), cz.uhk.macroflow.pokemon.skills.SkillStore.activity(ctx)?.spot)
+            }
+            digSites.forEach { (spot, v) ->
+                v.state = when {
+                    spot in d.revealed -> cz.uhk.macroflow.pokemon.skills.ui.DigSiteView.State.REVEALED
+                    spot == d.target -> cz.uhk.macroflow.pokemon.skills.ui.DigSiteView.State.PROSPECT
+                    else -> cz.uhk.macroflow.pokemon.skills.ui.DigSiteView.State.HIDDEN
+                }
+                val find = d.pending.filter { it.site == spot }.maxByOrNull { it.rarity.ordinal }
+                v.hasFind = find != null
+                find?.let { v.findColor = it.rarity.color.toInt() }
+                v.digging = d.digging == spot
+            }
+        }
+    }
+
+    private val digTicker = object : Runnable {
+        override fun run() {
+            if (isFinishing || currentBiome != BiomeType.SAND_TOMB) return
+            val ctx = applicationContext
+            lifecycleScope.launch {
+                val r = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+                    val a = SS.activity(ctx)?.takeIf { it.spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ARCHAEOLOGY } ?: return@withContext null
+                    val st = SS.state(ctx)
+                    val sec = cz.uhk.macroflow.pokemon.skills.Gathering.secondsPerUnit(a.spot, SS.efficiency(ctx, a.spot, st)) ?: return@withContext null
+                    if (cz.uhk.macroflow.pokemon.skills.Gathering.pending(a, System.currentTimeMillis() / 1000, sec, st.afkCapHours(a.spot.skill)) < 1) return@withContext null
+                    SS.claimActivity(ctx, System.currentTimeMillis() / 1000)
+                }
+                if (r != null && r.finds.isNotEmpty()) showMapToast("🦴 TIK! V sondě ${r.spot.label} se něco zalesklo – ${r.finds.joinToString { it.rarity.label.lowercase() }} nález čeká na vykopání.")
+                if (r != null) refreshGatherPlaque()
+            }
+            mapWorld.postDelayed(this, 15_000)
+        }
+    }
+
+    private fun startDigTicker() {
+        mapWorld.removeCallbacks(digTicker)
+        mapWorld.postDelayed(digTicker, 4_000)
+        refreshDigSites()
+    }
+
+    private fun onDigSite(node: String) {
+        val spot = cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(node) ?: return
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+            val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+            val (revealed, target, here) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                Triple(AS.isRevealed(ctx, spot), AS.prospectTarget(ctx), AS.pending(ctx).filter { it.site == spot }.maxByOrNull { it.rarity.ordinal })
+            }
+            val hasTools = kotlinx.coroutines.withContext(Dispatchers.IO) { SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_TROWEL.id) > 0 || SS.equipped(ctx, cz.uhk.macroflow.pokemon.skills.GearSlot.TROWEL) != null }
+            when {
+                here != null -> startActivity(cz.uhk.macroflow.pokemon.dig.ExcavationActivity.intent(this@MakromonMapActivity, here))
+                !hasTools -> showMapToast("🐿️ Saria na tebe od stolu volá: „Holýma rukama ne! Pojď si pro lopatku a štětec.“")
+                revealed -> openGatherSpot(spot)
+                target == spot -> openProspect(spot)
+                else -> showMapToast("🏜️ Jen písek a vítr. Bez stopy tu kopat nemá smysl – zeptej se Sarii.")
+            }
+        }
+    }
+
+    private fun sariaInfo(ctx: android.content.Context): cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.SariaInfo {
+        val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+        val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+        val rev = AS.revealed(ctx)
+        return cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.SariaInfo(
+            cz.uhk.macroflow.pokemon.cave.SandTomb.sariaLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)),
+            SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_COIN.itemId), SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_SHARD.itemId),
+            AS.finds(ctx), AS.pending(ctx), AS.prospectTarget(ctx), rev,
+            cz.uhk.macroflow.pokemon.skills.DigSites.ALL.firstOrNull { it !in rev })
+    }
+
+    private fun onSaria() {
+        val ctx = applicationContext
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        lifecycleScope.launch {
+            val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+            val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+            val first = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                if (SS.count(ctx, AS.MET) > 0) false else {
+                    SS.set(ctx, AS.MET, 1)
+                    SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_TROWEL.id)
+                    SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_BRUSH.id)
+                    true
+                }
+            }
+            if (first) {
+                cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, "Archeoložka Saria", "Písečná hrobka") { ui, body, close ->
+                    body.addView(ui.text("🐿️ „Další, kdo prolezl štěrbinou? Vítej v Písečné hrobce. Tady leží všechno, na co Svět zapomněl – " +
+                        "kosti, mince, jména… a Prastarý. Rozházený po celém písku.\n\nNa, tady máš mou starou lopatku a štětec. " +
+                        "Kopej u Žeber pod táborem. Písek ti hned dá Střepy, kosti a mince. A občas se v sondě něco zaleskne – nález. " +
+                        "Ten nevytahuj lopatkou! Poslední vrstvu jen štětcem, pomalu, ale ne moc pomalu.\n\nNálezy nos sem na stůl. " +
+                        "Každý ti něco dá – a nejen tady v hrobce.“", 16f))
+                    body.addView(ui.text("Dostal jsi: Stará lopatka, Starý štětec (nasazeno).", 15f, ui.olive).apply { setPadding(0, ui.px(8f), 0, ui.px(8f)) })
+                    body.addView(ui.button("Jdu kopat") { close(); refreshDigSites() })
+                }
+                return@launch
+            }
+            val info = kotlinx.coroutines.withContext(Dispatchers.IO) { sariaInfo(ctx) }
+            cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.saria(root, info,
+                onExchange = {
+                    lifecycleScope.launch {
+                        val got = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.exchangeCoins(ctx) }
+                        showMapToast(if (got > 0) "🪙 Saria přepočítá mince a podá ti $got 🪙." else "Nemáš žádné Staré mince.")
+                    }
+                },
+                onRestore = { a ->
+                    lifecycleScope.launch {
+                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.restore(ctx, a) }
+                        showMapToast(if (ok) "🧩 Saria slepila ${a.label}. Ve Sbírce je teď jako dobrý nález." else "Na restaurování nemáš dost Střepů.")
+                    }
+                },
+                onCollection = { openArchCollection() })
+        }
+    }
+
+    private fun openArchCollection() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+            val (finds, rev) = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.finds(ctx) to AS.revealed(ctx).toSet() }
+            cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.collection(findViewById(R.id.mapRootContainer), finds, rev)
+        }
+    }
+
+    private fun openProspect(spot: cz.uhk.macroflow.pokemon.skills.GatherSpot) {
+        val ctx = applicationContext
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        lifecycleScope.launch {
+            val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+            val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+            val cost = cz.uhk.macroflow.pokemon.skills.Archaeology.prospectCost(cz.uhk.macroflow.pokemon.skills.DigSites.index(spot))
+            val (paid, probes) = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.payProspect(ctx, spot) to SS.state(ctx).probes }
+            if (!paid) { showMapToast("🗺️ Na hledání sondou potřebuješ $cost Střepů."); return@launch }
+            cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, "Prospektorování", "Stopa vede sem: „${spot.label}“. Zapichuj sondu do písku – čím teplejší barva, tím blíž.") { ui, body, close ->
+                val status = ui.text("Pokusů: $probes", 17f)
+                val pv = cz.uhk.macroflow.pokemon.skills.ui.ProspectView(this@MakromonMapActivity, probes, (System.currentTimeMillis() % 100000).toInt())
+                body.addView(pv, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, ui.px(300f)))
+                body.addView(status.apply { setPadding(0, ui.px(8f), 0, 0) })
+                pv.onProbe = { s, warmer, left ->
+                    val bars = "▮".repeat((s * 5).toInt().coerceIn(0, 5)) + "▯".repeat(5 - (s * 5).toInt().coerceIn(0, 5))
+                    status.text = "Signál $bars" + when (warmer) { true -> " – tepleji!"; false -> " – chladněji."; null -> "" } + "  ·  zbývá $left"
+                }
+                pv.onFound = {
+                    status.text = "📍 Sonda narazila na něco tvrdého! Tady je naleziště."
+                    lifecycleScope.launch {
+                        kotlinx.coroutines.withContext(Dispatchers.IO) { AS.reveal(ctx, spot) }
+                        mapWorld.postDelayed({
+                            close(); refreshDigSites()
+                            showMapToast("🏺 Odkryl jsi naleziště „${spot.label}“! Saria už zatloukla kolíky. Potřebná efektivita lopatky: ${spot.required}.")
+                        }, 1400)
+                    }
+                }
+                pv.onFail = { status.text = "Sonda nic nenašla. Zkus to znovu – další hledání stojí $cost Střepů." }
+            }
+        }
+    }
+
+    private fun onColossusSkull() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val owned = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.ArchStore.finds(ctx).keys }
+            val have = cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.count { it in owned }
+            showMapToast(cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_TEXT + "\nKostra Prastarého: $have / ${cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.size}")
+        }
+    }
+
     private fun clearDecor() {
         gatherPlaques.clear()
+        digSites.clear()
         gardenView = null
         craftTableView = null
         crystalAnimators.forEach { it.cancel() }

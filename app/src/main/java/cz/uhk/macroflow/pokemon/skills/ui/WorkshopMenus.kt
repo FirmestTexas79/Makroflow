@@ -388,6 +388,7 @@ object WorkshopMenus {
                 if (x.leveledUp) col.addView(ui.text("⭐ ${spot.skill.label} Lv ${x.newLevel}!" + (if (x.newPoints > 0) " Nový dovednostní bod." else ""), 16f, ui.rust))
             }
             if (res.claim.units == 0) col.addView(ui.text("Zatím nic hotového – další kus už se dělá.", 15f, ui.inkSoft))
+            if (res.finds.isNotEmpty()) col.addView(ui.text("🦴 ${if (res.finds.size == 1) "Nález" else "${res.finds.size} nálezy"} čeká na vykopání! (${res.finds.joinToString { it.rarity.label.lowercase() }})", 16f, ui.rust))
             c.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             body.addView(c)
             if (res.claim.capped) body.addView(ui.text("Počítá se nejvýš ${res.claim.countedSeconds / 3600} h AFK – delší směnu odemkneš ve stromu.", 15f, ui.inkSoft))

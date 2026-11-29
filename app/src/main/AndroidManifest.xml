@@ -90,6 +90,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.MaterialComponents.Light.NoActionBar" />
 
+        <!-- Archeologie – aktivní vykopávka nálezu, na výšku (docs/adr/0123) -->
+        <activity
+            android:name=".pokemon.dig.ExcavationActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.MaterialComponents.Light.NoActionBar" />
+
         <receiver
             android:name=".common.NotificationReceiver"
             android:exported="false">
