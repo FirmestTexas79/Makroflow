@@ -241,6 +241,18 @@ object SkillStore {
 
     fun stopActivity(ctx: Context) { set(ctx, Gathering.SPOT_ITEM, 0) }
 
+    /**
+     * Debug (vývojářské nástroje, docs/adr/0124): posune všechny AFK hodiny o [sec] zpět – probíhající činnost, záhony
+     * i zalití – jako by hráč tolik času nebyl ve hře. Nic se nepřičte přímo: kusy, XP i nálezy pak vybere běžný výběr
+     * se svými hody a stropem AFK. Volat mimo hlavní vlákno. Vrací, zda běžela činnost.
+     */
+    fun debugSkip(ctx: Context, sec: Long): Boolean {
+        val running = activity(ctx)?.also { set(ctx, Gathering.SINCE_ITEM, Gathering.encodeSince(it.since - sec)) } != null
+        plots(ctx).forEachIndexed { i, p -> p.berry?.let { set(ctx, Garden.itemId(i), Garden.encode(it, p.plantedAt - sec)) } }
+        waterTimes(ctx).forEachIndexed { i, t -> if (t > 0) set(ctx, Garden.waterItemId(i), Garden.encodeTime(t - sec)) }
+        return running
+    }
+
     data class GatherResult(val spot: GatherSpot, val claim: Gathering.Claim, val xp: XpResult?,
                             /** Co přesně padlo (u rybaření víc druhů ryb). */
                             val got: Map<Resource, Int> = emptyMap(),

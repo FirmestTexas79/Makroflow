@@ -4469,6 +4469,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 StoryFlags.set(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY)
                 showMapToast("🐉 Debug: Drakirra na Prahu poražena – větev ke Kmeni je volná."); refreshStoryDecor()
             },
+            // ── Čas ──
+            act(DevTab.TIME, "AFK dovednosti", "⏩", "Přeskočit 24 h",
+                "Všechny AFK hodiny o den zpět (činnost, záhony, zalití). Kusy, XP i nálezy v Archeologii padnou běžnými hody, " +
+                    "strop AFK platí (základ 12 h).", button = "Přeskočit") { debugSkipDay() },
             // ── Odemčení ──
             act(DevTab.UNLOCK, "Cestování", "👢", "Sedmimílové boty", "Hory bez dnešních kroků.", on = boots) {
                 gamePrefs.edit().putBoolean(DEBUG_BOOTS_KEY, !boots).apply()
@@ -4515,6 +4519,19 @@ class MakromonMapActivity : AppCompatActivity() {
             enterBiomeAtNode(BiomeType.TOWER_ARCHIVE, cz.uhk.macroflow.pokemon.cave.TowerArchive.ELEVATOR_NODE, MapTransition.FADE)
         }
         return list
+    }
+
+    /** Den pryč: posune AFK hodiny a čas poslední návštěvy, pak běžný výběr s cedulí „Vítej zpět“. */
+    private fun debugSkipDay() {
+        val day = 24 * 3600L
+        lifecycleScope.launch {
+            val running = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.debugSkip(applicationContext, day) }
+            val last = gamePrefs.getLong("map_last_seen", 0L).takeIf { it > 0 } ?: (System.currentTimeMillis() / 1000)
+            gamePrefs.edit().putLong("map_last_seen", last - day).apply()
+            if (isFinishing) return@launch
+            if (!running) showMapToast("⏩ Debug: den uběhl. Žádná AFK činnost neběží – posunuly se jen záhony.")
+            reportAfk()
+        }
     }
 
     private fun debugAddItem(id: String, n: Int, label: String) {

@@ -21,7 +21,7 @@ import cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus
  */
 object DevToolsMenu {
     enum class Tab(val label: String, val icon: String) {
-        MAP("Tato mapa", "📍"), STORY("Příběh", "📜"), UNLOCK("Odemčení", "🔓"), ITEMS("Předměty", "🎒"), SCENES("Cutscény", "🎬")
+        MAP("Tato mapa", "📍"), TIME("Čas", "⏳"), STORY("Příběh", "📜"), UNLOCK("Odemčení", "🔓"), ITEMS("Předměty", "🎒"), SCENES("Cutscény", "🎬")
     }
 
     /**
