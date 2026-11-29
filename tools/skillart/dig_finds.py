@@ -381,9 +381,8 @@ def king_list():
 
 def world_tablet():
     ic = I()
-    ic.part(ic.ellipse(12.0, 12.0, 11.4, 11.4), "yellow", "flat", ambient=0.9)          # záře
-    for y, x in zip(*np.nonzero(ic.a)):
-        if (x + y) % 2 and ((x - 12) ** 2 + (y - 12) ** 2) > 70: ic.a[y, x] = False; ic.pid[y, x] = -1
+    for (x, y) in ((3, 2), (20, 2), (2, 21), (21, 21), (12, 0), (0, 11), (23, 11)):        # jiskry záře
+        ic.part(ic.ellipse(x + 0.5, y + 0.5, 0.9, 0.9), "yellow", "flat", ambient=0.95)
     ic.part(ic.rect(5, 3, 18, 20), "gold", "flat", bias=-0.2)
     ic.part(ic.rect(6, 4, 17, 19), "sand", "dome", ambient=0.5, bias=0.1)
     g = ic.ellipse(11.5, 11.0, 2.6, 2.6)
@@ -608,9 +607,8 @@ def colossus_claw():
 
 def heart_stone():
     ic = I()
-    ic.part(ic.ellipse(12.0, 12.0, 11.0, 11.0), "ruby", "flat", ambient=0.2, bias=-0.3)   # rudá záře
-    for y, x in zip(*np.nonzero(ic.a)):
-        if (x + y) % 2 and ((x - 12) ** 2 + (y - 12) ** 2) > 60: ic.a[y, x] = False; ic.pid[y, x] = -1
+    for (x, y) in ((2, 4), (21, 3), (1, 15), (22, 16), (12, 23)):                         # rudé jiskry
+        ic.part(ic.ellipse(x + 0.5, y + 0.5, 0.9, 0.9), "ruby", "flat", ambient=0.8)
     heart = ic.ellipse(8.6, 9.4, 4.6, 4.4) | ic.ellipse(15.4, 9.4, 4.6, 4.4) | ic.poly([(4.2, 11.0), (19.8, 11.0), (12.0, 20.6)])
     ic.part(heart, "ruby", "dome")
     for (x, y) in ((10, 12), (11, 13), (13, 11), (14, 14), (12, 16)): ic.shade_px(x, y, -2)      # žilky
