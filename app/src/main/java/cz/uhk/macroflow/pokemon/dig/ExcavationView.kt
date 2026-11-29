@@ -12,8 +12,9 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import cz.uhk.macroflow.R
+import cz.uhk.macroflow.pokemon.skills.DigArt
 import cz.uhk.macroflow.pokemon.skills.Excavation
-import kotlin.math.abs
+import cz.uhk.macroflow.pokemon.skills.Gear
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -21,41 +22,53 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Scéna vykopávky (Archeologie, docs/adr/0123): pozadí sondy (excavation_bg, 128 × 232 art px), přes něj hlína po
- * vrstvách (hloubka = tmavší barva, schody mezi políčky stínované), provázek mřížky, nález pod hlínou, praskliny
- * a škrábance, částice (hroudy, prach, písek ve větru) a ukazatele: neporušenost nahoře, tempo štětce dole
- * a při vyzvednutí náklon. Vše v celých art pixelech bez vyhlazení.
+ * Scéna vykopávky „Sonda za soumraku“ (Archeologie, docs/adr/0123). Pozadí (excavation_bg, 144 × 300 art px) nese
+ * nebe, skály, siluetu Prastarého, stěny sondy a pracoviště; hra přes něj kreslí:
+ * - **hlínu jako kvádry**: políčko s víc vrstvami je vyšší ([LAYER_H] px na vrstvu), vrch má texturu materiálu
+ *   (navátý písek s čeřinami, okr s oblázky, rudý jíl s prasklinami, tmavá hlína s kameny), přední stěna ukazuje
+ *   řez vrstvami, kvádry vrhají stín doprava a u paty je tma; poslední jemná vrstva nad nálezem je průsvitný prach;
+ * - nález na dně (ikona ×2), praskliny a škrábance, při vyzvednutí stoupá a kymácí se;
+ * - provázky mřížky napnuté nad sondou se stínem;
+ * - nástroje na rohoži (klepnutím se vybírají, vybraný se zvedne a září);
+ * - ukazatele: neporušenost v dřevěném rámu nahoře, tempo štětce / náklon nad přední hranou sondy;
+ * - částice (hroudy, prach, písek ve větru) a prach poletující ve světle lampy.
+ * Skládá se do pole art pixelů a kreslí jednou zvětšené (rychlé i na velkém displeji).
  */
 @SuppressLint("ViewConstructor")
 class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArray, private val rarityColor: Int,
-                     private val outline: Boolean) : View(ctx) {
+                     private val outline: Boolean, private val brushGear: Gear?) : View(ctx) {
 
     enum class Tool { TROWEL, BRUSH }
     var tool = Tool.TROWEL
-    /** Změna stavu (fáze, neporušenost) – aktivita aktualizuje texty. */
+        set(v) { field = v; onChange?.invoke() }
     var onChange: (() -> Unit)? = null
     var onCrack: (() -> Unit)? = null
     var onWind: (() -> Unit)? = null
 
     companion object {
-        const val W = 128
-        const val H = 232
-        const val PIT_X = 15
-        const val PIT_Y = 58
+        const val W = 144
+        const val H = 300
+        const val PIT_X = 16
+        const val PIT_Y = 104
+        const val LAYER_H = 4
+        /** Nástroje na rohoži (art px): lopatka a štětec ×2. */
+        const val TROWEL_X = 8; const val BRUSH_X = 42; const val TOOL_Y = 254
+        private const val HUD_Y = 36
+        private const val METER_Y = 251
     }
 
     private val bg: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.excavation_bg, BitmapFactory.Options().apply { inScaled = false })
     private val bgPx = IntArray(W * H).also { bg.getPixels(it, 0, W, 0, 0, W, H) }
-    /** Snímek v art pixelech – skládá se do pole a kreslí se jednou zvětšený (rychlé i na velkém displeji). */
     private val buf = IntArray(W * H)
     private val frame: Bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
     private val p = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private var s = 1f
     private var ox = 0f
     private var oy = 0f
-    private val rnd = Random(dig.artifact.code)
+    private val rnd = Random(dig.artifact.code * 31 + 7)
+    private val trowelIcon = DigArt.gear(Gear.COPPER_TROWEL)!!
+    private val brushIcon = DigArt.gear(brushGear ?: Gear.OLD_BRUSH) ?: DigArt.oldBrush()
 
-    // stav dotyku
     private var lastX = 0f
     private var lastY = 0f
     private var lastT = 0L
@@ -68,167 +81,243 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
     private var windTimer = 0f
     private var windStreak = 0f
     private var shake = 0f
+    private var crackFlash = 0f
 
     private data class Part(var x: Float, var y: Float, var vx: Float, var vy: Float, var life: Float, val col: Int, val grav: Float)
     private val parts = mutableListOf<Part>()
     private var lastFrame = System.nanoTime()
 
-    // barvy hlíny podle hloubky (povrch → hlouběji)
-    private val SOIL = intArrayOf(0xFFDCA062.toInt(), 0xFFC07A44.toInt(), 0xFF9A5434.toInt(), 0xFF7A3E26.toInt(), 0xFF5E2E1C.toInt())
-    private val DUST = 0xFFE8C08A.toInt()
+    /** Materiály vrstev od povrchu: [světlo, střed, stín/řez]. */
+    private val MAT = arrayOf(
+        intArrayOf(0xFFF2C88C.toInt(), 0xFFE2AE70.toInt(), 0xFFC89258.toInt()),   // navátý písek
+        intArrayOf(0xFFD69A58.toInt(), 0xFFBC7E44.toInt(), 0xFF966034.toInt()),   // okr s oblázky
+        intArrayOf(0xFFB86242.toInt(), 0xFF9A4C34.toInt(), 0xFF743626.toInt()),   // rudý jíl
+        intArrayOf(0xFF7E4C36.toInt(), 0xFF643A2A.toInt(), 0xFF482A20.toInt())    // tmavá hlína
+    )
+    private val DUST = 0xFFECC892.toInt()
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         s = max(1, min(w / W, h / H)).toFloat()
         ox = ((w - W * s) / 2f).toInt().toFloat(); oy = ((h - H * s) / 2f).toInt().toFloat()
     }
 
-    @Suppress("UNUSED_PARAMETER")
-    private fun px(c: Canvas?, x: Float, y: Float, col: Int, w: Float = 1f, h: Float = 1f) {
+    private fun put(x: Int, y: Int, col: Int) {
+        if (x !in 0 until W || y !in 0 until H) return
         val a = col ushr 24
         if (a == 0) return
-        val x0 = Math.round(x); val y0 = Math.round(y)
-        val x1 = min(W, x0 + max(1, Math.round(w))); val y1 = min(H, y0 + max(1, Math.round(h)))
-        for (yy in max(0, y0) until y1) for (xx in max(0, x0) until x1) {
-            val i = yy * W + xx
-            buf[i] = if (a == 255) col else {
-                val d = buf[i]; val f = a / 255f
-                Color.rgb((Color.red(col) * f + Color.red(d) * (1 - f)).toInt(), (Color.green(col) * f + Color.green(d) * (1 - f)).toInt(),
-                    (Color.blue(col) * f + Color.blue(d) * (1 - f)).toInt())
-            }
+        val i = y * W + x
+        buf[i] = if (a == 255) col else {
+            val d = buf[i]; val f = a / 255f
+            Color.rgb((Color.red(col) * f + Color.red(d) * (1 - f)).toInt(), (Color.green(col) * f + Color.green(d) * (1 - f)).toInt(),
+                (Color.blue(col) * f + Color.blue(d) * (1 - f)).toInt())
         }
     }
 
-    private fun hash(x: Int, y: Int) = ((x * 73856093) xor (y * 19349663)) and 0xFFFF
+    private fun rect(x: Float, y: Float, w: Float, h: Float, col: Int) {
+        val x0 = Math.round(x); val y0 = Math.round(y)
+        for (yy in y0 until y0 + max(1, Math.round(h))) for (xx in x0 until x0 + max(1, Math.round(w))) put(xx, yy, col)
+    }
 
-    private fun shade(col: Int, f: Float) = Color.rgb((Color.red(col) * f).toInt().coerceIn(0, 255), (Color.green(col) * f).toInt().coerceIn(0, 255),
+    private fun hash(x: Int, y: Int) = ((x * 73856093) xor (y * 19349663)) and 0xFFFF
+    private fun mul(col: Int, f: Float) = Color.rgb((Color.red(col) * f).toInt().coerceIn(0, 255), (Color.green(col) * f).toInt().coerceIn(0, 255),
         (Color.blue(col) * f).toInt().coerceIn(0, 255))
+    private fun alpha(col: Int, a: Float) = ((a.coerceIn(0f, 1f) * 255).toInt() shl 24) or (col and 0xFFFFFF)
 
     private fun cellX(c: Int) = PIT_X + c * Excavation.CELL
     private fun cellY(r: Int) = PIT_Y + r * Excavation.CELL
+
+    /** Textura vrchu kvádru podle materiálu (souvislá přes políčka – počítá se z absolutních souřadnic). */
+    private fun topTex(d: Int, x: Int, y: Int): Int {
+        val m = MAT[d]; val h = hash(x, y)
+        return when (d) {
+            0 -> { val r = sin(x * 0.7 + y * 1.6 + sin(x / 5.0) * 1.5); if (r > 0.7) m[0] else if (r < -0.85) m[2] else m[1] }
+            1 -> when { h % 61 == 0 -> 0xFFF0E0C8.toInt(); h % 61 == 1 -> 0xFF6A5644.toInt(); h % 5 == 0 -> m[0]; else -> m[1] }
+            2 -> if ((x * 3 + y * 7) % 19 == 0 || (x * 5 - y * 2) % 23 == 0) m[2] else if (h % 6 == 0) m[0] else m[1]
+            else -> when { h % 47 == 0 -> 0xFF8A847C.toInt(); h % 47 == 1 -> 0xFF504A44.toInt(); h % 4 == 0 -> m[0]; else -> m[1] }
+        }
+    }
 
     override fun onDraw(c: Canvas) {
         val now = System.nanoTime()
         val dt = ((now - lastFrame) / 1e9f).coerceIn(0f, 0.05f); lastFrame = now
         step(dt)
-        c.drawColor(0xFFD89658.toInt())
-        val sh = if (shake > 0f) ((rnd.nextFloat() - 0.5f) * shake * 2).toInt() * s else 0f
         System.arraycopy(bgPx, 0, buf, 0, buf.size)
-        val E = Excavation.CELL
         val lifting = dig.phase == Excavation.Phase.LIFT || dig.phase == Excavation.Phase.DONE
-        // nález (pod hlínou); při vyzvednutí se kreslí až nahoře
-        if (!lifting) drawArtifact(c, 0f, 0f)
-        // hlína po políčkách
-        for (r in 0 until Excavation.ROWS) for (col in 0 until Excavation.COLS) {
-            val i = dig.index(col, r)
-            val L = dig.layers[i]
-            if (L == 0) {
-                if (dig.glint(i)) {                                                  // lesk hrany nálezu ve stěně
-                    val t = (System.currentTimeMillis() % 1200) / 1200f
-                    px(c, (cellX(col) + 2 + (t * 10).toInt()).toFloat(), cellY(r) + 2f, Color.argb(160, 255, 248, 220))
-                }
-                continue
-            }
-            val depth = (dig.startLayers[i] - L).coerceIn(0, SOIL.size - 1)
-            val base = SOIL[depth]
-            val x0 = cellX(col); val y0 = cellY(r)
-            if (L == 1 && dig.art[i]) {
-                // jemná vrstva nad nálezem: prach podle čištění, prosvítají tečky
-                val a = (60 + 195 * dig.fine[i]).toInt().coerceIn(0, 255)
-                for (y in 0 until E) for (x in 0 until E) {
-                    val h = hash(x0 + x, y0 + y)
-                    val col2 = if (h % 7 == 0) shade(DUST, 0.88f) else DUST
-                    px(c, (x0 + x).toFloat(), (y0 + y).toFloat(), Color.argb(a, Color.red(col2), Color.green(col2), Color.blue(col2)))
-                }
-                if (dig.fine[i] > 0.6f) for (y in 0 until E step 3) for (x in (y % 2) until E step 4) if (hash(x0 + x, y0 + y) % 3 == 0)
-                    px(c, (x0 + x).toFloat(), (y0 + y).toFloat(), 0xFFF4ECD8.toInt())
-                continue
-            }
-            for (y in 0 until E) for (x in 0 until E) {
-                val h = hash(x0 + x, y0 + y)
-                val col2 = when { h % 11 == 0 -> shade(base, 0.8f); h % 13 == 0 -> shade(base, 1.12f); else -> base }
-                px(c, (x0 + x).toFloat(), (y0 + y).toFloat(), col2)
-            }
-            // hroudy a kamínky
-            if (hash(col, r) % 3 == 0) { px(c, x0 + 4f, y0 + 6f, shade(base, 0.7f), 2f, 1f); px(c, x0 + 4f, y0 + 5f, shade(base, 1.2f), 2f, 1f) }
-        }
-        // schody mezi políčky: vyšší soused nahoře vrhá stín, hrana vyššího políčka nasvícená
-        for (r in 0 until Excavation.ROWS) for (col in 0 until Excavation.COLS) {
-            val i = dig.index(col, r); val L = dig.layers[i]
-            if (r > 0 && dig.layers[dig.index(col, r - 1)] > L) px(c, cellX(col).toFloat(), cellY(r).toFloat(), 0x66000000, E.toFloat(), 2f)
-            if (col > 0 && dig.layers[dig.index(col - 1, r)] > L) px(c, cellX(col).toFloat(), cellY(r).toFloat(), 0x44000000, 1f, E.toFloat())
-            if (r < Excavation.ROWS - 1 && dig.layers[dig.index(col, r + 1)] < L) px(c, cellX(col).toFloat(), cellY(r) + E - 1f, 0x55FFF0D0, E.toFloat(), 1f)
-        }
-        // obrys nálezu pod pískem (uzel Oko pod písek)
+        if (!lifting) drawArtifact(0f, 0f)
+        drawSoil()
         if (outline && !lifting) for (i in dig.artCells) if (dig.layers[i] > 1) {
-            val x0 = cellX(i % Excavation.COLS); val y0 = cellY(i / Excavation.COLS)
             val t = (System.currentTimeMillis() % 1600) / 1600f
-            px(c, x0 + 1f, y0 + 1f, Color.argb((40 + 50 * sin(t * 6.28f)).toInt(), 255, 255, 255), E - 2f, E - 2f)
+            val x0 = cellX(i % Excavation.COLS); val y0 = cellY(i / Excavation.COLS) - dig.layers[i] * LAYER_H
+            rect(x0 + 1f, y0 + 1f, Excavation.CELL - 2f, Excavation.CELL - 2f, alpha(0xFFFFFF, 0.12f + 0.1f * sin(t * 6.28f)))
         }
-        // provázek mřížky
-        for (col in 0..Excavation.COLS) px(c, cellX(col).toFloat(), PIT_Y.toFloat(), 0x99F4E6C0.toInt(), 1f, (Excavation.ROWS * E).toFloat())
-        for (r in 0..Excavation.ROWS) px(c, PIT_X.toFloat(), cellY(r).toFloat(), 0x99F4E6C0.toInt(), (Excavation.COLS * E).toFloat(), 1f)
         if (lifting) {
             val lift = dig.lift
-            for (y in -3..3) for (x in -26..26) if (x * x / 676f + y * y / 9f <= 1f)                 // stín pod nálezem
-                px(c, PIT_X + dig.iconX + 24f + x, PIT_Y + dig.iconY + 48f + y, Color.argb((50 + 60 * lift).toInt(), 40, 20, 10))
-            drawArtifact(c, 0f, -lift * 10f - (if (holding) sin(System.currentTimeMillis() / 90f) * 0.6f else 0f), dig.tilt)
+            val cx = PIT_X + dig.iconX + 24; val cy = PIT_Y + dig.iconY + 46
+            for (y in -3..3) for (x in -26..26) if (x * x / 676f + y * y / 9f <= 1f) put(cx + x, cy + y, alpha(0x1E0E08, 0.25f + 0.25f * lift))
+            drawArtifact(0f, -lift * 14f - (if (holding) sin(System.currentTimeMillis() / 90f) * 0.6f else 0f), dig.tilt)
+            if (lift > 0.05f) for (k in 0 until 10) {                                       // záře vzácnosti kolem stoupajícího nálezu
+                val a = k / 10.0 * 6.283 + System.currentTimeMillis() / 600.0
+                put(cx + (Math.cos(a) * 30).toInt(), (cy - 24 - lift * 14 + Math.sin(a) * 26).toInt(), alpha(rarityColor, 0.6f * lift))
+            }
         }
-        // částice
-        for (pt in parts) px(c, pt.x, pt.y, Color.argb((255 * pt.life.coerceIn(0f, 1f)).toInt(), Color.red(pt.col), Color.green(pt.col), Color.blue(pt.col)))
-        // vítr: pruhy písku přes scénu
-        if (windStreak > 0f) for (k in 0 until 18) {
-            val y = 40 + (k * 37) % 170; val x = ((1 - windStreak) * 180 + k * 23) % 160 - 20
-            px(c, x, y.toFloat(), Color.argb((windStreak * 160).toInt(), 250, 220, 170), 6f, 1f)
+        drawStrings()
+        drawTools()
+        for (pt in parts) put(pt.x.toInt(), pt.y.toInt(), alpha(pt.col, pt.life))
+        // prach ve světle lampy
+        val t = System.currentTimeMillis() / 1000f
+        for (k in 0 until 10) {
+            val life = (t * 0.2f + k / 10f) % 1f
+            put((112 + (k * 7) % 26 + sin(t + k) * 2).toInt(), (96 - life * 30).toInt(), alpha(0xFFF0C0, (1 - life) * 0.7f))
         }
-        drawHud(c)
+        if (windStreak > 0f) for (k in 0 until 22) {
+            val y = 70 + (k * 37) % 190; val x = ((1 - windStreak) * 200 + k * 23) % 180 - 20
+            rect(x, y.toFloat(), 7f, 1f, alpha(0xFAE0B0, windStreak * 0.7f))
+        }
+        if (crackFlash > 0f) for (y in PIT_Y until PIT_Y + Excavation.ROWS * Excavation.CELL step 2) for (x in PIT_X until PIT_X + Excavation.COLS * Excavation.CELL step 2)
+            put(x, y, alpha(0xFF3020, crackFlash * 0.25f))
+        drawHud()
         frame.setPixels(buf, 0, W, 0, 0, W, H)
+        val sh = if (shake > 0f) ((rnd.nextFloat() - 0.5f) * shake * 2).toInt() * s else 0f
+        c.drawColor(0xFF2A183A.toInt())
         c.drawBitmap(frame, Rect(0, 0, W, H), Rect((ox + sh).toInt(), oy.toInt(), (ox + sh + W * s).toInt(), (oy + H * s).toInt()), p)
+        // mimo scénu: nahoře nebe, dole písek (bez prázdných pruhů)
+        if (oy > 0) {
+            p.color = 0xFF2A183A.toInt(); c.drawRect(0f, 0f, width.toFloat(), oy, p)
+            p.color = 0xFFB8703E.toInt(); c.drawRect(0f, oy + H * s, width.toFloat(), height.toFloat(), p)
+        }
         postInvalidateOnAnimation()
     }
 
-    private fun drawArtifact(c: Canvas, dx: Float, dy: Float, tilt: Float = 0f) {
+    private fun drawSoil() {
+        val E = Excavation.CELL; val T = LAYER_H
+        for (r in 0 until Excavation.ROWS) for (col in 0 until Excavation.COLS) {
+            val i = dig.index(col, r); val L = dig.layers[i]
+            val x0 = cellX(col); val yb = cellY(r)
+            if (L == 0) {
+                if (dig.glint(i)) {                                                       // lesk hrany nálezu v sousedním řezu
+                    val ph = (System.currentTimeMillis() % 1400) / 1400f
+                    put(x0 + 2 + (ph * 11).toInt(), yb + 2, alpha(0xFFF8DC, 0.8f)); put(x0 + 3 + (ph * 11).toInt(), yb + 2, alpha(0xFFF8DC, 0.4f))
+                }
+                continue
+            }
+            val dTop = (dig.startLayers[i] - L).coerceIn(0, 3)
+            if (dig.art[i] && L == 1) {
+                // jemná vrstva: průsvitný prach, víc prosvítá, čím víc je vyčištěno; tečky = varování pro lopatku
+                val a = 0.25f + 0.7f * dig.fine[i]
+                for (y in 0 until E) for (x in 0 until E) put(x0 + x, yb + y - 1, alpha(if (hash(x0 + x, yb + y) % 7 == 0) 0xD0A874 else DUST, a))
+                for (x in 0 until E) put(x0 + x, yb + E - 1, alpha(0xB08458, a))
+                if (dig.fine[i] > 0.55f) for (y in 1 until E step 3) for (x in (y % 2) until E step 4) if (hash(x0 + x, yb + y) % 3 == 0) put(x0 + x, yb + y - 1, 0xFFF6EEDA.toInt())
+                continue
+            }
+            val yTop = yb - L * T
+            for (k in 0 until L) {                                                        // přední stěna – řez vrstvami
+                val d = (dTop + k).coerceAtMost(3)
+                for (t in 0 until T) {
+                    val y = yTop + E + k * T + t
+                    for (x in 0 until E) {
+                        var cc = mul(MAT[d][2], (if (t == T - 1) 0.82f else 1f) * (if (k % 2 == 1) 0.93f else 1f))
+                        if (k == 0 && t == 0) cc = mul(MAT[d][1], 1.05f)
+                        if (x == 0) cc = mul(cc, 1.1f)
+                        if (x == E - 1) cc = mul(cc, 0.75f)
+                        if (hash(x0 + x, y) % 9 == 0) cc = mul(cc, 0.86f)
+                        put(x0 + x, y, cc)
+                    }
+                }
+            }
+            for (y in 0 until E) for (x in 0 until E) {                                    // vrch
+                var cc = topTex(dTop, x0 + x, yb + y)
+                if (y == 0) cc = mul(cc, 1.12f)
+                if (x == 0) cc = mul(cc, 1.06f)
+                if (x == E - 1) cc = mul(cc, 0.86f)
+                put(x0 + x, yTop + y, cc)
+            }
+            if (col + 1 < Excavation.COLS && dig.layers[i + 1] < L) {                     // vržený stín doprava
+                val w = min(L * 2, E)
+                for (y in yTop + 3 until yb + E) for (x in 0 until w) put(x0 + E + x, y, alpha(0x1E0E08, 0.28f * (1 - x / (w + 1f))))
+            }
+            if (r + 1 < Excavation.ROWS) {                                                // tma u paty na nižším políčku před kvádrem
+                val Lf = dig.layers[i + Excavation.COLS]
+                if (Lf < L) for (x in 0 until E) { put(x0 + x, yb + E - Lf * T, alpha(0x1E0E08, 0.35f)); put(x0 + x, yb + E - Lf * T + 1, alpha(0x1E0E08, 0.18f)) }
+            }
+        }
+    }
+
+    private fun drawStrings() {
+        val E = Excavation.CELL
+        val top = PIT_Y - 14; val bot = PIT_Y + Excavation.ROWS * E
+        for (cc in 1 until Excavation.COLS) {
+            val x = PIT_X + cc * E
+            for (y in top until bot) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(0xF4EACC, if (y % 2 == 0) 0.55f else 0.4f)) }
+        }
+        for (rr in 1 until Excavation.ROWS) {
+            val y = PIT_Y + rr * E - 14
+            for (x in PIT_X until PIT_X + Excavation.COLS * E) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(0xF4EACC, if (x % 2 == 0) 0.55f else 0.4f)) }
+        }
+    }
+
+    private fun drawIcon(px: IntArray, size: Int, x0: Int, y0: Int, scale: Int, glow: Boolean) {
+        if (glow) for (y in 0 until size) for (x in 0 until size) if ((px[y * size + x] ushr 24) != 0)
+            for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) rect(x0 + (x + dx) * scale.toFloat(), y0 + (y + dy) * scale.toFloat(), scale.toFloat(), scale.toFloat(), alpha(0xFFE8A0, 0.35f))
+        for (y in 0 until size) for (x in 0 until size) {
+            val col = px[y * size + x]
+            if ((col ushr 24) != 0) rect(x0 + x * scale.toFloat(), y0 + y * scale.toFloat(), scale.toFloat(), scale.toFloat(), col)
+        }
+    }
+
+    private fun drawTools() {
+        val sel = dig.phase != Excavation.Phase.LIFT && dig.phase != Excavation.Phase.DONE
+        val tUp = if (sel && tool == Tool.TROWEL) -3 else 0
+        val bUp = if (sel && tool == Tool.BRUSH) -3 else 0
+        drawIcon(trowelIcon, 16, TROWEL_X, TOOL_Y + tUp, 2, sel && tool == Tool.TROWEL)
+        drawIcon(brushIcon, 16, BRUSH_X, TOOL_Y + bUp, 2, sel && tool == Tool.BRUSH)
+    }
+
+    private fun drawArtifact(dx: Float, dy: Float, tilt: Float = 0f) {
         val bx = PIT_X + dig.iconX + dx; val by = PIT_Y + dig.iconY + dy
         for (y in 0 until Excavation.ICON) for (x in 0 until Excavation.ICON) {
             val col = icon[y * Excavation.ICON + x]
             if ((col ushr 24) == 0) continue
-            val shear = tilt * (y - 12) * 0.35f
-            px(c, bx + x * 2 + shear, by + y * 2, col, 2f, 2f)
+            rect(bx + x * 2 + tilt * (y - 12) * 0.35f, by + y * 2, 2f, 2f, col)
         }
-        // praskliny a škrábance
         for (i in dig.artCells) if (dig.cracked[i]) {
-            val x0 = cellX(i % Excavation.COLS) + dx; val y0 = cellY(i / Excavation.COLS) + dy
-            var x = x0 + 2; var y = y0 + 3
-            repeat(6) { k -> px(c, x, y, 0xFF2A1810.toInt()); px(c, x + 1, y, 0x88FFFFFF.toInt()); x += 2; y += if (k % 2 == 0) 2 else -1 }
+            var x = cellX(i % Excavation.COLS) + 3 + dx; var y = cellY(i / Excavation.COLS) + 4 + dy
+            repeat(6) { k -> put(x.toInt(), y.toInt(), 0xFF2A1810.toInt()); put(x.toInt() + 1, y.toInt(), alpha(0xFFFFFF, 0.5f)); x += 2; y += if (k % 2 == 0) 2 else -1 }
         }
-        for ((sx, sy) in dig.scratches) { px(c, PIT_X + sx + dx, PIT_Y + sy + dy, 0xCCFFFFFF.toInt(), 3f, 1f); px(c, PIT_X + sx + dx + 1, PIT_Y + sy + dy + 1, 0x88402010.toInt(), 3f, 1f) }
+        for ((sx, sy) in dig.scratches) { rect(PIT_X + sx + dx, PIT_Y + sy + dy, 3f, 1f, alpha(0xFFFFFF, 0.8f)); rect(PIT_X + sx + dx + 1, PIT_Y + sy + dy + 1, 3f, 1f, alpha(0x402010, 0.5f)) }
     }
 
-    /** Ukazatele: neporušenost nahoře (pod titulkem), tempo štětce / náklon dole. */
-    private fun drawHud(c: Canvas) {
-        // neporušenost
-        val bx = 14f; val by = 44f; val bw = 100f
-        px(c, bx - 1, by - 1, 0xFF2A1810.toInt(), bw + 2, 5f)
+    /** Neporušenost v dřevěném rámu nahoře; dole nad přední hranou sondy tempo štětce nebo náklon při vyzvednutí. */
+    private fun drawHud() {
+        val bx = 16f; val bw = 50f
+        rect(bx - 3, HUD_Y - 3f, bw + 6, 9f, 0xFF3A2414.toInt()); rect(bx - 2, HUD_Y - 2f, bw + 4, 1f, 0xFF8A6038.toInt())
+        rect(bx - 2, HUD_Y + 4f, bw + 4, 1f, 0xFF1E1008.toInt())
         val f = dig.integrity / 100f
-        val col = when { f >= 0.85f -> 0xFF6FCF5A.toInt(); f >= 0.5f -> 0xFFF2C14A.toInt(); else -> 0xFFE0523C.toInt() }
-        px(c, bx, by, 0xFF5A3A28.toInt(), bw, 3f)
-        px(c, bx, by, col, bw * f, 3f)
-        px(c, bx, by, 0x55FFFFFF, bw * f, 1f)
-        px(c, bx + bw * 0.5f, by - 1, 0xFF2A1810.toInt(), 1f, 5f); px(c, bx + bw * 0.85f, by - 1, 0xFF2A1810.toInt(), 1f, 5f)
-        // dolní ukazatel
-        val my = 186f; val mx = 14f; val mw = 100f
+        val col = when { f >= 0.85f -> 0xFF7AD460.toInt(); f >= 0.5f -> 0xFFF2C14A.toInt(); else -> 0xFFE8523C.toInt() }
+        rect(bx, HUD_Y.toFloat(), bw, 3f, 0xFF4A2A1C.toInt())
+        rect(bx, HUD_Y.toFloat(), bw * f, 3f, col)
+        rect(bx, HUD_Y.toFloat(), bw * f, 1f, alpha(0xFFFFFF, 0.4f))
+        for (m in listOf(0.5f, 0.85f)) rect(bx + bw * m, HUD_Y - 2f, 1f, 7f, 0xFFF4E6C0.toInt())                 // hranice kvality
+        rect(bx - 8, HUD_Y - 3f, 5f, 9f, 0xFF3A2414.toInt())                                                     // kost jako ikona
+        put(bx.toInt() - 7, HUD_Y - 1, 0xFFF4ECD8.toInt()); put(bx.toInt() - 5, HUD_Y - 1, 0xFFF4ECD8.toInt())
+        rect(bx - 6, HUD_Y.toFloat(), 1f, 3f, 0xFFF4ECD8.toInt())
+        put(bx.toInt() - 7, HUD_Y + 3, 0xFFF4ECD8.toInt()); put(bx.toInt() - 5, HUD_Y + 3, 0xFFF4ECD8.toInt())
+        val my = METER_Y.toFloat(); val mx = 22f; val mw = 100f
+        fun needle(v: Float) {
+            val nx = mx + mw * v.coerceIn(0f, 1f)
+            rect(nx - 1, my - 3, 3f, 10f, 0xFF1E1008.toInt()); rect(nx, my - 2, 1f, 8f, 0xFFFFF4D8.toInt())
+        }
         if (dig.phase == Excavation.Phase.LIFT) {
-            px(c, mx - 1, my - 1, 0xFF2A1810.toInt(), mw + 2, 7f); px(c, mx, my, 0xFF8A3A28.toInt(), mw, 5f)
-            px(c, mx + mw * 0.25f, my, 0xFF5E9A3E.toInt(), mw * 0.5f, 5f)                             // pásmo ±1
-            val nx = mx + mw / 2 + dig.tilt / 1.6f * mw / 2
-            px(c, nx - 1, my - 3, 0xFFFFF4D8.toInt(), 3f, 11f); px(c, nx, my - 2, 0xFF2A1810.toInt(), 1f, 9f)
-            px(c, mx, my + 7, 0xFF2A1810.toInt(), mw, 3f); px(c, mx, my + 7, 0xFFF2C14A.toInt(), mw * dig.lift, 2f)
+            rect(mx - 2, my - 2, mw + 4, 8f, 0xFF3A2414.toInt()); rect(mx, my, mw, 4f, 0xFF9A3A28.toInt())
+            rect(mx + mw * 0.1875f, my, mw * 0.625f, 4f, 0xFF5EA03E.toInt()); rect(mx + mw * 0.1875f, my, mw * 0.625f, 1f, alpha(0xFFFFFF, 0.35f))
+            needle(0.5f + dig.tilt / 1.6f / 2f)
+            rect(mx, my + 6, mw, 2f, 0xFF3A2414.toInt()); rect(mx, my + 6, mw * dig.lift, 2f, 0xFFF2C14A.toInt())
         } else if (tool == Tool.BRUSH) {
             val maxS = dig.spec.bandHi * 2f
-            px(c, mx - 1, my - 1, 0xFF2A1810.toInt(), mw + 2, 7f); px(c, mx, my, 0xFF8A3A28.toInt(), mw, 5f)
-            px(c, mx + mw * dig.spec.bandLo / maxS, my, 0xFF5E9A3E.toInt(), mw * (dig.spec.bandHi - dig.spec.bandLo) / maxS, 5f)
-            px(c, mx, my, 0xFFC8A040.toInt(), mw * dig.spec.bandLo / maxS, 5f)
-            val nx = mx + mw * (speed / maxS).coerceIn(0f, 1f)
-            px(c, nx - 1, my - 3, 0xFFFFF4D8.toInt(), 3f, 11f); px(c, nx, my - 2, 0xFF2A1810.toInt(), 1f, 9f)
+            rect(mx - 2, my - 2, mw + 4, 8f, 0xFF3A2414.toInt()); rect(mx, my, mw, 4f, 0xFF9A3A28.toInt())
+            rect(mx, my, mw * dig.spec.bandLo / maxS, 4f, 0xFFC8A040.toInt())
+            rect(mx + mw * dig.spec.bandLo / maxS, my, mw * (dig.spec.bandHi - dig.spec.bandLo) / maxS, 4f, 0xFF5EA03E.toInt())
+            rect(mx, my, mw, 1f, alpha(0xFFFFFF, 0.25f))
+            needle(speed / maxS)
         }
     }
 
@@ -236,6 +325,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         parts.removeAll { it.life <= 0f }
         for (pt in parts) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += pt.grav * dt; pt.life -= dt * 1.4f }
         if (shake > 0f) shake = max(0f, shake - dt * 6f)
+        if (crackFlash > 0f) crackFlash = max(0f, crackFlash - dt * 2.5f)
         if (windStreak > 0f) windStreak = max(0f, windStreak - dt * 0.9f)
         if (!fingerDown) speed *= 0.85f
         if (dig.phase == Excavation.Phase.BRUSH) {
@@ -248,8 +338,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         if (dig.phase == Excavation.Phase.LIFT) {
             val before = dig.phase
             dig.liftStep(dt, holding, push); push *= 0.6f
-            if (dig.phase != before) onChange?.invoke()
-            if (holding && System.currentTimeMillis() % 300 < 20) onChange?.invoke()
+            if (dig.phase != before || holding) onChange?.invoke()
         }
     }
 
@@ -259,10 +348,17 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
 
     private fun toArt(e: MotionEvent): Pair<Float, Float> = ((e.x - ox) / s) to ((e.y - oy) / s)
 
+    /** Políčko pod prstem – kvádry jsou zvednuté, takže se hledá i podle výšky (odpředu dozadu). */
     private fun cellAt(ax: Float, ay: Float): Int? {
-        val cx = ((ax - PIT_X) / Excavation.CELL).toInt(); val cy = ((ay - PIT_Y) / Excavation.CELL).toInt()
-        if (ax < PIT_X || ay < PIT_Y || cx !in 0 until Excavation.COLS || cy !in 0 until Excavation.ROWS) return null
-        return dig.index(cx, cy)
+        val E = Excavation.CELL
+        val col = ((ax - PIT_X) / E).toInt()
+        if (ax < PIT_X || col !in 0 until Excavation.COLS) return null
+        for (r in Excavation.ROWS - 1 downTo 0) {
+            val i = dig.index(col, r)
+            val top = cellY(r) - dig.layers[i] * LAYER_H
+            if (ay >= top && ay < cellY(r) + E) return i
+        }
+        return null
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -272,9 +368,12 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             MotionEvent.ACTION_DOWN -> {
                 fingerDown = true; lastX = ax; lastY = ay; lastT = System.nanoTime(); speed = 0f
                 if (dig.phase == Excavation.Phase.LIFT) {
-                    val inside = ax in (PIT_X + dig.iconX - 6f)..(PIT_X + dig.iconX + 54f) && ay in (PIT_Y + dig.iconY - 16f)..(PIT_Y + dig.iconY + 54f)
-                    holding = inside
+                    holding = ax in (PIT_X + dig.iconX - 8f)..(PIT_X + dig.iconX + 56f) && ay in (PIT_Y + dig.iconY - 22f)..(PIT_Y + dig.iconY + 56f)
                     return true
+                }
+                if (ay >= TOOL_Y - 4 && ay < TOOL_Y + 36) {                                   // výběr nástroje na rohoži
+                    if (ax in TROWEL_X.toFloat()..(TROWEL_X + 32f)) { tool = Tool.TROWEL; performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); return true }
+                    if (ax in BRUSH_X.toFloat()..(BRUSH_X + 32f)) { tool = Tool.BRUSH; performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); return true }
                 }
                 if (tool == Tool.TROWEL) cellAt(ax, ay)?.let { trowel(it, ax, ay) }
             }
@@ -289,7 +388,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
                     cellAt(ax, ay)?.let { i ->
                         if (dig.layers[i] == 1) {
                             val dmg = dig.brush(i, d, speed, dts, ax - PIT_X, ay - PIT_Y)
-                            if (d > 0.5f && rnd.nextFloat() < 0.5f) parts += Part(ax, ay, (rnd.nextFloat() - 0.5f) * 30f, -10f - rnd.nextFloat() * 20f, 0.8f, DUST, 20f)
+                            if (d > 0.5f && rnd.nextFloat() < 0.6f) parts += Part(ax, ay, (rnd.nextFloat() - 0.5f) * 30f, -10f - rnd.nextFloat() * 20f, 0.8f, DUST, 20f)
                             if (dmg > 0.05f) { shake = 0.5f; performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
                             onChange?.invoke()
                         }
@@ -306,18 +405,16 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         val now = System.currentTimeMillis()
         if (now - lastDigAt < 140) return
         lastDigAt = now
+        val d = (dig.startLayers[i] - dig.layers[i]).coerceIn(0, 3)
         when (dig.dig(i)) {
             Excavation.DigResult.NOTHING -> return
             Excavation.DigResult.CRACK -> {
-                shake = 2f; burst(ax, ay, intArrayOf(0xFFF4ECD8.toInt(), 0xFF2A1810.toInt()), 10, 80f)
+                shake = 2f; crackFlash = 1f; burst(ax, ay, intArrayOf(0xFFF4ECD8.toInt(), 0xFF2A1810.toInt()), 12, 80f)
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); onCrack?.invoke()
             }
-            Excavation.DigResult.SPECKS -> { burst(ax, ay, intArrayOf(SOIL[1], SOIL[2], 0xFFF4ECD8.toInt()), 8); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
-            else -> burst(ax, ay, intArrayOf(SOIL[0], SOIL[1], SOIL[2]), 7)
+            Excavation.DigResult.SPECKS -> { burst(ax, ay, intArrayOf(MAT[d][0], MAT[d][2], 0xFFF4ECD8.toInt()), 9); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+            else -> burst(ax, ay, intArrayOf(MAT[d][0], MAT[d][1], MAT[d][2]), 8)
         }
         onChange?.invoke()
     }
-
-    /** Nález sedí ve sondě – pro odhalení (střed v px obrazovky). */
-    fun artifactCenter(): Pair<Float, Float> = (ox + (PIT_X + dig.iconX + 24) * s) to (oy + (PIT_Y + dig.iconY + 24) * s)
 }

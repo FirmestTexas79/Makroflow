@@ -28,7 +28,7 @@ class Excavation(
     companion object {
         const val COLS = 7
         const val ROWS = 9
-        const val CELL = 14
+        const val CELL = 16
         const val ICON = 24
         const val SCALE = 2
         const val CRACK_DAMAGE = 15f

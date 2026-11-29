@@ -55,8 +55,6 @@ class ExcavationActivity : AppCompatActivity() {
     private lateinit var root: FrameLayout
     private lateinit var view: ExcavationView
     private lateinit var hint: TextView
-    private lateinit var trowelBtn: TextView
-    private lateinit var brushBtn: TextView
     private lateinit var toolRow: LinearLayout
     private var artifact: Artifact = Artifact.LEAF_PRINT
     private var finished = false
@@ -79,13 +77,14 @@ class ExcavationActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (finished) finish() else askLeave() }
         })
         lifecycleScope.launch {
-            val (brush, st) = withContext(Dispatchers.IO) {
-                (SkillStore.equipped(this@ExcavationActivity, GearSlot.BRUSH)?.power ?: 10) to SkillStore.state(this@ExcavationActivity)
+            val (brushGear, st) = withContext(Dispatchers.IO) {
+                SkillStore.equipped(this@ExcavationActivity, GearSlot.BRUSH) to SkillStore.state(this@ExcavationActivity)
             }
+            val brush = brushGear?.power ?: 10
             val icon = DigArt.find(artifact)
             val mask = BooleanArray(icon.size) { (icon[it] ushr 24) != 0 }
             val dig = Excavation(artifact, mask, Archaeology.spec(artifact.rarity, st.brushBand, brush), brush)
-            build(dig, icon, st.outline)
+            build(dig, icon, st.outline, brushGear)
         }
     }
 
@@ -100,8 +99,8 @@ class ExcavationActivity : AppCompatActivity() {
         setOnClickListener { onClick() }
     }
 
-    private fun build(dig: Excavation, icon: IntArray, outline: Boolean) {
-        view = ExcavationView(this, dig, icon, artifact.rarity.color.toInt(), outline)
+    private fun build(dig: Excavation, icon: IntArray, outline: Boolean, brushGear: cz.uhk.macroflow.pokemon.skills.Gear?) {
+        view = ExcavationView(this, dig, icon, artifact.rarity.color.toInt(), outline, brushGear)
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val top = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         top.addView(label("VYKOPÁVKA · ${artifact.site.label.uppercase()}", 22f))
@@ -109,19 +108,16 @@ class ExcavationActivity : AppCompatActivity() {
         hint = label("", 15f).apply { setPadding(dp(16f), dp(2f), dp(16f), 0) }
         top.addView(hint)
         root.addView(top, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
-        toolRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        trowelBtn = woodButton("Lopatka") { setTool(ExcavationView.Tool.TROWEL) }
-        brushBtn = woodButton("Štětec") { setTool(ExcavationView.Tool.BRUSH) }
-        toolRow.addView(trowelBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) })
-        toolRow.addView(brushBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) })
-        toolRow.addView(woodButton("✕") { askLeave() })
-        root.addView(toolRow, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
-            leftMargin = dp(16f); rightMargin = dp(16f); bottomMargin = dp(16f)
+        // nástroje se vybírají klepnutím na rohož ve scéně; vpravo nahoře jen odchod
+        toolRow = LinearLayout(this)
+        val leave = woodButton("✕") { askLeave() }.apply { textSize = 16f; setPadding(dp(10f), dp(4f), dp(10f), dp(6f)) }
+        root.addView(leave, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(10f); rightMargin = dp(10f)
         })
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, ins ->
             val i = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            top.setPadding(0, i.top + dp(6f), 0, 0)
-            (toolRow.layoutParams as FrameLayout.LayoutParams).bottomMargin = i.bottom + dp(16f); toolRow.requestLayout()
+            top.setPadding(dp(40f), i.top + dp(6f), dp(40f), 0)
+            (leave.layoutParams as FrameLayout.LayoutParams).topMargin = i.top + dp(10f); leave.requestLayout()
             ins
         }
         view.onChange = { runOnUiThread { update() } }
@@ -135,12 +131,7 @@ class ExcavationActivity : AppCompatActivity() {
     private fun flash(t: String) { hint.text = t; hint.setTextColor(Color.parseColor("#FFB08A")); flashUntil = System.currentTimeMillis() + 2200 }
 
     private fun setTool(t: ExcavationView.Tool) {
-        view.tool = t
-        for ((b, on) in listOf(trowelBtn to (t == ExcavationView.Tool.TROWEL), brushBtn to (t == ExcavationView.Tool.BRUSH))) {
-            (b.background as GradientDrawable).setColor(Color.parseColor(if (on) "#C8742E" else "#6A3418"))
-            b.alpha = if (on) 1f else 0.8f
-        }
-        update()
+        if (view.tool != t) view.tool = t
     }
 
     private fun update() {
@@ -157,8 +148,8 @@ class ExcavationActivity : AppCompatActivity() {
         if (System.currentTimeMillis() < flashUntil) return
         hint.setTextColor(Color.parseColor("#FFF4DC"))
         hint.text = when (d.phase) {
-            Excavation.Phase.DIG -> if (view.tool == ExcavationView.Tool.TROWEL) "Lopatkou ťukej do políček. Kde prosvítají světlé tečky, je nález – tam už jen štětcem."
-                else "Štětec čistí jen poslední jemnou vrstvu. Hrubou hlínu sundej lopatkou."
+            Excavation.Phase.DIG -> if (view.tool == ExcavationView.Tool.TROWEL) "Lopatkou ťukej do políček. Kde prosvítají světlé tečky, je nález – tam už jen štětcem (rohož dole)."
+                else "Štětec čistí jen poslední jemnou vrstvu. Hrubou hlínu sundej lopatkou – klepni na ni na rohoži."
             Excavation.Phase.BRUSH -> "Tahej prstem po nálezu – rafička tempa ať je v zeleném. Rychle = škrábance, pomalu = obrušování."
             Excavation.Phase.LIFT -> "Zvedáš… ${Math.round(d.lift * 100)} %. Rafička náklonu ať zůstane v zeleném."
             Excavation.Phase.DONE -> ""
