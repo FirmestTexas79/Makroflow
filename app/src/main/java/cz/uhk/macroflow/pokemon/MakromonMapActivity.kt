@@ -145,7 +145,6 @@ class MakromonMapActivity : AppCompatActivity() {
         const val EXTRA_PORTAL = "portal"
         private const val DOUBLE_CLICK_TIME = 300L
         /** Lokace s vlastní scénou přechodu (docs/adr/0042). */
-        private val LOCATION_SCENES = setOf("TOWN", "MEADOW", "FOREST", "MOUNTAINS", "SKY_PASS", "HIDDEN_GROVE", "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB", "SWAMP")
         /** Dosah klepnutí na uzel v podílu obrazovky. */
         private const val TAP_RADIUS = 0.1f
         /** V jeskyních a lese jsou body husté a mezi nimi se chodí volně – menší dosah. */
@@ -1551,7 +1550,7 @@ class MakromonMapActivity : AppCompatActivity() {
         when (transition) {
             MapTransition.NONE -> transitionAction()
             // Město, louka, Hvozd a hory mají vlastní scénu přechodu (docs/adr/0042), jinak prolnutí
-            MapTransition.FADE -> if (newBiome.name in LOCATION_SCENES) playLocationTransition(newBiome, transitionAction)
+            MapTransition.FADE -> if (cz.uhk.macroflow.pokemon.transition.LocationTransitions.hasScene(newBiome.name)) playLocationTransition(newBiome, transitionAction)
                 else container.animate().alpha(0f).setDuration(400).withEndAction {
                     transitionAction()
                     container.animate().alpha(1f).setDuration(400).start()

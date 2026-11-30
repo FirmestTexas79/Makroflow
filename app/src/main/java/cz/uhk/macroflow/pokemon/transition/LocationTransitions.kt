@@ -24,12 +24,41 @@ interface TransitionScene {
 
 object LocationTransitions {
     /** Scéna podle cílové lokace, null = obyčejné prolnutí. */
+    /** Má lokace vlastní přechodovou scénu? (Ostatní přejdou obyčejným ztmavením.) */
+    fun hasScene(biome: String): Boolean = forBiome(biome, 4, 4) != null
+
     fun forBiome(biome: String, w: Int, h: Int): TransitionScene? = when (biome) {
-        "TOWN", "OZVENA" -> GateScene(w, h)
+        "TOWN" -> GateScene(w, h)
         "MEADOW" -> GrassScene(w, h)
-        "FOREST", "HIDDEN_GROVE", "QUIET_ORCHARD" -> LeafScene(w, h)
-        "MOUNTAINS", "SKY_PASS", "ASH_PLAIN", "ECHO_CANYON", "MISTY_LAKE", "SAND_TOMB", "SWAMP" -> MistScene(w, h)
-        else -> null
+        "FOREST" -> LeafScene(w, h)
+        "MOUNTAINS" -> MistScene(w, h)
+        // region 2 (docs/adr/0130)
+        "OZVENA" -> EchoBellScene(w, h)
+        "ASH_PLAIN" -> AshStormScene(w, h)
+        "QUIET_ORCHARD" -> BlossomScene(w, h)
+        "ECHO_CANYON" -> CanyonScene(w, h)
+        "MISTY_LAKE" -> LakeRiseScene(w, h)
+        "SAND_TOMB" -> SandFallScene(w, h)
+        "SWAMP" -> BogScene(w, h)
+        // zbytek regionu 1 a interiéry
+        "SKY_PASS" -> SkyFlagsScene(w, h)
+        "HIDDEN_GROVE" -> GroveIrisScene(w, h)
+        "SMITHY" -> MoltenScene(w, h)
+        "ARENA_HALL" -> BannerScene(w, h)
+        "ALCH_TOWER" -> PotionSmokeScene(w, h)
+        // Hlubina (region 3)
+        "ROOT_CAMP" -> BlastDoorScene(w, h)
+        "ROOT_WATCH" -> SearchlightScene(w, h)
+        "ROOT_SIGNAL" -> StaticScene(w, h)
+        "ROOT_BRIDGE" -> RootWeaveScene(w, h)
+        "ROOT_SLOPECAMP" -> TentScene(w, h)
+        "ROOT_NAMELESS" -> NameTagScene(w, h)
+        "ROOT_TEMPLE" -> StainedGlassScene(w, h)
+        "ROOT_FOREST" -> LanternRiseScene(w, h)
+        "ROOT_THRESHOLD" -> ThresholdScene(w, h)
+        "ROOT_TRUNK" -> TreeRingScene(w, h)
+        "ROOT_HEART" -> HeartbeatScene(w, h)
+        else -> if (biome.startsWith("TOWER_")) RulerScene(w, h) else null
     }
 
     internal fun progress(t: Long, start: Long, end: Long): Float = ((t - start).toFloat() / (end - start)).coerceIn(0f, 1f)
@@ -74,7 +103,6 @@ object LocationTransitions {
     }
 }
 
-private typealias LT = LocationTransitions
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Město: zavřou se dřevěné městské brány se znakem Makroballu, pak se otevřou do světla
