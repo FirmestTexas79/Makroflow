@@ -79,7 +79,9 @@ enum class BiomeType {
     ROOT_THRESHOLD,
     ROOT_TRUNK,
     /** Zóna 3: Střed kořenů – finální lokace, dohrání konce (docs/adr/0110). */
-    ROOT_HEART
+    ROOT_HEART,
+    /** Zóna 2: přízemí Charmirřiny věže v Bludné bažině – meziprostor Alchymie (docs/adr/0129). */
+    ALCH_TOWER
 }
 
 object BiomeRegistry {
@@ -230,7 +232,8 @@ object BiomeRegistry {
         BiomeDefinition(BiomeType.ROOT_FOREST, R.drawable.root_forest, graphOf(cz.uhk.macroflow.pokemon.cave.RootForest.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootForest.MAP),
         BiomeDefinition(BiomeType.ROOT_THRESHOLD, R.drawable.root_threshold, graphOf(cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP),
         BiomeDefinition(BiomeType.ROOT_TRUNK, R.drawable.root_trunk, graphOf(cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP),
-        BiomeDefinition(BiomeType.ROOT_HEART, R.drawable.root_heart, graphOf(cz.uhk.macroflow.pokemon.cave.RootHeart.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootHeart.MAP)
+        BiomeDefinition(BiomeType.ROOT_HEART, R.drawable.root_heart, graphOf(cz.uhk.macroflow.pokemon.cave.RootHeart.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootHeart.MAP),
+        BiomeDefinition(BiomeType.ALCH_TOWER, R.drawable.alch_tower, graphOf(cz.uhk.macroflow.pokemon.cave.AlchTower.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.AlchTower.MAP)
         ).associateBy { it.type }
     }
 

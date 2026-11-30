@@ -34,11 +34,11 @@ CELL = 2
 NODES = {
     "vstup_z_lodky": (36, 34), "b1": (48, 78), "chodnik": (62, 114), "b2": (74, 150),
     "bludicky": (120, 132), "b3": (54, 210), "ostrice": (26, 206), "kamen": (26, 254),
-    "b4": (68, 274), "vez_charmirry": (100, 310), "charmirra": (134, 306),
+    "b4": (68, 274), "vez_charmirry": (100, 310),
 }
 EDGES = [
     ("vstup_z_lodky", "b1"), ("b1", "chodnik"), ("chodnik", "b2"), ("b2", "bludicky"), ("b2", "b3"), ("b3", "ostrice"),
-    ("b3", "kamen"), ("b3", "b4"), ("b4", "vez_charmirry"), ("vez_charmirry", "charmirra"),
+    ("b3", "kamen"), ("b3", "b4"), ("b4", "vez_charmirry"),
 ]
 TOWER_CX, TOWER_BOTTOM = 104, 306          # spodní střed spritu věže (64 × 140)
 CHARMIRRA = (136, 304)                     # pata spritu Charmirry (aplikace ji kreslí ostře z originálu)
