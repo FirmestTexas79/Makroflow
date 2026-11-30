@@ -4339,17 +4339,44 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun onColossusSkull() {
         val ctx = applicationContext
         lifecycleScope.launch {
-            val (owned, elixir) = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                cz.uhk.macroflow.pokemon.skills.ArchStore.finds(ctx).keys to cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.hasElixir(ctx)
+            val (owned, elixir, revived) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                Triple(cz.uhk.macroflow.pokemon.skills.ArchStore.finds(ctx).keys, cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.hasElixir(ctx),
+                    cz.uhk.macroflow.pokemon.skills.ArchStore.isRevived(ctx))
             }
             val all = cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.size
             val have = cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.count { it in owned }
+            val RV = cz.uhk.macroflow.pokemon.story.Revival
+            when (RV.state(have, elixir, revived)) {
+                RV.State.DONE -> { showMapToast(RV.DONE_TEXT); return@launch }
+                RV.State.READY -> {
+                    cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), RV.READY_TITLE, "Písečná hrobka") { ui, body, close ->
+                        body.addView(ui.text(RV.READY_TEXT, 15f))
+                        body.addView(ui.spacer(14f))
+                        body.addView(ui.button(RV.READY_BUTTON) { close(); reviveAxlu() })
+                    }
+                    return@launch
+                }
+                RV.State.MISSING -> Unit
+            }
             // vzkříšení potřebuje celou kostru a Elixír života z Alchymie (docs/adr/0125)
             val elixirLine = if (elixir) "Elixír života: ✓ (máš ho u sebe)"
                 else "Elixír života: chybí – vznikne v Alchymii, když se slijí dva Elixíry mudrců"
             val end = if (have >= all && elixir) "\n\nKostra je celá a Elixír života máš. Prastarý se probudí, až Saria dokončí obřad."
                 else ""
             showMapToast(cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_TEXT + "\nKostra Prastarého: $have / $all\n$elixirLine$end")
+        }
+    }
+
+    /** Oživení (docs/adr/0128): nejdřív se zapíše (elixír se spotřebuje), pak cutscéna a hláška. */
+    private fun reviveAxlu() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.story.Revival.perform(ctx) }
+            if (!ok) { showMapToast("Elixír života chybí – obřad musí počkat."); return@launch }
+            cz.uhk.macroflow.pokemon.cutscene.CutsceneView.play(findViewById(android.R.id.content),
+                cz.uhk.macroflow.pokemon.cutscene.RevivalCutsceneView(this@MakromonMapActivity)) {
+                if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Revival.AFTER)
+            }
         }
     }
 
@@ -4565,6 +4592,21 @@ class MakromonMapActivity : AppCompatActivity() {
                 lifecycleScope.launch { kotlinx.coroutines.withContext(Dispatchers.IO) { db.coinDao().addCoins(100) }; showMapToast("🪙 Debug: +100 mincí") }
             }
         )
+        list += act(DevTab.ITEMS, "Oživení", "🦴", "Kostra Prastarého + Elixír života",
+            "Všech 7 částí, 1 elixír a zrušené oživení – lebka v Písečné hrobce nabídne obřad.", button = "Připravit", stay = true) {
+            lifecycleScope.launch {
+                val ctx = applicationContext
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.forEach {
+                        cz.uhk.macroflow.pokemon.skills.SkillStore.set(ctx, "arch_art_${it.code}", cz.uhk.macroflow.pokemon.skills.Quality.GOOD.code)
+                    }
+                    if (!cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.hasElixir(ctx))
+                        cz.uhk.macroflow.pokemon.skills.SkillStore.add(ctx, cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.ELIXIR_ITEM, 1)
+                    cz.uhk.macroflow.pokemon.skills.SkillStore.set(ctx, cz.uhk.macroflow.pokemon.skills.ArchStore.REVIVED, 0)
+                }
+                showMapToast("🦴 Debug: kostra je celá a elixír v kapse")
+            }
+        }
         cz.uhk.macroflow.pokemon.boost.RareBoost.entries.forEach { b ->
             list += act(DevTab.ITEMS, "Nakopávače", "⚡", "+5× ${b.label}", b.description, button = "Přidat", stay = true) { debugGiveBoost(b) }
         }
@@ -4580,7 +4622,8 @@ class MakromonMapActivity : AppCompatActivity() {
             Triple("⚖️", "Dveře Věže (Ozvěna)") { play(cz.uhk.macroflow.pokemon.cutscene.TowerDoorCutsceneView(this)) },
             Triple("🌳", "Sjezd do Hlubiny (Věž −2)") { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) },
             Triple("🔥", "Výheň (uvedení u Magmora)") { play(cz.uhk.macroflow.pokemon.cutscene.ForgeIntroCutsceneView(this)) },
-            Triple("⚗", "Alchymie (uvedení u Charmirry)") { play(cz.uhk.macroflow.pokemon.cutscene.AlchemyIntroCutsceneView(this)) }
+            Triple("⚗", "Alchymie (uvedení u Charmirry)") { play(cz.uhk.macroflow.pokemon.cutscene.AlchemyIntroCutsceneView(this)) },
+            Triple("🦎", "Oživení Axlu (lebka Prastarého)") { play(cz.uhk.macroflow.pokemon.cutscene.RevivalCutsceneView(this)) }
         ).forEach { (icon, title, run) -> list += act(DevTab.SCENES, "Cutscény podle příběhu", icon, title, button = "▶", run = run) }
         listOf("🗡" to cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR, "🌸" to cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM,
             "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
