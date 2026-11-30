@@ -57,11 +57,28 @@ object ForgeArt {
 }
 
 /**
+ * Barvy karet a baru minihry – Výheň je rezavé dřevo, Alchymie (docs/adr/0125) švestkové dřevo s mosazí.
+ */
+data class MinigameTheme(
+    val cardTop: Int, val cardBottom: Int, val border: Int, val innerLine: Int, val text: Int, val soft: Int, val bad: Int,
+    val barTop: Int, val barBottom: Int, val barBg: Int
+) {
+    companion object {
+        val FORGE = MinigameTheme(Color.parseColor("#A0562A"), Color.parseColor("#6E3418"), Color.parseColor("#2A120A"),
+            Color.parseColor("#D88A4A"), Color.parseColor("#FFF2D8"), Color.parseColor("#F4DEC0"), Color.parseColor("#FF8A7A"),
+            Color.parseColor("#FFB04A"), Color.parseColor("#C0601E"), Color.parseColor("#4A2414"))
+        val ALCHEMY = MinigameTheme(Color.parseColor("#6A3E78"), Color.parseColor("#3C2048"), Color.parseColor("#160A1C"),
+            Color.parseColor("#C9A25A"), Color.parseColor("#F8EEFF"), Color.parseColor("#E4D4F0"), Color.parseColor("#FF8AA0"),
+            Color.parseColor("#7CF0D2"), Color.parseColor("#2A9A86"), Color.parseColor("#2A1634"))
+    }
+}
+
+/**
  * Karta vylepšení (předloha: 3 × 3 dřevěné karty): ikona, úroveň, název, popis a cena s mincí.
  * Klepnutí = koupit jednou, podržení = koupit, kolik jde.
  */
 @SuppressLint("ViewConstructor")
-class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : View(ctx) {
+class ForgeCardView(ctx: Context, private val theme: MinigameTheme = MinigameTheme.FORGE, private val onBuy: (max: Boolean) -> Unit) : View(ctx) {
     var icon: Bitmap? = null
     var title = ""
     var desc = ""
@@ -105,12 +122,12 @@ class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : V
         val inset = if (pressed) 2 * dp else 0f
         r.set(inset, inset, w - inset, h - inset)
         // dřevěná karta: tmavý okraj, teplý přechod, světlejší vnitřní lem
-        fill.shader = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#A0562A"), Color.parseColor("#6E3418"), Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(0f, 0f, 0f, h, theme.cardTop, theme.cardBottom, Shader.TileMode.CLAMP)
         c.drawRoundRect(r, 6 * dp, 6 * dp, fill)
         fill.shader = null
-        stroke.strokeWidth = 3 * dp; stroke.color = Color.parseColor("#2A120A")
+        stroke.strokeWidth = 3 * dp; stroke.color = theme.border
         c.drawRoundRect(r, 6 * dp, 6 * dp, stroke)
-        stroke.strokeWidth = 1.2f * dp; stroke.color = Color.parseColor("#D88A4A")
+        stroke.strokeWidth = 1.2f * dp; stroke.color = theme.innerLine
         r.inset(3.5f * dp, 3.5f * dp)
         c.drawRoundRect(r, 4 * dp, 4 * dp, stroke)
         val pad = 7 * dp * k
@@ -122,7 +139,7 @@ class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : V
             val s = it.width * m.toFloat()
             c.drawBitmap(it, Rect(0, 0, it.width, it.height), RectF(left, left, left + s, left + s), ForgeArt.pixel)
         }
-        text.color = Color.parseColor("#FFF2D8")
+        text.color = theme.text
         text.textSize = 17 * dp * k
         text.textAlign = Paint.Align.RIGHT
         drawShadowed(c, if (locked) "ZAMČENO" else "Lv $level", w - left, left + text.textSize, w - left - iconS - 4 * dp)
@@ -141,12 +158,12 @@ class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : V
             val cx = w - pad - inset
             costTop = by - text.textSize
             costIcon?.let { c.drawBitmap(it, Rect(0, 0, it.width, it.height), RectF(cx - coinS, by - coinS * 0.85f, cx, by + coinS * 0.15f), ForgeArt.pixel) }
-            text.color = if (affordable) Color.parseColor("#FFF2D8") else Color.parseColor("#FF8A7A")
+            text.color = if (affordable) theme.text else theme.bad
             drawShadowed(c, cost, cx - coinS - 3 * dp, by, w)
         } else costTop = h - pad - inset
         // popis (u zamčené karty podmínka odemčení) mezi názvem a cenou, kolik řádků se vejde
         text.textSize = 13.5f * dp * k
-        text.color = Color.parseColor("#F4DEC0")
+        text.color = theme.soft
         text.textAlign = Paint.Align.CENTER
         val lineH = text.textSize * 1.1f
         var y = titleY + 4 * dp * k + text.textSize
@@ -166,7 +183,7 @@ class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : V
         var t = s
         while (t.length > 3 && text.measureText(t) > maxW) t = t.dropLast(2) + "…"
         val col = text.color
-        text.color = Color.parseColor("#2A120A"); c.drawText(t, x + dp, y + dp, text)
+        text.color = theme.border; c.drawText(t, x + dp, y + dp, text)
         text.color = col; c.drawText(t, x, y, text)
     }
 
@@ -185,7 +202,7 @@ class ForgeCardView(ctx: Context, private val onBuy: (max: Boolean) -> Unit) : V
  * Bar mezi pecí a spodním panelem (docs/adr/0118): kolik uhlíků je vydělaných v tomto kole a kolik chybí do dalšího
  * prahu, který odemkne další vylepšení. Číslo je uvnitř baru („100 / 1 000“), nad ním název toho, co se odemkne.
  */
-class ForgeProgressView(ctx: Context) : View(ctx) {
+class ForgeProgressView(ctx: Context, private val theme: MinigameTheme = MinigameTheme.FORGE) : View(ctx) {
     var caption = ""
     var value = ""
     var progress = 0f
@@ -199,25 +216,25 @@ class ForgeProgressView(ctx: Context) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
-        text.textSize = 17 * dp; text.color = Color.parseColor("#F4DEC0")
+        text.textSize = 17 * dp; text.color = theme.soft
         c.drawText(caption, w / 2, 17 * dp, text)
         val top = 24 * dp; val bottom = h - 3 * dp
         r.set(3 * dp, top, w - 3 * dp, bottom)
-        fill.color = Color.parseColor("#2A120A"); c.drawRoundRect(r, 8 * dp, 8 * dp, fill)
+        fill.color = theme.border; c.drawRoundRect(r, 8 * dp, 8 * dp, fill)
         val inner = RectF(r.left + 3 * dp, r.top + 3 * dp, r.right - 3 * dp, r.bottom - 3 * dp)
-        fill.color = Color.parseColor("#4A2414"); c.drawRoundRect(inner, 5 * dp, 5 * dp, fill)
+        fill.color = theme.barBg; c.drawRoundRect(inner, 5 * dp, 5 * dp, fill)
         val fw = inner.width() * progress.coerceIn(0f, 1f)
         if (fw > 0f) {
             val bar = RectF(inner.left, inner.top, inner.left + max(fw, 2 * 5 * dp), inner.bottom)
-            fill.shader = LinearGradient(0f, bar.top, 0f, bar.bottom, Color.parseColor("#FFB04A"), Color.parseColor("#C0601E"), Shader.TileMode.CLAMP)
+            fill.shader = LinearGradient(0f, bar.top, 0f, bar.bottom, theme.barTop, theme.barBottom, Shader.TileMode.CLAMP)
             c.drawRoundRect(bar, 5 * dp, 5 * dp, fill); fill.shader = null
         }
-        stroke.strokeWidth = 3 * dp; stroke.color = Color.parseColor("#2A120A")
+        stroke.strokeWidth = 3 * dp; stroke.color = theme.border
         c.drawRoundRect(r, 8 * dp, 8 * dp, stroke)
         text.textSize = 19 * dp
         val ty = r.centerY() + text.textSize * 0.32f
-        text.color = Color.parseColor("#2A120A"); c.drawText(value, w / 2 + dp, ty + dp, text)
-        text.color = Color.parseColor("#FFF2D8"); c.drawText(value, w / 2, ty, text)
+        text.color = theme.border; c.drawText(value, w / 2 + dp, ty + dp, text)
+        text.color = theme.text; c.drawText(value, w / 2, ty, text)
     }
 }
 

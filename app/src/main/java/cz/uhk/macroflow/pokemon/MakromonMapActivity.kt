@@ -4515,6 +4515,18 @@ class MakromonMapActivity : AppCompatActivity() {
             "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
             list += act(DevTab.SCENES, "Konce hry (videa)", icon, "Konec ${end.roman} · ${end.title}", button = "▶") { debugEnding(end) }
         }
+        list += act(DevTab.SCENES, "Testovací skoky", "⚗", "Alchymie (minihra)", button = "Otevřít") {
+            startActivity(android.content.Intent(this, cz.uhk.macroflow.pokemon.alchemy.AlchemyActivity::class.java))
+        }
+        list += act(DevTab.TIME, "Alchymie", "⚗", "+1 mld. esence", "Do minihry Alchymie (testování vylepšení a transmutace).", button = "Přidat", stay = true) {
+            lifecycleScope.launch {
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val a = cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.load(applicationContext)
+                    cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.save(applicationContext, cz.uhk.macroflow.pokemon.alchemy.Alchemy.earn(a, 1e9), a)
+                }
+                showMapToast("⚗ Debug: +1 mld. esence")
+            }
+        }
         list += act(DevTab.SCENES, "Testovací skoky", "📚", "Archiv okruhů – patro 1", button = "Jít") {
             enterBiomeAtNode(BiomeType.TOWER_ARCHIVE, cz.uhk.macroflow.pokemon.cave.TowerArchive.ELEVATOR_NODE, MapTransition.FADE)
         }
