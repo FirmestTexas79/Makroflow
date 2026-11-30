@@ -808,7 +808,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     private fun refreshStepBar() {
         val gatedBiome = BiomeRegistry.definition(currentBiome)?.stepGoalFor
-        if (gatedBiome == null || supportFragmentManager.backStackEntryCount > 0) {
+        if (gatedBiome == null || BiomeAccess.requiredSteps(gatedBiome) == 0 || supportFragmentManager.backStackEntryCount > 0) {
             stepProgressBar.visibility = View.GONE
             return
         }

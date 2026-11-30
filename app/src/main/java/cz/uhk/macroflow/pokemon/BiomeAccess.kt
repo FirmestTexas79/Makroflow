@@ -11,16 +11,22 @@ object BiomeAccess {
 
     const val MOUNTAINS_DAILY_STEPS = 5000
 
+    /**
+     * Krokový zámek Hor (a lokací za nimi). Pro testery je vypnutý – do Hor se dá z Louky jít hned.
+     * Zapnout zpátky = true (pravidla níž zůstávají a jsou pokrytá testy).
+     */
+    const val STEP_LOCK_ENABLED = false
+
     private val requiredDailySteps: Map<BiomeType, Int> = mapOf(
         BiomeType.MOUNTAINS to MOUNTAINS_DAILY_STEPS
     )
 
-    fun requiredSteps(biome: BiomeType): Int = requiredDailySteps[biome] ?: 0
+    fun requiredSteps(biome: BiomeType, locked: Boolean = STEP_LOCK_ENABLED): Int = if (locked) requiredDailySteps[biome] ?: 0 else 0
 
-    fun canEnter(biome: BiomeType, stepsToday: Int): Boolean = stepsToday >= requiredSteps(biome)
+    fun canEnter(biome: BiomeType, stepsToday: Int, locked: Boolean = STEP_LOCK_ENABLED): Boolean = stepsToday >= requiredSteps(biome, locked)
 
-    fun missingSteps(biome: BiomeType, stepsToday: Int): Int =
-        (requiredSteps(biome) - stepsToday).coerceAtLeast(0)
+    fun missingSteps(biome: BiomeType, stepsToday: Int, locked: Boolean = STEP_LOCK_ENABLED): Int =
+        (requiredSteps(biome, locked) - stepsToday).coerceAtLeast(0)
 }
 
 /**
