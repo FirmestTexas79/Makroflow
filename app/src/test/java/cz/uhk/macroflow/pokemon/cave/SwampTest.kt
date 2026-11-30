@@ -31,6 +31,15 @@ class SwampTest {
         assertTrue(Swamp.INTRO.contains("Elixír života"))
     }
 
+    /** Přepínač uzlů v mapě je společný pro celou hru: „vez“ v bažině otevírala Věž v Ozvěně. */
+    @Test fun uzlyBazinyNekolidujiSJinymiMapami() {
+        val ostatni = listOf(OzvenaCity.MAP, EchoCanyon.MAP, MistyLake.MAP, SandTomb.MAP, AshPlain.MAP, QuietOrchard.MAP, Smithy.MAP, ArenaHall.MAP)
+            .flatMap { m -> m.nodes.map { it.id } }.toSet()
+        val kolize = bazina.nodes.map { it.id }.filter { it in ostatni }
+        assertTrue("kolize: $kolize", kolize.isEmpty())
+        assertEquals("vez_charmirry", Swamp.DOOR_NODE)
+    }
+
     @Test fun divociMakromoniJsouNaUrovniJezera() {
         assertEquals(WildLevels.range(BiomeType.MISTY_LAKE), WildLevels.range(BiomeType.SWAMP))
     }

@@ -5,6 +5,7 @@ package cz.uhk.macroflow.pokemon.cave
  * Rozbahněná pěšina a dřevěný chodník přes protoku, tůně s lekníny a okřehkem, orobinec, mrtvé stromy s vousy lišejníku,
  * svítící houby a nad velkou tůní bludičky (setkání). Dole na ostrůvku nakloněná věž alchymistky Charmirry (Makromon 017):
  * dveře otevírají minihru Alchymie, runový kámen vlevo dole. Večerní šero a mlha při zemi.
+ * Názvy uzlů musí být v celé hře jedinečné (přepínač uzlů v mapě je společný – „vez“ patří Ozvěně).
  * Uzly a hrany kopírují tools/mapgen/gen_swamp.py – ZDROJ PRAVDY je v obou místech.
  */
 object Swamp {
@@ -16,7 +17,7 @@ object Swamp {
     const val WISP_NODE = "bludicky"
     const val SEDGE_NODE = "ostrice"
     const val STONE_NODE = "kamen"
-    const val DOOR_NODE = "vez"
+    const val DOOR_NODE = "vez_charmirry"
     const val CHARMIRRA_NODE = "charmirra"
     const val NAME = "Alchymistka Charmirra"
 
@@ -30,12 +31,12 @@ object Swamp {
     val MAP = CaveMap(
         artW = 160, artH = 320,
         nodes = listOf(
-            CaveNode(ENTRY_NODE, 36, 34), CaveNode("b1", 48, 78), CaveNode("most", 62, 114), CaveNode("b2", 74, 150),
+            CaveNode(ENTRY_NODE, 36, 34), CaveNode("b1", 48, 78), CaveNode("chodnik", 62, 114), CaveNode("b2", 74, 150),
             CaveNode(WISP_NODE, 120, 132), CaveNode("b3", 54, 210), CaveNode(SEDGE_NODE, 26, 206), CaveNode(STONE_NODE, 26, 254),
             CaveNode("b4", 68, 274), CaveNode(DOOR_NODE, 100, 310), CaveNode(CHARMIRRA_NODE, 134, 306)
         ),
         edges = listOf(
-            ENTRY_NODE to "b1", "b1" to "most", "most" to "b2", "b2" to WISP_NODE, "b2" to "b3", "b3" to SEDGE_NODE,
+            ENTRY_NODE to "b1", "b1" to "chodnik", "chodnik" to "b2", "b2" to WISP_NODE, "b2" to "b3", "b3" to SEDGE_NODE,
             "b3" to STONE_NODE, "b3" to "b4", "b4" to DOOR_NODE, DOOR_NODE to CHARMIRRA_NODE
         ),
         exitNode = ENTRY_NODE,
