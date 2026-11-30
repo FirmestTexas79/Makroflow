@@ -1250,10 +1250,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 "pokedex" -> replaceMapContent(MakrodexFragment())
                 "obchod" -> replaceMapContent(PokemonShopFragment())
                 "vstup_z_town" -> payMove(BiomeType.TOWN) { changeBiome(BiomeType.TOWN, PointF(0.46f, 0.15f)) }
-                in encounterNodes -> {
+                in encounterNodes, in (BiomeRegistry.definition(currentBiome)?.cave?.encounterNodes ?: emptySet()) -> {
                     if (!payStamina(cz.uhk.macroflow.pokemon.stamina.Stamina.Action.WILD_BATTLE)) return@action
                     if ((1..100).random() <= when (currentBiome) { BiomeType.TOWER_ICE -> cz.uhk.macroflow.pokemon.cave.TowerIce.ENCOUNTER_CHANCE; BiomeType.TOWER_POISON -> cz.uhk.macroflow.pokemon.cave.TowerPoison.ENCOUNTER_CHANCE; else -> 90 }) {
-                        // Jeskyně ukládají svůj biom (vlastní intro); Makromoni a questy jsou horské (wildBiome)
+                        // Každá lokace losuje ze své sestavy Makromonů (docs/adr/0127); questy počítají výhry podle wildBiome
                         // Jezírka ve Hvozdu jsou vodní setkání
                         val encounterBiome = if (nodeName == "voda" || nodeName.startsWith("jezirko_")) BiomeType.WATER else currentBiome
                         // U vody se nejdřív rybaří: nahození, „!“, záběr a pak vodní souboj (docs/adr/0054);

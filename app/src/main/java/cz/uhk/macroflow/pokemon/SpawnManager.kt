@@ -73,7 +73,15 @@ object SpawnManager {
         }
     }
 
-    fun rollWildEncounter(context: Context, currentBiome: BiomeType): Makromon {
+    /**
+     * Biom, ze kterého se losuje (docs/adr/0127): lokace s vlastní sestavou Makromonů losuje ze své,
+     * ostatní (Nebeský průsmyk, Háj…) z rodičovského biomu podle [wildBiome].
+     */
+    fun spawnBiome(biome: BiomeType): BiomeType =
+        if (biome in TYPED_FLOORS || POOL.any { biome in it.biomes }) biome else biome.wildBiome
+
+    fun rollWildEncounter(context: Context, location: BiomeType): Makromon {
+        val currentBiome = spawnBiome(location)
         val prefs = context.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE)
 
         if (prefs.getBoolean("ghostPlateActive", false)) {
@@ -83,7 +91,8 @@ object SpawnManager {
 
         // Patra Věže zaměřená na typ: všechny divoké druhy daného typu, každý s nejčastější raritou
         TYPED_FLOORS[currentBiome]?.let { type ->
-            val typed = POOL.filter { sp -> sp.conditions.all { it.isMet(context) } }.groupBy { it.id }
+            // druh bez divokých biomů (Axlu – jen oživení, docs/adr/0127) do pater nepatří
+            val typed = POOL.filter { sp -> sp.biomes.isNotEmpty() && sp.conditions.all { it.isMet(context) } }.groupBy { it.id }
                 .mapNotNull { (_, l) -> l.maxByOrNull { it.rarity.weight }?.takeIf { DEX_TYPE[it.id] in type } }
             if (typed.isNotEmpty()) {
                 var r = kotlin.random.Random.nextInt(typed.sumOf { it.rarity.weight })
@@ -114,9 +123,6 @@ object SpawnManager {
         BiomeType.TOWER_PLAIN to setOf("NORMÁLNÍ"), BiomeType.TOWER_FOREST to setOf("PŘÍRODA"),
         BiomeType.TOWER_ROCK to setOf("ZEMĚ"), BiomeType.TOWER_CAVE to setOf("PSYCHO", "BLESK"),
         BiomeType.TOWER_WATER to setOf("VODA"),
-        // Mlžné jezero (docs/adr/0122): v leknínech a v rákosí vodní a travní druhy
-        BiomeType.MISTY_LAKE to setOf("VODA", "PŘÍRODA"),
-        BiomeType.SWAMP to setOf("VODA", "DUCH", "JED"),
         BiomeType.TOWER_DORM to setOf("DUCH"),
         BiomeType.TOWER_ICE to setOf("LED"),
         BiomeType.TOWER_FIRE to setOf("OHEŇ"),

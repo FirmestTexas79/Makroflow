@@ -188,7 +188,7 @@ class PokemonBattleView @JvmOverloads constructor(
             } else {
                 // Level podle lokality (docs/adr/0029) – jeskyně mají vlastní rozpětí, i když
                 // druhy Makromonů sdílí s Horami; útoky náhodně z poolu druhu podle levelu
-                val baseEnemy = SpawnManager.rollWildEncounter(context, currentBiome.wildBiome)
+                val baseEnemy = SpawnManager.rollWildEncounter(context, currentBiome)
                 val wildLevel = cz.uhk.macroflow.pokemon.wild.WildLevels.roll(currentBiome)
                 val enemyId = BattleFactory.makrodexId(baseEnemy)
                 BattleEngine.initializeStatsForLevel(
