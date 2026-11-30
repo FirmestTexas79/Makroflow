@@ -116,6 +116,7 @@ object SpawnManager {
         BiomeType.TOWER_WATER to setOf("VODA"),
         // Mlžné jezero (docs/adr/0122): v leknínech a v rákosí vodní a travní druhy
         BiomeType.MISTY_LAKE to setOf("VODA", "PŘÍRODA"),
+        BiomeType.SWAMP to setOf("VODA", "DUCH", "JED"),
         BiomeType.TOWER_DORM to setOf("DUCH"),
         BiomeType.TOWER_ICE to setOf("LED"),
         BiomeType.TOWER_FIRE to setOf("OHEŇ"),

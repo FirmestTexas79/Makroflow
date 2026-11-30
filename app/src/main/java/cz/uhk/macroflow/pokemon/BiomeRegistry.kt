@@ -31,6 +31,8 @@ enum class BiomeType {
     MISTY_LAKE,
     /** Písečná hrobka za štěrbinou v kaňonu – Archeologie (docs/adr/0123). */
     SAND_TOMB,
+    /** Bludná bažina za Mlžným jezerem – věž Charmirry, minihra Alchymie (docs/adr/0125). */
+    SWAMP,
     /** Vstupní hala Arény v Ozvěně (docs/adr/0092). */
     ARENA_HALL,
     /** Stará kovárna v Horách – minihra Výheň (docs/adr/0118). */
@@ -197,6 +199,8 @@ object BiomeRegistry {
                 cave = cz.uhk.macroflow.pokemon.cave.MistyLake.MAP),
             BiomeDefinition(BiomeType.SAND_TOMB, R.drawable.sand_tomb, graphOf(cz.uhk.macroflow.pokemon.cave.SandTomb.MAP), questId = null,
                 cave = cz.uhk.macroflow.pokemon.cave.SandTomb.MAP),
+            BiomeDefinition(BiomeType.SWAMP, R.drawable.swamp, graphOf(cz.uhk.macroflow.pokemon.cave.Swamp.MAP), questId = null,
+                cave = cz.uhk.macroflow.pokemon.cave.Swamp.MAP),
             BiomeDefinition(BiomeType.OZVENA, R.drawable.ozvena, graphOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP),
             BiomeDefinition(BiomeType.SMITHY, R.drawable.smithy, graphOf(cz.uhk.macroflow.pokemon.cave.Smithy.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Smithy.MAP),
             BiomeDefinition(BiomeType.ARENA_HALL, R.drawable.arena_hall, graphOf(cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP),

@@ -179,8 +179,8 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
                 val atkStat = (atk.attack * cz.uhk.macroflow.pokemon.status.StatStages.multiplier(condOf(isPlayer).atkStage) *
                     cz.uhk.macroflow.pokemon.status.StatusRules.attackMultiplier(condOf(isPlayer))).toInt().coerceAtLeast(1)
                 val defStat = (def.defense * cz.uhk.macroflow.pokemon.status.StatStages.multiplier(defCond.defStage)).toInt().coerceAtLeast(1)
-                // odolnost z Výhně: snižuje poškození, které dostává hráčův Makromon (docs/adr/0118)
-                val resist = if (isPlayer) 1.0 else forge?.damageMult(mv.type) ?: 1.0
+                // odolnost z Výhně (docs/adr/0118) a z Alchymie (docs/adr/0125): snižuje poškození, které dostává hráčův Makromon
+                val resist = if (isPlayer) 1.0 else (forge?.damageMult(mv.type) ?: 1.0) * (alchemy?.damageMult(mv.type) ?: 1.0)
                 val raw = BattleEngine.calcDamage(atk.level, power, atkStat, defStat, mv.type, typeOf(def))
                 val dmg = if (raw > 0) (raw * resist).toInt().coerceAtLeast(1) else raw
                 playMoveAnim(isPlayer, mv) {
@@ -220,6 +220,13 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
         bonus.shield = false
         condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
         say("MACRO SHIELD", "BLOCKED IT!") { afterAction(isPlayer) }
+        return
+    }
+    // Ochranný lektvar z Alchymie (docs/adr/0125): šance, že tým stav odrazí
+    if (res == cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED && !isPlayer
+        && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.ward ?: 0.0)) {
+        condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
+        say("ALCHEMY WARD", "SHRUGGED IT OFF!") { afterAction(isPlayer) }
         return
     }
     when (res) {

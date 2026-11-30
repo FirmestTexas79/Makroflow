@@ -38,10 +38,12 @@ NODES = {
     "lekniny": (20, 146), "vrak": (50, 148), "rakos": (138, 140),
     # Rybaření (ADR 0120): konec mola, splávek ve vodě vpravo dole (GatherLayout.PLACES)
     "ryby_molo": (104, 244),
+    # Merrinova loďka u mola převáží do Bludné bažiny (docs/adr/0125)
+    "lodka": (105, 206),
 }
 EDGES = [
     ("vstup_ze_schodu", "j1"), ("j1", "rybar"), ("j1", "j2"), ("rybar", "j2"), ("rybar", "vrak"), ("vrak", "lekniny"),
-    ("j2", "rakos"), ("j2", "ryby_molo"),
+    ("j2", "rakos"), ("j2", "lodka"), ("lodka", "ryby_molo"),
 ]
 PIER = (98, 111)                 # molo (x od–do)
 PIER_END = (236, 254)            # příčná plošina na konci mola (y od–do)

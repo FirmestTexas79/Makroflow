@@ -15,6 +15,8 @@ object MistyLake {
     const val LILY_NODE = "lekniny"
     const val REEDS_NODE = "rakos"
     const val FISH_NODE = "ryby_molo"
+    /** Merrinova loďka u mola – převeze do Bludné bažiny (docs/adr/0125). */
+    const val BOAT_NODE = "lodka"
 
     /** Pata rybáře Merrina (Aqulind, č. 5) v art px – stojí u chatrče. */
     const val FISHER_X = 64
@@ -26,11 +28,11 @@ object MistyLake {
         nodes = listOf(
             CaveNode(ENTRY_NODE, 80, 40), CaveNode("j1", 82, 80), CaveNode(FISHER_NODE, 76, 116), CaveNode("j2", 104, 136),
             CaveNode(LILY_NODE, 20, 146), CaveNode(WRECK_NODE, 50, 148), CaveNode(REEDS_NODE, 138, 140),
-            CaveNode(FISH_NODE, 104, 244)
+            CaveNode(FISH_NODE, 104, 244), CaveNode(BOAT_NODE, 105, 206)
         ),
         edges = listOf(
             ENTRY_NODE to "j1", "j1" to FISHER_NODE, "j1" to "j2", FISHER_NODE to "j2", FISHER_NODE to WRECK_NODE,
-            WRECK_NODE to LILY_NODE, "j2" to REEDS_NODE, "j2" to FISH_NODE
+            WRECK_NODE to LILY_NODE, "j2" to REEDS_NODE, "j2" to BOAT_NODE, BOAT_NODE to FISH_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = OzvenaCity.LAKE_NODE,
@@ -45,11 +47,12 @@ object MistyLake {
             WRECK_NODE to Triple(50, 222, 18),
             LILY_NODE to Triple(30, 180, 18),
             REEDS_NODE to Triple(142, 170, 16),
-            FISH_NODE to Triple(124, 262, 10)
+            FISH_NODE to Triple(124, 262, 10),
+            BOAT_NODE to Triple(128, 204, 12)
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, FISHER_NODE, WRECK_NODE, FISH_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, FISHER_NODE, WRECK_NODE, FISH_NODE, BOAT_NODE)
 
     const val WRECK_TEXT = "🛶 Napůl potopená loďka. Jméno na boku někdo seškrábal nožem, zbylo jen první písmeno. " +
         "Pod hladinou je v ní něco zaklíněného – bez nářadí na to nedosáhneš."

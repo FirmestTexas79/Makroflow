@@ -16,7 +16,7 @@ object ZoneOne {
     val ZONES = listOf(1 to TITLE, 2 to "Zóna 2", 3 to "Zóna 3")
 
     /** Lokace aktu II (Zóna 2) – mapa v assets/zone2 (tools/mapgen/gen_zone2.py). */
-    val ZONE2 = setOf("ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB")
+    val ZONE2 = setOf("ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB", "SWAMP")
 
     /** Lokace aktu III (Zóna 3, Hlubina, docs/adr/0106) – mapa v assets/zone3 (tools/mapgen/gen_zone3.py). */
     val ZONE3 = setOf("ROOT_CAMP", "ROOT_WATCH", "ROOT_SIGNAL", "ROOT_BRIDGE", "ROOT_SLOPECAMP", "ROOT_NAMELESS", "ROOT_TEMPLE", "ROOT_FOREST", "ROOT_THRESHOLD", "ROOT_TRUNK", "ROOT_HEART")
@@ -41,7 +41,7 @@ object ZoneOne {
 
     /** Lokace zóny v pořadí kreslení. */
     val LOCATIONS = listOf("TOWN", "MEADOW", "FOREST", "HIDDEN_GROVE", "MOUNTAINS", "CAVE_MAZE", "MINES", "CAVE_OPEN", "SKY_PASS",
-        "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB",
+        "ASH_PLAIN", "QUIET_ORCHARD", "ECHO_CANYON", "OZVENA", "MISTY_LAKE", "SAND_TOMB", "SWAMP",
         "ROOT_CAMP", "ROOT_WATCH", "ROOT_SIGNAL", "ROOT_BRIDGE", "ROOT_SLOPECAMP", "ROOT_NAMELESS", "ROOT_TEMPLE", "ROOT_FOREST", "ROOT_THRESHOLD", "ROOT_TRUNK", "ROOT_HEART")
 
     /** Tajné lokace – na mapě jen, když v nich hráč stojí. */
@@ -52,7 +52,7 @@ object ZoneOne {
         "MOUNTAINS" to "Hory", "CAVE_MAZE" to "Starý důl", "MINES" to "Doly", "CAVE_OPEN" to "Mechová jeskyně",
         "SKY_PASS" to "Nebeský průsmyk",
         "ASH_PLAIN" to "Popelavá pláň", "QUIET_ORCHARD" to "Ztichlý sad", "ECHO_CANYON" to "Ozvěnový kaňon",
-        "OZVENA" to "Ozvěna", "MISTY_LAKE" to "Mlžné jezero", "SAND_TOMB" to "Písečná hrobka",
+        "OZVENA" to "Ozvěna", "MISTY_LAKE" to "Mlžné jezero", "SAND_TOMB" to "Písečná hrobka", "SWAMP" to "Bludná bažina",
         "ROOT_CAMP" to "Stanice 8", "ROOT_WATCH" to "Pozorovatelna B", "ROOT_SIGNAL" to "Signální útes",
         "ROOT_BRIDGE" to "Kořenový most", "ROOT_SLOPECAMP" to "Tábor na svahu", "ROOT_NAMELESS" to "Svah bezejmenných",
         "ROOT_TEMPLE" to "Chrám Lumenců", "ROOT_FOREST" to "Les pod korunou", "ROOT_THRESHOLD" to "Práh", "ROOT_TRUNK" to "Kmen", "ROOT_HEART" to "Střed kořenů"
@@ -72,6 +72,7 @@ object ZoneOne {
         "OZVENA" to cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE,
         "MISTY_LAKE" to cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE,
         "SAND_TOMB" to cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE,
+        "SWAMP" to cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE,
         "ROOT_CAMP" to cz.uhk.macroflow.pokemon.cave.RootCamp.CAGE_NODE,
         "ROOT_WATCH" to cz.uhk.macroflow.pokemon.cave.RootWatch.ENTRY_NODE,
         "ROOT_SIGNAL" to cz.uhk.macroflow.pokemon.cave.RootSignal.ENTRY_NODE,
@@ -132,7 +133,7 @@ object ZoneOne {
         "TOWN" to "MEADOW", "MEADOW" to "FOREST", "MEADOW" to "MOUNTAINS", "MOUNTAINS" to "SKY_PASS",
         "MOUNTAINS" to "CAVE_OPEN", "MOUNTAINS" to "CAVE_MAZE", "CAVE_MAZE" to "MINES", "FOREST" to "HIDDEN_GROVE",
         // Zóna 2 (zone2.json má jen spoje uvnitř zóny; průchod Branou světů je přechod mezi zónami)
-        "SKY_PASS" to "ASH_PLAIN", "ASH_PLAIN" to "QUIET_ORCHARD", "ASH_PLAIN" to "ECHO_CANYON", "ASH_PLAIN" to "OZVENA", "OZVENA" to "MISTY_LAKE", "ECHO_CANYON" to "SAND_TOMB",
+        "SKY_PASS" to "ASH_PLAIN", "ASH_PLAIN" to "QUIET_ORCHARD", "ASH_PLAIN" to "ECHO_CANYON", "ASH_PLAIN" to "OZVENA", "OZVENA" to "MISTY_LAKE", "MISTY_LAKE" to "SWAMP", "ECHO_CANYON" to "SAND_TOMB",
         // Zóna 3 (Hlubina): sjezd výtahem z Věže je přechod mezi zónami, spoje jen uvnitř zóny
         "ROOT_CAMP" to "ROOT_WATCH", "ROOT_WATCH" to "ROOT_SIGNAL", "ROOT_SIGNAL" to "ROOT_BRIDGE",
         "ROOT_WATCH" to "ROOT_SLOPECAMP", "ROOT_SLOPECAMP" to "ROOT_NAMELESS", "ROOT_NAMELESS" to "ROOT_TEMPLE", "ROOT_NAMELESS" to "ROOT_FOREST", "ROOT_FOREST" to "ROOT_THRESHOLD", "ROOT_THRESHOLD" to "ROOT_TRUNK", "ROOT_TRUNK" to "ROOT_HEART"
@@ -198,7 +199,8 @@ object ZoneOne {
         if (any("echo_canyon_visited", "sand_tomb_visited")) s += "ECHO_CANYON"
         if (any("sand_tomb_visited")) { s += "SAND_TOMB"; s += "ASH_PLAIN" }
         if (any("ozvena_visited", "misty_lake_visited")) { s += "OZVENA"; s += "ASH_PLAIN" }
-        if (any("misty_lake_visited")) s += "MISTY_LAKE"
+        if (any("misty_lake_visited", "swamp_visited")) s += "MISTY_LAKE"
+        if (any("swamp_visited")) { s += "SWAMP"; s += "OZVENA"; s += "ASH_PLAIN" }
         if ("ASH_PLAIN" in s) s += "SKY_PASS"
         // zóna 3: příznaky návštěvy lokací Hlubiny
         mapOf(cz.uhk.macroflow.pokemon.cave.RootCamp.VISITED_KEY to "ROOT_CAMP", cz.uhk.macroflow.pokemon.cave.RootWatch.VISITED_KEY to "ROOT_WATCH",

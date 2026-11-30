@@ -101,6 +101,8 @@ class PokemonBattleView @JvmOverloads constructor(
     internal var catchingPassive = 0.0
     /** Pasivní bonusy z Výhně (obrana, HP, odolnosti; docs/adr/0118). */
     internal var forge: cz.uhk.macroflow.pokemon.forge.Forge.Bonuses? = null
+    /** Pasivní bonusy z Alchymie (docs/adr/0125): útok, odolnosti, odraz stavů, XP, kořist. */
+    internal var alchemy: cz.uhk.macroflow.pokemon.alchemy.Alchemy.Bonuses? = null
     internal var enemyCond = cz.uhk.macroflow.pokemon.status.Condition()
     /** Tým trenéra (Makromon, shiny) a kdo z něj právě bojuje. */
     internal val enemyTeam = mutableListOf<Pair<Makromon, Boolean>>()
@@ -144,6 +146,7 @@ class PokemonBattleView @JvmOverloads constructor(
                 db.capturedMakromonDao().getMakromonById(activeCapturedId)
             } else null
             forge = runCatching { cz.uhk.macroflow.pokemon.forge.ForgeStore.bonuses(context) }.getOrNull()
+            alchemy = runCatching { cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.bonuses(context) }.getOrNull()
             catchingPassive = runCatching {
                 (cz.uhk.macroflow.pokemon.skills.SkillStore.state(context).catchReduction + (forge?.escape ?: 0.0)).coerceAtMost(0.9)
             }.getOrDefault(0.0)
@@ -160,9 +163,10 @@ class PokemonBattleView @JvmOverloads constructor(
             val playerBase = BattleFactory.createById(mId)
             val tb = TrainingBonus.current(context)
             val fb = forge
+            val ab = alchemy
             fun boosted(m: Makromon): Makromon {
                 val hp = (m.maxHp * (fb?.hpMult ?: 1.0)).toInt()
-                return m.copy(attack = (m.attack * tb.attackMultiplier).toInt(), defense = (m.defense * (fb?.defenseMult ?: 1.0)).toInt(),
+                return m.copy(attack = (m.attack * tb.attackMultiplier * (ab?.attackMult ?: 1.0)).toInt(), defense = (m.defense * (fb?.defenseMult ?: 1.0)).toInt(),
                     maxHp = hp, currentHp = (m.currentHp * (fb?.hpMult ?: 1.0)).toInt().coerceAtMost(hp))
             }
             val playerWithStats = boosted(createPlayerMakromon(mId, playerLevel).copy(

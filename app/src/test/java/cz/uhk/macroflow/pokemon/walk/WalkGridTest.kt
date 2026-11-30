@@ -107,7 +107,7 @@ class WalkGridTest {
     }
 
     @Test fun allMasksParseAndHaveWalkableArea() {
-        for (n in listOf("town", "meadow", "mountains", "cave_open", "cave_maze", "forest", "sky_pass", "hidden_grove", "mines", "ash_plain", "quiet_orchard", "echo_canyon", "misty_lake", "sand_tomb")) {
+        for (n in listOf("town", "meadow", "mountains", "cave_open", "cave_maze", "forest", "sky_pass", "hidden_grove", "mines", "ash_plain", "quiet_orchard", "echo_canyon", "misty_lake", "sand_tomb", "swamp")) {
             val g = asset(n)
             val share = g.walkableCount.toFloat() / (g.cols * g.rows)
             assertTrue("$n: $share", share in 0.1f..0.8f)
@@ -116,7 +116,7 @@ class WalkGridTest {
 
     /** Každý uzel jeskyní a lesa leží na průchozí ploše (nebo těsně u ní) a ze vchodu se k němu dá dojít. */
     @Test fun caveAndForestNodesAreReachable() {
-        val maps = mapOf<String, CaveMap>("cave_open" to CaveMaps.OPEN, "cave_maze" to CaveMaps.MAZE, "forest" to ForestMap.MAP, "sky_pass" to SkyPass.MAP, "hidden_grove" to cz.uhk.macroflow.pokemon.cave.GroveMap.MAP, "mines" to cz.uhk.macroflow.pokemon.cave.MinesMap.MAP, "ash_plain" to cz.uhk.macroflow.pokemon.cave.AshPlain.MAP, "quiet_orchard" to cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP, "echo_canyon" to cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP, "misty_lake" to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP, "sand_tomb" to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP, "ozvena" to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP, "arena_hall" to cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP)
+        val maps = mapOf<String, CaveMap>("cave_open" to CaveMaps.OPEN, "cave_maze" to CaveMaps.MAZE, "forest" to ForestMap.MAP, "sky_pass" to SkyPass.MAP, "hidden_grove" to cz.uhk.macroflow.pokemon.cave.GroveMap.MAP, "mines" to cz.uhk.macroflow.pokemon.cave.MinesMap.MAP, "ash_plain" to cz.uhk.macroflow.pokemon.cave.AshPlain.MAP, "quiet_orchard" to cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP, "echo_canyon" to cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP, "misty_lake" to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP, "sand_tomb" to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP, "swamp" to cz.uhk.macroflow.pokemon.cave.Swamp.MAP, "ozvena" to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP, "arena_hall" to cz.uhk.macroflow.pokemon.cave.ArenaHall.MAP)
         for ((name, map) in maps) {
             val g = asset(name)
             assertEquals(map.artW, g.imgW); assertEquals(map.artH, g.imgH)

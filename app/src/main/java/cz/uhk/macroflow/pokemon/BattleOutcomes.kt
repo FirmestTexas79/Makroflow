@@ -173,7 +173,7 @@ internal fun PokemonBattleView.enemyFainted() {
 
 internal fun PokemonBattleView.grantDrops(caught: Boolean): List<cz.uhk.macroflow.pokemon.skills.Drops.Drop> {
     val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
-    val dropRate = runCatching { SS.state(context).dropRate }.getOrDefault(1.0)
+    val dropRate = runCatching { SS.state(context).dropRate }.getOrDefault(1.0) * (1.0 + (alchemy?.drop ?: 0.0))
     val drops = cz.uhk.macroflow.pokemon.skills.Drops.roll(gs.enemy.name, gs.enemy.level, caught, dropRate = dropRate)
         // artefakty z Gudwina jen jednou
         .filter { d -> cz.uhk.macroflow.pokemon.skills.Gear.from(d.itemId) == null || runCatching { SS.count(context, d.itemId) == 0 }.getOrDefault(false) }
@@ -288,7 +288,9 @@ internal fun PokemonBattleView.caught() {
  * Udělí XP aktivnímu Makromonovi přímo z BattleView.
  * Funguje v jakémkoli Activity kontextu (MakromonMapActivity i MainActivity).
  */
-internal fun PokemonBattleView.awardXpToActiveMakromon(xpAmount: Int) {
+internal fun PokemonBattleView.awardXpToActiveMakromon(baseXp: Int) {
+    // Bylinkový odvar a Velmistrovská destilace z Alchymie (docs/adr/0125)
+    val xpAmount = (baseXp * (alchemy?.xpMult ?: 1.0)).toInt()
     val prefs = context.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
     val activeCapturedId = party.getOrNull(partyIdx)?.capturedId?.takeIf { it > 0 }
         ?: prefs.getInt("currentOnBarCapturedId", -1)
