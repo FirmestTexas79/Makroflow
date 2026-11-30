@@ -37,8 +37,8 @@ class RevivalCutsceneView(context: Context) : CutsceneView(context) {
 
     override val shots = listOf(
         Shot(0f, 88f, 572f, 150f), Shot(2_600f, 86f, 574f, 120f), Shot(6_000f, 86f, 578f, 110f),
-        Shot(8_600f, 86f, 578f, 116f), Shot(10_400f, 112f, 592f, 96f), Shot(13_200f, 128f, 598f, 70f),
-        Shot(15_800f, 132f, 596f, 64f), Shot(16_200f, 128f, 584f, 104f), Shot(19_500f, 126f, 582f, 110f)
+        Shot(8_600f, 86f, 578f, 116f), Shot(10_400f, 116f, 592f, 100f), Shot(13_200f, 140f, 598f, 76f),
+        Shot(15_800f, 148f, 596f, 66f), Shot(16_200f, 140f, 584f, 112f), Shot(19_500f, 138f, 582f, 118f)
     )
 
     override val captions = listOf(
@@ -151,9 +151,9 @@ class RevivalCutsceneView(context: Context) : CutsceneView(context) {
 
     /** 3.–4. Lebečka vyklouzne zpod čelisti, ožije a je z ní Axlu. */
     private fun tinyAct(c: Canvas, t: Float, toX: (Float) -> Float, toY: (Float) -> Float, s: Float) {
-        val jawX = 119f; val footY = 606f; val homeX = 134f
+        val jawX = 119f; val footY = 606f; val homeX = 150f
         val slide = seg(t, 11_000f, 12_600f).let { it * it * (3 - 2 * it) }
-        val sx = homeX - (1f - slide) * 26f - skull.width / 2f
+        val sx = homeX - (1f - slide) * 40f - skull.width / 2f
         val sy = footY - skull.height + if (t in 12_400f..12_800f) -abs(sin((t - 12_400f) / 400f * Math.PI.toFloat())) * 2f else 0f
         // písek se sype zpod čelisti
         if (t in 10_400f..12_900f) for (i in 0 until 10) {
