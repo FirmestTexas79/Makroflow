@@ -167,6 +167,9 @@ class MakromonMapActivity : AppCompatActivity() {
         private const val DEBUG_LIFT_KEY = "DEBUG_FREE_ELEVATOR"
         private const val DEBUG_COUPON_KEY = "DEBUG_GOLDEN_COUPON"
         private const val DEBUG_KEYCARD_KEY = "DEBUG_KEYCARD"
+        /** Úvodní cutscény miniher (docs/adr/0126) – jen jednou (GamePrefs, nesynchronizuje se). */
+        private const val FORGE_INTRO_SEEN = "cutscene_forge_intro_seen"
+        private const val ALCHEMY_INTRO_SEEN = "cutscene_alchemy_intro_seen"
         // Mydrus zapomíná (docs/adr/0057)
         private const val MYDRUS_REMEMBERED = "mydrus_remembered_day"
         private const val MYDRUS_TIMES = "mydrus_forgot_times"
@@ -2280,6 +2283,13 @@ class MakromonMapActivity : AppCompatActivity() {
         val S = cz.uhk.macroflow.pokemon.cave.Smithy
         val first = !StoryFlags.isSet(this, S.MET_KEY)
         if (!first && openAfter) { openForge(); return }
+        // poprvé: cutscéna „Výheň“ (docs/adr/0126), pak Magmorovo uvedení
+        if (first && !gamePrefs.getBoolean(FORGE_INTRO_SEEN, false)) {
+            gamePrefs.edit().putBoolean(FORGE_INTRO_SEEN, true).apply()
+            cz.uhk.macroflow.pokemon.cutscene.CutsceneView.play(findViewById(android.R.id.content),
+                cz.uhk.macroflow.pokemon.cutscene.ForgeIntroCutsceneView(this)) { if (!isFinishing) onMagmor(openAfter) }
+            return
+        }
         cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), S.NAME, if (first) "Stará kovárna" else null) { ui, body, close ->
             body.addView(ui.text(if (first) S.INTRO else S.GREETING, 15f))
             body.addView(ui.spacer(14f))
@@ -2305,6 +2315,13 @@ class MakromonMapActivity : AppCompatActivity() {
                 body.addView(ui.spacer(14f))
                 body.addView(ui.button(S.OPEN) { close(); openAlchemy() })
             }
+            return
+        }
+        // poprvé: cutscéna „Alchymie“ (docs/adr/0126), pak Charmirřino uvedení
+        if (!gamePrefs.getBoolean(ALCHEMY_INTRO_SEEN, false)) {
+            gamePrefs.edit().putBoolean(ALCHEMY_INTRO_SEEN, true).apply()
+            cz.uhk.macroflow.pokemon.cutscene.CutsceneView.play(findViewById(android.R.id.content),
+                cz.uhk.macroflow.pokemon.cutscene.AlchemyIntroCutsceneView(this)) { if (!isFinishing) onCharmirra(openAfter) }
             return
         }
         cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), S.NAME, "Věž v Bludné bažině") { ui, body, close ->
@@ -4561,7 +4578,9 @@ class MakromonMapActivity : AppCompatActivity() {
             Triple("🕯", "Světlo mezi stromy (Ztichlý sad)") { play(cz.uhk.macroflow.pokemon.cutscene.FennCutsceneView(this)) },
             Triple("🌑", "Bezejmenní (finále sadu)") { play(cz.uhk.macroflow.pokemon.cutscene.NamelessCutsceneView(this)) },
             Triple("⚖️", "Dveře Věže (Ozvěna)") { play(cz.uhk.macroflow.pokemon.cutscene.TowerDoorCutsceneView(this)) },
-            Triple("🌳", "Sjezd do Hlubiny (Věž −2)") { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) }
+            Triple("🌳", "Sjezd do Hlubiny (Věž −2)") { play(cz.uhk.macroflow.pokemon.cutscene.DescentCutsceneView(this)) },
+            Triple("🔥", "Výheň (uvedení u Magmora)") { play(cz.uhk.macroflow.pokemon.cutscene.ForgeIntroCutsceneView(this)) },
+            Triple("⚗", "Alchymie (uvedení u Charmirry)") { play(cz.uhk.macroflow.pokemon.cutscene.AlchemyIntroCutsceneView(this)) }
         ).forEach { (icon, title, run) -> list += act(DevTab.SCENES, "Cutscény podle příběhu", icon, title, button = "▶", run = run) }
         listOf("🗡" to cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR, "🌸" to cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM,
             "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
