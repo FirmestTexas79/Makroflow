@@ -90,15 +90,7 @@ internal fun PokemonBattleView.showArena(bmp: Bitmap) {
 }
 
 /** Barva pozadí, než se aréna dopočítá. */
-internal fun PokemonBattleView.arenaFallback(): Pair<Int, Int> = when (arenaTheme) {
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.TOWN -> 0xFFB8DCF0.toInt() to 0xFFC9CDD2.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.FOREST -> 0xFF7E9E78.toInt() to 0xFF3B6E2C.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.MOUNTAINS -> 0xFFC4D6E6.toInt() to 0xFF858075.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.CAVE_OPEN, cz.uhk.macroflow.pokemon.arena.ArenaTheme.CAVE_MAZE -> 0xFF0A080C.toInt() to 0xFF2E2B2C.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.WATER -> 0xFFB8DCF0.toInt() to 0xFF2A74AA.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.MEADOW -> 0xFFB8DCF0.toInt() to 0xFF58A03A.toInt()
-    cz.uhk.macroflow.pokemon.arena.ArenaTheme.COLOSSEUM -> 0xFFF2D6A8.toInt() to 0xFFD2AE74.toInt()
-}
+internal fun PokemonBattleView.arenaFallback(): Pair<Int, Int> = cz.uhk.macroflow.pokemon.arena.MX.fallback(arenaTheme)
 
 internal fun PokemonBattleView.maybeStartIntro() {
     handler.post {

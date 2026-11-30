@@ -8,18 +8,34 @@ import kotlin.random.Random
 /** Vzhled arény podle lokace (docs/adr/0038). */
 enum class ArenaTheme {
     TOWN, MEADOW, FOREST, MOUNTAINS, CAVE_OPEN, CAVE_MAZE, WATER,
+    // region 2, Doly a Hlubina (docs/adr/0131)
+    ASH_PLAIN, ORCHARD, CANYON, MISTY_LAKE, SWAMP, MINES,
+    ROOT_WATCH, ROOT_SIGNAL, ROOT_BRIDGE, ROOT_SLOPECAMP, ROOT_NAMELESS, ROOT_TEMPLE, ROOT_FOREST,
     /** Gladiátorská aréna pro souboje s trenéry (docs/adr/0078). */
     COLOSSEUM;
 
     companion object {
         fun fromBiome(name: String?): ArenaTheme = when (name) {
-            "TOWN" -> TOWN
+            "TOWN", "OZVENA" -> TOWN
             "MEADOW", "TOWER_FAIRY" -> MEADOW
-            "FOREST", "HIDDEN_GROVE", "QUIET_ORCHARD", "TOWER_FOREST" -> FOREST
-            "MOUNTAINS", "SKY_PASS", "ASH_PLAIN", "ECHO_CANYON", "SAND_TOMB", "TOWER_ROCK", "TOWER_ICE", "TOWER_FIRE" -> MOUNTAINS
+            "FOREST", "HIDDEN_GROVE", "TOWER_FOREST" -> FOREST
+            "MOUNTAINS", "SKY_PASS", "TOWER_ROCK", "TOWER_ICE" -> MOUNTAINS
             "CAVE_OPEN", "TOWER_CAVE" -> CAVE_OPEN
-            "CAVE_MAZE", "MINES", "TOWER_DORM", "TOWER_POISON" -> CAVE_MAZE
-            "WATER", "LAKE", "TOWER_WATER", "MISTY_LAKE", "SWAMP" -> WATER
+            "CAVE_MAZE", "TOWER_DORM" -> CAVE_MAZE
+            "WATER", "LAKE", "TOWER_WATER" -> WATER
+            "ASH_PLAIN", "TOWER_FIRE" -> ASH_PLAIN
+            "QUIET_ORCHARD" -> ORCHARD
+            "ECHO_CANYON", "SAND_TOMB" -> CANYON
+            "MISTY_LAKE" -> MISTY_LAKE
+            "SWAMP", "ALCH_TOWER", "TOWER_POISON" -> SWAMP
+            "MINES", "TOWER_ABYSS" -> MINES
+            "ROOT_WATCH", "ROOT_CAMP" -> ROOT_WATCH
+            "ROOT_SIGNAL" -> ROOT_SIGNAL
+            "ROOT_BRIDGE", "ROOT_THRESHOLD" -> ROOT_BRIDGE
+            "ROOT_SLOPECAMP" -> ROOT_SLOPECAMP
+            "ROOT_NAMELESS" -> ROOT_NAMELESS
+            "ROOT_TEMPLE", "ROOT_HEART" -> ROOT_TEMPLE
+            "ROOT_FOREST", "ROOT_TRUNK" -> ROOT_FOREST
             else -> MEADOW
         }
     }
@@ -88,6 +104,71 @@ object M {
     val REED = Mat(Pattern.LEAF, c(0xFF4A6A26), c(0xFF6A8C34), c(0xFF86A844), c(0xFFA8B45A))
 }
 
+/** Materiály regionu 2 a Hlubiny (docs/adr/0131). */
+object MX {
+    val ASH = Mat(Pattern.GRAVEL, c(0xFF2E2A2A), c(0xFF3C3636), c(0xFF4A4342), c(0xFF5A5250))
+    val ASH_LIGHT = Mat(Pattern.SAND, c(0xFF5A524E), c(0xFF6E6560), c(0xFF7E746E), c(0xFF8E847C))
+    val ASH_HILL = Mat(Pattern.STONE, c(0xFF5A4A48), c(0xFF6A5856), c(0xFF766462), c(0xFF84706C))
+    val CHAR_STONE = Mat(Pattern.STONE, c(0xFF2A2626), c(0xFF3A3434), c(0xFF484040), c(0xFF564C4A))
+    val CHAR_WOOD = Mat(Pattern.BARK, c(0xFF141010), c(0xFF221A18), c(0xFF2E2420), c(0xFF1A1412))
+    val EMBER = Mat(Pattern.CRYSTAL, c(0xFF7A1A0A), c(0xFFD84A12), c(0xFFFF8A2A), c(0xFFFFD27A), emissive = true)
+    val LAVA = Mat(Pattern.WATER, c(0xFFB82A0A), c(0xFFE8521A), c(0xFFFF8A2A), c(0xFFFFE08A), emissive = true)
+    val RUIN = Mat(Pattern.BRICK, c(0xFF5A5250), c(0xFF6E6460), c(0xFF7E746E), c(0xFF4A4240))
+    val APPLE_LEAF = Mat(Pattern.LEAF, c(0xFF2A5222), c(0xFF3A6E2C), c(0xFF4E8A38), c(0xFF6AA448))
+    val BLOSSOM = Mat(Pattern.LEAF, c(0xFFB88AA0), c(0xFFE0B4C8), c(0xFFF2D2DE), c(0xFFFFF0F6))
+    val APPLE = Mat(Pattern.PLASTER, c(0xFF7A1A16), c(0xFFC0302A), c(0xFFE05A44), c(0xFFA82A22))
+    val HIVE = Mat(Pattern.PLANK, c(0xFF8A6A2A), c(0xFFC8A04A), c(0xFFDCB860))
+    val CANYON_SAND = Mat(Pattern.SAND, c(0xFFB0703E), c(0xFFC8884E), c(0xFFD89A5E), c(0xFFE4AE74))
+    val RED_ROCK = Mat(Pattern.STONE, c(0xFF7A3418), c(0xFF9A4622), c(0xFFAE5428), c(0xFFBC6434))
+    val RED_ROCK_LIGHT = Mat(Pattern.STONE, c(0xFFA8643A), c(0xFFC87E4A), c(0xFFD8925A), c(0xFFE4A46C))
+    val RED_ROCK_DARK = Mat(Pattern.STONE, c(0xFF4A1E10), c(0xFF642A16), c(0xFF74321A), c(0xFF843C20))
+    val WET_SAND = Mat(Pattern.SAND, c(0xFF7A7460), c(0xFF8E8870), c(0xFF9C9680), c(0xFFAAA48E))
+    val MIST_WATER = Mat(Pattern.WATER, c(0xFF3A5A66), c(0xFF4A6E7A), c(0xFF5A808A), c(0xFFB8D0D6))
+    val PINK_FLOWER = Mat(Pattern.PLASTER, c(0xFFC0608A), c(0xFFF2A0C0), c(0xFFFFD0E0), c(0xFFE890B0))
+    val WILLOW = Mat(Pattern.LEAF, c(0xFF3A5A3A), c(0xFF4E7248), c(0xFF628A58), c(0xFF7AA06A))
+    val BOG_WATER = Mat(Pattern.WATER, c(0xFF1A2A1E), c(0xFF22362A), c(0xFF2C4434), c(0xFF5A7A5A))
+    val MUD = Mat(Pattern.DIRT, c(0xFF2A2418), c(0xFF3A3020), c(0xFF463A28), c(0xFF322A1C))
+    val DEAD_WOOD = Mat(Pattern.BARK, c(0xFF2A2620), c(0xFF3E3830), c(0xFF4E463C), c(0xFF34302A))
+    val WISP_TEAL = Mat(Pattern.CRYSTAL, c(0xFF2AA49A), c(0xFF7EF0DC), c(0xFFC8FFF2), c(0xFFFFFFFF), emissive = true)
+    val WISP_PINK = Mat(Pattern.CRYSTAL, c(0xFFC04A96), c(0xFFF2A8DC), c(0xFFFFD8F0), c(0xFFFFFFFF), emissive = true)
+    val TOWER_STONE = Mat(Pattern.STONE, c(0xFF2E2838), c(0xFF3C3448), c(0xFF484058), c(0xFF564C66))
+    val ORE = Mat(Pattern.CRYSTAL, c(0xFF6A3A1A), c(0xFFB06A2A), c(0xFFE0A04A), c(0xFFFFE0A0), emissive = true)
+    val DEEP_SOIL = Mat(Pattern.DIRT, c(0xFF120E0C), c(0xFF1C1612), c(0xFF261E18), c(0xFF161210))
+    val ROOT_BARK = Mat(Pattern.BARK, c(0xFF1E140E), c(0xFF2E2016), c(0xFF3C2A1C), c(0xFF241810))
+    val GLOW_CAP = Mat(Pattern.CRYSTAL, c(0xFF1A6A60), c(0xFF3AC8B0), c(0xFF8AF4E0), c(0xFFE0FFF8), emissive = true)
+    val ABYSS = Mat(Pattern.STONE, c(0xFF04060A), c(0xFF06080E), c(0xFF080A12), c(0xFF0A0C16))
+    val RED_LAMP = Mat(Pattern.LAMP, c(0xFF8A1A10), c(0xFFFF3A2A), c(0xFFFF8A7A), emissive = true)
+    val ROPE = Mat(Pattern.PLANK, c(0xFF6A5030), c(0xFF8E7048), c(0xFFA8865A))
+    val CANVAS = Mat(Pattern.PLASTER, c(0xFF6A5E40), c(0xFF8E7E56), c(0xFF9E8E66), c(0xFF7E704C))
+    val TENT_DARK = Mat(Pattern.PLASTER, c(0xFF141008), c(0xFF1E180E), c(0xFF241C12), c(0xFF1A140C))
+    val PAPER = Mat(Pattern.PLASTER, c(0xFFB8AA88), c(0xFFDCD0B0), c(0xFFF0E8D0), c(0xFFC8BC9A))
+    val TEMPLE_STONE = Mat(Pattern.STONE, c(0xFF262A3A), c(0xFF323850), c(0xFF3E4660), c(0xFF4A5270))
+    val LUMEN = Mat(Pattern.CRYSTAL, c(0xFF1E3A8A), c(0xFF3A6AE0), c(0xFF8AB0FF), c(0xFFE0ECFF), emissive = true)
+    val GLASS_VIOLET = Mat(Pattern.CRYSTAL, c(0xFF3A1A6A), c(0xFF6A3AB8), c(0xFFA878E8), c(0xFFE8D8FF), emissive = true)
+    val GLASS_GOLD = Mat(Pattern.CRYSTAL, c(0xFF6A4A10), c(0xFFC8962A), c(0xFFF0C860), c(0xFFFFF0C0), emissive = true)
+    val PALE_LEAF = Mat(Pattern.LEAF, c(0xFF3A4A48), c(0xFF4E605C), c(0xFF627670), c(0xFF7A8E86))
+    val PALE_BARK = Mat(Pattern.BARK, c(0xFF5A5650), c(0xFF8A8478), c(0xFFA49E92), c(0xFF6E6A62))
+    val LANTERN = Mat(Pattern.LAMP, c(0xFFC84A1A), c(0xFFFFA040), c(0xFFFFE0A0), emissive = true)
+
+    /** Barva oblohy a země, než se aréna dopočítá. */
+    fun fallback(t: ArenaTheme): Pair<Int, Int> = when (t) {
+        ArenaTheme.TOWN -> c(0xFFB8DCF0) to c(0xFFC9CDD2)
+        ArenaTheme.FOREST -> c(0xFF7E9E78) to c(0xFF3B6E2C)
+        ArenaTheme.MOUNTAINS -> c(0xFFC4D6E6) to c(0xFF858075)
+        ArenaTheme.CAVE_OPEN, ArenaTheme.CAVE_MAZE -> c(0xFF0A080C) to c(0xFF2E2B2C)
+        ArenaTheme.WATER -> c(0xFFB8DCF0) to c(0xFF2A74AA)
+        ArenaTheme.MEADOW -> c(0xFFB8DCF0) to c(0xFF58A03A)
+        ArenaTheme.COLOSSEUM -> c(0xFFF2D6A8) to c(0xFFD2AE74)
+        ArenaTheme.ASH_PLAIN -> c(0xFF8A5A4A) to c(0xFF3C3636)
+        ArenaTheme.ORCHARD -> c(0xFFF2DCA8) to c(0xFF58A03A)
+        ArenaTheme.CANYON -> c(0xFFF0C890) to c(0xFFC8884E)
+        ArenaTheme.MISTY_LAKE -> c(0xFFC8D2D8) to c(0xFF4A6E7A)
+        ArenaTheme.SWAMP -> c(0xFF4A5E52) to c(0xFF22362A)
+        ArenaTheme.MINES -> c(0xFF140806) to c(0xFF3C3636)
+        else -> c(0xFF0C1424) to c(0xFF1C1612)
+    }
+}
+
 object Arenas {
     const val W = 480
     const val H = 288
@@ -134,6 +215,19 @@ object Arenas {
         ArenaTheme.CAVE_MAZE -> Builder(seed).caveMaze()
         ArenaTheme.WATER -> Builder(seed).water()
         ArenaTheme.COLOSSEUM -> Builder(seed).colosseum()
+        ArenaTheme.ASH_PLAIN -> Builder(seed).ashPlain()
+        ArenaTheme.ORCHARD -> Builder(seed).orchard()
+        ArenaTheme.CANYON -> Builder(seed).canyon()
+        ArenaTheme.MISTY_LAKE -> Builder(seed).mistyLake()
+        ArenaTheme.SWAMP -> Builder(seed).swamp()
+        ArenaTheme.MINES -> Builder(seed).mines()
+        ArenaTheme.ROOT_WATCH -> Builder(seed).rootWatch()
+        ArenaTheme.ROOT_SIGNAL -> Builder(seed).rootSignal()
+        ArenaTheme.ROOT_BRIDGE -> Builder(seed).rootBridge()
+        ArenaTheme.ROOT_SLOPECAMP -> Builder(seed).rootSlopeCamp()
+        ArenaTheme.ROOT_NAMELESS -> Builder(seed).rootNameless()
+        ArenaTheme.ROOT_TEMPLE -> Builder(seed).rootTemple()
+        ArenaTheme.ROOT_FOREST -> Builder(seed).rootForest()
     }
 
     /** Pás mezi kamerou a Makromony – nic vysokého tam nesmí stát. */
@@ -520,7 +614,7 @@ object Arenas {
                 light = c(0xFFFFFFFF), ambient = 0.6f, sun = V3(-0.5f, 1f, -0.5f)))
         }
 
-        private fun caveShell(floor: Mat, wall: Mat, silver: Boolean = false) {
+        private fun caveShell(floor: Mat, wall: Mat, silver: Boolean = false, gems: Boolean = true) {
             ground(floor)
             box(-40f, 0f, -12f, -7f, 14f, 80f, wall)
             box(15f, 0f, -12f, 50f, 14f, 80f, wall)
@@ -537,7 +631,7 @@ object Arenas {
                 }
             }
             // svítící krystalky a kořeny ve stropě
-            repeat(16) {
+            if (gems) repeat(16) {
                 val x = r(-7f, 15f); val z = r(-4f, 20f)
                 val cyan = rnd.nextBoolean()
                 val mat = if (silver) M.SILVER else if (cyan) M.CRYSTAL_CYAN else M.CRYSTAL_VIOLET
@@ -658,5 +752,357 @@ object Arenas {
             return scene(Atmosphere(c(0xFF5AA6E6), c(0xFFD2ECF8), c(0xFFD2ECF8), 16f, 160f, 0.8f,
                 light = c(0xFFFFF8E8), ambient = 0.66f, sun = V3(-0.5f, 1f, -0.45f)))
         }
+
+        // ═══════════════ Region 2 a Hlubina (docs/adr/0131) ═══════════════
+
+        /** Mrtvý strom: kmen s několika holými větvemi do stran a nahoru. */
+        fun deadTree(x: Float, z: Float, h: Float, m: Mat) {
+            box(x - 0.35f, 0f, z - 0.35f, x + 0.35f, h, z + 0.35f, m)
+            repeat(4) {
+                val y = r(h * 0.45f, h * 0.95f); val dir = if (it % 2 == 0) 1f else -1f; val len = r(0.8f, 1.8f)
+                box(if (dir > 0) x + 0.3f else x - 0.3f - len, y, z - 0.12f, if (dir > 0) x + 0.3f + len else x - 0.3f, y + 0.22f, z + 0.12f, m)
+                box(if (dir > 0) x + 0.2f + len else x - 0.4f - len, y, z - 0.1f, if (dir > 0) x + 0.42f + len else x - 0.18f - len, y + r(0.5f, 1.1f), z + 0.1f, m)
+            }
+        }
+
+        // ── Popelavá pláň: popel, ohořelé pahýly, žhnoucí uhlíky, sutiny a ohniště pod zakouřenou oblohou ──
+        fun ashPlain(): Scene {
+            ground(MX.ASH)
+            repeat(50) { val x = r(-14f, 22f); val z = r(-3f, 20f); box(x, 0f, z, x + r(0.6f, 2.2f), 0.04f, z + r(0.5f, 1.4f), if (rnd.nextFloat() > 0.3f) MX.ASH_LIGHT else M.GRAVEL, shadow = false) }
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.CHAR_STONE)
+            // žhnoucí praskliny v popelu
+            repeat(16) {
+                val x = r(-8f, 16f); val z = r(1f, 19f)
+                if (free(x, z, 0f)) {
+                    box(x, 0f, z, x + r(0.6f, 1.6f), 0.05f, z + 0.12f, MX.EMBER, shadow = false)
+                    if (it % 3 == 0) lights.add(PointLight(V3(x + 0.5f, 0.2f, z), c(0xFFFF7A2A), 1.6f, 0.45f))
+                }
+            }
+            // ohořelé pahýly a padlé kmeny
+            for ((tx, tz) in listOf(-6f to 6f, -9f to 13f, 13f to 8f, 17f to 15f, -3f to 18f, 8f to 21f, -13f to 19f, 20f to 6f)) if (free(tx, tz, 1f)) deadTree(tx, tz, r(2f, 4.5f), MX.CHAR_WOOD)
+            box(10f, 0f, 12f, 14f, 0.6f, 12.7f, MX.CHAR_WOOD)
+            // sutiny: zbytky zdí
+            box(-10f, 0f, 16f, -5f, 1.4f, 16.8f, MX.RUIN); box(-10f, 1.4f, 16f, -7.5f, 2.6f, 16.8f, MX.RUIN); box(-5.6f, 0f, 16f, -5f, 2.1f, 16.8f, MX.RUIN)
+            box(14f, 0f, 18f, 20f, 1.8f, 18.8f, MX.RUIN); box(17f, 1.8f, 18f, 20f, 3f, 18.8f, MX.RUIN)
+            // ohniště
+            val fx = -4.5f; val fz = 4f
+            for (k in 0 until 6) { val a = k * 1.047f; box(fx + cos(a) * 0.9f - 0.25f, 0f, fz + sin(a) * 0.9f - 0.25f, fx + cos(a) * 0.9f + 0.25f, 0.35f, fz + sin(a) * 0.9f + 0.25f, M.BOULDER) }
+            box(fx - 0.4f, 0f, fz - 0.4f, fx + 0.4f, 0.3f, fz + 0.4f, MX.EMBER, shadow = false)
+            box(fx - 0.15f, 0.3f, fz - 0.15f, fx + 0.15f, 0.8f, fz + 0.15f, M.LAMP, shadow = false)
+            lights.add(PointLight(V3(fx, 0.8f, fz), c(0xFFFF9A3A), 5f, 0.9f))
+            range(60f, 10f, 22f, MX.ASH_HILL, null)
+            return scene(Atmosphere(c(0xFF4A2A2A), c(0xFFC07A4A), c(0xFF8A6050), 12f, 90f, 0.85f,
+                light = c(0xFFFFC8A0), ambient = 0.55f, sun = V3(-0.8f, 0.6f, 0.2f), lights = lights, clouds = true))
+        }
+
+        // ── Ztichlý sad: řady starých jabloní s jablky, úly, kamenná zídka, popadané ovoce, zlaté odpoledne ──
+        fun orchard(): Scene {
+            ground(M.GRASS)
+            pedestal(M.GRASS)
+            for (row in 0 until 4) for (k in 0 until 7) {
+                val tx = -12f + k * 5f + (if (row % 2 == 0) 0f else 2.5f); val tz = 5f + row * 5.5f
+                if (!free(tx, tz, 1.6f)) continue
+                val h = r(2.2f, 3f)
+                tree(tx, tz, h, if (rnd.nextFloat() > 0.3f) MX.APPLE_LEAF else MX.BLOSSOM, M.BARK, r(1.4f, 1.8f))
+                repeat(5) {                                                        // jablka v koruně
+                    val ax = tx + r(-1.5f, 1.5f); val az = tz - r(1.2f, 1.7f); val ay = h + r(-0.4f, 1.2f)
+                    box(ax - 0.14f, ay, az - 0.14f, ax + 0.14f, ay + 0.28f, az + 0.14f, MX.APPLE, shadow = false)
+                }
+            }
+            repeat(26) {                                                           // popadaná jablka
+                val x = r(-10f, 18f); val z = r(1f, 20f)
+                if (free(x, z, 0f)) box(x - 0.13f, 0f, z - 0.13f, x + 0.13f, 0.24f, z + 0.13f, MX.APPLE, shadow = false)
+            }
+            for ((hx, hz) in listOf(-5.5f to 3.5f, -7f to 4.8f, 12f to 4f)) if (free(hx, hz, 0.5f)) {    // úly
+                box(hx - 0.45f, 0f, hz - 0.4f, hx + 0.45f, 0.9f, hz + 0.4f, MX.HIVE)
+                box(hx - 0.55f, 0.9f, hz - 0.5f, hx + 0.55f, 1.05f, hz + 0.5f, M.PLANK)
+            }
+            var x = -40f
+            while (x < 50f) { box(x, 0f, 26f, x + r(1f, 1.8f), r(0.8f, 1.2f), 27f, M.COBBLE); x += 1.5f }
+            var bx = -30f
+            while (bx < 45f) { tree(bx + r(-1f, 1f), r(31f, 36f), r(3f, 4.5f), MX.APPLE_LEAF); bx += r(4f, 6f) }
+            tufts(120, M.LEAF_LIGHT)
+            return scene(Atmosphere(c(0xFF7AA6D6), c(0xFFF2DCA8), c(0xFFE8D4A4), 14f, 110f, 0.8f,
+                light = c(0xFFFFE6B0), ambient = 0.6f, sun = V3(-1f, 0.7f, 0.3f)))
+        }
+
+        // ── Ozvěnový kaňon: vrstvené rudé stěny vlevo i vpravo, suché koryto s oblázky, hnízdo na římse ──
+        fun canyon(): Scene {
+            ground(MX.CANYON_SAND)
+            var z = -4f
+            while (z < 40f) {                                                       // suché koryto
+                val x = 3f + sin(z * 0.15f) * 3f
+                box(x - 1.4f, -0.05f, z, x + 1.4f, 0.02f, z + 0.6f, M.GRAVEL, shadow = false)
+                z += 0.6f
+            }
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.RED_ROCK)
+            fun wall(x0: Float, x1: Float, z0: Float, z1: Float) {
+                var y = 0f; var k = 0
+                while (y < 16f) {
+                    val hgt = r(0.8f, 2.2f); val inset = k * r(0.1f, 0.5f) * (if (x0 < 0) 1f else -1f)
+                    val m = when (k % 3) { 0 -> MX.RED_ROCK; 1 -> MX.RED_ROCK_LIGHT; else -> MX.RED_ROCK_DARK }
+                    box(x0 + (if (x0 < 0) 0f else inset), y, z0, x1 + (if (x0 < 0) inset else 0f), y + hgt, z1, m)
+                    y += hgt; k++
+                }
+            }
+            for (zz in listOf(-4f, 4f, 12f, 20f, 28f)) { wall(-40f, -8.5f + r(-1.5f, 1.5f), zz, zz + 8f); wall(15.5f + r(-1.5f, 1.5f), 50f, zz, zz + 8f) }
+            box(-40f, 0f, 34f, 50f, 20f, 60f, MX.RED_ROCK_DARK)
+            // hnízdo na římse vlevo
+            box(-9.2f, 5f, 12f, -7f, 5.5f, 14f, M.PLANK); box(-8.8f, 5.5f, 12.4f, -7.4f, 5.8f, 13.6f, M.BARK)
+            for ((bx, bz) in listOf(-5f to 4f, 11f to 5f, -6f to 14f, 12f to 17f, 0f to 22f)) if (free(bx, bz, 0.6f)) {
+                val s = r(0.5f, 1.2f); box(bx - s, 0f, bz - s, bx + s, s * 1.1f, bz + s, MX.RED_ROCK_LIGHT)
+            }
+            tufts(40, M.REED)
+            return scene(Atmosphere(c(0xFF5A8ED0), c(0xFFF0C890), c(0xFFD8A070), 18f, 120f, 0.8f,
+                light = c(0xFFFFE0B8), ambient = 0.55f, sun = V3(-0.3f, 1f, 0.2f)))
+        }
+
+        // ── Mlžné jezero: šedavá voda v husté mlze, lekníny s růžovými květy, dřevěné molo a Merrinova loďka ──
+        fun mistyLake(): Scene {
+            box(-40f, -3f, -12f, 50f, 0f, 0.8f, MX.WET_SAND)
+            box(-40f, -3f, 0.8f, 50f, -0.35f, 80f, MX.MIST_WATER, shadow = false)
+            box(E.x - 1.7f, -0.6f, E.z - 1.2f, E.x + 1.7f, PEDESTAL, E.z + 1.8f, M.BOULDER)
+            box(E.x - 1.4f, PEDESTAL, E.z - 0.9f, E.x + 1.4f, PEDESTAL + 0.05f, E.z + 1.5f, M.MOSS)
+            repeat(26) {
+                val x = r(-9f, 17f); val z = r(3f, 22f)
+                if (abs(x - E.x) < 2.3f && abs(z - E.z) < 2.3f) return@repeat
+                val s = r(0.35f, 0.7f)
+                box(x - s, -0.35f, z - s * 0.8f, x + s, -0.3f, z + s * 0.8f, M.LILY, shadow = false)
+                if (rnd.nextFloat() > 0.5f) box(x - 0.12f, -0.3f, z - 0.12f, x + 0.12f, -0.12f, z + 0.12f, MX.PINK_FLOWER, shadow = false)
+            }
+            // molo vlevo s loďkou
+            var mz = 0.5f
+            while (mz < 9f) { box(-9f, 0.05f, mz, -6.8f, 0.2f, mz + 0.45f, M.PLANK); mz += 0.55f }
+            for (pz in listOf(1f, 4.5f, 8f)) { box(-9f, -1f, pz, -8.7f, 0.6f, pz + 0.3f, M.BARK); box(-7.1f, -1f, pz, -6.8f, 0.6f, pz + 0.3f, M.BARK) }
+            box(-6.3f, -0.4f, 5f, -5f, 0.15f, 8.5f, M.PLANK); box(-6.2f, -0.2f, 5.2f, -5.1f, 0.05f, 8.3f, M.BARK)
+            box(-6.3f, 0.6f, 6.6f, -6.2f, 0.62f, 6.7f, M.LAMP, shadow = false)
+            lights.add(PointLight(V3(-6f, 0.8f, 6.6f), c(0xFFFFD68A), 3f, 0.6f))
+            fun reeds(x0: Float, z0: Float, n: Int) = repeat(n) {
+                val x = x0 + r(-1.2f, 1.2f); val z = z0 + r(-0.8f, 0.8f)
+                box(x - 0.06f, -0.4f, z - 0.06f, x + 0.06f, r(0.8f, 1.8f), z + 0.06f, M.REED)
+            }
+            reeds(10f, 1.4f, 14); reeds(15.5f, 9f, 12); reeds(-3f, 1.2f, 6)
+            // protější břeh: vrby v mlze
+            box(-40f, -3f, 24f, 50f, 0.3f, 60f, M.MOSS)
+            for (tx in listOf(-14f, -8f, -2f, 4f, 10f, 16f, 22f)) tree(tx + r(-1f, 1f), r(25f, 28f), r(3.5f, 5f), MX.WILLOW, M.BARK, r(1.8f, 2.4f))
+            return scene(Atmosphere(c(0xFF7A8C9C), c(0xFFC8D2D8), c(0xFFC8D2D8), 5f, 38f, 0.95f,
+                light = c(0xFFE8EEF4), ambient = 0.7f, sun = V3(-0.4f, 1f, -0.2f), lights = lights, clouds = false))
+        }
+
+        // ── Bludná bažina: kalná zelená voda, bahnité ostrůvky, mrtvé stromy, orobinec, bludičky a nakloněná věž ──
+        fun swamp(): Scene {
+            box(-40f, -3f, -12f, 50f, -0.3f, 80f, MX.BOG_WATER, shadow = false)
+            box(-40f, -3f, -12f, 50f, 0f, 1.5f, MX.MUD)
+            repeat(7) {                                                           // bahnité ostrůvky
+                val x = r(-10f, 16f); val z = r(4f, 20f)
+                if (free(x, z, 1f)) { val s = r(1f, 2.4f); box(x - s, -1f, z - s * 0.7f, x + s, 0.05f, z + s * 0.7f, MX.MUD); box(x - s + 0.4f, 0.05f, z - s * 0.5f, x + s - 0.4f, 0.1f, z + s * 0.5f, M.MOSS) }
+            }
+            box(E.x - 1.8f, -0.6f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.MUD)
+            box(E.x - 1.5f, PEDESTAL, E.z - 0.9f, E.x + 1.5f, PEDESTAL + 0.05f, E.z + 1.5f, M.MOSS)
+            repeat(40) {                                                           // okřehek
+                val x = r(-10f, 18f); val z = r(1f, 22f)
+                box(x, -0.3f, z, x + r(0.3f, 0.9f), -0.27f, z + r(0.3f, 0.7f), M.LILY, shadow = false)
+            }
+            for ((tx, tz) in listOf(-7f to 7f, -10f to 15f, 12f to 6f, 16f to 14f, -2f to 20f, 8f to 22f, 20f to 20f, -14f to 22f)) if (free(tx, tz, 1f)) deadTree(tx, tz, r(3f, 5.5f), MX.DEAD_WOOD)
+            fun cattails(x0: Float, z0: Float, n: Int) = repeat(n) {
+                val x = x0 + r(-1.2f, 1.2f); val z = z0 + r(-0.8f, 0.8f); val hh = r(0.9f, 1.8f)
+                box(x - 0.05f, -0.4f, z - 0.05f, x + 0.05f, hh, z + 0.05f, M.REED)
+                if (rnd.nextFloat() > 0.4f) box(x - 0.09f, hh - 0.4f, z - 0.09f, x + 0.09f, hh - 0.05f, z + 0.09f, M.BARK)
+            }
+            cattails(-5f, 2f, 14); cattails(11f, 2.4f, 12); cattails(-9f, 10f, 10); cattails(15f, 10f, 10)
+            // bludičky
+            repeat(8) {
+                val x = r(-8f, 16f); val z = r(3f, 20f); val y = r(0.8f, 2.4f)
+                if (!free(x, z, 0f)) return@repeat
+                val pink = it % 3 == 0
+                box(x - 0.08f, y, z - 0.08f, x + 0.08f, y + 0.16f, z + 0.08f, if (pink) MX.WISP_PINK else MX.WISP_TEAL, shadow = false)
+                lights.add(PointLight(V3(x, y, z), if (pink) c(0xFFF2A8DC) else c(0xFF8EF0DC), 2.6f, 0.7f))
+            }
+            // nakloněná věž Charmirry v dálce
+            for (k in 0 until 9) { val off = k * 0.25f; box(20f + off, k * 1.2f, 32f, 23f + off, (k + 1) * 1.2f, 35f, MX.TOWER_STONE) }
+            box(22.2f, 7.2f, 31.9f, 22.8f, 8f, 32f, M.WINDOW_LIT, shadow = false)
+            lights.add(PointLight(V3(22.5f, 7.6f, 31.5f), c(0xFFFFC8F0), 4f, 0.6f))
+            for (k in 0 until 4) { val s = 2f - k * 0.5f; box(21.5f + 2.25f - s, 10.8f + k * 0.7f, 33.5f - s, 21.5f + 2.25f + s, 11.5f + k * 0.7f, 33.5f + s, M.ROOF_BLUE) }
+            return scene(Atmosphere(c(0xFF1E2A2E), c(0xFF5A7466), c(0xFF4A5E52), 6f, 42f, 0.95f,
+                light = c(0xFFC8D8C0), ambient = 0.6f, sun = V3(-0.4f, 1f, -0.3f), lights = lights, clouds = false))
+        }
+
+        // ── Doly: tmavá šachta s výdřevou, rudné žíly a žhnoucí láva v puklinách, popel ──
+        fun mines(): Scene {
+            caveShell(MX.ASH, M.CAVE_WALL, gems = false)
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, M.DARK_STONE)
+            for (fz in listOf(8f, 15f)) {
+                box(-6.4f, 0f, fz, -5.8f, 5.6f, fz + 0.6f, MX.CHAR_WOOD); box(13.8f, 0f, fz, 14.4f, 5.6f, fz + 0.6f, MX.CHAR_WOOD)
+                box(-6.6f, 5.6f, fz - 0.1f, 14.6f, 6.2f, fz + 0.7f, MX.CHAR_WOOD)
+            }
+            repeat(8) {                                                            // láva v puklinách
+                val x = r(-6f, 14f); val z = r(2f, 19f)
+                if (free(x, z, 0f)) { box(x, -0.1f, z, x + r(1f, 2.5f), 0.03f, z + r(0.2f, 0.4f), MX.LAVA, shadow = false); lights.add(PointLight(V3(x + 0.8f, 0.3f, z), c(0xFFFF6A20), 3.5f, 0.8f)) }
+            }
+            box(-7f, 0f, 17f, -3f, 0.04f, 20f, MX.LAVA, shadow = false); lights.add(PointLight(V3(-5f, 0.5f, 18f), c(0xFFFF6A20), 6f, 0.9f))
+            repeat(10) {                                                           // rudné žíly
+                val y = r(0.5f, 4f); val zz = r(3f, 19f); val left = it % 2 == 0
+                val x = if (left) -7f else 14.8f
+                box(x - 0.25f, y, zz - 0.3f, x + 0.25f, y + 0.4f, zz + 0.3f, MX.ORE, shadow = false)
+            }
+            lights.add(PointLight(V3(E.x, 3f, E.z - 1f), c(0xFFFFB080), 8f, 0.5f))
+            return scene(Atmosphere(c(0xFF000000), c(0xFF140806), c(0xFF140806), 10f, 32f, 0.95f,
+                light = c(0xFFC8A890), ambient = 0.7f, sun = V3(-0.3f, 1f, -0.3f), lights = lights, clouds = false))
+        }
+
+        // ── Hlubina: společný základ – tmavá hlína, nad hlavou oblouky obřích kořenů, svítící houby a popílek ──
+        private fun deep(ground: Mat? = MX.DEEP_SOIL, roots: Boolean = true) {
+            if (ground != null) ground(ground)
+            if (roots) {
+                for ((x0, z0, span) in listOf(Triple(-16f, 17f, 15f), Triple(3f, 25f, 17f), Triple(17f, 14f, 14f), Triple(-8f, 33f, 20f))) {      // oblouky kořenů
+                    val th = r(1.1f, 1.6f)
+                    for (k in 0..48) {
+                        val t = k / 48f
+                        val x = x0 + t * span; val y = sin(t * 3.14f) * span * 0.6f
+                        val zz = z0 + sin(t * 6f) * 0.8f
+                        box(x - th, y, zz - th, x + th, y + th * 1.4f, zz + th, MX.ROOT_BARK)
+                        if (k % 12 == 6) box(x - 0.2f, y - r(1f, 2.5f), zz - 0.2f, x + 0.2f, y, zz + 0.2f, MX.ROOT_BARK)      // visící kořínek
+                    }
+                }
+                for ((px, pz) in listOf(-11f to 9f, 19f to 7f, -13f to 22f, 22f to 19f)) {           // kroucené kořenové sloupy
+                    for (k in 0 until 14) {
+                        val ox = sin(k * 0.5f) * 0.6f
+                        box(px + ox - 0.9f, k * 1f, pz - 0.9f, px + ox + 0.9f, k * 1f + 1.05f, pz + 0.9f, MX.ROOT_BARK)
+                    }
+                }
+                box(-40f, 12f, -12f, 50f, 16f, 80f, MX.ROOT_BARK, shadow = false)          // kořenový strop
+            }
+            repeat(16) {                                                           // trsy svítících hub
+                val cx = r(-10f, 18f); val cz = r(2f, 22f)
+                if (!free(cx, cz, 0.6f)) return@repeat
+                repeat(3) {
+                    val x = cx + r(-0.6f, 0.6f); val z = cz + r(-0.5f, 0.5f); val s = r(0.22f, 0.5f)
+                    box(x - 0.07f, 0f, z - 0.07f, x + 0.07f, s * 1.6f, z + 0.07f, M.SNOW, shadow = false)
+                    box(x - s, s * 1.6f, z - s, x + s, s * 1.6f + 0.18f, z + s, MX.GLOW_CAP, shadow = false)
+                }
+                lights.add(PointLight(V3(cx, 0.8f, cz), c(0xFF6AF0D0), 3.6f, 0.75f))
+            }
+        }
+        private fun deepAtm(fog: Int = c(0xFF16223A), ambient: Float = 0.86f, light: Int = c(0xFFB0BCD8)) =
+            Atmosphere(c(0xFF04060E), c(0xFF1A2640), fog, 14f, 64f, 0.92f, light = light, ambient = ambient,
+                sun = V3(-0.3f, 1f, -0.4f), lights = lights, clouds = false)
+
+        // Pozorovatelna B: kovová plošina se zábradlím a velký reflektor
+        fun rootWatch(): Scene {
+            deep()
+            box(-40f, -0.3f, -12f, 50f, 0.02f, 7f, M.METAL)
+            var x = -10f
+            while (x < 18f) { box(x, 0f, 6.8f, x + 0.15f, 1.1f, 7f, M.RAIL); x += 1.6f }
+            box(-10f, 1f, 6.8f, 18f, 1.12f, 7f, M.RAIL)
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, M.METAL)
+            box(-6.5f, 0f, 9f, -5.7f, 3.2f, 9.8f, M.METAL); box(-7.4f, 3.2f, 8.4f, -4.8f, 4.8f, 10.4f, M.METAL)
+            box(-7.1f, 3.5f, 8.3f, -5.1f, 4.5f, 8.4f, M.LAMP, shadow = false)
+            lights.add(PointLight(V3(-6f, 4f, 7f), c(0xFFF0F4FF), 16f, 1f))
+            for (lx in listOf(-2f, 6f, 12f)) { box(lx - 0.15f, 0f, 6.7f, lx + 0.15f, 1.8f, 6.9f, M.METAL); box(lx - 0.25f, 1.8f, 6.6f, lx + 0.25f, 2.2f, 7f, M.LAMP, shadow = false); lights.add(PointLight(V3(lx, 2f, 6.4f), c(0xFFFFE0A0), 4f, 0.7f)) }
+            box(14f, 0f, 3f, 16f, 1.2f, 4.5f, M.PLANK); box(14.3f, 1.2f, 3.2f, 15.7f, 2f, 4.3f, M.PLANK)
+            return scene(deepAtm())
+        }
+
+        // Signální útes: skalní hrana, za ní propast, anténní stožár s rudým světlem
+        fun rootSignal(): Scene {
+            deep(roots = false)
+            box(-40f, -40f, 21f, 50f, -0.01f, 80f, MX.ABYSS, shadow = false)
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, M.DARK_STONE)
+            for (k in 0 until 14) { val y = k * 1.1f; val s = 0.6f - k * 0.03f; box(13f - s, y, 16f - s, 13f + s, y + 1f, 16f + s, M.RAIL, shadow = false); box(13f - s - 0.4f, y + 0.9f, 16f - 0.05f, 13f + s + 0.4f, y + 1f, 16f + 0.05f, M.RAIL, shadow = false) }
+            box(12.8f, 15.4f, 15.8f, 13.2f, 15.8f, 16.2f, MX.RED_LAMP, shadow = false)
+            lights.add(PointLight(V3(13f, 15.6f, 15.6f), c(0xFFFF3A2A), 6f, 1f))
+            box(10f, 0f, 13f, 11.5f, 1.2f, 14.2f, M.METAL); box(10.2f, 1.2f, 13.2f, 11.3f, 1.3f, 14f, M.LAMP, shadow = false)
+            for ((bx, bz) in listOf(-6f to 6f, -8f to 16f, 15f to 8f)) if (free(bx, bz, 0.6f)) { val s = r(0.7f, 1.3f); box(bx - s, 0f, bz - s, bx + s, s * 1.2f, bz + s, M.DARK_STONE) }
+            return scene(Atmosphere(c(0xFF02040A), c(0xFF141C30), c(0xFF0C1222), 14f, 70f, 0.9f, light = c(0xFF9AA8C8), ambient = 0.6f,
+                sun = V3(-0.3f, 1f, -0.4f), lights = lights, clouds = false, stars = true))
+        }
+
+        // Kořenový most: stojíš na obřím kořeni nad propastí
+        fun rootBridge(): Scene {
+            box(-40f, -40f, -12f, 50f, -6f, 80f, MX.ABYSS, shadow = false)
+            box(-4f, -3f, -12f, 14f, 0f, 40f, MX.ROOT_BARK)
+            box(-4.6f, -2f, -12f, -4f, 0.4f, 40f, MX.ROOT_BARK); box(14f, -2f, -12f, 14.6f, 0.5f, 40f, MX.ROOT_BARK)
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.ROOT_BARK)
+            for ((x0, y0) in listOf(-18f to -2f, 22f to 1f, -26f to 4f)) for (k in 0..10) box(x0 + k * 0.5f, y0 + sin(k * 0.3f) * 2f, 2f + k * 3f, x0 + k * 0.5f + 1.8f, y0 + sin(k * 0.3f) * 2f + 1.6f, 5f + k * 3f, MX.ROOT_BARK)
+            var z = 0f
+            while (z < 30f) { box(-4.4f, 0.4f, z, -4.2f, 1.3f, z + 0.2f, M.PLANK); box(14.2f, 0.5f, z, 14.4f, 1.4f, z + 0.2f, M.PLANK); z += 2.5f }
+            box(-4.45f, 1.2f, 0f, -4.15f, 1.3f, 30f, MX.ROPE); box(14.15f, 1.3f, 0f, 14.45f, 1.4f, 30f, MX.ROPE)
+            for (lz in listOf(2.5f, 10f, 17.5f, 25f)) for (lx in listOf(-4.4f, 14.2f)) { box(lx, 1.4f, lz, lx + 0.3f, 1.8f, lz + 0.3f, M.LAMP, shadow = false); lights.add(PointLight(V3(lx + (if (lx < 0) 0.6f else -0.4f), 1.6f, lz), c(0xFFFFC870), 5f, 0.85f)) }
+            deep(ground = null, roots = false)                                     // bez plné země – most visí nad propastí
+            return scene(deepAtm(fog = c(0xFF060A16)))
+        }
+
+        // Tábor na svahu: stany, bedny, ohniště
+        fun rootSlopeCamp(): Scene {
+            deep()
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.DEEP_SOIL)
+            fun tent(x: Float, z: Float, w: Float) {
+                for (k in 0 until 6) { val s = w - k * (w / 6f); box(x - s, k * 0.35f, z, x + s, (k + 1) * 0.35f, z + 2.4f, MX.CANVAS) }
+                box(x - 0.3f, 0f, z - 0.02f, x + 0.3f, 1.1f, z, MX.TENT_DARK, shadow = false)
+            }
+            tent(-7.5f, 7f, 2.4f); tent(14f, 9f, 2.6f); tent(-1f, 17f, 2.2f); tent(9f, 20f, 2f)
+            for ((lx, lz) in listOf(-5f to 5f, 11.5f to 7f)) { box(lx - 0.08f, 0f, lz - 0.08f, lx + 0.08f, 1.6f, lz + 0.08f, M.PLANK); box(lx - 0.2f, 1.6f, lz - 0.2f, lx + 0.2f, 2f, lz + 0.2f, MX.LANTERN, shadow = false); lights.add(PointLight(V3(lx, 1.8f, lz), c(0xFFFFB050), 4.5f, 0.8f)) }
+            for ((bx, bz) in listOf(-4.5f to 4f, -4f to 5.1f, 10f to 4.5f, 11.2f to 5.2f)) if (free(bx, bz, 0f)) box(bx - 0.4f, 0f, bz - 0.4f, bx + 0.4f, 0.8f, bz + 0.4f, M.PLANK)
+            val fx = 3f; val fz = 15f
+            box(fx - 0.4f, 0f, fz - 0.4f, fx + 0.4f, 0.2f, fz + 0.4f, MX.EMBER, shadow = false)
+            box(fx - 0.15f, 0.2f, fz - 0.15f, fx + 0.15f, 0.7f, fz + 0.15f, M.LAMP, shadow = false)
+            lights.add(PointLight(V3(fx, 0.8f, fz), c(0xFFFF9A3A), 7f, 0.95f))
+            return scene(deepAtm())
+        }
+
+        // Svah bezejmenných: kolíky s papírovými jmenovkami, kamínky
+        fun rootNameless(): Scene {
+            deep()
+            for (k in 0 until 6) box(-40f, 0f, 12f + k * 3f, 50f, 0.5f + k * 0.55f, 80f, MX.DEEP_SOIL)      // svah stoupá dozadu
+            lights.add(PointLight(V3(4f, 3f, 14f), c(0xFFB8C8F0), 14f, 0.6f))
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, M.DARK_STONE)
+            repeat(46) {
+                val x = r(-12f, 20f); val z = r(2f, 24f)
+                if (!free(x, z, 0.4f)) return@repeat
+                val hh = r(0.9f, 1.6f); val y0 = if (z > 12f) minOf(5, ((z - 12f) / 3f).toInt() + 1) * 0.55f - 0.05f else 0f
+                box(x - 0.09f, y0, z - 0.09f, x + 0.09f, y0 + hh, z + 0.09f, M.PLANK)
+                box(x + 0.09f, y0 + hh - 0.45f, z - 0.02f, x + 0.55f, y0 + hh - 0.12f, z + 0.02f, MX.PAPER, shadow = false)
+                if (rnd.nextFloat() > 0.6f) box(x - 0.2f, 0f, z - 0.15f, x + 0.2f, 0.15f, z + 0.15f, M.BOULDER)
+            }
+            return scene(deepAtm(fog = c(0xFF101420), ambient = 0.58f))
+        }
+
+        // Chrám Lumenců: kamenné sloupy, modré svítící krystaly a vitráž v dálce
+        fun rootTemple(): Scene {
+            deep(ground = MX.TEMPLE_STONE, roots = false)
+            box(E.x - 1.8f, 0f, E.z - 1.2f, E.x + 1.8f, PEDESTAL, E.z + 1.8f, MX.TEMPLE_STONE)
+            for (zz in listOf(4f, 10f, 16f)) for (xx in listOf(-7.5f, 15f)) {
+                box(xx - 0.8f, 0f, zz - 0.8f, xx + 0.8f, 0.5f, zz + 0.8f, MX.TEMPLE_STONE)
+                box(xx - 0.55f, 0.5f, zz - 0.55f, xx + 0.55f, 7f, zz + 0.55f, MX.TEMPLE_STONE)
+                box(xx - 0.8f, 7f, zz - 0.8f, xx + 0.8f, 7.6f, zz + 0.8f, MX.TEMPLE_STONE)
+                box(xx - 0.2f, 3f, zz - 0.62f, xx + 0.2f, 3.6f, zz - 0.55f, MX.LUMEN, shadow = false)
+                lights.add(PointLight(V3(xx, 3.3f, zz - 1f), c(0xFF6A9AFF), 4f, 0.8f))
+            }
+            box(-40f, 0f, 22f, 50f, 14f, 30f, MX.TEMPLE_STONE)
+            for (k in 0 until 7) for (j in 0 until 5) {                            // vitráž
+                val m = if ((k + j) % 3 == 0) MX.LUMEN else if ((k + j) % 3 == 1) MX.GLASS_VIOLET else MX.GLASS_GOLD
+                box(0f + k * 1.2f, 4f + j * 1.2f, 21.9f, 1.1f + k * 1.2f, 5.1f + j * 1.2f, 22f, m, shadow = false)
+            }
+            lights.add(PointLight(V3(4f, 7f, 20f), c(0xFF8AB0FF), 12f, 0.8f))
+            return scene(deepAtm(fog = c(0xFF0A1028), light = c(0xFFA8B8E8)))
+        }
+
+        // Les pod korunou: bledé stromy a papírové lucerny v korunách
+        fun rootForest(): Scene {
+            deep(ground = M.MOSS, roots = true)
+            pedestal(M.MOSS)
+            for ((tx, tz) in listOf(-6f to 4f, -9f to 11f, -5f to 17f, 13f to 6f, 16f to 13f, 11f to 19f, 2f to 22f, -12f to 20f, 20f to 20f)) if (free(tx, tz, 1.5f)) {
+                tree(tx, tz, r(4f, 6f), MX.PALE_LEAF, MX.PALE_BARK, r(1.6f, 2.2f))
+            }
+            repeat(14) {
+                val x = r(-10f, 18f); val z = r(3f, 22f); val y = r(2.5f, 5f)
+                if (!free(x, z, 0f)) return@repeat
+                box(x - 0.18f, y, z - 0.18f, x + 0.18f, y + 0.45f, z + 0.18f, MX.LANTERN, shadow = false)
+                lights.add(PointLight(V3(x, y + 0.2f, z), c(0xFFFFB050), 3.5f, 0.8f))
+            }
+            tufts(90, M.LEAF)
+            return scene(deepAtm(fog = c(0xFF0E1420), ambient = 0.6f, light = c(0xFFB8C0D8)))
+        }
+
     }
 }
