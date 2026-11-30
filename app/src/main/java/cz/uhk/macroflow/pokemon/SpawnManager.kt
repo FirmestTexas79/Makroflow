@@ -78,7 +78,10 @@ object SpawnManager {
      * ostatní (Nebeský průsmyk, Háj…) z rodičovského biomu podle [wildBiome].
      */
     fun spawnBiome(biome: BiomeType): BiomeType =
-        if (biome in TYPED_FLOORS || POOL.any { biome in it.biomes }) biome else biome.wildBiome
+        if (biome in TYPED_FLOORS || POOL.any { biome in it.biomes && it.biomes.size < WILD_EVERYWHERE }) biome else biome.wildBiome
+
+    /** Spawn přes celou divočinu (Drakirra) z lokace vlastní sestavu nedělá. */
+    private val WILD_EVERYWHERE by lazy { cz.uhk.macroflow.pokemon.species.SpeciesRegistry.ALL_WILD.size }
 
     fun rollWildEncounter(context: Context, location: BiomeType): Makromon {
         val currentBiome = spawnBiome(location)
