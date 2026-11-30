@@ -1,5 +1,6 @@
 package cz.uhk.macroflow.pokemon
 
+import cz.uhk.macroflow.pokemon.story.Revival
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PointF
@@ -4345,18 +4346,17 @@ class MakromonMapActivity : AppCompatActivity() {
             }
             val all = cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.size
             val have = cz.uhk.macroflow.pokemon.skills.Artifact.COLOSSUS.count { it in owned }
-            val RV = cz.uhk.macroflow.pokemon.story.Revival
-            when (RV.state(have, elixir, revived)) {
-                RV.State.DONE -> { showMapToast(RV.DONE_TEXT); return@launch }
-                RV.State.READY -> {
-                    cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), RV.READY_TITLE, "Písečná hrobka") { ui, body, close ->
-                        body.addView(ui.text(RV.READY_TEXT, 15f))
+            when (Revival.state(have, elixir, revived)) {
+                Revival.State.DONE -> { showMapToast(Revival.DONE_TEXT); return@launch }
+                Revival.State.READY -> {
+                    cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), Revival.READY_TITLE, "Písečná hrobka") { ui, body, close ->
+                        body.addView(ui.text(Revival.READY_TEXT, 15f))
                         body.addView(ui.spacer(14f))
-                        body.addView(ui.button(RV.READY_BUTTON) { close(); reviveAxlu() })
+                        body.addView(ui.button(Revival.READY_BUTTON) { close(); reviveAxlu() })
                     }
                     return@launch
                 }
-                RV.State.MISSING -> Unit
+                Revival.State.MISSING -> Unit
             }
             // vzkříšení potřebuje celou kostru a Elixír života z Alchymie (docs/adr/0125)
             val elixirLine = if (elixir) "Elixír života: ✓ (máš ho u sebe)"
