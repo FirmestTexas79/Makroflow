@@ -1036,7 +1036,8 @@ class MakromonMapActivity : AppCompatActivity() {
             aftermathNpc(nodeName)?.let { showMapToast(it); return@action }
 
             when (nodeName) {
-                "gudwin", "meadow_npc", "kral_mlsak" -> questManager.checkNpcInteraction()
+                "gudwin" -> epilogueFirstOnly("gudwin")?.let { showMapToast(it) } ?: questManager.checkNpcInteraction()
+                "meadow_npc", "kral_mlsak" -> questManager.checkNpcInteraction()
                 // Stará kovárna (docs/adr/0118): dveře v Horách, uvnitř kovář Magmor a výheň
                 cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE -> walkInto(BiomeType.SMITHY, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, MapTransition.FADE)
                 cz.uhk.macroflow.pokemon.cave.Smithy.MAGMOR_NODE -> onMagmor(openAfter = false)
@@ -1220,7 +1221,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     nodeName == cz.uhk.macroflow.pokemon.cave.OzvenaCity.KORINEK_NODE && StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.story.Fenn.END_A_KEY) -> showMapToast(cz.uhk.macroflow.pokemon.story.Fenn.TOBBEN_GONE)
                     nodeName == cz.uhk.macroflow.pokemon.cave.OzvenaCity.LIDA_NODE && StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.story.Fenn.NELLE_TRUTH_KEY) -> showMapToast(cz.uhk.macroflow.pokemon.story.Fenn.NELLE_AFTER_TRUTH)
                     cz.uhk.macroflow.pokemon.story.MemoryBookStore.isGone(this, nodeName) -> cz.uhk.macroflow.pokemon.story.MemoryBook.TRACES[nodeName]?.let { showMapToast(it) }
-                    else -> cz.uhk.macroflow.pokemon.cave.OzvenaCity.residentLine(nodeName, java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR),
+                    else -> epilogueLine(nodeName)?.let { showMapToast(it) } ?: cz.uhk.macroflow.pokemon.cave.OzvenaCity.residentLine(nodeName, java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR),
                         cz.uhk.macroflow.pokemon.story.MemoryBookStore.isGone(this, cz.uhk.macroflow.pokemon.cave.OzvenaCity.PIP_NODE))?.let { showMapToast(it) }
                 }
                 cz.uhk.macroflow.pokemon.cave.ArenaHall.GATE_NODE -> replaceMapContent(cz.uhk.macroflow.pokemon.trainer.ArenaFragment())
@@ -1720,6 +1721,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val cave = BiomeRegistry.definition(currentBiome)?.cave
             placeExitMarkers()
             placeInspectGlitter()
+            placeEpilogue()
             when {
                 currentBiome == BiomeType.SKY_PASS -> { placeSkyPassDecor(); placeHunfrey() }
                 currentBiome == BiomeType.FOREST -> { placeGatherSpots(); placeForestStory(progress.legendFaced) }
@@ -2205,6 +2207,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     /** Signalista Kesh (docs/adr/0106): první oslovení spustí vedlejší úkol, dál mluví podle fáze. */
     private fun onKesh() {
+        epilogueFirstOnly("kesh")?.let { showMapToast(it); return }
         lifecycleScope.launch {
             if (questProgress(cz.uhk.macroflow.pokemon.story.Signal.QUEST_ID)?.second == true) { onKeshLanterns(); return@launch }
             StoryFlags.set(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.story.Signal.STARTED_KEY)
@@ -2321,7 +2324,7 @@ class MakromonMapActivity : AppCompatActivity() {
             return
         }
         cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), S.NAME, if (first) "Stará kovárna" else null) { ui, body, close ->
-            body.addView(ui.text(if (first) S.INTRO else S.GREETING, 15f))
+            body.addView(ui.text(if (first) S.INTRO else epilogueLine("magmor") ?: S.GREETING, 15f))
             body.addView(ui.spacer(14f))
             body.addView(ui.button(S.OPEN) { close(); StoryFlags.set(this, S.MET_KEY); openForge() })
         }
@@ -2331,6 +2334,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun onMerrinBoat() {
         val first = !StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)
         if (first) showMapToast("🛶 Merrin odváže loďku: „Do bažiny? Za věží svítí bludičky. Nekoukej na ně moc dlouho.“")
+        else epilogueLine("merrin")?.let { showMapToast(it) }
         walkInto(BiomeType.SWAMP, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, MapTransition.FADE)
     }
 
@@ -2341,7 +2345,7 @@ class MakromonMapActivity : AppCompatActivity() {
         if (!first && openAfter) { openAlchemy(); return }
         if (!first) {
             cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), S.NAME, null) { ui, body, close ->
-                body.addView(ui.text(S.line(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) + "\n\n" + S.GREETING, 15f))
+                body.addView(ui.text(epilogueLine("charmirra") ?: (S.line(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) + "\n\n" + S.GREETING), 15f))
                 body.addView(ui.spacer(14f))
                 body.addView(ui.button(S.OPEN) { close(); openAlchemy() })
             }
@@ -2614,6 +2618,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     /** Archivář Sept: stav kalibrace, Spis Subjektu. */
     private fun onSept() {
+        epilogueFirstOnly("sept")?.let { showMapToast(it); return }
         questManager.loadQuest(cz.uhk.macroflow.pokemon.story.Ozvena.QUEST_ID)
         mapWorld.postDelayed({
             if (isFinishing) return@postDelayed
@@ -2798,7 +2803,7 @@ class MakromonMapActivity : AppCompatActivity() {
         )
     }
 
-    private fun inspectText(node: String): String? = when (currentBiome) {
+    private fun inspectText(node: String): String? = playedEnding()?.let { cz.uhk.macroflow.pokemon.story.Epilogue.place(it, currentBiome.name, node) } ?: when (currentBiome) {
         BiomeType.TOWER_OFFICE -> cz.uhk.macroflow.pokemon.cave.TowerOffice.textFor(node, StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.story.TowerStory.OBJ019_KEY))
         BiomeType.ROOT_FOREST -> cz.uhk.macroflow.pokemon.cave.RootForest.textFor(node, forestRested)
         BiomeType.ROOT_NAMELESS -> cz.uhk.macroflow.pokemon.story.SlopeWater.textFor(node,
@@ -3659,6 +3664,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     /** Rozhovor s Fennem v noci: vyřízení od Nelle, finále, po konci A jablka. */
     private fun onFennTalk() {
+        epilogueFirstOnly("fenn")?.let { showMapToast(it); return }
         questManager.loadQuest(cz.uhk.macroflow.pokemon.story.Fenn.QUEST_ID)
         mapWorld.postDelayed({
             if (isFinishing) return@postDelayed
@@ -3747,6 +3753,7 @@ class MakromonMapActivity : AppCompatActivity() {
         val p = questManager.getCurrentProgress()
         val ours = questManager.getActiveQuestId() == O.QUEST_ID && p != null
         if (venka) cz.uhk.macroflow.pokemon.story.MemoryBookStore.takeVessaComment(this)?.let { showMapToast(it); return }
+        if (playedEnding() != null) epilogueLine(if (venka) "venka" else cz.uhk.macroflow.pokemon.cave.OzvenaCity.BAKERY_NODE)?.let { showMapToast(it); return }
         when {
             !ours -> showMapToast(if (venka) vessaText() else cz.uhk.macroflow.pokemon.cave.OzvenaCity.BAKERY_TEXT)
             venka && !p!!.isCompleted && p.currentStageIndex == O.NAME_STAGE -> {
@@ -4282,6 +4289,7 @@ class MakromonMapActivity : AppCompatActivity() {
     }
 
     private fun onSaria() {
+        epilogueFirstOnly("saria")?.let { showMapToast(it); return }
         val ctx = applicationContext
         val root = findViewById<FrameLayout>(R.id.mapRootContainer)
         lifecycleScope.launch {
@@ -4408,6 +4416,56 @@ class MakromonMapActivity : AppCompatActivity() {
                 if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Revival.AFTER)
             }
         }
+    }
+
+    // ── Epilog po konci hry (docs/adr/0132) ──
+
+    private fun playedEnding() = cz.uhk.macroflow.pokemon.story.Finale.played { StoryFlags.isSet(this, it) }
+
+    /** Epilogová replika postavy: poprvé reakce na konec, pak se po dnech střídá; null = konec ještě nebyl. */
+    private fun epilogueLine(who: String): String? {
+        val end = playedEnding() ?: return null
+        val key = "epilog_$who"
+        val first = !gamePrefs.getBoolean(key, false)
+        val text = cz.uhk.macroflow.pokemon.story.Epilogue.line(end, who, first,
+            java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) ?: return null
+        if (first) gamePrefs.edit().putBoolean(key, true).apply()
+        return text
+    }
+
+    /** U postav s úkoly a službami jen jednou – pak se chovají jako dřív. */
+    private fun epilogueFirstOnly(who: String): String? = if (gamePrefs.getBoolean("epilog_$who", false)) null else epilogueLine(who)
+
+    /** Proměna světa po konci: okvětní lístky, jiskry Lumenců, ranní prach; jednou uvítání. */
+    private fun placeEpilogue() {
+        val end = playedEnding() ?: return
+        val E = cz.uhk.macroflow.pokemon.story.Finale.End
+        if (!gamePrefs.getBoolean("epilog_welcome", false)) {
+            gamePrefs.edit().putBoolean("epilog_welcome", true).apply()
+            mapWorld.postDelayed({ if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Epilogue.welcome(end)) }, 1200)
+        }
+        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER,
+            BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE, BiomeType.MINES)
+        if (indoor) return
+        val mode = when (end) {
+            E.BLOOM -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.PETALS
+            E.WISH -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.LUMEN
+            E.SECRET -> if (currentBiome == BiomeType.TOWN) cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.DAWN else return
+            E.SPEAR -> return
+        }
+        val f = artFrame() ?: return
+        // Den kvetení: na Svahu bezejmenných vykvete bílý květ u každého, kdo nedošel (náhodná pochozí místa)
+        val flowers = if (end == E.BLOOM && currentBiome == BiomeType.ROOT_NAMELESS) walkGridFor(currentBiome)?.let { g ->
+            val rnd = java.util.Random(214)
+            (0 until 400).mapNotNull {
+                val cx = rnd.nextInt(g.cols); val cy = rnd.nextInt(g.rows)
+                if (g.isWalkableCell(cx, cy)) g.center(cx, cy).let { p -> p.x.toInt() to p.y.toInt() } else null
+            }.take(46)
+        }.orEmpty() else emptyList()
+        addDecor(cz.uhk.macroflow.pokemon.cave.EpilogueFxView(this, f.s, f.artW, f.artH, mode, flowers).apply {
+            layoutParams = FrameLayout.LayoutParams(f.artW * f.s, f.artH * f.s)
+            elevation = 2.7f
+        })
     }
 
     private fun clearDecor() {
