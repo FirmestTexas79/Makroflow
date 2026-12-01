@@ -1,7 +1,6 @@
 package cz.uhk.macroflow.pokemon.skills
 
 import cz.uhk.macroflow.pokemon.balls.Makroball
-import kotlin.math.hypot
 
 /**
  * Ocenění Makrosvěta (docs/adr/0037): speciální úspěchy v deníku, každé má svůj obrázek.
@@ -9,7 +8,9 @@ import kotlin.math.hypot
  */
 enum class AwardCategory(val label: String) {
     GENERAL("Všeobecné"), CATCHING("Chytání"), CRAFTING("Výroba"), HARVESTING("Pěstování"),
-    MINING("Těžba"), LOGGING("Kácení"), BUG_CATCHING("Chytání hmyzu")
+    MINING("Těžba"), LOGGING("Kácení"), BUG_CATCHING("Chytání hmyzu"),
+    // Region 2 a 3 (docs/adr/0137)
+    ORCHARD("Sadařství"), FISHING("Rybaření"), ARCHAEOLOGY("Archeologie"), JOURNEY("Výprava")
 }
 
 /** Obtížnost = barva medaile. */
@@ -34,17 +35,56 @@ data class AwardFacts(
     val harvestedBlack: Int = 0,
     val plotsOpen: Int = 2,
     /** Celkem vytěžené / pokácené kusy podle suroviny (itemId). */
-    val gathered: Map<String, Int> = emptyMap()
+    val gathered: Map<String, Int> = emptyMap(),
+    // ── region 2 a 3 (docs/adr/0137) ──
+    /** Nastavené příznaky příběhu (GamePrefs). */
+    val flags: Set<String> = emptySet(),
+    /** Vykopané nálezy a jejich kvalita. */
+    val finds: Map<Artifact, Quality> = emptyMap(),
+    /** Axlu oživen u lebky Prastarého. */
+    val revived: Boolean = false,
+    /** Kolik vrcholů Stromu II (velmistr) má hráč odemčeno. */
+    val grandMasters: Int = 0
 ) {
     val totalLevel: Int get() = Skill.entries.sumOf { skillLevels[it] ?: 1 }
     fun level(s: Skill) = skillLevels[s] ?: 1
     fun got(r: Resource) = gathered[r.itemId] ?: 0
+    fun count(keys: Collection<String>) = keys.count { it in flags }
+    fun has(key: String) = if (key in flags) 1 else 0
+    val maxLevel: Int get() = Skill.entries.maxOf { level(it) }
+}
+
+/** Příznaky, ze kterých se počítají ocenění Výpravy (const → bez inicializace map a Androidu). */
+object AwardKeys {
+    val REGION2 = listOf(
+        cz.uhk.macroflow.pokemon.cave.AshPlain.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.QuietOrchard.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.EchoCanyon.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.MistyLake.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.SandTomb.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)
+    val HLUBINA = listOf(
+        cz.uhk.macroflow.pokemon.cave.RootCamp.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.RootWatch.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.RootSignal.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.RootBridge.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.RootNameless.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.RootTemple.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.RootForest.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.RootThreshold.VISITED_KEY, cz.uhk.macroflow.pokemon.cave.RootTrunk.VISITED_KEY,
+        cz.uhk.macroflow.pokemon.cave.RootHeart.VISITED_KEY)
+    val MASTERS = listOf("rhenna", "odran", "misk", "taddeo", "kalibrator").map { "master_beaten_$it" }
+    val TOWER_SECRETS = listOf(
+        cz.uhk.macroflow.pokemon.story.TowerStory.MEASURE_KEY, cz.uhk.macroflow.pokemon.story.TowerStory.ICE_KEY,
+        cz.uhk.macroflow.pokemon.story.TowerStory.FAIRY_KEY, cz.uhk.macroflow.pokemon.story.TowerStory.OFFICE_KEY,
+        cz.uhk.macroflow.pokemon.story.TowerStory.HIDEOUT_KEY, cz.uhk.macroflow.pokemon.story.TowerStory.ABYSS_KEY)
+    const val OBJ019 = cz.uhk.macroflow.pokemon.story.TowerStory.OBJ019_KEY
+    const val DRAKIRRA = cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY
+    val ENDINGS = listOf("konec_kopi_dohran", "konec_kveteni_dohran", "konec_prani_dohran", "konec_probuzeni_dohran")
 }
 
 /** Symbol v medaili. */
 enum class AwardSymbol { BALL, SHINY, CROWN, DEX, TEAM, SCROLL, TROPHY, FOREST, STAR, SEED, BERRY_GREEN, BERRY_BLACK, PLOT, SHIRT, RING, ENERGY,
     ORE_COPPER, ORE_SILVER, ORE_GOLD, LOG_OAK, LOG_BIRCH, LOG_MAPLE, BALL_KREATIN,
-    BUG_SPARK, BUG_CRYSTAL, BUG_MAGMA }
+    BUG_SPARK, BUG_CRYSTAL, BUG_MAGMA,
+    // region 2 a 3 (docs/adr/0137)
+    FRUIT_APPLE, FRUIT_PEAR, FRUIT_ORANGE, FISH_PERCH, FISH_TROUT, FISH_GRAYLING,
+    GATE, MASK, CHAIN, ROOT, DRAGON, HEART, SKULL, BONE, BRUSH, MOON, TOWER }
 
 data class Award(
     val id: String,
@@ -71,6 +111,10 @@ object Awards {
     private val M = AwardCategory.MINING
     private val L = AwardCategory.LOGGING
     private val BG = AwardCategory.BUG_CATCHING
+    private val O = AwardCategory.ORCHARD
+    private val F = AwardCategory.FISHING
+    private val A = AwardCategory.ARCHAEOLOGY
+    private val J = AwardCategory.JOURNEY
     private val B = AwardTier.BRONZE
     private val S = AwardTier.SILVER
     private val Gd = AwardTier.GOLD
@@ -85,6 +129,8 @@ object Awards {
         a("forest", G, B, "Do Hvozdu", "Najdi cestu do Hvozdu nad loukou.", 1, AwardSymbol.FOREST) { if (it.visitedForest) 1 else 0 },
         a("level_25", G, S, "Všeuměl", "Dosáhni celkového levelu 25 ve všech dovednostech.", 25, AwardSymbol.STAR) { it.totalLevel },
         a("level_100", G, P, "Mistr Makrosvěta", "Dosáhni celkového levelu 100.", 100, AwardSymbol.STAR) { it.totalLevel },
+        a("mastery_51", G, Gd, "Za hranicí mistra", "Dosáhni levelu 51 v jakékoli dovednosti – otevře se Strom II.", 51, AwardSymbol.MOON) { it.maxLevel },
+        a("grandmaster", G, P, "Velmistr", "Odemkni vrchol Stromu II v jakékoli dovednosti.", 1, AwardSymbol.CROWN) { it.grandMasters },
 
         // ── Chytání ──
         a("catch_1", C, B, "První úlovek", "Chyť svého prvního Makromona.", 1, AwardSymbol.BALL) { it.caught },
@@ -124,7 +170,35 @@ object Awards {
         a("spark_100", BG, B, "Světluška", "Chyť síťkou 100 jiskřivek.", 100, AwardSymbol.BUG_SPARK) { it.got(Resource.BUG_SPARK) },
         a("crystal_50", BG, S, "Duhová křídla", "Chyť síťkou 50 krystalových mušek.", 50, AwardSymbol.BUG_CRYSTAL) { it.got(Resource.BUG_CRYSTAL) },
         a("magma_25", BG, Gd, "Ohnivý tanec", "Chyť síťkou 25 magmových mušek.", 25, AwardSymbol.BUG_MAGMA) { it.got(Resource.BUG_MAGMA) },
-        a("bugs_20", BG, P, "Mistr entomolog", "Dosáhni levelu 20 v Chytání hmyzu.", 20, AwardSymbol.STAR) { it.level(Skill.BUG_CATCHING) }
+        a("bugs_20", BG, P, "Mistr entomolog", "Dosáhni levelu 20 v Chytání hmyzu.", 20, AwardSymbol.STAR) { it.level(Skill.BUG_CATCHING) },
+
+        // ── Sadařství (docs/adr/0119, 0137) ──
+        a("apple_100", O, B, "Jablíčkář", "Očesej ve Ztichlém sadu 100 jablek.", 100, AwardSymbol.FRUIT_APPLE) { it.got(Resource.FRUIT_APPLE) },
+        a("pear_50", O, S, "Hruškovník", "Očesej 50 hrušek.", 50, AwardSymbol.FRUIT_PEAR) { it.got(Resource.FRUIT_PEAR) },
+        a("orange_25", O, Gd, "Pomerančový sad", "Očesej 25 pomerančů.", 25, AwardSymbol.FRUIT_ORANGE) { it.got(Resource.FRUIT_ORANGE) },
+        a("orchard_20", O, P, "Mistr sadař", "Dosáhni levelu 20 v Sadařství.", 20, AwardSymbol.STAR) { it.level(Skill.ORCHARD) },
+
+        // ── Rybaření (docs/adr/0120, 0137) ──
+        a("perch_100", F, B, "Okounář", "Chyť na prut 100 okounů.", 100, AwardSymbol.FISH_PERCH) { it.got(Resource.FISH_PERCH) },
+        a("trout_50", F, S, "Pstruží potok", "Chyť 50 pstruhů.", 50, AwardSymbol.FISH_TROUT) { it.got(Resource.FISH_TROUT) },
+        a("grayling_25", F, Gd, "Lipan z Mlhy", "Chyť 25 lipanů.", 25, AwardSymbol.FISH_GRAYLING) { it.got(Resource.FISH_GRAYLING) },
+        a("fishing_20", F, P, "Mistr rybář", "Dosáhni levelu 20 v Rybaření.", 20, AwardSymbol.STAR) { it.level(Skill.FISHING) },
+
+        // ── Archeologie (docs/adr/0123, 0128, 0137) ──
+        a("find_1", A, B, "První nález", "Vykopej štětcem svůj první nález.", 1, AwardSymbol.BRUSH) { it.finds.size },
+        a("finds_15", A, S, "Kurátor", "Měj ve sbírce 15 různých nálezů.", 15, AwardSymbol.SCROLL) { it.finds.size },
+        a("perfect_5", A, Gd, "Bez škrábance", "Vykopej 5 nálezů v dokonalém stavu.", 5, AwardSymbol.SHINY) { f -> f.finds.values.count { it == Quality.PERFECT } },
+        a("revive", A, Gd, "Dech života", "Oživ u lebky Prastarého, co se dá oživit.", 1, AwardSymbol.SKULL) { if (it.revived) 1 else 0 },
+        a("colossus", A, P, "Kostra Prastarého", "Vykopej všech sedm částí kostry Prastarého.", Artifact.COLOSSUS.size, AwardSymbol.BONE) { f -> Artifact.COLOSSUS.count { it in f.finds } },
+
+        // ── Výprava: region 2 a Hlubina (docs/adr/0137) ──
+        a("region2", J, B, "Za Branou světa", "Navštiv všech sedm míst druhého regionu.", AwardKeys.REGION2.size, AwardSymbol.GATE) { it.count(AwardKeys.REGION2) },
+        a("masters", J, S, "Pět Mistrů", "Poraz všech pět Mistrů Arény.", AwardKeys.MASTERS.size, AwardSymbol.MASK) { it.count(AwardKeys.MASTERS) },
+        a("tower_secrets", J, Gd, "Tajemství Věže", "Odhal všech šest tajemství Věže Řádu Váhy.", AwardKeys.TOWER_SECRETS.size, AwardSymbol.TOWER) { it.count(AwardKeys.TOWER_SECRETS) },
+        a("objekt_019", J, Gd, "Řetězy padly", "Poraz v Aréně spoutaný Objekt 019.", 1, AwardSymbol.CHAIN) { it.has(AwardKeys.OBJ019) },
+        a("hlubina", J, S, "Do Hlubiny", "Projdi všech jedenáct míst Hlubiny.", AwardKeys.HLUBINA.size, AwardSymbol.ROOT) { it.count(AwardKeys.HLUBINA) },
+        a("drakirra", J, Gd, "Práh", "Poraz Drakirru na Prahu v Lese pod korunou.", 1, AwardSymbol.DRAGON) { it.has(AwardKeys.DRAKIRRA) },
+        a("ending", J, P, "Střed kořenů", "Dohraj příběh – kterýkoli z konců.", 1, AwardSymbol.HEART) { f -> if (f.count(AwardKeys.ENDINGS) > 0) 1 else 0 }
     )
 
     /** Cíl – u „chyť každý druh“ podle počtu druhů ve hře. */
@@ -141,63 +215,31 @@ object Awards {
     fun find(id: String) = ALL.firstOrNull { it.id == id }
 }
 
-/** Pixel art medailí: kruh v barvě obtížnosti a symbol uvnitř (16 × 16). */
+/**
+ * Pixel art ocenění (docs/adr/0137): medaile 32 × 32 se stuhou v barvě kategorie ([AwardMedal]), nezískaná jako otisk
+ * v sametu s obloukem postupu. Symbol 12 × 12: hotové ikony surovin, ballů a ovoce, jinak glyfy z [AwardMedal].
+ */
 object AwardArt {
-    const val SIZE = 16
-    const val FRAME = 24
+    const val SIZE = AwardMedal.SIZE
 
     private fun c(hex: Long) = hex.toInt()
 
-    /** (tmavý obrys, základ, světlo) medaile podle obtížnosti. */
-    fun tierColors(t: AwardTier): Triple<Int, Int, Int> = when (t) {
-        AwardTier.BRONZE -> Triple(c(0xFF5A2E12), c(0xFFB8733A), c(0xFFE7A76B))
-        AwardTier.SILVER -> Triple(c(0xFF3C4450), c(0xFFA9B4C2), c(0xFFE6EDF4))
-        AwardTier.GOLD -> Triple(c(0xFF6A4A08), c(0xFFE0A91E), c(0xFFFFE27A))
-        AwardTier.PLATINUM -> Triple(c(0xFF1E3C4E), c(0xFF6CC7D8), c(0xFFD8FBFF))
+    /** Stuha kategorie: (tmavá, základ, světlá). */
+    fun ribbon(cat: AwardCategory): IntArray = when (cat) {
+        AwardCategory.GENERAL -> intArrayOf(c(0xFF6E1A1A), c(0xFFB8302C), c(0xFFE86A50))
+        AwardCategory.CATCHING -> intArrayOf(c(0xFF14325E), c(0xFF2E66B0), c(0xFF6AA6E8))
+        AwardCategory.CRAFTING -> intArrayOf(c(0xFF4A2E12), c(0xFF8C5A2A), c(0xFFC48A4A))
+        AwardCategory.HARVESTING -> intArrayOf(c(0xFF2A4A14), c(0xFF4E8A2A), c(0xFF8CC85A))
+        AwardCategory.MINING -> intArrayOf(c(0xFF2E3238), c(0xFF5A626C), c(0xFF9AA4AE))
+        AwardCategory.LOGGING -> intArrayOf(c(0xFF3A2A10), c(0xFF6E5420), c(0xFFA8883E))
+        AwardCategory.BUG_CATCHING -> intArrayOf(c(0xFF1E4A3A), c(0xFF2E8A6A), c(0xFF6ACCA6))
+        AwardCategory.ORCHARD -> intArrayOf(c(0xFF6A3A0A), c(0xFFD07A1E), c(0xFFF4B45A))
+        AwardCategory.FISHING -> intArrayOf(c(0xFF0E3A4A), c(0xFF1E7A92), c(0xFF5AC2D8))
+        AwardCategory.ARCHAEOLOGY -> intArrayOf(c(0xFF5A4012), c(0xFFB08A3A), c(0xFFE6C87A))
+        AwardCategory.JOURNEY -> intArrayOf(c(0xFF3A1E5A), c(0xFF7A44A8), c(0xFFB07CE0))
     }
 
-    private val GLYPHS: Map<AwardSymbol, List<String>> = mapOf(
-        AwardSymbol.STAR to listOf(
-            ".....KK.....", ".....YK.....", "....KYYK....", "KKKKYYYYKKKK", "KYYYYYYYYYYK", ".KYYYYYYYYK.",
-            "..KYYYYYYK..", "..KYYYYYYK..", ".KYYYKKYYYK.", ".KYYK..KYYK.", "KYKK....KKYK", "KK........KK"),
-        AwardSymbol.SHINY to listOf(
-            "......K.....", ".....KWK....", "..K..KWK..K.", ".KWK.KWK.KWK", "..KKKWWWKKK.", "KKWWWWWWWWKK",
-            "..KKKWWWKKK.", ".....KWK....", ".....KWK..K.", "..K..KWK.KWK", ".KWK..K...K.", "..K.........."),
-        AwardSymbol.CROWN to listOf(
-            "............", "K....K....K.", "KK..KYK..KK.", "KYK.KYK.KYK.", "KYYKYYYKYYK.", "KYYYYYYYYYK.",
-            "KYRYYBYYRYK.", "KYYYYYYYYYK.", "KKKKKKKKKKK.", "KYYYYYYYYYK.", "KKKKKKKKKKK.", "............"),
-        AwardSymbol.DEX to listOf(
-            "............", ".KKKKKKKKKK.", ".KRRRRRRRRK.", ".KRRRRRRRRK.", ".KRRKKKKRRK.", ".KKKKWWKKKK.",
-            ".KKKKWWKKKK.", ".KWWKKKKWWK.", ".KWWWWWWWWK.", ".KWWWWWWWWK.", ".KKKKKKKKKK.", "............"),
-        AwardSymbol.TEAM to listOf(
-            "............", "..KK....KK..", ".KWWK..KWWK.", ".KWWK..KWWK.", "..KK.KK.KK..", ".KGGKWWKGGK.",
-            "KGGGKWWKGGGK", "KGGKGGGGKGGK", "KGGKGGGGKGGK", ".KKKGGGGKKK.", "....KKKK....", "............"),
-        AwardSymbol.SCROLL to listOf(
-            "............", "..KKKKKKKK..", ".KWWWWWWWWK.", ".KWKKKKKKWK.", "..KWWWWWWK..", "..KWKKKKWK..",
-            "..KWWWWWWK..", "..KWKKKKWK..", "..KWWWWWWK..", ".KWWWWWWWWK.", "..KKKKKKKK..", "............"),
-        AwardSymbol.TROPHY to listOf(
-            "............", ".KKKKKKKKKK.", "KYKYYYYYYKYK", "KYKYYYYYYKYK", ".KKYYYYYYKK.", "..KYYYYYYK..",
-            "...KYYYYK...", "....KYYK....", ".....KK.....", "...KKYYKK...", "..KYYYYYYK..", "..KKKKKKKK.."),
-        AwardSymbol.FOREST to listOf(
-            ".....KK.....", "....KGGK....", "...KGGGGK...", "..KGGLGGGK..", "..KKGGGGKK..", ".KGGGGLGGGK.",
-            "KGGLGGGGGGGK", "KKKKGGGGKKKK", "...KGGGGK...", "KKKKKWWKKKKK", ".....WW.....", ".....KK....."),
-        AwardSymbol.PLOT to listOf(
-            "............", ".....GG.....", "....GLLG....", ".....GG.....", ".KKKKKKKKKK.", "KWWWWWWWWWWK",
-            "KDDDDDDDDDDK", "KWWWWWWWWWWK", "KDDDDDDDDDDK", "KWWWWWWWWWWK", ".KKKKKKKKKK.", "............"),
-        AwardSymbol.SHIRT to listOf(
-            "............", "..KKK..KKK..", ".KBBBKKBBBK.", "KBBBBBBBBBBK", "KBBKBBBBKBBK", "KKK.KBBK.KKK",
-            "....KBBK....", "...KBBBBK...", "...KBBBBK...", "...KBBBBK...", "...KKKKKK...", "............"),
-        AwardSymbol.RING to listOf(
-            "....KKKK....", "...KRRRRK...", "....KRRK....", "...KKKKKK...", "..KYYYYYYK..", ".KYK....KYK.",
-            ".KYK....KYK.", ".KYK....KYK.", ".KYK....KYK.", "..KYYYYYYK..", "...KKKKKK...", "............")
-    )
-
-    private val GLYPH_COLORS = mapOf(
-        'K' to c(0xFF1E140C), 'Y' to c(0xFFFFD54F), 'W' to c(0xFFFDFBF3), 'R' to c(0xFFD84838), 'B' to c(0xFF2E86DE),
-        'G' to c(0xFF5F8A2A), 'L' to c(0xFF9CC45A), 'D' to c(0xFF6B4423)
-    )
-
-    /** Symbol 12 × 12: hotové ikony surovin a ballů, jinak vlastní glyfy. */
+    /** Symbol 12 × 12. */
     fun symbol(s: AwardSymbol): IntArray = when (s) {
         AwardSymbol.BALL -> Makroball.MAKRO.pixels
         AwardSymbol.BALL_KREATIN -> Makroball.KREATIN.pixels
@@ -214,56 +256,21 @@ object AwardArt {
         AwardSymbol.BUG_SPARK -> GearArt.bug(Resource.BUG_SPARK)
         AwardSymbol.BUG_CRYSTAL -> GearArt.bug(Resource.BUG_CRYSTAL)
         AwardSymbol.BUG_MAGMA -> GearArt.bug(Resource.BUG_MAGMA)
-        else -> {
-            val rows = GLYPHS.getValue(s)
-            IntArray(12 * 12) { i -> val ch = rows.getOrNull(i / 12)?.getOrNull(i % 12) ?: '.'; GLYPH_COLORS[ch] ?: 0 }
-        }
+        AwardSymbol.FRUIT_APPLE -> FruitArt.fruit(Resource.FRUIT_APPLE)!!
+        AwardSymbol.FRUIT_PEAR -> FruitArt.fruit(Resource.FRUIT_PEAR)!!
+        AwardSymbol.FRUIT_ORANGE -> FruitArt.fruit(Resource.FRUIT_ORANGE)!!
+        AwardSymbol.FISH_PERCH -> FishArt.fish(Resource.FISH_PERCH)!!
+        AwardSymbol.FISH_TROUT -> FishArt.fish(Resource.FISH_TROUT)!!
+        AwardSymbol.FISH_GRAYLING -> FishArt.fish(Resource.FISH_GRAYLING)!!
+        else -> AwardMedal.glyph(s.name) ?: IntArray(AwardMedal.GLYPH * AwardMedal.GLYPH)
     }
 
-    /** Medaile 16 × 16; nezískaná je šedá a tmavší. */
-    fun icon(a: Award, unlocked: Boolean): IntArray {
-        val p = SkillArt.Px(SIZE, SIZE)
-        val (dark, base, light) = tierColors(a.tier)
-        for (y in 0 until SIZE) for (x in 0 until SIZE) {
-            val d = hypot(x - 7.5f, y - 7.5f)
-            if (d <= 7.9f) p[x, y] = when {
-                d > 6.9f -> dark
-                d > 5.9f -> if (x + y < 14) light else base
-                else -> if (x + y < 12) mix(base, light, 0.35f) else base
-            }
-        }
-        p.blit(symbol(a.symbol), 12, 12, 2, 2)
-        return if (unlocked) p.data else IntArray(p.data.size) { i -> grey(p.data[i]) }
-    }
+    /** Medaile 32 × 32: získaná se stuhou a kovem obtížnosti, nezískaná jako otisk s obloukem postupu [progress]. */
+    fun medal(a: Award, unlocked: Boolean, progress: Float = 0f): IntArray =
+        if (unlocked) AwardMedal.medal(symbol(a.symbol), a.tier.ordinal, ribbon(a.category))
+        else AwardMedal.imprint(symbol(a.symbol), progress)
 
-    /** Dřevěný rámeček kolem medaile (stejný styl jako čtvereček s fajfkou) – 24 × 24. */
-    fun framed(icon: IntArray): IntArray {
-        val p = SkillArt.Px(FRAME, FRAME)
-        val out = c(0xFF2E1B0E); val woodL = c(0xFFC48A4A); val wood = c(0xFF93602C); val woodD = c(0xFF6C4420); val well = c(0xFF2A1C11)
-        for (y in 0 until FRAME) for (x in 0 until FRAME) {
-            val edge = x == 0 || y == 0 || x == FRAME - 1 || y == FRAME - 1
-            val woodBand = x <= 2 || y <= 2 || x >= FRAME - 3 || y >= FRAME - 3
-            p[x, y] = when {
-                edge -> out
-                woodBand -> when { y == 1 -> woodL; y >= FRAME - 3 -> woodD; x == 1 -> woodL; x >= FRAME - 3 -> woodD; else -> wood }
-                x == 3 || y == 3 || x == FRAME - 4 || y == FRAME - 4 -> out
-                else -> well
-            }
-        }
-        for ((cx, cy) in listOf(0 to 0, FRAME - 1 to 0, 0 to FRAME - 1, FRAME - 1 to FRAME - 1)) p[cx, cy] = 0
-        p.blit(icon, SIZE, SIZE, 4, 4)
-        return p.data
-    }
-
-    private fun mix(a: Int, b: Int, t: Float): Int {
-        fun ch(s: Int) = (((a shr s) and 0xFF) + (((b shr s) and 0xFF) - ((a shr s) and 0xFF)) * t).toInt()
-        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
-    }
-
-    private fun grey(c: Int): Int {
-        if (c == 0) return 0
-        val r = (c shr 16) and 0xFF; val g = (c shr 8) and 0xFF; val b = c and 0xFF
-        val l = ((r * 0.3 + g * 0.59 + b * 0.11) * 0.55 + 30).toInt().coerceIn(0, 255)
-        return (0xFF shl 24) or (l shl 16) or (l shl 8) or l
-    }
+    /** Odznak obtížnosti 10 × 10 do souhrnu. */
+    fun tierBadge(t: AwardTier): IntArray = AwardMedal.tierBadge(t.ordinal)
+    const val BADGE = 10
 }

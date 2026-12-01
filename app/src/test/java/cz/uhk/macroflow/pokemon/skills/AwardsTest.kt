@@ -38,18 +38,41 @@ class AwardsTest {
         assertEquals(Skill.entries.size + 9, AwardFacts(skillLevels = mapOf(Skill.CATCHING to 10)).totalLevel)
     }
 
-    @Test fun artHasRightSizeAndLockedIsGrey() {
+    /** Medaile 32 × 32 (docs/adr/0137): získaná má stuhu kategorie, nezískaná je jen tmavý otisk bez stuhy. */
+    @Test fun medalsHaveRibbonAndImprintsDoNot() {
         for (a in Awards.ALL) {
-            val on = AwardArt.icon(a, true)
-            val off = AwardArt.icon(a, false)
+            val on = AwardArt.medal(a, true)
+            val off = AwardArt.medal(a, false, 0.5f)
             assertEquals(AwardArt.SIZE * AwardArt.SIZE, on.size)
-            assertEquals(AwardArt.FRAME * AwardArt.FRAME, AwardArt.framed(on).size)
-            assertEquals(144, AwardArt.symbol(a.symbol).size)
-            for (c in off) if (c != 0) {
-                val r = (c shr 16) and 0xFF; val g = (c shr 8) and 0xFF; val b = c and 0xFF
-                assertTrue(a.id, r == g && g == b)
-            }
-            assertTrue(a.id, on.count { it != 0 } > 150)
+            assertEquals(AwardArt.SIZE * AwardArt.SIZE, off.size)
+            val sym = AwardArt.symbol(a.symbol)
+            assertEquals(144, sym.size)
+            assertTrue("${a.id}: prázdný symbol", sym.count { it != 0 } > 12)
+            val rib = AwardArt.ribbon(a.category).toSet()
+            assertTrue(a.id, on.count { it in rib } > 20)
+            assertTrue(a.id, off.none { it in rib })
+            assertTrue(a.id, on.count { it != 0 } > 450)
         }
+        // každá kategorie má jinou stuhu
+        assertEquals(AwardCategory.entries.size, AwardCategory.entries.map { AwardArt.ribbon(it)[1] }.toSet().size)
+    }
+
+    /** Ocenění regionu 2 a 3 (docs/adr/0137). */
+    @Test fun journeyAwardsCountStoryFlags() {
+        val none = AwardFacts()
+        assertFalse(Awards.isDone(Awards.find("region2")!!, none))
+        val f = AwardFacts(flags = (AwardKeys.REGION2 + AwardKeys.MASTERS + AwardKeys.ENDINGS.take(1) + AwardKeys.OBJ019).toSet(),
+            skillLevels = mapOf(Skill.FISHING to 51), grandMasters = 1,
+            finds = Artifact.COLOSSUS.associateWith { Quality.PERFECT }, revived = true)
+        for (id in listOf("region2", "masters", "ending", "objekt_019", "mastery_51", "grandmaster", "colossus", "revive", "perfect_5", "find_1"))
+            assertTrue(id, Awards.isDone(Awards.find(id)!!, f))
+        assertFalse(Awards.isDone(Awards.find("hlubina")!!, f))
+        assertEquals(11, AwardKeys.HLUBINA.size)
+        assertEquals(7, AwardKeys.REGION2.size)
+        assertEquals(cz.uhk.macroflow.pokemon.story.Masters.KEYS, AwardKeys.MASTERS.toSet())
+        assertEquals(cz.uhk.macroflow.pokemon.story.Finale.End.entries.map { it.key }, AwardKeys.ENDINGS)
+        // všechno, na čem Výprava stojí, se synchronizuje s cloudem
+        (AwardKeys.REGION2 + AwardKeys.HLUBINA + AwardKeys.MASTERS + AwardKeys.TOWER_SECRETS + AwardKeys.ENDINGS + AwardKeys.OBJ019 + AwardKeys.DRAKIRRA)
+            .forEach { assertTrue(it, cz.uhk.macroflow.pokemon.story.StoryProgress.isStoryKey(it)) }
     }
 }

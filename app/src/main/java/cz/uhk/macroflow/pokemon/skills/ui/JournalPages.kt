@@ -435,72 +435,134 @@ object JournalPages {
         return f
     }
 
-    // ── Ocenění (docs/adr/0037) ──
+    // ── Ocenění (docs/adr/0037, nový vzhled 0137) ──
 
-    /** Stránka Ocenění: medaile po kategoriích v polovičních políčkách, klepnutí = dřevěná cedule. */
+    private val TIER_TEXT = mapOf(
+        cz.uhk.macroflow.pokemon.skills.AwardTier.BRONZE to Color.parseColor("#E0A066"),
+        cz.uhk.macroflow.pokemon.skills.AwardTier.SILVER to Color.parseColor("#D6DEE8"),
+        cz.uhk.macroflow.pokemon.skills.AwardTier.GOLD to Color.parseColor("#FFD45A"),
+        cz.uhk.macroflow.pokemon.skills.AwardTier.PLATINUM to Color.parseColor("#AEEBF4"))
+
+    /**
+     * Stránka Ocenění: nahoře souhrn (odznaky obtížností s počty a celkový postup), pod ním pro každou kategorii
+     * vitrína – dřevěný rám, samet, stuha kategorie – a v ní medaile po čtyřech s názvem a stavem.
+     * Nezískané jsou otisky v sametu se zlatým obloukem postupu. Klepnutí = detail.
+     */
     fun awards(container: LinearLayout, facts: AwardFacts, unlocked: Map<String, Int>, menuRoot: FrameLayout) {
         container.removeAllViews()
         val ui = WoodUi(container.context)
+        val u = 2f * ui.dp
         container.addView(ui.text("Ocenění", 27f, container.context.getColor(R.color.journal_chapter_title_ink), Gravity.CENTER).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
-        container.addView(ui.text("Získáno ${unlocked.size} z ${Awards.ALL.size}. Klepni na medaili.", 15f, ui.inkSoft, Gravity.CENTER).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { bottomMargin = ui.px(8f) }
-        })
+
+        // souhrn: čtyři obtížnosti a celkový postup
+        val summary = ui.column().apply {
+            background = ShowcaseDrawable(u, Color.parseColor("#B08A3A"))
+            setPadding(ui.px(14f), ui.px(12f), ui.px(14f), ui.px(12f))
+        }
+        val tally = ui.row().apply { gravity = Gravity.CENTER }
+        cz.uhk.macroflow.pokemon.skills.AwardTier.entries.forEach { t ->
+            val all = Awards.ALL.filter { it.tier == t }
+            val got = all.count { it.id in unlocked }
+            val cell = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+            cell.addView(ui.icon(AwardArt.tierBadge(t), AwardArt.BADGE, AwardArt.BADGE, 20f))
+            cell.addView(outlined(ui.text("$got/${all.size}", 16f, TIER_TEXT.getValue(t))).apply { setPadding(ui.px(5f), 0, 0, ui.px(2f)) })
+            tally.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        summary.addView(tally)
+        val frac = unlocked.size / Awards.ALL.size.toFloat()
+        summary.addView(pixelBar(ui, frac, "${unlocked.size} z ${Awards.ALL.size} ocenění"),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(22f)).apply { topMargin = ui.px(10f) })
+        container.addView(summary, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = ui.px(6f); bottomMargin = ui.px(10f) })
+
         AwardCategory.entries.forEach { cat ->
             val list = Awards.byCategory(cat)
             val got = list.count { it.id in unlocked }
-            val head = ui.row().apply { setPadding(ui.px(2f), ui.px(6f), 0, ui.px(4f)) }
-            head.addView(ui.text(cat.label, 20f, ui.rust), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            head.addView(ui.text("$got / ${list.size}", 16f, ui.inkSoft))
-            container.addView(head)
-            list.chunked(6).forEach { chunk ->
+            val rib = AwardArt.ribbon(cat)
+            val box = ui.column().apply {
+                background = ShowcaseDrawable(u, rib[1])
+                setPadding(ui.px(10f), ui.px(10f), ui.px(10f), ui.px(8f))
+            }
+            // hlavička vitríny: stužka kategorie, název a počet
+            val head = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(ui.px(2f), 0, ui.px(2f), ui.px(6f)) }
+            head.addView(View(ui.ctx).apply { background = RibbonTagDrawable(u, rib) }, LinearLayout.LayoutParams(ui.px(14f), ui.px(22f)))
+            head.addView(outlined(ui.text(cat.label, 19f, WHITE)).apply { setPadding(ui.px(8f), 0, 0, ui.px(2f)) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            head.addView(outlined(ui.text("$got / ${list.size}", 16f, if (got == list.size) GOLD else Color.parseColor("#C9B8A8"))))
+            box.addView(head)
+            list.chunked(4).forEach { chunk ->
                 val row = ui.row().apply { gravity = Gravity.TOP }
-                chunk.forEach { a -> row.addView(awardSlot(ui, a, a.id in unlocked) { showAward(menuRoot, a, facts, unlocked[a.id]) }) }
-                container.addView(row)
+                chunk.forEach { a -> row.addView(awardCell(ui, a, facts, a.id in unlocked) { showAward(menuRoot, a, facts, unlocked[a.id]) },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
+                repeat(4 - chunk.size) { row.addView(View(ui.ctx), LinearLayout.LayoutParams(0, 1, 1f)) }
+                box.addView(row)
+            }
+            container.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = ui.px(10f) })
+        }
+    }
+
+    /** Medaile ve vitríně: obrázek, pod ním název a stav (obtížnost u získané, postup u nezískané). */
+    private fun awardCell(ui: WoodUi, a: Award, f: AwardFacts, done: Boolean, onClick: () -> Unit): View {
+        val target = Awards.target(a, f)
+        val value = minOf(Awards.value(a, f), target)
+        val col = ui.column().apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(ui.px(2f), ui.px(2f), ui.px(2f), ui.px(8f))
+            contentDescription = a.title + if (done) ", získáno" else ", $value z $target"
+            isClickable = true
+            setOnClickListener {
+                performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                animate().scaleX(0.92f).scaleY(0.92f).setDuration(70).withEndAction { animate().scaleX(1f).scaleY(1f).setDuration(110).start() }.start()
+                onClick()
             }
         }
+        col.addView(ui.icon(AwardArt.medal(a, done, Awards.fraction(a, f)), AwardArt.SIZE, AwardArt.SIZE, 62f).apply {
+            (layoutParams as LinearLayout.LayoutParams).gravity = Gravity.CENTER_HORIZONTAL
+        })
+        col.addView(outlined(ui.text(a.title, 12.5f, if (done) WHITE else Color.parseColor("#A8968A"), Gravity.CENTER)).apply {
+            maxLines = 2; setLineSpacing(0f, 0.85f)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(outlined(ui.text(if (done) a.tier.label else "$value / $target", 11f,
+            if (done) TIER_TEXT.getValue(a.tier) else Color.parseColor("#7E6C62"), Gravity.CENTER)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        return col
     }
 
-    private fun awardSlot(ui: WoodUi, a: Award, done: Boolean, onClick: () -> Unit): View {
-        val f = FrameLayout(ui.ctx).apply {
-            background = BevelDrawable.slot(1.5f * ui.dp)
-            alpha = if (done) 1f else 0.6f
-            contentDescription = a.title + if (done) " (získáno)" else ""
-            setOnClickListener { onClick() }
-        }
-        f.addView(ui.icon(AwardArt.icon(a, done), AwardArt.SIZE, AwardArt.SIZE, 32f), FrameLayout.LayoutParams(ui.px(32f), ui.px(32f), Gravity.CENTER))
-        f.layoutParams = LinearLayout.LayoutParams(ui.px(42f), ui.px(42f)).apply { marginEnd = ui.px(6f); bottomMargin = ui.px(6f) }
-        return f
+    /** Pixelový ukazatel postupu: tmavý žlab, zlatá výplň s odleskem a text uprostřed. */
+    private fun pixelBar(ui: WoodUi, frac: Float, label: String): View {
+        val bar = FrameLayout(ui.ctx).apply { background = BevelDrawable(1.5f * ui.dp, Color.parseColor("#1A0E10"), Color.parseColor("#0C0608"), Color.parseColor("#3A2028")) }
+        val fill = View(ui.ctx).apply { background = BarFillDrawable(2f * ui.dp) }
+        bar.addView(fill, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(ui.px(3f), ui.px(3f), ui.px(3f), ui.px(3f)) })
+        bar.addView(outlined(ui.text(label, 13f, WHITE, Gravity.CENTER)), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        bar.post { fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).apply { width = ((bar.width - ui.px(6f)) * frac.coerceIn(0f, 1f)).toInt() } }
+        return bar
     }
 
-    /** Dřevěná cedule ocenění: medaile v dřevěném rámečku, popis, postup a den získání. */
+    /** Detail ocenění: medaile velká ve vitríně (získaná se zářícími paprsky), popis, postup a den získání. */
     private fun showAward(root: FrameLayout, a: Award, f: AwardFacts, day: Int?) {
         val done = day != null
         WorkshopMenus.show(root, a.title, "${a.tier.label} · ${a.category.label}") { ui, body, _ ->
-            val top = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
-            top.addView(ui.icon(AwardArt.framed(AwardArt.icon(a, done)), AwardArt.FRAME, AwardArt.FRAME, 72f), LinearLayout.LayoutParams(ui.px(72f), ui.px(72f)))
-            top.addView(ui.text(a.description, 17f, ui.ink).apply { setPadding(ui.px(14f), 0, 0, 0) },
-                ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            body.addView(top)
+            val u = 2f * ui.dp
+            val stage = FrameLayout(ui.ctx).apply { background = ShowcaseDrawable(u, AwardArt.ribbon(a.category)[1], rays = done) }
+            stage.addView(ui.icon(AwardArt.medal(a, done, Awards.fraction(a, f)), AwardArt.SIZE, AwardArt.SIZE, 128f),
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            body.addView(stage, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(170f)))
+            body.addView(ui.text(a.description, 17f, ui.ink, Gravity.CENTER).apply { setPadding(ui.px(4f), ui.px(12f), ui.px(4f), 0) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
             val target = Awards.target(a, f)
             val value = if (done) target else minOf(Awards.value(a, f), target)
             val frac = if (done) 1f else Awards.fraction(a, f)
-            val bar = FrameLayout(ui.ctx).apply { background = BevelDrawable(1.5f * ui.dp, Color.parseColor("#2A1C11"), Color.parseColor("#1A110A"), Color.parseColor("#4F3016")) }
-            val fill = View(ui.ctx).apply { setBackgroundColor(Color.parseColor(if (done) "#D9A62A" else "#7F9148")) }
-            bar.addView(fill, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(ui.px(3f), ui.px(3f), ui.px(3f), ui.px(3f)) })
-            bar.addView(outlined(ui.text("$value / $target", 15f, WHITE, Gravity.CENTER)),
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            body.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(24f)).apply { topMargin = ui.px(14f) })
-            bar.post { fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).apply { width = ((bar.width - ui.px(6f)) * frac).toInt() } }
+            body.addView(pixelBar(ui, frac, "$value / $target"), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(24f)).apply { topMargin = ui.px(12f) })
 
             val status = if (day != null) {
                 val d = java.time.LocalDate.ofEpochDay(day.toLong())
                 "🏅 Získáno ${d.dayOfMonth}. ${d.monthValue}. ${d.year}"
             } else "Zatím nezískáno"
-            body.addView(ui.text(status, 17f, if (done) ui.olive else ui.inkSoft).apply { setPadding(0, ui.px(10f), 0, 0) })
+            body.addView(ui.text(status, 17f, if (done) ui.olive else ui.inkSoft, Gravity.CENTER).apply { setPadding(0, ui.px(10f), 0, 0) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
     }
 

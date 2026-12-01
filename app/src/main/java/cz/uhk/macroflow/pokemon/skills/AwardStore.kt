@@ -67,7 +67,11 @@ object AwardStore {
             harvested = n(HARVESTED),
             harvestedBlack = n(HARVESTED_BLACK),
             plotsOpen = st.plotsOpen,
-            gathered = Resource.entries.associate { it.itemId to n(gatheredId(it.itemId)) }
+            gathered = Resource.entries.associate { it.itemId to n(gatheredId(it.itemId)) },
+            flags = runCatching { cz.uhk.macroflow.pokemon.story.StoryFlags.all(ctx) }.getOrDefault(emptySet()),
+            finds = ArchStore.finds(all),
+            revived = n(ArchStore.REVIVED) > 0,
+            grandMasters = SkillTree.NODES.count { it.tier == 2 && it.effect is SkillTree.Effect.Many && st.rank(it.id) > 0 }
         )
     }
 
