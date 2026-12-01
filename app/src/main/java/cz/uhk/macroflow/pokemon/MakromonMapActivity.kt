@@ -4439,7 +4439,6 @@ class MakromonMapActivity : AppCompatActivity() {
     /** Proměna světa po konci: okvětní lístky, jiskry Lumenců, ranní prach; jednou uvítání. */
     private fun placeEpilogue() {
         val end = playedEnding() ?: return
-        val E = cz.uhk.macroflow.pokemon.story.Finale.End
         if (!gamePrefs.getBoolean("epilog_welcome", false)) {
             gamePrefs.edit().putBoolean("epilog_welcome", true).apply()
             mapWorld.postDelayed({ if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Epilogue.welcome(end)) }, 1200)
@@ -4448,14 +4447,14 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE, BiomeType.MINES)
         if (indoor) return
         val mode = when (end) {
-            E.BLOOM -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.PETALS
-            E.WISH -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.LUMEN
-            E.SECRET -> if (currentBiome == BiomeType.TOWN) cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.DAWN else return
-            E.SPEAR -> return
+            cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.PETALS
+            cz.uhk.macroflow.pokemon.story.Finale.End.WISH -> cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.LUMEN
+            cz.uhk.macroflow.pokemon.story.Finale.End.SECRET -> if (currentBiome == BiomeType.TOWN) cz.uhk.macroflow.pokemon.cave.EpilogueFxView.Mode.DAWN else return
+            cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR -> return
         }
         val f = artFrame() ?: return
         // Den kvetení: na Svahu bezejmenných vykvete bílý květ u každého, kdo nedošel (náhodná pochozí místa)
-        val flowers = if (end == E.BLOOM && currentBiome == BiomeType.ROOT_NAMELESS) walkGridFor(currentBiome)?.let { g ->
+        val flowers = if (end == cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM && currentBiome == BiomeType.ROOT_NAMELESS) walkGridFor(currentBiome)?.let { g ->
             val rnd = java.util.Random(214)
             (0 until 400).mapNotNull {
                 val cx = rnd.nextInt(g.cols); val cy = rnd.nextInt(g.rows)
