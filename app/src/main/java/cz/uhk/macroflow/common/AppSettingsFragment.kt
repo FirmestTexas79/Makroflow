@@ -236,6 +236,10 @@ class AppSettingsFragment : Fragment() {
             chevron(r); r.setOnClickListener { AboutInfo.show(requireContext()) }
         })
         box.addView(divider())
+        box.addView(row(box, R.drawable.ic_nav_info, "Úvod pro testery", "Co Makroflow umí, co testovat a jak dát vědět").also { r ->
+            chevron(r); r.setOnClickListener { TesterIntro.show(parentFragmentManager) }
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_gift, "Pozvi kamaráda do testu", "Pošli odkaz na testovací verzi z Google Play").also { r ->
             chevron(r); r.setOnClickListener { inviteTester() }
         })

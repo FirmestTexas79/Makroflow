@@ -124,6 +124,11 @@ class MainActivity : AppCompatActivity() {
         // ── Výchozí fragment ──────────────────────────────────────────
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
 
+        // ── Úvod pro testery při prvním spuštění (docs/adr/0136) ─────
+        if (savedInstanceState == null && (TesterIntro.shouldShow(this) ||
+                (cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_tester_intro", false))))
+            window.decorView.postDelayed({ if (!isFinishing) TesterIntro.show(supportFragmentManager) }, 700)
+
         // ── Oprávnění + naplánování notifikací ────────────────────────
         requestPermissionsAndSchedule()
 
