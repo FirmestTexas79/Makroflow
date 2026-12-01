@@ -71,8 +71,12 @@ class SkillTreeView(ctx: Context) : View(ctx) {
     private var burstAt = 0L
     private var burstCenter = 0f to 0f
 
+    /** Strom II (docs/adr/0133): noční obloha s hvězdami a ametystové uzly. */
+    private var night = false
+
     fun bind(list: List<SkillTree.Node>, st: SkillState, animate: Boolean) {
         nodes = list
+        night = list.firstOrNull()?.tier == 2
         layout = SkillTreeLayout.of(list)
         state = st
         if (selectedId == null || list.none { it.id == selectedId }) selectedId = list.firstOrNull { st.canUnlock(it) }?.id ?: list.firstOrNull()?.id
@@ -137,7 +141,7 @@ class SkillTreeView(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) {
         val now = System.currentTimeMillis()
         val pulse = ((sin((now - started) / 260.0) + 1) / 2).toFloat()   // 0..1
-        drawSpores(c, now)
+        if (night) drawStars(c, now) else drawSpores(c, now)
         layout.links(nodes).forEach { (a, b) -> drawLink(c, a, b, pulse) }
         nodes.forEach { n -> drawNode(c, n, pulse) }
         drawBurst(c, now)
@@ -153,6 +157,46 @@ class SkillTreeView(ctx: Context) : View(ctx) {
             val phase = rnd.nextFloat() * 6.28f; val s = (if (rnd.nextInt(5) == 0) 3 else 2) * dp
             val a = ((sin(now / 900.0 + phase) + 1) / 2 * 120 + 20).toInt()
             rect(c, x, y, x + s, y + s, Color.argb(a, 190, 230, 150))
+        }
+    }
+
+    /** Strom II: třpytivé hvězdy (křížky s jasným středem) a občas padající hvězda. */
+    private fun drawStars(c: Canvas, now: Long) {
+        val rnd = java.util.Random(11)
+        val px = 2 * dp
+        repeat(40) {
+            val x = (rnd.nextFloat() * width / px).toInt() * px; val y = (rnd.nextFloat() * height / px).toInt() * px
+            val phase = rnd.nextFloat() * 6.28f; val big = rnd.nextInt(4) == 0
+            val tw = ((sin(now / 700.0 + phase) + 1) / 2).toFloat()
+            val gold = rnd.nextInt(3) == 0
+            val (r, g, b) = if (gold) Triple(255, 220, 140) else Triple(200, 180, 255)
+            val a = (50 + 170 * tw).toInt()
+            rect(c, x, y, x + px, y + px, Color.argb(a, 255, 250, 235))
+            if (big || tw > 0.8f) {
+                val arm = Color.argb((a * 0.6f).toInt(), r, g, b)
+                rect(c, x - px, y, x, y + px, arm); rect(c, x + px, y, x + 2 * px, y + px, arm)
+                rect(c, x, y - px, x + px, y, arm); rect(c, x, y + px, x + px, y + 2 * px, arm)
+                if (big && tw > 0.85f) {
+                    val far = Color.argb((a * 0.3f).toInt(), r, g, b)
+                    rect(c, x - 2 * px, y, x - px, y + px, far); rect(c, x + 2 * px, y, x + 3 * px, y + px, far)
+                    rect(c, x, y - 2 * px, x + px, y - px, far); rect(c, x, y + 2 * px, x + px, y + 3 * px, far)
+                }
+            }
+        }
+        // padající hvězda každých ~7 s: pixelová stopa šikmo dolů
+        val cyc = (now - started) % 7000L
+        if (cyc < 900L && width > 0) {
+            val t = cyc / 900f
+            val k = ((now - started) / 7000L).toInt()
+            val sr = java.util.Random(k * 31L + 5)
+            val sx = sr.nextFloat() * width * 0.7f + width * 0.15f; val sy = sr.nextFloat() * height * 0.4f
+            val hx = sx + t * 120 * dp; val hy = sy + t * 60 * dp
+            for (j in 0 until 9) {
+                val f = j / 9f
+                val a = ((1f - f) * (1f - t) * 255).toInt().coerceIn(0, 255)
+                val x = ((hx - j * 4 * dp) / px).toInt() * px; val y = ((hy - j * 2 * dp) / px).toInt() * px
+                rect(c, x, y, x + px, y + px, Color.argb(a, 255, 240, 200))
+            }
         }
     }
 
@@ -173,9 +217,9 @@ class SkillTreeView(ctx: Context) : View(ctx) {
         val open = through && toNode != null && state.canUnlock(toNode)
         val inner = when {
             bothOn -> Color.parseColor("#FFD54F")
-            open -> blend(Color.parseColor("#8A6A3A"), Color.parseColor("#FFF3B0"), pulse)
-            through -> Color.parseColor("#8A6A3A")
-            else -> Color.parseColor("#3A3328")
+            open -> blend(Color.parseColor(if (night) "#5E4C8E" else "#8A6A3A"), Color.parseColor("#FFF3B0"), pulse)
+            through -> Color.parseColor(if (night) "#5E4C8E" else "#8A6A3A")
+            else -> Color.parseColor(if (night) "#2A2440" else "#3A3328")
         }
         val startY = a.second + node / 2f + labelSpace
         val endY = b.second - node / 2f - 4 * dp
@@ -240,14 +284,16 @@ class SkillTreeView(ctx: Context) : View(ctx) {
 
         // barvy: zelená = má úrovně (zlatý obrys, když je na maximu), dřevo = jde vylepšit,
         // šedomodrá = chybí body nebo level, tmavá = zamčeno
-        val green = listOf("#3E6B3A", "#7FB069", "#24401F")
+        // Strom II: koupené uzly jsou ametyst, dostupné noční modř se zlatým obrysem
+        val green = if (night) listOf("#5B3A8C", "#A07CE0", "#2E1C4C") else listOf("#3E6B3A", "#7FB069", "#24401F")
         val (base, light, dark, outline) = when {
             st == NodeStatus.MAXED -> green + "#FFD54F"
             rank > 0 && st == NodeStatus.AVAILABLE -> green + (if (pulse > 0.5f) "#FFF3B0" else "#FFD54F")
             rank > 0 -> green + "#0B0E14"
-            st == NodeStatus.AVAILABLE -> listOf("#7A5428", "#C48A4A", "#4F3016", if (pulse > 0.5f) "#FFF3B0" else "#FFD54F")
-            st == NodeStatus.LOCKED -> listOf("#25272C", "#34373E", "#17181C", "#0B0C0F")
-            else -> listOf("#3A4150", "#5C6578", "#232833", "#0B0E14")
+            st == NodeStatus.AVAILABLE -> (if (night) listOf("#2F3A78", "#5E70C0", "#1A2048") else listOf("#7A5428", "#C48A4A", "#4F3016")) +
+                (if (pulse > 0.5f) "#FFF3B0" else "#FFD54F")
+            st == NodeStatus.LOCKED -> if (night) listOf("#221E30", "#322C46", "#15121E", "#08060C") else listOf("#25272C", "#34373E", "#17181C", "#0B0C0F")
+            else -> if (night) listOf("#3A3656", "#5C567E", "#221F36", "#0B0A14") else listOf("#3A4150", "#5C6578", "#232833", "#0B0E14")
         }.map { Color.parseColor(it) }
         // osmiúhelník po art pixelech: obrys, vnitřní rámeček, vybroušená plocha
         rect(c, l + 2 * u, t, r - 2 * u, b, outline)
@@ -406,19 +452,23 @@ class SkillTreeView(ctx: Context) : View(ctx) {
     }
 }
 
-/** Tmavé pozadí stromu: zelenočerný přechod v pixelových pruzích se ztmavenými okraji. */
-class TreeBackdropDrawable(private val u: Float) : android.graphics.drawable.Drawable() {
+/**
+ * Tmavé pozadí stromu: zelenočerný přechod v pixelových pruzích se ztmavenými okraji.
+ * [night] = Strom II (docs/adr/0133): indigová noc s mlhovinou, dalekými hvězdami a srpkem měsíce.
+ */
+class TreeBackdropDrawable(private val u: Float, private val night: Boolean = false) : android.graphics.drawable.Drawable() {
     private val p = Paint().apply { isAntiAlias = false }
     override fun draw(c: Canvas) {
         val b: Rect = bounds
-        val top = Color.parseColor("#1C2B24"); val bottom = Color.parseColor("#0C1310")
+        val top = Color.parseColor(if (night) "#1E1A40" else "#1C2B24"); val bottom = Color.parseColor(if (night) "#08071A" else "#0C1310")
         val bands = 14
         for (i in 0 until bands) {
             p.color = SkillTreeView.blend(top, bottom, i / (bands - 1f))
             c.drawRect(b.left.toFloat(), b.top + b.height() * i / bands.toFloat(), b.right.toFloat(), b.top + b.height() * (i + 1) / bands.toFloat() + 1, p)
         }
+        if (night) drawNight(c, b)
         // jemná mřížka teček
-        p.color = Color.argb(28, 160, 210, 140)
+        p.color = if (night) Color.argb(22, 170, 150, 230) else Color.argb(28, 160, 210, 140)
         var y = b.top + 6 * u
         while (y < b.bottom) {
             var x = b.left + 6 * u
@@ -435,6 +485,47 @@ class TreeBackdropDrawable(private val u: Float) : android.graphics.drawable.Dra
             c.drawRect(b.right - o - 2 * u, b.top + o, b.right - o, b.bottom - o, p)
         }
     }
+    /** Mlhovina z ditherovaných skvrn, statické hvězdy a srpek měsíce v pravém horním rohu. */
+    private fun drawNight(c: Canvas, b: Rect) {
+        val cell = 2 * u
+        val cols = (b.width() / cell).toInt() + 1; val rows = (b.height() / cell).toInt() + 1
+        // mlhovina: šikmý pás, hustota podle vzdálenosti od osy + bayerův dither
+        val bayer = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+        for (gy in 0 until rows) for (gx in 0 until cols) {
+            val fx = gx / cols.toFloat(); val fy = gy / rows.toFloat()
+            val d = kotlin.math.abs(fy - (0.15f + fx * 0.55f + 0.06f * sin(fx * 9.0).toFloat()))
+            val dens = (1f - d / 0.22f).coerceIn(0f, 1f) * 0.55f
+            if (dens * 16 > bayer[(gy and 3) * 4 + (gx and 3)]) {
+                p.color = if ((gx * 7 + gy * 3) % 5 == 0) Color.argb(46, 230, 140, 200) else Color.argb(38, 120, 110, 230)
+                c.drawRect(b.left + gx * cell, b.top + gy * cell, b.left + (gx + 1) * cell, b.top + (gy + 1) * cell, p)
+            }
+        }
+        // daleké hvězdy (pevné, slabé)
+        val rnd = java.util.Random(3)
+        repeat(70) {
+            val x = b.left + (rnd.nextInt(cols)) * cell; val y = b.top + (rnd.nextInt(rows)) * cell
+            p.color = Color.argb(60 + rnd.nextInt(80), 220, 215, 255)
+            c.drawRect(x, y, x + u, y + u, p)
+        }
+        // srpek měsíce: plný kruh minus posunutý kruh, s tmavším okrajem
+        val mr = 9; val mx = b.right - 26 * u; val my = b.top + 22 * u
+        for (yy in -mr..mr) for (xx in -mr..mr) {
+            val inOuter = xx * xx + yy * yy <= mr * mr
+            val inCut = (xx - 4) * (xx - 4) + (yy + 2) * (yy + 2) <= (mr - 1) * (mr - 1)
+            if (!inOuter || inCut) continue
+            val edge = xx * xx + yy * yy > (mr - 1) * (mr - 1) || (xx - 4) * (xx - 4) + (yy + 2) * (yy + 2) <= mr * mr
+            p.color = when {
+                edge -> Color.parseColor("#C9B27A")
+                xx < -mr / 2 -> Color.parseColor("#FFF4C8")
+                else -> Color.parseColor("#F2DE98")
+            }
+            c.drawRect(mx + xx * u, my + yy * u, mx + (xx + 1) * u, my + (yy + 1) * u, p)
+        }
+        // svit kolem měsíce
+        p.color = Color.argb(18, 255, 240, 190)
+        c.drawRect(mx - (mr + 4) * u, my - (mr + 4) * u, mx + (mr + 4) * u, my + (mr + 4) * u, p)
+    }
+
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
     override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
     @Deprecated("Deprecated in Java")

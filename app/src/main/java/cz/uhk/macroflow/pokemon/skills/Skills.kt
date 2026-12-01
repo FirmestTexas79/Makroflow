@@ -78,6 +78,21 @@ object SkillMath {
     /** Další level, na kterém přibude bod (null = všechny body už jsou). */
     fun nextSkillPointLevel(level: Int): Int? = (level + 1).takeIf { it <= POINT_CAP }
 
+    /** Strom II (docs/adr/0133): od levelu 51 přibývá za každý level mistrovský bod – do Lv 200 celkem 150. */
+    const val MASTERY_FROM = POINT_CAP + 1
+
+    fun masteryPointsEarned(level: Int): Int = (level.coerceAtMost(MAX_LEVEL) - POINT_CAP).coerceAtLeast(0)
+
+    /** Body pro strom daného stupně (1 = dovednostní, 2 = mistrovské). */
+    fun pointsEarned(level: Int, tier: Int): Int = if (tier >= 2) masteryPointsEarned(level) else skillPointsEarned(level)
+
+    /** Všechny body obou stromů – co přibylo při levelu. */
+    fun allPointsEarned(level: Int): Int = skillPointsEarned(level) + masteryPointsEarned(level)
+
+    /** Další level, na kterém přibude bod do stromu [tier] (null = už žádný nepřibude). */
+    fun nextPointLevel(level: Int, tier: Int): Int? =
+        if (tier >= 2) maxOf(level + 1, MASTERY_FROM).takeIf { it <= MAX_LEVEL } else nextSkillPointLevel(level)
+
     /**
      * Zisk XP: ⌊Základ × (1 + ΣAᵢ) × ΠMⱼ × Koeficient času⌋.
      * [additive] = procentní bonusy jako desetinná čísla (0,15 = +15 %) – nejdřív se sečtou;
@@ -100,8 +115,15 @@ object SkillMath {
      */
     fun reduced(baseChance: Double, bonus: Double): Double = (baseChance - baseChance * bonus.coerceIn(0.0, 1.0)).coerceAtLeast(0.0)
 
-    /** Hod na dvojitý výsledek (multicraft / multiharvest). */
-    fun rollDouble(chance: Double, rng: Random = Random.Default): Int = if (rng.nextDouble() < chance) 2 else 1
+    /**
+     * Hod na dvojitý výsledek (multicraft / multiharvest). Šance nad 100 % (Strom II, docs/adr/0133)
+     * dává jistý dvojitý kus a zbytek je šance na trojitý (150 % = vždy 2, v polovině případů 3).
+     */
+    fun rollDouble(chance: Double, rng: Random = Random.Default): Int {
+        val c = chance.coerceIn(0.0, 2.0)
+        val sure = floor(c).toInt()
+        return 1 + sure + if (rng.nextDouble() < c - sure) 1 else 0
+    }
 }
 
 /**
@@ -169,7 +191,9 @@ object SkillTree {
         val effect: Effect,
         val maxRank: Int = 1,
         val minLevel: Int = 1,
-        val needs: Int? = null
+        val needs: Int? = null,
+        /** 1 = strom do Lv 50 (dovednostní body), 2 = Strom II od Lv 51 (mistrovské body, docs/adr/0133). */
+        val tier: Int = 1
     ) {
         val itemId: String get() = "skill_node_$id"
         /** Struktura hry (tým, záhony, vybavení) – přeučení ji nevrací. */
@@ -280,10 +304,99 @@ object SkillTree {
             Node("arch_sight", Skill.ARCHAEOLOGY, "Oko pod písek", "Při vykopávce tušíš obrys nálezu pod hlínou.", 2, "arch_hand", Effect.Outline, minLevel = 25, needs = 5),
             Node("arch_master", Skill.ARCHAEOLOGY, "Mistr archeolog", "Vrchol stromu: efektivita +50 %, XP +25 % a šance na nález +20 %.", 5, "arch_eff2",
                 Effect.Many(listOf(Effect.Efficiency(0.50), Effect.XpBonus(0.25), Effect.FindChance(0.20))), minLevel = 50, needs = 1)
-        ) + xpLine(Skill.ARCHAEOLOGY, "arch_xp", Triple("Archeolog I", "Archeolog II", "Archeolog III"), "archeologii")
+        ) + xpLine(Skill.ARCHAEOLOGY, "arch_xp", Triple("Archeolog I", "Archeolog II", "Archeolog III"), "archeologii") +
+        tierTwo()
+
+    // ── Strom II (docs/adr/0133): od Lv 51 za mistrovské body, otevře ho vrchol prvního stromu ──
+
+    private const val T2 = SkillMath.MASTERY_FROM
+    private const val MULTI_NOTE = " Nad 100 % se mění v šanci na trojitý kus."
+
+    /** Uzel Stromu II – jen zkratka, ať se nemusí všude psát tier = 2. */
+    private fun n2(id: String, skill: Skill, title: String, desc: String, cost: Int, requires: String, effect: Effect,
+                   maxRank: Int = 5, minLevel: Int = T2, needs: Int? = null) =
+        Node(id, skill, title, desc, cost, requires, effect, maxRank, minLevel, needs, tier = 2)
+
+    /**
+     * Strom II sběrné dovednosti: kořen (efektivita) navazuje na vrchol prvního stromu. Pod ním zkušenosti IV–V
+     * s Vypravěčem (XP ostatním), dvojitý kus, delší AFK a efektivita II s velmistrovským vrcholem na Lv 100.
+     * [names] = efektivita, XP IV, dvojitý kus, AFK, vypravěč, XP V, efektivita II, vrchol.
+     */
+    private fun gathering2(skill: Skill, p: String, tool: String, what: String, names: List<String>): List<Node> {
+        val r = "${p}_ii_eff"
+        return listOf(
+            n2(r, skill, names[0], "Efektivita $tool – první krok za hranici mistra.", 2, "${p}_master", Effect.Efficiency(0.15), needs = 1),
+            n2("${p}_ii_xp", skill, names[1], "XP za $what.", 2, r, Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+            n2("${p}_ii_multi", skill, names[2], "Šance na dvojitý kus.$MULTI_NOTE", 3, r, Effect.MultiChance(0.04), minLevel = 60, needs = 3),
+            n2("${p}_ii_afk", skill, names[3], "Když jsi pryč, pracuje se ještě déle.", 3, r, Effect.AfkHours(4), maxRank = 3, minLevel = 65, needs = 1),
+            n2("${p}_ii_share", skill, names[4], "Co ses naučil, předáš dál – XP všech ostatních dovedností.", 2, "${p}_ii_xp", Effect.XpOthers(0.03), minLevel = 70, needs = 3),
+            n2("${p}_ii_xp2", skill, names[5], "XP za $what.", 3, "${p}_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+            n2("${p}_ii_eff2", skill, names[6], "Efektivita $tool.", 3, r, Effect.Efficiency(0.25), minLevel = 80),
+            n2("${p}_ii_master", skill, names[7], "Velmistr: efektivita +100 %, XP +50 %, dvojitý kus +5 % a AFK +6 h.", 10, "${p}_ii_eff2",
+                Effect.Many(listOf(Effect.Efficiency(1.0), Effect.XpBonus(0.50), Effect.MultiChance(0.05), Effect.AfkHours(6))), maxRank = 1, minLevel = 100, needs = 1)
+        )
+    }
+
+    private fun tierTwo(): List<Node> = listOf(
+        // ── Chytání II: pevnější hod, trofeje, vypravěč ──
+        n2("catch_ii_grip", Skill.CATCHING, "Kamenná dlaň", "Makromon z ballu uteče ještě méně často.", 2, "catch_master", Effect.CatchBonus(0.02), needs = 1),
+        n2("catch_ii_xp", Skill.CATCHING, "Zkušený lovec IV", "XP za chytání.", 2, "catch_ii_grip", Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+        n2("catch_ii_loot", Skill.CATCHING, "Oko na trofeje", "Kořist z Makromonů padá častěji.", 3, "catch_ii_grip", Effect.DropRate(0.10), minLevel = 60, needs = 3),
+        n2("catch_ii_share", Skill.CATCHING, "Vypravěč z cest", "Historky z lovu – XP všech ostatních dovedností.", 2, "catch_ii_xp", Effect.XpOthers(0.03), minLevel = 70, needs = 3),
+        n2("catch_ii_xp2", Skill.CATCHING, "Zkušený lovec V", "XP za chytání.", 3, "catch_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+        n2("catch_ii_loot2", Skill.CATCHING, "Lovec legend", "Kořist z Makromonů padá mnohem častěji.", 3, "catch_ii_loot", Effect.DropRate(0.15), minLevel = 80),
+        n2("catch_ii_master", Skill.CATCHING, "Pán Makrosvěta", "Velmistr: kořist +50 %, útěk z ballu −10 % a XP +50 %.", 10, "catch_ii_loot2",
+            Effect.Many(listOf(Effect.DropRate(0.50), Effect.CatchBonus(0.10), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1),
+
+        // ── Výroba II: trojitá výroba, nástroje, velký učitel ──
+        n2("craft_ii_multi", Skill.CRAFTING, "Dvě kovadliny", "Šance, že vyrobíš kus navíc.$MULTI_NOTE", 2, "craft_master", Effect.MultiChance(0.04), needs = 1),
+        n2("craft_ii_xp", Skill.CRAFTING, "Zručné ruce IV", "XP za výrobu.", 2, "craft_ii_multi", Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+        n2("craft_ii_tools", Skill.CRAFTING, "Mistr nástrojů", "Efektivita krumpáče, sekery, síťky, česáku, prutu i lopatky.", 3, "craft_ii_multi", Effect.EfficiencyAll(0.05), minLevel = 60, needs = 3),
+        n2("craft_ii_teach", Skill.CRAFTING, "Velký učitel", "XP všech ostatních dovedností.", 3, "craft_ii_tools", Effect.XpOthers(0.03), minLevel = 70, needs = 3),
+        n2("craft_ii_xp2", Skill.CRAFTING, "Zručné ruce V", "XP za výrobu.", 3, "craft_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+        n2("craft_ii_multi2", Skill.CRAFTING, "Neúnavná dílna", "Šance, že vyrobíš kus navíc.$MULTI_NOTE", 3, "craft_ii_multi", Effect.MultiChance(0.06), minLevel = 80),
+        n2("craft_ii_master", Skill.CRAFTING, "Tvůrce legend", "Velmistr: kus navíc +10 %, efektivita všech nástrojů +25 % a XP ostatních +10 %.", 10, "craft_ii_multi2",
+            Effect.Many(listOf(Effect.MultiChance(0.10), Effect.EfficiencyAll(0.25), Effect.XpOthers(0.10))), maxRank = 1, minLevel = 100, needs = 1),
+
+        // ── Pěstování II: rosa z Hlubiny, plné koše, bylinkářka ──
+        n2("harv_ii_growth", Skill.HARVESTING, "Rosa z Hlubiny", "Bobule rostou ještě rychleji.", 2, "harvest_master", Effect.FasterGrowth(0.02), needs = 1),
+        n2("harv_ii_xp", Skill.HARVESTING, "Zelená ruka IV", "XP za sklizeň.", 2, "harv_ii_growth", Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+        n2("harv_ii_multi", Skill.HARVESTING, "Plné koše", "Šance na dvojitou sklizeň.$MULTI_NOTE", 3, "harv_ii_growth", Effect.MultiChance(0.04), minLevel = 60, needs = 3),
+        n2("harv_ii_herb", Skill.HARVESTING, "Bylinkářka z Ozvěny", "Byliny do ballů i lektvarů – XP za výrobu.", 2, "harv_ii_multi", Effect.XpFor(Skill.CRAFTING, 0.05), minLevel = 70, needs = 3),
+        n2("harv_ii_xp2", Skill.HARVESTING, "Zelená ruka V", "XP za sklizeň.", 3, "harv_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+        n2("harv_ii_multi2", Skill.HARVESTING, "Úroda pro celé město", "Šance na dvojitou sklizeň.$MULTI_NOTE", 3, "harv_ii_multi", Effect.MultiChance(0.05), minLevel = 80),
+        n2("harv_ii_master", Skill.HARVESTING, "Matka zahrad", "Velmistr: růst o 5 % rychleji, dvojitá sklizeň +15 % a XP +50 %.", 10, "harv_ii_multi2",
+            Effect.Many(listOf(Effect.FasterGrowth(0.05), Effect.MultiChance(0.15), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1)
+    ) +
+        gathering2(Skill.MINING, "mine", "krumpáče", "těžbu",
+            listOf("Žíla v hlubině", "Horník IV", "Drahokamový nos", "Šichta bez konce", "Kamenná moudrost", "Horník V", "Hrot z hvězdné rudy", "Pán hlubin")) +
+        gathering2(Skill.LOGGING, "log", "sekery", "kácení",
+            listOf("Ostří s runou", "Dřevorubec IV", "Řez přes letokruhy", "Les nespí", "Moudrost kořenů", "Dřevorubec V", "Sekera prastarých", "Pán hvozdu")) +
+        gathering2(Skill.BUG_CATCHING, "net", "síťky", "chytání hmyzu",
+            listOf("Síťka z pavučiny", "Entomolog IV", "Roj na zavolání", "Noční roj", "Šepot křídel", "Entomolog V", "Mlžná síť", "Pán roje")) +
+        gathering2(Skill.ORCHARD, "orch", "česáku", "sadařství",
+            listOf("Česák z jabloně", "Sadař IV", "Větve se lámou", "Sad za úplňku", "Moudrost štěpů", "Sadař V", "Česák prastarých", "Pán sadů")) +
+        gathering2(Skill.FISHING, "fishg", "prutu", "rybaření",
+            listOf("Rákosový prut", "Rybář IV", "Dvě na háčku", "Noční tůně", "Vyprávění u ohně", "Rybář V", "Vlasec z měsíčního svitu", "Pán vod")) +
+        listOf(
+            // ── Archeologie II: lopatka prastarých, sluch pro dutiny, prokletá vrstva ──
+            n2("arch_ii_eff", Skill.ARCHAEOLOGY, "Lopatka prastarých", "Efektivita lopatky.", 2, "arch_master", Effect.Efficiency(0.15), needs = 1),
+            n2("arch_ii_xp", Skill.ARCHAEOLOGY, "Archeolog IV", "XP za archeologii.", 2, "arch_ii_eff", Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+            n2("arch_ii_nose", Skill.ARCHAEOLOGY, "Sluch pro dutiny", "Větší šance, že TIK odhalí nález.", 2, "arch_ii_eff", Effect.FindChance(0.04), minLevel = 58, needs = 1),
+            n2("arch_ii_luck", Skill.ARCHAEOLOGY, "Prokletá vrstva", "Ještě častěji vzácné nálezy.", 3, "arch_ii_nose", Effect.RarityLuck(0.05), minLevel = 65, needs = 3),
+            n2("arch_ii_hand", Skill.ARCHAEOLOGY, "Pírkový štětec", "Širší pásmo tempa štětce.", 2, "arch_ii_nose", Effect.BrushBand(0.03), minLevel = 60, needs = 2),
+            n2("arch_ii_afk", Skill.ARCHAEOLOGY, "Výprava za obzor", "Když jsi pryč, kope se ještě déle.", 3, "arch_ii_eff", Effect.AfkHours(4), maxRank = 3, minLevel = 65, needs = 3),
+            n2("arch_ii_xp2", Skill.ARCHAEOLOGY, "Archeolog V", "XP za archeologii.", 3, "arch_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+            n2("arch_ii_eff2", Skill.ARCHAEOLOGY, "Hrana z hvězdného skla", "Efektivita lopatky.", 3, "arch_ii_eff", Effect.Efficiency(0.25), minLevel = 80),
+            n2("arch_ii_master", Skill.ARCHAEOLOGY, "Strážce hrobky", "Velmistr: efektivita +100 %, šance na nález +20 %, vzácnost +15 % a XP +50 %.", 10, "arch_ii_eff2",
+                Effect.Many(listOf(Effect.Efficiency(1.0), Effect.FindChance(0.20), Effect.RarityLuck(0.15), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1)
+        )
 
     fun node(id: String): Node? = NODES.firstOrNull { it.id == id }
-    fun of(skill: Skill): List<Node> = NODES.filter { it.skill == skill }
+    /** Strom dovednosti daného stupně (výchozí: první strom do Lv 50). */
+    fun of(skill: Skill, tier: Int = 1): List<Node> = NODES.filter { it.skill == skill && it.tier == tier }
+    /** Oba stromy dovednosti (přeučení, načítání). */
+    fun all(skill: Skill): List<Node> = NODES.filter { it.skill == skill }
 
     /** Mince za přeučení stromu jedné dovednosti (vrátí body, kromě týmu, záhonů a vybavení). */
     const val RESET_COINS = 200
@@ -334,9 +447,12 @@ data class SkillState(
     /** Uzly s aspoň jednou úrovní. */
     val unlocked: Set<String> get() = ranks.filterValues { it > 0 }.keys
 
-    fun spentPoints(skill: Skill): Int = SkillTree.of(skill).sumOf { it.cost * rank(it.id).coerceAtMost(it.maxRank) }
-    /** Volné body (nikdy záporné – u starých uložených her mohly být uzly levnější). */
-    fun availablePoints(skill: Skill): Int = (SkillMath.skillPointsEarned(level(skill)) - spentPoints(skill)).coerceAtLeast(0)
+    fun spentPoints(skill: Skill, tier: Int = 1): Int = SkillTree.of(skill, tier).sumOf { it.cost * rank(it.id).coerceAtMost(it.maxRank) }
+    /** Volné body stromu [tier] (nikdy záporné – u starých uložených her mohly být uzly levnější). */
+    fun availablePoints(skill: Skill, tier: Int = 1): Int =
+        (SkillMath.pointsEarned(level(skill), tier) - spentPoints(skill, tier)).coerceAtLeast(0)
+    /** Volné body obou stromů – pro štítky na záložkách. */
+    fun freePoints(skill: Skill): Int = availablePoints(skill, 1) + availablePoints(skill, 2)
 
     /**
      * MAXED = všechny úrovně; AVAILABLE = jde přidat úroveň; NO_POINTS = chybí body;
@@ -351,7 +467,7 @@ data class SkillState(
         rank(node.id) >= node.maxRank -> NodeStatus.MAXED
         node.requires != null && rank(node.requires) < needed(node) -> NodeStatus.LOCKED
         level(node.skill) < node.minLevel -> NodeStatus.LOW_LEVEL
-        availablePoints(node.skill) < node.cost -> NodeStatus.NO_POINTS
+        availablePoints(node.skill, node.tier) < node.cost -> NodeStatus.NO_POINTS
         else -> NodeStatus.AVAILABLE
     }
 
@@ -374,8 +490,8 @@ data class SkillState(
 
     val basicEquipment: Boolean get() = active.any { it.second is SkillTree.Effect.BasicEquipment }
 
-    /** Zrychlení růstu bobulí ze stromu, nejvýš 75 %. */
-    val growthSpeedup: Double get() = sum<SkillTree.Effect.FasterGrowth> { it.by }.coerceAtMost(0.75)
+    /** Zrychlení růstu bobulí ze stromu, nejvýš 85 % (75 % z prvního stromu + Strom II). */
+    val growthSpeedup: Double get() = sum<SkillTree.Effect.FasterGrowth> { it.by }.coerceAtMost(0.85)
 
     /** XP bonusy dané dovednosti ze stromu: vlastní uzly + synergie odjinud + Učitel (ostatní dovednosti). */
     fun treeXp(skill: Skill): Double =

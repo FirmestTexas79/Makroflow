@@ -45,6 +45,8 @@ object SkillTreeOverlay {
         val u = 2f * ui.dp
         var state = initialState
         var skill = initial
+        // Strom II (docs/adr/0133): otevře se rovnou, když první strom nemá volné body a druhý ano
+        var tier = if (initialState.availablePoints(initial, 1) == 0 && initialState.availablePoints(initial, 2) > 0) 2 else 1
 
         val dim = FrameLayout(root.context).apply {
             tag = WorkshopMenus.TAG
@@ -69,9 +71,10 @@ object SkillTreeOverlay {
         // hlavička
         val head = ui.row()
         head.addView(ui.icon(TreeArt.TREE, TreeArt.SIZE, TreeArt.SIZE, 30f))
-        head.addView(outlined(ui.text("Strom dovedností", 27f, WHITE)).apply {
+        val title = outlined(ui.text("Strom dovedností", 27f, WHITE)).apply {
             setPadding(ui.px(8f), 0, 0, ui.px(2f))
-        }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        head.addView(title, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         head.addView(outlined(ui.text("✕", 26f, WHITE)).apply {
             setPadding(ui.px(12f), 0, ui.px(4f), ui.px(4f)); setOnClickListener { close() }
         })
@@ -80,6 +83,9 @@ object SkillTreeOverlay {
         // záložky dovedností
         val tabs = ui.row().apply { gravity = Gravity.CENTER; setPadding(0, ui.px(8f), 0, ui.px(6f)) }
         panel.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // přepínač Strom I / Strom II
+        val tierRow = ui.row().apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, ui.px(6f)) }
+        panel.addView(tierRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         // řádek s body a tlačítko Přeučit (za mince, potvrzuje se druhým klepnutím)
         val infoRow = ui.row()
         val info = outlined(ui.text("", 16f, Color.parseColor("#E8D8C8")))
@@ -93,7 +99,7 @@ object SkillTreeOverlay {
             .apply { bottomMargin = ui.px(6f); marginStart = ui.px(2f); marginEnd = ui.px(2f) })
 
         // deska se stromem
-        val board = FrameLayout(root.context).apply { background = TreeBackdropDrawable(u) }
+        val board = FrameLayout(root.context).apply { background = TreeBackdropDrawable(u, night = tier == 2) }
         val tree = SkillTreeView(root.context)
         val scroll = ScrollView(root.context).apply {
             isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true
@@ -118,7 +124,7 @@ object SkillTreeOverlay {
         lateinit var renderTabs: () -> Unit
         fun renderCard() {
             card.removeAllViews()
-            val n = SkillTree.of(skill).firstOrNull { it.id == tree.selectedId } ?: return
+            val n = SkillTree.of(skill, tier).firstOrNull { it.id == tree.selectedId } ?: return
             val st = state.status(n)
             val rank = state.rank(n.id).coerceAtMost(n.maxRank)
             val top = ui.row()
@@ -152,9 +158,11 @@ object SkillTreeOverlay {
                         renderCard()
                     }
                 }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) })
-                NodeStatus.NO_POINTS -> card.addView(ui.text(SkillMath.nextSkillPointLevel(prog.level)?.let { "Chybí body – další přijde na Lv $it." }
+                NodeStatus.NO_POINTS -> card.addView(ui.text(SkillMath.nextPointLevel(prog.level, n.tier)?.let {
+                        if (n.tier == 2) "Chybí mistrovské body – další přijde na Lv $it." else "Chybí body – další přijde na Lv $it." }
                     ?: "Všechny body už máš. Jiné rozdělení: Přeučit.", 16f, ui.rust))
-                NodeStatus.LOW_LEVEL -> card.addView(ui.text("🔒 Potřebuješ ${skill.label} Lv ${n.minLevel} (teď Lv ${prog.level}).", 16f, ui.rust))
+                NodeStatus.LOW_LEVEL -> card.addView(ui.text("🔒 Potřebuješ ${skill.label} Lv ${n.minLevel} (teď Lv ${prog.level})." +
+                    (if (n.tier == 2 && prog.level < SkillMath.MASTERY_FROM) " Strom II se otevírá od Lv ${SkillMath.MASTERY_FROM}." else ""), 16f, ui.rust))
                 NodeStatus.LOCKED -> {
                     val req = SkillTree.node(n.requires!!)
                     card.addView(ui.text("🔒 Nejdřív: ${req?.title} na ${state.needed(n)}/${req?.maxRank}" +
@@ -166,7 +174,23 @@ object SkillTreeOverlay {
 
         // záložky a řádek s body se překreslují po odemčení i po přepnutí dovednosti
         lateinit var selectSkill: (Skill) -> Unit
+        lateinit var selectTier: (Int) -> Unit
         fun renderTabsAndInfoImpl() {
+            title.text = if (tier == 2) "Strom dovedností II" else "Strom dovedností"
+            tierRow.removeAllViews()
+            listOf(1 to "Strom I", 2 to "Strom II ✦").forEach { (t, label) ->
+                val pts = state.availablePoints(skill, t)
+                val b = outlined(ui.text(label + if (pts > 0) "  +$pts" else "", 16f, if (t == tier) GOLD else WHITE, Gravity.CENTER)).apply {
+                    background = if (t == 2) BevelDrawable(1.5f * ui.dp,
+                            Color.parseColor(if (t == tier) "#4A3478" else "#2C2348"), Color.parseColor(if (t == tier) "#8E6CD0" else "#4A3F70"),
+                            Color.parseColor("#1A1230"), Color.parseColor("#0A0614"), selected = t == tier)
+                        else BevelDrawable.navy(1.5f * ui.dp, selected = t == tier)
+                    setPadding(ui.px(10f), ui.px(3f), ui.px(10f), ui.px(5f))
+                    contentDescription = label
+                    setOnClickListener { if (t != tier) selectTier(t) }
+                }
+                tierRow.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.px(3f); marginEnd = ui.px(3f) })
+            }
             tabs.removeAllViews()
             Skill.entries.forEach { s ->
                 val f = FrameLayout(root.context).apply {
@@ -176,18 +200,21 @@ object SkillTreeOverlay {
                 }
                 f.addView(ui.icon(SkillArt.skillIcon(s), SkillArt.ICON, SkillArt.ICON, 30f),
                     FrameLayout.LayoutParams(ui.px(32f), ui.px(32f), Gravity.CENTER))
-                val pts = state.availablePoints(s)
+                val pts = state.freePoints(s)
                 if (pts > 0) f.addView(outlined(ui.text("+$pts", 14f, GOLD)).apply { setPadding(0, ui.px(1f), ui.px(4f), 0) },
                     FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.TOP))
                 tabs.addView(f, LinearLayout.LayoutParams(0, ui.px(48f), 1f).apply { marginStart = ui.px(2f); marginEnd = ui.px(2f) })
             }
-            val pts = state.availablePoints(skill)
-            val spent = state.spentPoints(skill)
-            info.text = "${skill.label} Lv ${state.level(skill)} · " + when (pts) {
-                0 -> "0 volných"; 1 -> "1 volný bod"; in 2..4 -> "$pts volné body"; else -> "$pts volných bodů"
+            val pts = state.availablePoints(skill, tier)
+            val spent = state.spentPoints(skill, tier)
+            val lv = state.level(skill)
+            info.text = "${skill.label} Lv $lv · " + when {
+                tier == 2 && lv < SkillMath.MASTERY_FROM -> "otevře se na Lv ${SkillMath.MASTERY_FROM}"
+                tier == 2 -> when (pts) { 0 -> "0 mistrovských"; 1 -> "1 mistrovský bod"; in 2..4 -> "$pts mistrovské body"; else -> "$pts mistrovských bodů" }
+                else -> when (pts) { 0 -> "0 volných"; 1 -> "1 volný bod"; in 2..4 -> "$pts volné body"; else -> "$pts volných bodů" }
             } + " · ve stromu $spent"
             info.setTextColor(if (pts > 0) GOLD else Color.parseColor("#E8D8C8"))
-            val canReset = SkillTree.of(skill).any { !it.keepOnReset && state.rank(it.id) > 0 }
+            val canReset = SkillTree.all(skill).any { !it.keepOnReset && state.rank(it.id) > 0 }
             resetBtn.text = "Přeučit"
             resetBtn.alpha = if (canReset) 1f else 0.45f
             resetBtn.tag = null
@@ -215,12 +242,20 @@ object SkillTreeOverlay {
         selectSkill = { s ->
             skill = s; onSkill(s)
             tree.selectedId = null
-            tree.bind(SkillTree.of(s), state, animate = true)
+            tree.bind(SkillTree.of(s, tier), state, animate = true)
+            scroll.scrollTo(0, 0)
+            renderTabsAndInfoImpl(); renderCard()
+        }
+        selectTier = { t ->
+            tier = t
+            board.background = TreeBackdropDrawable(u, night = t == 2)
+            tree.selectedId = null
+            tree.bind(SkillTree.of(skill, t), state, animate = true)
             scroll.scrollTo(0, 0)
             renderTabsAndInfoImpl(); renderCard()
         }
 
-        tree.bind(SkillTree.of(skill), state, animate = true)
+        tree.bind(SkillTree.of(skill, tier), state, animate = true)
         renderTabsAndInfoImpl()
         renderCard()
 

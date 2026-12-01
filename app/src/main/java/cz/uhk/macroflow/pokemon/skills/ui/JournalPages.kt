@@ -102,8 +102,8 @@ object JournalPages {
             col.addView(ui.icon(SkillArt.skillIcon(s), SkillArt.ICON, SkillArt.ICON, 34f))
             col.addView(outlined(ui.text("LV ${state.level(s)}", 16f, WHITE, Gravity.CENTER)))
             tile.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            if (state.availablePoints(s) > 0) {
-                tile.addView(outlined(ui.text("+${state.availablePoints(s)}", 15f, GOLD)).apply {
+            if (state.freePoints(s) > 0) {
+                tile.addView(outlined(ui.text("+${state.freePoints(s)}", 15f, GOLD)).apply {
                     setPadding(0, ui.px(3f), ui.px(6f), 0)
                 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.TOP))
             }
@@ -278,13 +278,17 @@ object JournalPages {
         }
         stat("XP multiplikátor", "×" + String.format(Locale("cs"), "%.2f", state.xpMultiplier(s)))
         stat("Body ve stromu", "${state.spentPoints(s)} / ${SkillMath.skillPointsEarned(prog.level)}")
-        stat("Další bod na", SkillMath.nextSkillPointLevel(prog.level)?.let { "Lv $it" } ?: "všechny")
-        card.addView(ui.text("XP získáváš ${s.verb}. Každý level přidá +1 % k pasivnímu bonusu a do Lv ${SkillMath.POINT_CAP} i bod do stromu.", 14f, ui.inkSoft).apply {
+        if (prog.level < SkillMath.MASTERY_FROM) stat("Další bod na", SkillMath.nextSkillPointLevel(prog.level)?.let { "Lv $it" } ?: "Lv ${SkillMath.MASTERY_FROM} (Strom II)")
+        else {
+            stat("Body ve Stromu II", "${state.spentPoints(s, 2)} / ${SkillMath.masteryPointsEarned(prog.level)}")
+            stat("Další mistrovský bod", SkillMath.nextPointLevel(prog.level, 2)?.let { "Lv $it" } ?: "všechny")
+        }
+        card.addView(ui.text("XP získáváš ${s.verb}. Každý level přidá +1 % k pasivnímu bonusu, do Lv ${SkillMath.POINT_CAP} bod do stromu a od Lv ${SkillMath.MASTERY_FROM} mistrovský bod do Stromu II.", 14f, ui.inkSoft).apply {
             setPadding(ui.px(2f), ui.px(4f), 0, ui.px(10f))
         })
 
         // tlačítko stromu: dřevo, ikona stromu, zlatý štítek s volnými body (ten pulzuje)
-        val pts = state.availablePoints(s)
+        val pts = state.freePoints(s)
         val btn = FrameLayout(box.context).apply {
             background = WoodPanelDrawable(2f * ui.dp, parchment = false)
             contentDescription = "Strom dovedností"

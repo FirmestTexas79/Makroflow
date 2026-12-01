@@ -103,7 +103,7 @@ class SkillsTest {
     }
 
     @Test fun effectsFromTree() {
-        val all = SkillState(ranks = SkillTree.NODES.associate { it.id to it.maxRank })
+        val all = SkillState(ranks = SkillTree.NODES.filter { it.tier == 1 }.associate { it.id to it.maxRank })   // první strom (Strom II: SkillTreeTwoTest)
         assertEquals(6, all.teamSlots)
         assertEquals(4, all.plotsOpen)
         assertTrue(all.basicEquipment)
@@ -135,7 +135,8 @@ class SkillsTest {
         assertEquals(ids.size, ids.toSet().size)
         SkillTree.NODES.forEach { n ->
             n.requires?.let { r -> assertTrue("${n.id} vyžaduje uzel jiné dovednosti", n.skill == SkillTree.node(r)!!.skill) }
-            assertTrue(n.id, n.maxRank >= 1 && n.cost >= 1 && n.minLevel in 1..SkillMath.POINT_CAP)
+            val lv = if (n.tier == 2) SkillMath.MASTERY_FROM..SkillMath.MAX_LEVEL else 1..SkillMath.POINT_CAP
+            assertTrue(n.id, n.maxRank >= 1 && n.cost >= 1 && n.minLevel in lv)
             val need = SkillState().needed(n)
             n.requires?.let { r -> assertTrue(n.id, need in 1..SkillTree.node(r)!!.maxRank) }
             assertTrue(n.id, n.description.isNotBlank() && SkillTree.effectText(n.effect, 1, n.skill).isNotBlank())

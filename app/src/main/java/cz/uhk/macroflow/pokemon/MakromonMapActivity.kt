@@ -3888,7 +3888,8 @@ class MakromonMapActivity : AppCompatActivity() {
 
     private fun skillLevelText(r: cz.uhk.macroflow.pokemon.skills.SkillStore.XpResult): String =
         if (!r.leveledUp) "" else "\n⭐ ${r.skill.label} Lv ${r.newLevel}!" +
-            (if (r.newPoints > 0) " Nový dovednostní bod – utrať ho v deníku (Postava)." else "")
+            (if (r.masteryPoint) " Mistrovský bod do Stromu II – utrať ho v deníku (Postava)."
+             else if (r.newPoints > 0) " Nový dovednostní bod – utrať ho v deníku (Postava)." else "")
 
     private fun onPlot(i: Int) {
         val ctx = applicationContext

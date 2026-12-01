@@ -65,8 +65,10 @@ object SkillStore {
 
     data class XpResult(val skill: Skill, val gained: Int, val oldLevel: Int, val newLevel: Int, val state: SkillState) {
         val leveledUp: Boolean get() = newLevel > oldLevel
-        /** Kolik dovednostních bodů přibylo. */
-        val newPoints: Int get() = SkillMath.skillPointsEarned(newLevel) - SkillMath.skillPointsEarned(oldLevel)
+        /** Kolik dovednostních bodů přibylo (od Lv 51 mistrovské body do Stromu II, docs/adr/0133). */
+        val newPoints: Int get() = SkillMath.allPointsEarned(newLevel) - SkillMath.allPointsEarned(oldLevel)
+        /** Přibyl bod do Stromu II (ne do prvního stromu). */
+        val masteryPoint: Boolean get() = SkillMath.masteryPointsEarned(newLevel) > SkillMath.masteryPointsEarned(oldLevel)
     }
 
     fun addXp(ctx: Context, skill: Skill, amount: Int): XpResult {
@@ -99,7 +101,7 @@ object SkillStore {
      */
     fun reset(ctx: Context, skill: Skill): ResetResult {
         val st = state(ctx)
-        val nodes = SkillTree.of(skill).filter { !it.keepOnReset && st.rank(it.id) > 0 }
+        val nodes = SkillTree.all(skill).filter { !it.keepOnReset && st.rank(it.id) > 0 }
         if (nodes.isEmpty()) return ResetResult.NothingToReset
         val coins = AppDatabase.getDatabase(ctx).coinDao()
         if (!coins.spendCoins(SkillTree.RESET_COINS)) return ResetResult.NoCoins(coins.getBalance()?.balance ?: 0)
