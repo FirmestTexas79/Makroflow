@@ -188,9 +188,11 @@ class PokemonBattleView @JvmOverloads constructor(
             } else {
                 // Level podle lokality (docs/adr/0029) – jeskyně mají vlastní rozpětí, i když
                 // druhy Makromonů sdílí s Horami; útoky náhodně z poolu druhu podle levelu
-                val baseEnemy = SpawnManager.rollWildEncounter(context, currentBiome)
+                val rolled = SpawnManager.rollWildEncounter(context, currentBiome)
                 val wildLevel = cz.uhk.macroflow.pokemon.wild.WildLevels.roll(currentBiome)
-                val enemyId = BattleFactory.makrodexId(baseEnemy)
+                // vysoký level = už vyvinutý druh (docs/adr/0135)
+                val enemyId = cz.uhk.macroflow.pokemon.wild.WildLevels.mature(BattleFactory.makrodexId(rolled), wildLevel)
+                val baseEnemy = if (enemyId != BattleFactory.makrodexId(rolled)) BattleFactory.createById(enemyId) else rolled
                 BattleEngine.initializeStatsForLevel(
                     baseEnemy.copy(
                         moves = cz.uhk.macroflow.pokemon.wild.MovePool.wildMoveset(enemyId, wildLevel),

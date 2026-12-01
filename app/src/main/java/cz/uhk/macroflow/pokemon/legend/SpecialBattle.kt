@@ -42,7 +42,7 @@ enum class SpecialBattle(
     OBJEKT_019("objekt_019", "019", 30, Kind.BOSS, null, "makromon_19_drakirra",
         winKey = cz.uhk.macroflow.pokemon.story.TowerStory.OBJ019_KEY, chained = true),
     // Práh v Lese pod korunou (docs/adr/0106): Drakirra bez řetězů zastoupí cestu ke kmeni – poslední souboj před Trpitelem
-    DRAKIRRA_FINAL("drakirra_final", "019", 42, Kind.BOSS, null, "makromon_19_drakirra",
+    DRAKIRRA_FINAL("drakirra_final", "019", 40, Kind.BOSS, null, "makromon_19_drakirra",
         winKey = cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY);
 
     enum class Kind { BOSS, LEGEND }

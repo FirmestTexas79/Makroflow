@@ -55,16 +55,17 @@ interface MakromonXpDao {
 /** Pomocný objekt pro výpočty levelu z XP – název zachován kvůli referencím v jiných souborech */
 object PokemonLevelCalc {
 
-    const val MAX_LEVEL = 30
+    /** Strop 50 (docs/adr/0135): Hlubina má divoké až lv 35 a Drakirru na Prahu lv 40 – se stropem 30 to nešlo. */
+    const val MAX_LEVEL = 50
 
     /**
-     * Kumulativní XP pro level 1, 2, 3 … Do levelu 10 původní křivka; dál přidává o 200 víc
-     * než předchozí krok (jeskyně mají divoké Makromony až na levelu 12 – docs/adr/0029).
+     * Kumulativní XP pro level 1, 2, 3 … Do levelu 10 původní křivka; do 30 přidává o 200 víc
+     * než předchozí krok (docs/adr/0029), nad 30 už jen o 100 – endgame nemá být nekonečný grind.
      */
     private val THRESHOLDS: List<Int> = run {
         val t = mutableListOf(0, 50, 150, 300, 500, 800, 1200, 1800, 2500, 3500)
         var step = 1000
-        while (t.size < MAX_LEVEL) { step += 200; t += t.last() + step }
+        while (t.size < MAX_LEVEL) { step += if (t.size < 30) 200 else 100; t += t.last() + step }
         t
     }
 

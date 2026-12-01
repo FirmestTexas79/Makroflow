@@ -4,7 +4,7 @@ package cz.uhk.macroflow.pokemon.story
  * Poslední souboj s Drakirrou na Prahu – aréně u paty koruny pod trůnem Lumiry (RootThreshold, docs/adr/0106, bible: finále).
  * Drakirra je zázrakem přetvořená nádoba Kustodiátu a jediná celou dobu stála na hráčově straně. Teď mu zastoupí cestu
  * ke kmeni a tentokrát neodletí: je odhodlaná položit vlastní život, aby do středu kořenů už nepřišla nová skořápka
- * (hráč ani jeho Spirra). Hráč s ní musí bojovat. Souboj: SpecialBattle.DRAKIRRA_FINAL (lv 42, bez řetězů).
+ * (hráč ani jeho Spirra). Hráč s ní musí bojovat. Souboj: SpecialBattle.DRAKIRRA_FINAL (lv 40, bez řetězů – docs/adr/0135).
  * Po výhře Drakirra leží, dýchá; ze ztracené sondy promluví Sept. Cesta ke kmeni je volná (Kmen a Trpitel – další krok).
  */
 object DrakirraFinal {

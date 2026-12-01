@@ -23,16 +23,36 @@ object WildLevels {
         BiomeType.MINES -> (8..14).associateWith { 1 }
         BiomeType.ASH_PLAIN, BiomeType.QUIET_ORCHARD -> (12..18).associateWith { 1 }
         BiomeType.ECHO_CANYON, BiomeType.MISTY_LAKE, BiomeType.SAND_TOMB, BiomeType.SWAMP -> (14..20).associateWith { 1 }
-        // Zóna 3 – Hlubina (docs/adr/0106)
-        BiomeType.ROOT_WATCH -> (28..32).associateWith { 1 }
-        BiomeType.ROOT_SLOPECAMP, BiomeType.ROOT_SIGNAL -> (30..34).associateWith { 1 }
-        BiomeType.ROOT_BRIDGE, BiomeType.ROOT_NAMELESS -> (32..36).associateWith { 1 }
-        BiomeType.ROOT_TEMPLE, BiomeType.ROOT_FOREST, BiomeType.ROOT_THRESHOLD, BiomeType.ROOT_TRUNK, BiomeType.ROOT_HEART -> (34..38).associateWith { 1 }
+        // Zóna 3 – Hlubina (docs/adr/0106); o 4 levely níž, ať skok z regionu 2 (max 20) není zeď (docs/adr/0135)
+        BiomeType.ROOT_WATCH -> (24..28).associateWith { 1 }
+        BiomeType.ROOT_SLOPECAMP, BiomeType.ROOT_SIGNAL -> (26..30).associateWith { 1 }
+        BiomeType.ROOT_BRIDGE, BiomeType.ROOT_NAMELESS -> (28..32).associateWith { 1 }
+        BiomeType.ROOT_TEMPLE, BiomeType.ROOT_FOREST, BiomeType.ROOT_THRESHOLD, BiomeType.ROOT_TRUNK, BiomeType.ROOT_HEART -> (30..35).associateWith { 1 }
         BiomeType.TOWER_PLAIN, BiomeType.TOWER_FOREST, BiomeType.TOWER_ROCK, BiomeType.TOWER_CAVE, BiomeType.TOWER_WATER, BiomeType.TOWER_DORM, BiomeType.TOWER_ICE, BiomeType.TOWER_FIRE, BiomeType.TOWER_FAIRY, BiomeType.TOWER_POISON -> (14..20).associateWith { 1 }               // Věž: patra s divokými Makromony
         BiomeType.OZVENA, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TOWER_LOBBY, BiomeType.TOWER_ARCHIVE, BiomeType.TOWER_MEASURE, BiomeType.TOWER_OFFICE, BiomeType.TOWER_HIDEOUT, BiomeType.TOWER_ABYSS, BiomeType.ROOT_CAMP -> (12..18).associateWith { 1 }   // ve městě divocí nejsou
     }
 
     fun range(biome: BiomeType): IntRange = weights(biome).keys.let { it.min()..it.max() }
+
+    /** Od tohoto levelu divocí Makromoni „dospívají“ (docs/adr/0135) – v regionu 1 se nic nemění. */
+    const val MATURE_FROM = 15
+    /** Kolik levelů nad levelem vývoje druh ještě vydrží nevyvinutý. */
+    const val MATURE_MARGIN = 5
+
+    /**
+     * Druh divokého Makromona po „dospění“: když je level aspoň [MATURE_MARGIN] nad levelem vývoje, objeví se
+     * už vyvinutý (Flori lv 35 v Hlubině je Florindra, ne jelínek). Jen vývoj levelem, ne výměnou.
+     */
+    fun mature(id: String, level: Int): String {
+        if (level < MATURE_FROM) return id
+        var cur = id
+        repeat(4) {
+            val evo = cz.uhk.macroflow.pokemon.species.SpeciesRegistry.byId(cur)?.evolves ?: return cur
+            if (level < evo.level + MATURE_MARGIN || cz.uhk.macroflow.pokemon.species.SpeciesRegistry.byId(evo.to) == null) return cur
+            cur = evo.to
+        }
+        return cur
+    }
 
     fun roll(biome: BiomeType, rnd: Random = Random.Default): Int {
         val w = weights(biome)
