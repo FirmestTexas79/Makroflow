@@ -231,6 +231,20 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Atlas → trénink: pauza cviku a šablony (docs/adr/0134) -->
+            <TextView
+                style="@style/ProfileSection"
+                android:text="V MÉM TRÉNINKU" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
+                <LinearLayout
+                    android:id="@+id/llExPlan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp" />
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Zapojené svaly -->
             <TextView
                 style="@style/ProfileSection"

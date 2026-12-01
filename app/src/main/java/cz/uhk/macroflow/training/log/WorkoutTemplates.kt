@@ -7,7 +7,9 @@ package cz.uhk.macroflow.training.log
 object WorkoutTemplates {
 
     enum class Kind(val label: String, val planType: String) {
-        PUSH("PUSH", "push"), PULL("PULL", "pull"), LEGS("LEGS", "legs");
+        PUSH("PUSH", "push"), PULL("PULL", "pull"), LEGS("LEGS", "legs"),
+        /** Celé tělo (docs/adr/0134) – plán má den „full“, dřív se pro něj šablona nenabízela. */
+        FULL("FULL", "full");
 
         companion object {
             fun fromPlanType(type: String?): Kind? = entries.firstOrNull { it.planType == type?.lowercase() }
@@ -29,13 +31,35 @@ object WorkoutTemplates {
     private val PUSH = listOf("machine_chest_press", "incline_machine_press", "skull_crusher", "lateral_raise", "triceps_kickback", "pec_deck")
     private val PULL = listOf("lat_pulldown", "close_grip_pulldown", "wide_cable_row", "seated_cable_row", "single_arm_supported_curl", "hammer_curl", "ez_bar_curl", "reverse_pec_deck")
     private val LEGS = listOf("seated_leg_curl", "rdl", "single_leg_press", "standing_calf_raise", "leg_extension")
+    // Celé tělo: nohy první (nejtěžší), pak tlak a tah střídavě, nakonec core. B = jiné cviky na stejné partie.
+    private val FULL_A = listOf("leg_press", "machine_chest_press", "lat_pulldown", "rdl", "machine_shoulder_press", "seated_cable_row", "cable_crunch")
+    private val FULL_B = listOf("bulgarian_split_squat", "incline_db_press", "wide_cable_row", "hip_thrust", "lateral_raise", "close_grip_pulldown", "pallof_press")
 
     /** Výchozí šablony = Samuelův trénink; A i B zatím stejné, liší se úpravou v editoru šablony. */
     val DEFAULTS: Map<String, List<String>> = mapOf(
         "PUSH_A" to PUSH, "PUSH_B" to PUSH,
         "PULL_A" to PULL, "PULL_B" to PULL,
-        "LEGS_A" to LEGS, "LEGS_B" to LEGS
+        "LEGS_A" to LEGS, "LEGS_B" to LEGS,
+        "FULL_A" to FULL_A, "FULL_B" to FULL_B
     )
+
+    /** Všechny klíče šablon (PUSH_A … FULL_B) – výběr šablony v Atlasu. */
+    val KEYS: List<String> = Kind.entries.flatMap { k -> VARIANTS.map { key(k, it) } }
+
+    /**
+     * Šablona, kam cvik nejspíš patří (Atlas → trénink, docs/adr/0134): typ dne, který nejvíc pokrývá hlavní
+     * partie cviku. Celé tělo jen tehdy, když se cvik nevejde do žádného dílčího dne.
+     */
+    fun bestKind(primary: Collection<cz.uhk.macroflow.training.body.Muscle>): Kind? {
+        if (primary.isEmpty()) return null
+        fun score(k: Kind) = cz.uhk.macroflow.training.body.TrainingMuscles.of(k.planType).let { m -> primary.sumOf { m[it] ?: 0.0 } }
+        val split = Kind.entries.filter { it != Kind.FULL }.maxByOrNull { score(it) }?.takeIf { score(it) > 0 }
+        return split ?: Kind.FULL.takeIf { score(it) > 0 }
+    }
+
+    /** Přidá cvik na konec šablony, nebo ho odebere, když tam už je. */
+    fun toggle(ids: List<String>, exerciseId: String): List<String> =
+        if (exerciseId in ids) ids - exerciseId else ids + exerciseId
 
     /**
      * Varianta pro dnešek: opak té, se kterou se tenhle typ dne cvičil naposledy (A → B → A…).

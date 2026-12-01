@@ -279,6 +279,27 @@ object FirebaseRepository {
         }
     }
 
+    // ========== HERNÍ UDÁLOSTI (docs/adr/0134) ==========
+
+    /** Událost z funkční části (trénink, kardio, sken) – append-only, dokument = čas + typ. */
+    suspend fun uploadGameEvent(e: GameEventEntity) {
+        if (!isLoggedIn) return
+        val data = mapOf("type" to e.type, "timestamp" to e.timestamp, "date" to e.date, "payload" to e.payload)
+        userDoc().collection("game_events").document(GameEvents.cloudId(e)).set(data, SetOptions.merge()).await()
+    }
+
+    suspend fun downloadAllGameEvents(): List<GameEventEntity> {
+        if (!isLoggedIn) return emptyList()
+        return userDoc().collection("game_events").get().await().documents.mapNotNull { doc ->
+            GameEventEntity(
+                type = doc.getString("type") ?: return@mapNotNull null,
+                timestamp = doc.getLong("timestamp") ?: return@mapNotNull null,
+                date = doc.getString("date") ?: return@mapNotNull null,
+                payload = doc.getString("payload")
+            )
+        }
+    }
+
     // ========== ŠABLONY JÍDEL (docs/adr/0027) ==========
 
     suspend fun uploadMealTemplate(t: MealTemplateEntity) {
@@ -597,6 +618,7 @@ object FirebaseRepository {
             uploadWorkoutTemplate(key, rows.sortedBy { it.position }.map { it.exerciseId })
         }
         localDb.mealTemplateDao().allSync().forEach { uploadMealTemplate(it) }
+        localDb.gameEventDao().allSync().forEach { uploadGameEvent(it) }
 
         Log.d("FB_SYNC", "Upload dokončen")
     }
@@ -629,6 +651,7 @@ object FirebaseRepository {
             val workoutSets   = downloadAllWorkoutSets()
             val workoutTemplates = downloadAllWorkoutTemplates()
             val mealTemplates = downloadAllMealTemplates()
+            val gameEvents = downloadAllGameEvents()
 
             profile?.let { localDb.userProfileDao().saveProfile(it) }
             if (plan.isNotEmpty()) {
@@ -681,6 +704,8 @@ object FirebaseRepository {
             }
             workoutTemplates.forEach { (key, ids) -> localDb.workoutDao().replaceTemplate(key, ids) }
             mealTemplates.forEach { localDb.mealTemplateDao().upsert(it) }
+            // herní události se slučují (nic lokálního se nemaže – mohly vzniknout offline)
+            GameEvents.missing(localDb.gameEventDao().allSync(), gameEvents).forEach { localDb.gameEventDao().insert(it) }
 
             if (analytics.isNotEmpty()) {
                 localDb.analyticsDao().deleteAllLocally()
@@ -702,7 +727,7 @@ object FirebaseRepository {
         "data", "checkins", "body_metrics", "analytics", "custom_snacks", "consumed_history",
         "water", "wallet", "user_items", "captured_makromons", "makrodex_status", "makromon_xp",
         "unlocked_achievements", "steps", "quest_progress", "workout_sets", "workout_templates",
-        "meal_templates"
+        "meal_templates", "game_events"
     )
 
     // ========== ARÉNA (docs/adr/0076) ==========

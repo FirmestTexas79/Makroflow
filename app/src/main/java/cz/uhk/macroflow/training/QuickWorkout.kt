@@ -70,11 +70,17 @@ object QuickWorkout {
      */
     fun suggest(selected: Set<Muscle>): String? {
         if (selected.isEmpty()) return null
-        return WorkoutTemplates.Kind.entries
+        val split = WorkoutTemplates.Kind.entries.filter { it != WorkoutTemplates.Kind.FULL }
             .map { k -> k to TrainingMuscles.of(k.planType) }
             .filter { (_, m) -> selected.all { it in m } }
             .maxByOrNull { (_, m) -> selected.sumOf { m.getValue(it) } }
-            ?.first?.name ?: OTHER
+            ?.first?.name
+        if (split != null) return split
+        // celé tělo (docs/adr/0134): jen když výběr míchá horní a dolní polovinu a celý se do něj vejde
+        val full = TrainingMuscles.of(WorkoutTemplates.Kind.FULL.planType)
+        val legs = TrainingMuscles.of("legs").filterValues { it >= TrainingMuscles.PRIMARY }.keys
+        val mixes = selected.any { it in legs } && selected.any { it !in legs }
+        return if (mixes && selected.all { it in full }) WorkoutTemplates.Kind.FULL.name else OTHER
     }
 
     /**

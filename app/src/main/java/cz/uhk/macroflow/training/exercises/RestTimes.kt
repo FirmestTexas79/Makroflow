@@ -39,6 +39,20 @@ object RestTimes {
 
     fun known(exerciseId: String) = exerciseId in BY_ID
 
+    /** Vlastní pauza cviku jde po [STEP] s v rozsahu [MIN]–[MAX] (docs/adr/0134). */
+    const val STEP = 15
+    const val MIN = 30
+    const val MAX = 600
+
+    /**
+     * Výsledná pauza: vlastní u cviku (nejkonkrétnější) > pevná z nastavení ([global] 0 = podle cviku) > doporučená.
+     */
+    fun resolve(custom: Int?, global: Int, exerciseId: String?): Int =
+        custom?.coerceIn(MIN, MAX) ?: global.takeIf { it > 0 } ?: seconds(exerciseId)
+
+    /** Krok vlastní pauzy o [delta] (±[STEP]) v mezích. */
+    fun step(current: Int, delta: Int): Int = (current + delta).coerceIn(MIN, MAX)
+
     /** „2 min“, „1:30 min“ – do detailu cviku. */
     fun label(seconds: Int): String =
         if (seconds % 60 == 0) "${seconds / 60} min" else "${seconds / 60}:${String.format(java.util.Locale.US, "%02d", seconds % 60)} min"

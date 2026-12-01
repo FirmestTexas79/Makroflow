@@ -90,7 +90,7 @@ class StrengthModelTest {
 
     @Test
     fun defaultsAreValidExercises() {
-        assertEquals(6, WorkoutTemplates.DEFAULTS.size)
+        assertEquals(8, WorkoutTemplates.DEFAULTS.size)   // PUSH, PULL, LEGS, FULL × A/B
         WorkoutTemplates.DEFAULTS.values.flatten().forEach { assertTrue(it, ExerciseLibrary.byId(it) != null) }
         assertEquals(listOf("machine_chest_press", "incline_machine_press", "skull_crusher", "lateral_raise", "triceps_kickback", "pec_deck"),
             WorkoutTemplates.DEFAULTS["PUSH_A"])

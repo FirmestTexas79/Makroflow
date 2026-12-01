@@ -11,7 +11,7 @@ class QuickWorkoutTest {
         assertEquals("PUSH", QuickWorkout.suggest(setOf(Muscle.CHEST)))
         assertEquals("PULL", QuickWorkout.suggest(setOf(Muscle.LATS, Muscle.BICEPS)))
         assertEquals(QuickWorkout.OTHER, QuickWorkout.suggest(setOf(Muscle.LATS, Muscle.BICEPS, Muscle.TRICEPS)))
-        assertEquals(QuickWorkout.OTHER, QuickWorkout.suggest(setOf(Muscle.CHEST, Muscle.LATS, Muscle.QUADS)))
+        assertEquals("FULL", QuickWorkout.suggest(setOf(Muscle.CHEST, Muscle.LATS, Muscle.QUADS)))   // horní + dolní polovina
         assertEquals("LEGS", QuickWorkout.suggest(setOf(Muscle.QUADS)))
         assertEquals(QuickWorkout.OTHER, QuickWorkout.suggest(setOf(Muscle.OBLIQUES)))
         assertEquals(setOf(Muscle.CHEST, Muscle.FRONT_DELTS, Muscle.TRICEPS), QuickWorkout.musclesOf("PUSH"))

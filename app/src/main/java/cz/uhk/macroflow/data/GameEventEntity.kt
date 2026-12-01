@@ -55,6 +55,10 @@ interface GameEventDao {
     @Query("SELECT COUNT(*) FROM game_events WHERE type = :type AND date = :date")
     fun countOnDate(type: String, date: String): Int
 
+    /** Všechny události (nahrání do cloudu, docs/adr/0134). */
+    @Query("SELECT * FROM game_events ORDER BY timestamp")
+    fun allSync(): List<GameEventEntity>
+
     /** Emituje při každé změně tabulky – slouží jako spouštěč přepočtu questů. */
     @Query("SELECT COUNT(*) FROM game_events WHERE type = :type")
     fun observeCount(type: String): Flow<Int>
@@ -64,15 +68,25 @@ interface GameEventDao {
 object GameEvents {
     suspend fun record(db: AppDatabase, type: GameEventType, payload: String? = null) {
         val now = System.currentTimeMillis()
+        val event = GameEventEntity(
+            type = type.name,
+            timestamp = now,
+            date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(now)),
+            payload = payload
+        )
         withContext(Dispatchers.IO) {
-            db.gameEventDao().insert(
-                GameEventEntity(
-                    type = type.name,
-                    timestamp = now,
-                    date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(now)),
-                    payload = payload
-                )
-            )
+            db.gameEventDao().insert(event)
+            // cloud (docs/adr/0134): po přeinstalaci se questy a ocenění nepočítají od nuly
+            runCatching { FirebaseRepository.uploadGameEvent(event) }
         }
+    }
+
+    /** Klíč události v cloudu i při slučování: čas + typ (id z Room je jen lokální). */
+    fun cloudId(e: GameEventEntity) = "${e.timestamp}_${e.type}"
+
+    /** Události z cloudu, které tu ještě nejsou – stažení je slučuje, nic lokálního nemaže. */
+    fun missing(local: List<GameEventEntity>, cloud: List<GameEventEntity>): List<GameEventEntity> {
+        val have = local.mapTo(HashSet()) { cloudId(it) }
+        return cloud.distinctBy { cloudId(it) }.filter { cloudId(it) !in have }.map { it.copy(id = 0) }
     }
 }

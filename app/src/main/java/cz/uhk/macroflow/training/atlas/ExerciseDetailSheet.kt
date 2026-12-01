@@ -18,6 +18,8 @@ import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import cz.uhk.macroflow.R
 import cz.uhk.macroflow.training.body.BodyMapView
 import cz.uhk.macroflow.training.exercises.Exercise
@@ -55,6 +57,7 @@ class ExerciseDetailSheet : BottomSheetDialogFragment() {
 
         bindMuscles(view, e)
         cz.uhk.macroflow.training.log.WorkoutLogSection(this, view, e).start()
+        bindPlan(view, e)
         cz.uhk.macroflow.training.figure.ExerciseFigures.BY_ID[e.id]?.let { ill ->
             view.findViewById<View>(R.id.cardExFigure).visibility = View.VISIBLE
             view.findViewById<cz.uhk.macroflow.training.figure.ExerciseFigureView>(R.id.exFigure).set(ill, e.primary, e.secondary)
@@ -108,6 +111,108 @@ class ExerciseDetailSheet : BottomSheetDialogFragment() {
             secondary.visibility = View.GONE
             view.findViewById<View>(R.id.tvExSecondaryLabel).visibility = View.GONE
         } else secondary.text = e.latinSecondary.joinToString("\n") { "• $it" }
+    }
+
+    // ── Atlas → trénink (docs/adr/0134): vlastní pauza cviku a přidání do šablon ──
+
+    private fun bindPlan(view: View, e: Exercise) {
+        val ll = view.findViewById<LinearLayout>(R.id.llExPlan) ?: return
+        val ctx = requireContext()
+        val app = ctx.applicationContext
+        val dark = ContextCompat.getColor(ctx, R.color.brand_dark)
+        val accent = ContextCompat.getColor(ctx, R.color.brand_primary)
+        val RT = cz.uhk.macroflow.training.exercises.RestTimes
+        val AS = cz.uhk.macroflow.common.AppSettings
+        val subtitle = view.findViewById<TextView>(R.id.tvExSubtitle)
+        ll.removeAllViews()
+
+        // pauza: velké číslo, −/+ 15 s, návrat na doporučenou
+        ll.addView(TextView(ctx).apply { text = "PAUZA MEZI SÉRIEMI"; textSize = 11f; letterSpacing = 0.12f; setTextColor(dark); alpha = 0.6f })
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val value = TextView(ctx).apply { textSize = 30f; setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); setTextColor(dark) }
+        val note = TextView(ctx).apply { textSize = 12f; setTextColor(dark); alpha = 0.7f }
+        val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; addView(value); addView(note) }
+        row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fun clock(s: Int) = "${s / 60}:${String.format(java.util.Locale.US, "%02d", s % 60)}"
+        lateinit var render: () -> Unit
+        fun stepBtn(label: String, desc: String, delta: Int) = com.google.android.material.button.MaterialButton(ctx, null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = label; contentDescription = desc; minWidth = 0; minimumWidth = 0
+            setPadding((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            setTextColor(dark); strokeColor = android.content.res.ColorStateList.valueOf(ColorUtils.setAlphaComponent(dark, 0x40))
+            setOnClickListener {
+                AS.setCustomRest(app, e.id, RT.step(AS.restSecondsFor(app, e.id), delta))
+                performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                render()
+            }
+        }
+        row.addView(stepBtn("−15 s", "Zkrátit pauzu o 15 sekund", -RT.STEP), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = (6 * dp).toInt() })
+        row.addView(stepBtn("+15 s", "Prodloužit pauzu o 15 sekund", RT.STEP))
+        ll.addView(row)
+        val reset = TextView(ctx).apply {
+            text = "↺ Vrátit doporučenou"; textSize = 13f; setTextColor(accent)
+            setPadding(0, (6 * dp).toInt(), 0, (2 * dp).toInt())
+            setOnClickListener { AS.setCustomRest(app, e.id, null); render() }
+        }
+        ll.addView(reset)
+        render = {
+            val custom = AS.customRest(app, e.id)
+            val now = AS.restSecondsFor(app, e.id)
+            val rec = RT.seconds(e.id)
+            val global = AS.restSeconds(app)
+            value.text = clock(now)
+            note.text = when {
+                custom != null -> "vlastní · doporučeno ${RT.label(rec)}"
+                global > 0 -> "pevná z nastavení · doporučeno ${RT.label(rec)}"
+                else -> "doporučená pro tenhle cvik"
+            }
+            reset.visibility = if (custom != null) View.VISIBLE else View.GONE
+            subtitle.text = "${e.alias} · ${e.levelLabel} · pauza ${RT.label(now)}"
+        }
+        render()
+
+        // šablony: čip pro každý den A/B, ✓ = cvik v ní je, ★ = kam se nejvíc hodí
+        ll.addView(TextView(ctx).apply {
+            text = "PŘIDAT DO TRÉNINKU"; textSize = 11f; letterSpacing = 0.12f; setTextColor(dark); alpha = 0.6f
+            setPadding(0, (14 * dp).toInt(), 0, 0)
+        })
+        val WT = cz.uhk.macroflow.training.log.WorkoutTemplates
+        val best = WT.bestKind(e.primary)
+        ll.addView(TextView(ctx).apply {
+            text = (best?.let { "Nejvíc se hodí do ${it.label}. " } ?: "") + "Klepnutím přidáš na konec šablony, znovu odebereš."
+            textSize = 12f; setTextColor(dark); alpha = 0.7f
+        })
+        val group = com.google.android.material.chip.ChipGroup(ctx).apply { chipSpacingHorizontal = (6 * dp).toInt() }
+        ll.addView(group)
+        val repo = cz.uhk.macroflow.training.log.WorkoutRepository
+        val scope = viewLifecycleOwner.lifecycleScope
+        fun renderChips(templates: Map<String, List<String>>) {
+            group.removeAllViews()
+            WT.KEYS.forEach { key ->
+                val has = e.id in templates[key].orEmpty()
+                val star = WT.parse(key)?.first == best
+                group.addView(com.google.android.material.chip.Chip(ctx).apply {
+                    text = (if (has) "✓ " else "") + WT.label(key) + (if (star && !has) " ★" else "")
+                    contentDescription = WT.label(key) + if (has) ", cvik je v šabloně" else ""
+                    chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                        if (has) dark else ContextCompat.getColor(ctx, R.color.brand_primary_alpha10))
+                    setTextColor(if (has) ContextCompat.getColor(ctx, R.color.brand_cream) else dark)
+                    chipStrokeWidth = if (star && !has) 1.5f * dp else 0f
+                    chipStrokeColor = android.content.res.ColorStateList.valueOf(accent)
+                    setOnClickListener {
+                        scope.launch {
+                            val ids = repo.templateIds(app, key)
+                            val next = WT.toggle(ids, e.id)
+                            repo.saveTemplate(app, key, next)
+                            android.widget.Toast.makeText(ctx, if (e.id in next) "${e.name} → ${WT.label(key)}" else "${e.name} odebrán z ${WT.label(key)}",
+                                android.widget.Toast.LENGTH_SHORT).show()
+                            renderChips(templates + (key to next))
+                        }
+                    }
+                })
+            }
+        }
+        scope.launch { renderChips(WT.KEYS.associateWith { repo.templateIds(app, it) }) }
     }
 
     private fun fillNumbered(ll: LinearLayout, items: List<String>) {

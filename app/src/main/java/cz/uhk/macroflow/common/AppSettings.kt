@@ -68,10 +68,17 @@ object AppSettings {
     const val REST_AUTO = 0
     val REST_OPTIONS = listOf(REST_AUTO, 60, 90, 120, 150, 180, 240, 300)
     fun restSeconds(ctx: Context) = prefs(ctx).getInt("rest_seconds", REST_AUTO)
-    /** Pauza po sérii cviku [exerciseId]: pevná z nastavení, jinak podle cviku. */
+    /** Pauza po sérii cviku [exerciseId]: vlastní u cviku (Atlas), jinak pevná z nastavení, jinak podle cviku. */
     fun restSecondsFor(ctx: Context, exerciseId: String?) =
-        restSeconds(ctx).takeIf { it != REST_AUTO } ?: cz.uhk.macroflow.training.exercises.RestTimes.seconds(exerciseId)
+        cz.uhk.macroflow.training.exercises.RestTimes.resolve(customRest(ctx, exerciseId), restSeconds(ctx), exerciseId)
     fun setRestSeconds(ctx: Context, s: Int) = prefs(ctx).edit().putInt("rest_seconds", s).apply()
+
+    /** Vlastní pauza cviku nastavená v Atlasu (docs/adr/0134); null = žádná. */
+    fun customRest(ctx: Context, exerciseId: String?): Int? =
+        exerciseId?.let { prefs(ctx).getInt("rest_ex_$it", 0).takeIf { s -> s > 0 } }
+    fun setCustomRest(ctx: Context, exerciseId: String, seconds: Int?) = prefs(ctx).edit().apply {
+        if (seconds == null) remove("rest_ex_$exerciseId") else putInt("rest_ex_$exerciseId", seconds)
+    }.apply()
 
     // ── Hlášení pádů (Firebase Crashlytics) ─────────────────────────────────
 
