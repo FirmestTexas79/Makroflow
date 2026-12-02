@@ -20,7 +20,7 @@ import cz.uhk.macroflow.training.body.TrainingMuscles
 import java.time.LocalDate
 
 /**
- * Výběr tréninku podle šablony (Plán → „Jiný“): karta pro PUSH / PULL / LEGS s postavičkou
+ * Výběr tréninku podle šablony (Plán → „Jiný“): karta pro PUSH / PULL / LEGS / FULL s postavičkou
  * a zapojenými partiemi, kdy se naposledy cvičil, a dlaždice variant A/B. Varianta na řadě je zvýrazněná.
  */
 object WorkoutPickerSheet {

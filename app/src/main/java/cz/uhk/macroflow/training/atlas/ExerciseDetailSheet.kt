@@ -182,7 +182,7 @@ class ExerciseDetailSheet : BottomSheetDialogFragment() {
             text = (best?.let { "Nejvíc se hodí do ${it.label}. " } ?: "") + "Klepnutím přidáš na konec šablony, znovu odebereš."
             textSize = 12f; setTextColor(dark); alpha = 0.7f
         })
-        val group = com.google.android.material.chip.ChipGroup(ctx).apply { chipSpacingHorizontal = (6 * dp).toInt() }
+        val group = com.google.android.material.chip.ChipGroup(ctx).apply { chipSpacingHorizontal = (6 * dp).toInt(); chipSpacingVertical = 0 }
         ll.addView(group)
         val repo = cz.uhk.macroflow.training.log.WorkoutRepository
         val scope = viewLifecycleOwner.lifecycleScope

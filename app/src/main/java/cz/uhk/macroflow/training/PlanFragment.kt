@@ -414,8 +414,8 @@ class PlanFragment : Fragment() {
                 summaryBtn.setOnClickListener { cz.uhk.macroflow.training.log.WorkoutSummarySheet.show(childFragmentManager, title.text.toString(), key) }
                 start.setOnClickListener { WorkoutSessionSheet.show(childFragmentManager, kind, variant) }
             } else {
-                title.text = "Bez šablony"
-                sub.text = "Dnes nemáš v plánu PUSH / PULL / LEGS. Chceš si i tak zacvičit?"
+                title.text = "Dnes volno"
+                sub.text = "V plánu dnes nemáš silový trénink. Chceš si i tak zacvičit? Vyber si Push, Pull, Nohy nebo Celé tělo."
                 start.text = "Vybrat trénink"
                 start.setOnClickListener { pickWorkout(history, todayDay) }
             }
