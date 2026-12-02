@@ -126,7 +126,7 @@ object AwardMedal {
             val col = when {
                 d > R - 1.2f -> if (l > 0f) deep else vl          // vtlačená hrana: stín nahoře vlevo, světlo dole vpravo
                 d > R - 2.4f -> vd
-                else -> vd.let { if (bayer(x, y) > 0.8f) vb else it }
+                else -> if (d > R - 4.2f && l > 0.35f) c(0xFF2A1420) else c(0xFF3A1C29)   // plocha otisku světlejší než samet, ať silueta vynikne
             }
             set(x, y, col)
         }

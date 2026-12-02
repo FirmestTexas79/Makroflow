@@ -75,7 +75,14 @@ class TesterIntro : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        dialog?.window?.let { w ->
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            // stavový řádek by se překrýval s počítadlem stránek ve scénce – schovat jako v aplikaci
+            androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).apply {
+                hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+                systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -97,10 +104,10 @@ class TesterIntro : DialogFragment() {
             }
             addView(scene, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        root.addView(sceneBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.42f))
+        root.addView(sceneBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.47f))
 
         content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(px(26f), px(22f), px(26f), 0) }
-        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.58f - 0.001f))
+        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.53f))
 
         // spodní lišta: Přeskočit · tečky · Dál
         val bar = LinearLayout(ctx).apply {
@@ -163,11 +170,11 @@ class TesterIntro : DialogFragment() {
             setTextColor(c(R.color.brand_accent_deep))
         })
         content.addView(TextView(ctx).apply {
-            text = p.title; typeface = black; textSize = 30f; setTextColor(c(R.color.brand_dark))
+            text = p.title; typeface = black; textSize = 32f; setTextColor(c(R.color.brand_dark))
             setPadding(0, px(2f), 0, px(6f))
         })
         content.addView(TextView(ctx).apply {
-            text = p.lead; textSize = 15f; setTextColor(c(R.color.brand_dark)); alpha = 0.85f
+            text = p.lead; textSize = 16.5f; setTextColor(c(R.color.brand_dark)); alpha = 0.85f
             setLineSpacing(px(2f).toFloat(), 1f)
         })
         p.bullets.forEachIndexed { i, b ->
@@ -176,7 +183,7 @@ class TesterIntro : DialogFragment() {
                 background = GradientDrawable().apply { cornerRadius = px(3f).toFloat(); setColor(c(R.color.brand_accent_warm)) }
             }, LinearLayout.LayoutParams(px(8f), px(8f)).apply { topMargin = px(7f); marginEnd = px(12f) })
             row.addView(TextView(ctx).apply {
-                text = b; textSize = 14.5f; setTextColor(c(R.color.brand_dark)); setLineSpacing(px(1f).toFloat(), 1f)
+                text = b; textSize = 16f; setTextColor(c(R.color.brand_dark)); setLineSpacing(px(1f).toFloat(), 1f)
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             content.addView(row)
         }
@@ -321,10 +328,12 @@ class IntroSceneView(ctx: Context) : View(ctx) {
         // Makromoni: rozestavení podle počtu, pohupování, stín, při změně stránky vyskočí
         val n = sprites.size
         if (n > 0) {
-            val target = h * 0.40f
+            val target = h * 0.34f
             val appear = if (shownAt == 0L) 1f else ((now - shownAt) / 420f).coerceIn(0f, 1f)
             sprites.forEachIndexed { i, bmp ->
-                val scale = maxOf(1, (target / bmp.height).toInt()).toFloat()
+                // celým násobkem, aby se vešli vedle sebe (do šířky) i nad tráva (do výšky)
+                val fit = minOf(target / bmp.height, w * 0.86f / n / bmp.width)
+                val scale = maxOf(1, fit.toInt()).toFloat()
                 val sw = bmp.width * scale; val sh = bmp.height * scale
                 val cx = w * (i + 1f) / (n + 1f)
                 val delay = (i * 0.18f)
@@ -334,8 +343,8 @@ class IntroSceneView(ctx: Context) : View(ctx) {
                 val feet = horizon + 6 * u
                 // stín
                 p.color = Color.argb(60, 0, 0, 0)
-                c.drawRect(cx - sw * 0.32f, feet - u, cx + sw * 0.32f, feet + u, p)
-                c.drawRect(cx - sw * 0.24f, feet - 2 * u, cx + sw * 0.24f, feet + 2 * u, p)
+                c.drawRect(cx - sw * 0.22f, feet - u, cx + sw * 0.22f, feet + u, p)
+                c.drawRect(cx - sw * 0.15f, feet - 2 * u, cx + sw * 0.15f, feet + 2 * u, p)
                 p.alpha = (255 * a).toInt()
                 val top = feet - sh - bob - hop
                 c.drawBitmap(bmp, Rect(0, 0, bmp.width, bmp.height), RectF(cx - sw / 2, top, cx + sw / 2, top + sh), p)
