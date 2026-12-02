@@ -332,7 +332,7 @@ class IntroSceneView(ctx: Context) : View(ctx) {
             val appear = if (shownAt == 0L) 1f else ((now - shownAt) / 420f).coerceIn(0f, 1f)
             sprites.forEachIndexed { i, bmp ->
                 // celým násobkem, aby se vešli vedle sebe (do šířky) i nad tráva (do výšky)
-                val fit = minOf(target / bmp.height, w * 0.86f / n / bmp.width)
+                val fit = minOf(target / bmp.height, w * 0.74f / n / bmp.width)
                 val scale = maxOf(1, fit.toInt()).toFloat()
                 val sw = bmp.width * scale; val sh = bmp.height * scale
                 val cx = w * (i + 1f) / (n + 1f)

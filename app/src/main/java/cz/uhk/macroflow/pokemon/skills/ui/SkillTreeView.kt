@@ -521,9 +521,15 @@ class TreeBackdropDrawable(private val u: Float, private val night: Boolean = fa
             }
             c.drawRect(mx + xx * u, my + yy * u, mx + (xx + 1) * u, my + (yy + 1) * u, p)
         }
-        // svit kolem měsíce
-        p.color = Color.argb(18, 255, 240, 190)
-        c.drawRect(mx - (mr + 4) * u, my - (mr + 4) * u, mx + (mr + 4) * u, my + (mr + 4) * u, p)
+        // svit kolem měsíce: dva kruhové prstence (ne čtverec), slábnou ven
+        for (yy in -(mr + 5)..(mr + 5)) for (xx in -(mr + 5)..(mr + 5)) {
+            val d2 = xx * xx + yy * yy
+            if (d2 <= mr * mr) continue
+            val a = when { d2 <= (mr + 2) * (mr + 2) -> 22; d2 <= (mr + 5) * (mr + 5) -> 10; else -> 0 }
+            if (a == 0) continue
+            p.color = Color.argb(a, 255, 240, 190)
+            c.drawRect(mx + xx * u, my + yy * u, mx + (xx + 1) * u, my + (yy + 1) * u, p)
+        }
     }
 
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
