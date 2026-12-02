@@ -59,7 +59,8 @@ object SkillStore {
             xp = Skill.entries.associateWith { (all[it.xpItemId] ?: 0).toLong() },
             ranks = SkillTree.NODES.mapNotNull { n -> (all[n.itemId] ?: 0).takeIf { it > 0 }?.let { n.id to it } }.toMap(),
             gear = GearSlot.entries.mapNotNull { Gear.fromCode(all[it.itemId] ?: 0) }.toSet(),
-            finds = ArchStore.finds(all)
+            finds = ArchStore.finds(all),
+            crates = (all[ArchStore.CRATES] ?: 0).coerceIn(0, Archaeology.CRATE_COSTS.size)
         )
     }
 

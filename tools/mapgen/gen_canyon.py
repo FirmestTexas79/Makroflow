@@ -40,7 +40,7 @@ NODES = {
     "jeskynka": (104, 186), "rimsa": (40, 168), "most": (80, 196), "k3": (80, 228), "koryto": (40, 250),
     # Rybaření (ADR 0120): stojí se na břehu mělčiny, splávek je ve vodě (GatherLayout.PLACES);
     # další dvě místa jsou v Ozvěně (rybník) a u Mlžného jezera (molo)
-    "ryby_melcina": (30, 220),
+    "ryby_melcina": (46, 214),
     "k4": (40, 264), "k5": (120, 264), "ozvenova_stena": (80, 328), "kosti": (44, 344),
     # štěrbina ve skále dole – vede do Písečné hrobky (Archeologie, ADR 0123)
     "ke_hrobce": (104, 378),

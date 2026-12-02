@@ -437,7 +437,9 @@ data class SkillState(
     /** Nasazené vybavení – jeho bonusy se přičítají (docs/adr/0039). */
     val gear: Set<Gear> = emptySet(),
     /** Vykopané nálezy z Archeologie a jejich kvalita – jejich bonusy se přičítají (docs/adr/0123). */
-    val finds: Map<Artifact, Quality> = emptyMap()
+    val finds: Map<Artifact, Quality> = emptyMap(),
+    /** Koupené bedny na nálezy u Sarie (0–3), každá +1 místo pro čekající nález. */
+    val crates: Int = 0
 ) {
     fun totalXp(skill: Skill): Long = xp[skill] ?: 0L
     fun level(skill: Skill): Int = SkillMath.levelOf(totalXp(skill))
@@ -524,7 +526,7 @@ data class SkillState(
     /** Rozšíření pásma štětce: strom + nálezy. */
     val brushBand: Double get() = sum<SkillTree.Effect.BrushBand> { it.add } + Archaeology.sum<ArtBonus.Band>(finds) { it.add }
     /** Kolik nálezů může čekat na vykopání. */
-    val findSlots: Int get() = Archaeology.slots(finds, sum<SkillTree.Effect.FindSlot> { 1.0 }.toInt())
+    val findSlots: Int get() = Archaeology.slots(finds, sum<SkillTree.Effect.FindSlot> { 1.0 }.toInt() + crates)
     /** Pokusy sondou při prospektorování. */
     val probes: Int get() = Archaeology.BASE_PROBES + sum<SkillTree.Effect.ExtraProbe> { 1.0 }.toInt()
     /** Obrys nálezu pod hlínou při vykopávce. */

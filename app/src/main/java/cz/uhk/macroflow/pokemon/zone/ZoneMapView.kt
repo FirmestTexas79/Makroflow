@@ -130,7 +130,6 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
         canvas.translate(ox, oy); canvas.scale(s, s)
         bg?.let { canvas.drawBitmap(it, null, RectF(0f, 0f, cw, ch), bmpPaint) }
 
-        compass(canvas, titlePos.x, titlePos.y)
         val state = locs.keys.associateWith { ZoneOne.shown(it, current, seen) }
         // spoje (pod lokacemi – vchod a východ označí kolečko na okraji tvaru)
         for (k in links) {
@@ -152,6 +151,8 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
                 canvas.drawText("?", loc.rect.centerX(), loc.rect.centerY() + 22f, text)
             }
         }
+        // název zóny a růžice: nad lokacemi (nesmí je nic zakrýt), celé uvnitř plátna
+        compass(canvas, titlePos.x.coerceIn(150f, cw - 150f), titlePos.y.coerceIn(160f, ch - 90f))
         // vchody a východy
         for (k in links) {
             if (!ZoneOne.linkShown(k.a, k.b, current, seen)) continue

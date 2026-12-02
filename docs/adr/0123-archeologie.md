@@ -26,7 +26,7 @@ lokace s kamerou, prospektorování dalších nalezišť („teplo / zima“), a
 ### Naleziště a nálezy
 - 8 nalezišť = `GatherSpot` DIG_* (kódy 17–24), čím hlouběji, tím vyšší požadovaná efektivita, víc kostí a jantaru.
 - Každý hotový kus AFK kopání je **TIK**: suroviny podle `catchTable` + hod na nález (5 % × bonusy). Vzácnost
-  60/25/10/4/1 (Běžný → Legendární), štěstí zvedá vzácnější. Nálezy čekají ve slotech (1, strom +2, Žebra +1, max 4);
+  60/25/10/4/1 (Běžný → Legendární), štěstí zvedá vzácnější. Nálezy čekají ve slotech (3, strom +2, Žebra +1, bedny u Sarie +3 za 150/400/900 Střepů, max 9);
   když je plno, kope se dál, ale nálezy nepadají. Během pobytu v hrobce běží TIKy průběžně (`digTicker`).
 - **40 nálezů** (`Artifact`), na každém nalezišti jeden od každé vzácnosti, 6 kategorií: zkameněliny, kosti, mince
   a pečeti, destičky a svitky, pohřební výbava, **kostra Prastarého** (7 legendárních kusů, naleziště 2–8).

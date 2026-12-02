@@ -26,7 +26,7 @@ object EchoCanyon {
             CaveNode("koryto", 40, 250), CaveNode("k4", 40, 264), CaveNode("k5", 120, 264), CaveNode(WALL_NODE, 80, 328),
             CaveNode(BONES_NODE, 44, 344), CaveNode(TOMB_NODE, 104, 378),
             // Rybaření (docs/adr/0120): stojí se na břehu mělčiny (další místa: rybník v Ozvěně, molo u Mlžného jezera)
-            CaveNode(FISH_NODE, 30, 220)
+            CaveNode(FISH_NODE, 46, 214)
         ),
         edges = listOf(
             ENTRY_NODE to "k1", "k1" to "hnizdo", "k1" to "k2", "k2" to "jeskynka", "k2" to "rimsa", "k2" to BRIDGE_NODE,
@@ -42,7 +42,7 @@ object EchoCanyon {
         parentBiome = "ASH_PLAIN",
         isCave = false,
         tapAreas = mapOf(
-            FISH_NODE to Triple(34, 233, 10),
+            FISH_NODE to Triple(46, 230, 10),
             ENTRY_NODE to Triple(20, 58, 20),
             "hnizdo" to Triple(54, 78, 12),
             "jeskynka" to Triple(104, 166, 12),

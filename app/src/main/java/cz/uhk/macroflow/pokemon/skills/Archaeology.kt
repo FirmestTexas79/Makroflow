@@ -75,6 +75,12 @@ object DigSites {
     fun index(site: GatherSpot): Int = ALL.indexOf(site)
     fun next(site: GatherSpot): GatherSpot? = ALL.getOrNull(index(site) + 1)
     fun prev(site: GatherSpot): GatherSpot? = ALL.getOrNull(index(site) - 1)
+
+    /**
+     * Barva naleziště (tmavá, střední, světlá, odlesk) – paleta tekutin alchymistických lahviček podle pořadí
+     * (1. naleziště = tier 1 …). Lahviček je 20, takže barvy vystačí i na naleziště v dalších lokacích.
+     */
+    fun colors(site: GatherSpot): IntArray = cz.uhk.macroflow.pokemon.alchemy.AlchemyArt.liquid(index(site).coerceAtLeast(0) + 1)
 }
 
 /** Unikátní nálezy. Kód je trvalý (ukládá se), nikdy ho neměnit. */
@@ -210,8 +216,10 @@ object Archaeology {
     /** Základní šance na nález při jednom TIKu. */
     const val BASE_FIND = 0.05
     /** Kolik nálezů může čekat na vykopání bez stromu a bonusů. */
-    const val BASE_SLOTS = 1
-    const val MAX_SLOTS = 4
+    const val BASE_SLOTS = 3
+    const val MAX_SLOTS = 9
+    /** Bedny na nálezy u Sarie: každá další úroveň = +1 místo, cena ve Střepech. */
+    val CRATE_COSTS = listOf(150, 400, 900)
     /** Po kolika vykopaných nálezech na nalezišti se najde stopa k dalšímu. */
     const val CLUE_AFTER = 3
     /** Výměna Staré mince za 🪙 u archeoložky. */

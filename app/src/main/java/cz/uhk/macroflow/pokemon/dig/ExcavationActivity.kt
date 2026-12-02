@@ -116,10 +116,15 @@ class ExcavationActivity : AppCompatActivity() {
         })
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, ins ->
             val i = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            top.setPadding(dp(40f), i.top + dp(6f), dp(40f), 0)
-            (leave.layoutParams as FrameLayout.LayoutParams).topMargin = i.top + dp(10f); leave.requestLayout()
+            // lišty jsou skryté (inset 0), ale výřez kamery tam pořád je – nápisy musí začít pod ním
+            val safeTop = maxOf(i.top, ins.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top, dp(36f))
+            top.setPadding(dp(40f), safeTop + dp(6f), dp(40f), 0)
+            (leave.layoutParams as FrameLayout.LayoutParams).topMargin = safeTop + dp(10f); leave.requestLayout()
             ins
         }
+        // scéna se staví až po načtení dat – insety už mohly proběhnout, tak si je vyžádáme znovu
+        top.setPadding(dp(40f), dp(42f), dp(40f), 0)
+        ViewCompat.requestApplyInsets(root)
         view.onChange = { runOnUiThread { update() } }
         view.onCrack = { runOnUiThread { flash("Prasklo to! Poslední vrstvu nad nálezem jen štětcem.") } }
         view.onWind = { runOnUiThread { flash("Zafoukal vítr a zanesl kus nálezu pískem.") } }
@@ -203,7 +208,7 @@ class ExcavationActivity : AppCompatActivity() {
         }
         col.addView(label(outcome, 18f).apply { setPadding(0, dp(6f), 0, 0) })
         col.addView(label("+${saved.xp.gained} XP Archeologie" + if (saved.xp.leveledUp) " · Level ${saved.xp.newLevel}!" else "", 16f, Color.parseColor("#FFE08A")))
-        saved.newClue?.let { col.addView(label("🗺️ V hlíně byla stopa! Saria ti ukáže, kde hledat „${it.label}“.", 16f, Color.parseColor("#9CD4FF")).apply { setPadding(dp(20f), dp(6f), dp(20f), 0) }) }
+        saved.newClue?.let { col.addView(label("🗺️ V hlíně byla stopa k nalezišti „${it.label}“! V hrobce ${cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.where(it)} se objevil kruh s otazníkem – klepni na něj.", 16f, Color.parseColor("#9CD4FF")).apply { setPadding(dp(20f), dp(6f), dp(20f), 0) }) }
         col.addView(woodButton("Do Sbírky") { setResult(RESULT_OK); finish() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16f) })
         dim.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         root.addView(dim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

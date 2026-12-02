@@ -39,7 +39,7 @@ Z.LINKS = [
     (("MISTY_LAKE", "lodka", "e"), ("SWAMP", "vstup_z_lodky", "w"), False),
 ]
 Z.LABEL = {"ASH_PLAIN": (470, 30), "QUIET_ORCHARD": (150, 214), "ECHO_CANYON": (760, 184), "OZVENA": (160, 1000), "MISTY_LAKE": (240, 1540), "SAND_TOMB": (770, 1350), "SWAMP": (780, 1810)}
-Z.TITLE = (300, 1850)
+Z.TITLE = (105, 1190)
 Z.TEX = {}
 Z.TEX_GAIN = {}
 Z.NPC = {}

@@ -70,8 +70,11 @@ class ArchaeologyTest {
         val coins = ArtifactSet.ARH_COINS.members.associateWith { Quality.GOOD }
         assertEquals(0.02 + 0.05 + 0.04 + 0.10, SkillState(finds = coins).dropRate - 1.0, 1e-9)
         // Žebra Prastarého dají místo pro čekající nález
-        assertEquals(1, none.findSlots)
-        assertEquals(2, SkillState(finds = mapOf(Artifact.COLOSSUS_RIBS to Quality.DAMAGED)).findSlots)
+        assertEquals(3, none.findSlots)
+        assertEquals(4, SkillState(finds = mapOf(Artifact.COLOSSUS_RIBS to Quality.DAMAGED)).findSlots)
+        // bedny u Sarie: +1 každá, vše dohromady nejvýš MAX_SLOTS
+        assertEquals(6, SkillState(crates = 3).findSlots)
+        assertEquals(Archaeology.MAX_SLOTS, SkillState(ranks = mapOf("arch_cart" to 2), crates = 3, finds = mapOf(Artifact.COLOSSUS_RIBS to Quality.DAMAGED)).findSlots)
         assertTrue(Archaeology.colossusComplete(Artifact.COLOSSUS.toSet()))
         assertFalse(Archaeology.colossusComplete(setOf(Artifact.COLOSSUS_SKULL)))
     }
@@ -81,7 +84,7 @@ class ArchaeologyTest {
         for (id in listOf("arch_nose", "arch_luck", "arch_hand", "arch_cart", "arch_probe", "arch_sight")) assertNotNull(id, SkillTree.node(id))
         val st = SkillState(ranks = mapOf("arch_nose" to 5, "arch_cart" to 2, "arch_probe" to 2, "arch_sight" to 1))
         assertEquals(0.30, st.findBonus, 1e-9)
-        assertEquals(3, st.findSlots)
+        assertEquals(5, st.findSlots)
         assertEquals(Archaeology.BASE_PROBES + 2, st.probes)
         assertTrue(st.outline)
         val trowels = listOf(Gear.OLD_TROWEL, Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL)

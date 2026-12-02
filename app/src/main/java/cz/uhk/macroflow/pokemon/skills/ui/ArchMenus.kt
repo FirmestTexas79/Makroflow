@@ -30,14 +30,26 @@ object ArchMenus {
         val pending: List<Artifact>,
         val target: GatherSpot?,
         val revealed: List<GatherSpot>,
-        val nextLocked: GatherSpot?
+        val nextLocked: GatherSpot?,
+        val slots: Int = Archaeology.BASE_SLOTS,
+        val crates: Int = 0,
+        val nextCrateCost: Int? = null
     )
 
     private fun silhouette(px: IntArray): IntArray = IntArray(px.size) { if ((px[it] ushr 24) != 0) 0xFF4A3426.toInt() else 0 }
 
+    /** Kde v hrobce naleziště leží, slovy (podle polohy v mapě 320 × 640). */
+    fun where(site: GatherSpot): String {
+        val p = cz.uhk.macroflow.pokemon.skills.GatherLayout.PLACES[site] ?: return ""
+        val map = cz.uhk.macroflow.pokemon.cave.SandTomb.MAP
+        val v = when { p.baseY < map.artH / 3 -> "nahoře"; p.baseY > map.artH * 2 / 3 -> "dole"; else -> "uprostřed" }
+        val h = when { p.baseX < map.artW / 3 -> "vlevo"; p.baseX > map.artW * 2 / 3 -> "vpravo"; else -> "" }
+        return if (h.isEmpty()) v else "$v $h"
+    }
+
     fun stars(q: Quality?): String = if (q == null) "" else "★".repeat(q.code) + "☆".repeat(3 - q.code)
 
-    fun saria(root: FrameLayout, info: SariaInfo, onExchange: () -> Unit, onRestore: (Artifact) -> Unit, onCollection: () -> Unit) {
+    fun saria(root: FrameLayout, info: SariaInfo, onExchange: () -> Unit, onRestore: (Artifact) -> Unit, onCollection: () -> Unit, onCrate: () -> Unit = {}) {
         WorkshopMenus.show(root, "Archeoložka Saria", info.line) { ui, body, close ->
             // čekající nálezy
             if (info.pending.isNotEmpty()) {
@@ -50,7 +62,8 @@ object ArchMenus {
             // stopy a prospektorování
             val c2 = WorkshopMenus.card(ui)
             val clueText = when {
-                info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. Na mapě je vyznačený kruh – dojdi tam a hledej sondou " +
+                info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. Přímo v hrobce ${where(info.target)} je v písku přerušovaný kruh " +
+                    "s cedulkou a otazníkem. Dojdi k němu, klepni na něj a hledej sondou " +
                     "(${Archaeology.prospectCost(DigSites.index(info.target))} Střepů za hledání)."
                 info.nextLocked != null -> "🗺️ Další naleziště zatím neznáš. Vykopej na posledním odkrytém místě ${Archaeology.CLUE_AFTER} nálezy – v hlíně najdeš stopu."
                 else -> "🗺️ Odkryl jsi všechna naleziště hrobky."
@@ -66,6 +79,17 @@ object ArchMenus {
             c3.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             c3.addView(ui.button("Vyměnit", info.coins > 0) { close(); onExchange() })
             body.addView(c3)
+            // bedny na nálezy: víc míst pro čekající nálezy
+            val c4 = WorkshopMenus.card(ui)
+            c4.addView(ui.text("📦", 28f))
+            val col4 = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
+            col4.addView(ui.text("Místa na nálezy: ${info.pending.size} / ${info.slots}", 18f))
+            col4.addView(ui.text(if (info.nextCrateCost != null)
+                "Bedny ${info.crates}/${Archaeology.CRATE_COSTS.size}. Další bedna = +1 místo, za ${info.nextCrateCost} Střepů (máš ${info.shards})."
+                else "Máš všechny bedny. Další místa dá strom dovedností (Trpělivost) a Žebra Prastarého.", 14f, ui.inkSoft))
+            c4.addView(col4, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            info.nextCrateCost?.let { cost -> c4.addView(ui.button("Koupit", info.shards >= cost) { close(); onCrate() }) }
+            body.addView(c4)
             // restaurování
             val damaged = info.finds.filterValues { it == Quality.DAMAGED }.keys
             if (damaged.isNotEmpty()) {

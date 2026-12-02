@@ -28,7 +28,7 @@ object GatherLayout {
         GatherSpot.BANANA_TREE to Place(52, 140, 1f),
         // Rybaření (docs/adr/0120): místo ve vodě, kde plave splávek – kaňon (gen_canyon.py FISH_SPOTS),
         // rybník v Ozvěně (city/gen_city.py POND) a molo Mlžného jezera (gen_lake.py, ADR 0122)
-        GatherSpot.SHALLOWS to Place(34, 233, 1f),
+        GatherSpot.SHALLOWS to Place(46, 230, 1f),
         GatherSpot.PARK_POND to Place(46, 556, 1f),
         GatherSpot.LAKE_PIER to Place(124, 262, 1f),
         // Písečná hrobka (docs/adr/0123): střed sondy nad místem, kde hráč stojí – musí sedět s tools/mapgen/gen_tomb.py

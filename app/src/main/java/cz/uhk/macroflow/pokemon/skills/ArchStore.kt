@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
  */
 object ArchStore {
     private const val PEND = "arch_pend_"
+    /** Počet koupených beden na nálezy (Saria). */
+    const val CRATES = "arch_crates"
     private fun artId(a: Artifact) = "arch_art_${a.code}"
     private fun siteId(s: GatherSpot) = "arch_site_${s.code}"
     private fun clueId(s: GatherSpot) = "arch_clue_${s.code}"
@@ -99,6 +101,19 @@ object ArchStore {
         if (Quality.fromCode(SkillStore.count(ctx, artId(a))) != Quality.DAMAGED) return false
         if (!SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, a.rarity.restoreShards)) return false
         SkillStore.set(ctx, artId(a), Quality.GOOD.code)
+        return true
+    }
+
+    fun crates(ctx: Context): Int = SkillStore.count(ctx, CRATES).coerceIn(0, Archaeology.CRATE_COSTS.size)
+
+    /** Cena další bedny, nebo null, když jsou všechny koupené. */
+    fun nextCrateCost(ctx: Context): Int? = Archaeology.CRATE_COSTS.getOrNull(crates(ctx))
+
+    /** Koupí další bednu za Střepy (+1 místo pro nález). False = všechny koupené nebo chybí Střepy. */
+    fun buyCrate(ctx: Context): Boolean {
+        val cost = nextCrateCost(ctx) ?: return false
+        if (!SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, cost)) return false
+        SkillStore.set(ctx, CRATES, crates(ctx) + 1)
         return true
     }
 

@@ -55,6 +55,9 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         const val TROWEL_X = 8; const val BRUSH_X = 42; const val TOOL_Y = 254
         private const val HUD_Y = 36
         private const val METER_Y = 251
+        /** Kolik řádků nejvýš doplnit pod scénu a odkud brát čistý písek (pod rohoží už nic neleží). */
+        private const val BOTTOM_PAD = 12
+        private const val SAND_Y = 295
     }
 
     private val bg: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.excavation_bg, BitmapFactory.Options().apply { inScaled = false })
@@ -110,12 +113,24 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
     )
     private val DUST = 0xFFECC892.toInt()
 
+    /** Třpyt hrany a teček podle vzácnosti nálezu (běžný světle krémový → barva vzácnosti). */
+    private fun mix(a: Int, b: Int, f: Float): Int {
+        fun ch(sh: Int) = (((a shr sh) and 0xFF) * (1 - f) + ((b shr sh) and 0xFF) * f).toInt() shl sh
+        return ch(16) or ch(8) or ch(0)
+    }
+    private val rank = dig.artifact.rarity.ordinal
+    private val sparkle = if (rank == 0) 0xFFF8DC else mix(0xFFF8DC, rarityColor and 0xFFFFFF, 0.45f + 0.12f * rank)
+    /** Provázky mřížky v barvě naleziště (paleta lahviček) – každá vykopávka vypadá jinak. */
+    private val stringCol = cz.uhk.macroflow.pokemon.skills.DigSites.colors(dig.artifact.site)[2] and 0xFFFFFF
+
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         if (w <= 0 || h <= 0) return
         val si = max(1, min(w / W, h / H))
         s = si.toFloat()
         wd = max(W, (w + si - 1) / si); hd = max(H, (h + si - 1) / si)
-        xOff = (wd - W) / 2; yOff = (hd - H) / 2
+        // navíc přidané řádky: skoro všechny nahoru (nebe pod nápisy), dole jen pruh čistého písku nad gesty
+        val extra = hd - H
+        xOff = (wd - W) / 2; yOff = extra - min(extra, BOTTOM_PAD)
         ox = ((w - wd * s) / 2f).toInt().toFloat(); oy = ((h - hd * s) / 2f).toInt().toFloat()
         ext = IntArray(wd * hd)
         for (y in 0 until hd) for (x in 0 until wd) {
@@ -123,7 +138,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             if (sx < 0) { val k = (-sx - 1) % 8; sx = if (k < 4) k else 7 - k }                     // zrcadlený pás u kraje
             if (sx >= W) { val k = (sx - W) % 8; sx = W - 1 - (if (k < 4) k else 7 - k) }
             if (sy < 0) sy = ((sy % 4) + 4) % 4                                                       // nebe: opakuje se dither horních řádků
-            if (sy >= H) { val k = (sy - H) % 48; sy = H - 1 - (if (k < 24) k else 47 - k) }           // písek: zrcadlené spodní řádky
+            if (sy >= H) { val k = (sy - H) % 10; sy = SAND_Y + (if (k < 5) k else 9 - k) }          // dole čistý písek (ne zrcadlená rohož a nástroje)
             ext[y * wd + x] = bgPx[sy * W + sx]
         }
         bigPx = IntArray(wd * hd)
@@ -222,7 +237,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             if (L == 0) {
                 if (dig.glint(i)) {                                                       // lesk hrany nálezu v sousedním řezu
                     val ph = (System.currentTimeMillis() % 1400) / 1400f
-                    put(x0 + 2 + (ph * 11).toInt(), yb + 2, alpha(0xFFF8DC, 0.8f)); put(x0 + 3 + (ph * 11).toInt(), yb + 2, alpha(0xFFF8DC, 0.4f))
+                    put(x0 + 2 + (ph * 11).toInt(), yb + 2, alpha(sparkle, 0.8f)); put(x0 + 3 + (ph * 11).toInt(), yb + 2, alpha(sparkle, 0.4f))
                 }
                 continue
             }
@@ -232,7 +247,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
                 val a = 0.25f + 0.7f * dig.fine[i]
                 for (y in 0 until E) for (x in 0 until E) put(x0 + x, yb + y - 1, alpha(if (hash(x0 + x, yb + y) % 7 == 0) 0xD0A874 else DUST, a))
                 for (x in 0 until E) put(x0 + x, yb + E - 1, alpha(0xB08458, a))
-                if (dig.fine[i] > 0.55f) for (y in 1 until E step 3) for (x in (y % 2) until E step 4) if (hash(x0 + x, yb + y) % 3 == 0) put(x0 + x, yb + y - 1, 0xFFF6EEDA.toInt())
+                if (dig.fine[i] > 0.55f) for (y in 1 until E step 3) for (x in (y % 2) until E step 4) if (hash(x0 + x, yb + y) % 3 == 0) put(x0 + x, yb + y - 1, sparkle or 0xFF000000.toInt())
                 continue
             }
             val yTop = yb - L * T
@@ -274,17 +289,17 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         val top = PIT_Y - lift; val bot = PIT_Y + Excavation.ROWS * E - lift
         for (cc in 1 until Excavation.COLS) {
             val x = PIT_X + cc * E
-            for (y in top until bot) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(0xF4EACC, if (y % 2 == 0) 0.55f else 0.4f)) }
+            for (y in top until bot) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(stringCol, if (y % 2 == 0) 0.55f else 0.4f)) }
         }
         for (rr in 1 until Excavation.ROWS) {
             val y = PIT_Y + rr * E - lift
-            for (x in PIT_X until PIT_X + Excavation.COLS * E) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(0xF4EACC, if (x % 2 == 0) 0.55f else 0.4f)) }
+            for (x in PIT_X until PIT_X + Excavation.COLS * E) { put(x + 2, y + 3, alpha(0x1E0E08, 0.12f)); put(x, y, alpha(stringCol, if (x % 2 == 0) 0.55f else 0.4f)) }
         }
     }
 
     private fun drawIcon(px: IntArray, size: Int, x0: Int, y0: Int, scale: Int, glow: Boolean) {
         if (glow) for (y in 0 until size) for (x in 0 until size) if ((px[y * size + x] ushr 24) != 0)
-            for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) rect(x0 + (x + dx) * scale.toFloat(), y0 + (y + dy) * scale.toFloat(), scale.toFloat(), scale.toFloat(), alpha(0xFFE8A0, 0.35f))
+            for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) rect(x0 + (x + dx) * scale.toFloat(), y0 + (y + dy) * scale.toFloat(), scale.toFloat(), scale.toFloat(), alpha(sparkle, 0.45f))
         for (y in 0 until size) for (x in 0 until size) {
             val col = px[y * size + x]
             if ((col ushr 24) != 0) rect(x0 + x * scale.toFloat(), y0 + y * scale.toFloat(), scale.toFloat(), scale.toFloat(), col)

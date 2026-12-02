@@ -3523,7 +3523,10 @@ class MakromonMapActivity : AppCompatActivity() {
         val s = worldScale.toFloat()
         val px = kotlin.math.max(1, kotlin.math.round(resources.displayMetrics.density).toInt())
         val big = android.graphics.BitmapFactory.decodeResource(resources, res, android.graphics.BitmapFactory.Options().apply { inScaled = false })
-        val bmp = android.graphics.Bitmap.createScaledBitmap(big, big.width / 10, big.height / 10, false)
+        // většina sprajtů je 10× zvětšený pixel-art (640 px → 64); malé nativní (Mysnor 110 px) se zmenší na stejnou velikost
+        val bmp = if (big.width >= 320) android.graphics.Bitmap.createScaledBitmap(big, big.width / 10, big.height / 10, false)
+            else { val k = 64f / kotlin.math.max(big.width, big.height)
+                android.graphics.Bitmap.createScaledBitmap(big, kotlin.math.max(1, (big.width * k).toInt()), kotlin.math.max(1, (big.height * k).toInt()), true) }
         var foot = bmp.height - 1
         while (foot > 0 && (0 until bmp.width).none { (bmp.getPixel(it, foot) ushr 24) != 0 }) foot--
         val w = bmp.width * px; val h = bmp.height * px
@@ -4024,6 +4027,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     visibility = View.GONE
                     contentDescription = spot.label
                 }
+                dv.siteColor = cz.uhk.macroflow.pokemon.skills.DigSites.colors(spot)
                 addGroundDecor(dv)
                 digSites[spot] = dv
                 vh = (14 * k).toInt()
@@ -4230,7 +4234,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 val find = d.pending.filter { it.site == spot }.maxByOrNull { it.rarity.ordinal }
                 v.hasFind = find != null
-                find?.let { v.findColor = it.rarity.color.toInt() }
+                find?.let { v.findColor = it.rarity.color.toInt(); v.findRarity = it.rarity.ordinal }
                 v.digging = d.digging == spot
             }
         }
@@ -4249,12 +4253,21 @@ class MakromonMapActivity : AppCompatActivity() {
                     if (cz.uhk.macroflow.pokemon.skills.Gathering.pending(a, System.currentTimeMillis() / 1000, sec, st.afkCapHours(a.spot.skill)) < 1) return@withContext null
                     SS.claimActivity(ctx, System.currentTimeMillis() / 1000)
                 }
+                // plno: kope se dál, ale nález nemá kam padnout – jednou za pobyt to hráči řekneme
+                if (r != null && r.finds.isEmpty() && r.claim.units > 0 && !digFullWarned) {
+                    val (pend, slots) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        cz.uhk.macroflow.pokemon.skills.ArchStore.pending(ctx).size to cz.uhk.macroflow.pokemon.skills.SkillStore.state(ctx).findSlots
+                    }
+                    if (pend >= slots) { digFullWarned = true; showMapToast("🦴 Místa na nálezy jsou plná ($pend/$slots). Dokud čekající nález nevykopeš, další nepadají – kopání vynáší jen suroviny.") }
+                }
                 if (r != null && r.finds.isNotEmpty()) showMapToast("🦴 TIK! V sondě ${r.spot.label} se něco zalesklo – ${r.finds.joinToString { it.rarity.label.lowercase() }} nález čeká na vykopání.")
                 if (r != null) refreshGatherPlaque()
             }
             mapWorld.postDelayed(this, 15_000)
         }
     }
+
+    private var digFullWarned = false
 
     private fun startDigTicker() {
         mapWorld.removeCallbacks(digTicker)
@@ -4290,7 +4303,8 @@ class MakromonMapActivity : AppCompatActivity() {
             cz.uhk.macroflow.pokemon.cave.SandTomb.sariaLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)),
             SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_COIN.itemId), SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_SHARD.itemId),
             AS.finds(ctx), AS.pending(ctx), AS.prospectTarget(ctx), rev,
-            cz.uhk.macroflow.pokemon.skills.DigSites.ALL.firstOrNull { it !in rev })
+            cz.uhk.macroflow.pokemon.skills.DigSites.ALL.firstOrNull { it !in rev },
+            SS.state(ctx).findSlots, AS.crates(ctx), AS.nextCrateCost(ctx))
     }
 
     private fun onSaria() {
@@ -4334,7 +4348,14 @@ class MakromonMapActivity : AppCompatActivity() {
                         showMapToast(if (ok) "🧩 Saria slepila ${a.label}. Ve Sbírce je teď jako dobrý nález." else "Na restaurování nemáš dost Střepů.")
                     }
                 },
-                onCollection = { openArchCollection() })
+                onCollection = { openArchCollection() },
+                onCrate = {
+                    lifecycleScope.launch {
+                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.buyCrate(ctx) }
+                        if (ok) digFullWarned = false
+                        showMapToast(if (ok) "📦 Saria ti přistaví další bednu. Na vykopání teď může čekat o nález víc." else "Na bednu nemáš dost Střepů.")
+                    }
+                })
         }
     }
 
