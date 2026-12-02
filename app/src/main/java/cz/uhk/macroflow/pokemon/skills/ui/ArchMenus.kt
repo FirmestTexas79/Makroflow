@@ -14,6 +14,7 @@ import cz.uhk.macroflow.pokemon.skills.DigSites
 import cz.uhk.macroflow.pokemon.skills.GatherSpot
 import cz.uhk.macroflow.pokemon.skills.Quality
 import cz.uhk.macroflow.pokemon.skills.Resource
+import cz.uhk.macroflow.pokemon.skills.SariaTrade
 import cz.uhk.macroflow.pokemon.skills.SkillArt
 
 /**
@@ -33,7 +34,10 @@ object ArchMenus {
         val nextLocked: GatherSpot?,
         val slots: Int = Archaeology.BASE_SLOTS,
         val crates: Int = 0,
-        val nextCrateCost: Int? = null
+        val nextCrateCost: Int? = null,
+        /** 🪙 hráče a zásoba surovin, které Saria vykupuje (docs/adr/0142). */
+        val balance: Int = 0,
+        val stock: Map<Resource, Int> = emptyMap()
     )
 
     private fun silhouette(px: IntArray): IntArray = IntArray(px.size) { if ((px[it] ushr 24) != 0) 0xFF4A3426.toInt() else 0 }
@@ -49,65 +53,131 @@ object ArchMenus {
 
     fun stars(q: Quality?): String = if (q == null) "" else "★".repeat(q.code) + "☆".repeat(3 - q.code)
 
-    fun saria(root: FrameLayout, info: SariaInfo, onExchange: () -> Unit, onRestore: (Artifact) -> Unit, onCollection: () -> Unit, onCrate: () -> Unit = {}) {
+    /** Naposledy otevřená záložka Sarie – po nákupu / prodeji se okno otevře zpátky na ní. */
+    var sariaTab: SariaTrade.Tab = SariaTrade.Tab.FINDS
+
+    /**
+     * Archeoložka Saria po záložkách (docs/adr/0142): Nálezy (čekající nálezy bez vzácnosti, stopy), Výkup (suroviny
+     * po dávkách za 🪙), Bedny (místa na nálezy) a Dílna (restaurování). Bedny a restaurování jdou zaplatit Střepy i 🪙.
+     */
+    fun saria(root: FrameLayout, info: SariaInfo, onSell: (Resource, Int) -> Unit, onRestore: (Artifact, Boolean) -> Unit,
+              onCollection: () -> Unit, onCrate: (Boolean) -> Unit) {
         WorkshopMenus.show(root, "Archeoložka Saria", info.line) { ui, body, close ->
-            // čekající nálezy
-            if (info.pending.isNotEmpty()) {
-                val c = WorkshopMenus.card(ui)
-                c.addView(ui.text("🦴", 28f))
-                c.addView(ui.text("Na vykopání čeká ${info.pending.size}× nález: " + info.pending.joinToString { "${it.rarity.label.lowercase()} (${it.site.label})" } +
-                    ". Jdi k nalezišti s kostí nad sondou.", 15f).apply { setPadding(ui.px(10f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                body.addView(c)
-            }
-            // stopy a prospektorování
-            val c2 = WorkshopMenus.card(ui)
-            val clueText = when {
-                info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. Přímo v hrobce ${where(info.target)} je v písku přerušovaný kruh " +
-                    "s cedulkou a otazníkem. Dojdi k němu, klepni na něj a hledej sondou " +
-                    "(${Archaeology.prospectCost(DigSites.index(info.target))} Střepů za hledání)."
-                info.nextLocked != null -> "🗺️ Další naleziště zatím neznáš. Vykopej na posledním odkrytém místě ${Archaeology.CLUE_AFTER} nálezy – v hlíně najdeš stopu."
-                else -> "🗺️ Odkryl jsi všechna naleziště hrobky."
-            }
-            c2.addView(ui.text(clueText, 15f), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            body.addView(c2)
-            // výměna mincí
-            val c3 = WorkshopMenus.card(ui)
-            c3.addView(ui.icon(SkillArt.resourceIcon(Resource.DIG_COIN), SkillArt.ITEM, SkillArt.ITEM, 36f))
-            val col = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
-            col.addView(ui.text("Staré mince: ${info.coins}×", 18f))
-            col.addView(ui.text("Saria je sbírá – za každou dá ${Archaeology.COIN_VALUE} 🪙.", 14f, ui.inkSoft))
-            c3.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            c3.addView(ui.button("Vyměnit", info.coins > 0) { close(); onExchange() })
-            body.addView(c3)
-            // bedny na nálezy: víc míst pro čekající nálezy
-            val c4 = WorkshopMenus.card(ui)
-            c4.addView(ui.text("📦", 28f))
-            val col4 = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
-            col4.addView(ui.text("Místa na nálezy: ${info.pending.size} / ${info.slots}", 18f))
-            col4.addView(ui.text(if (info.nextCrateCost != null)
-                "Bedny ${info.crates}/${Archaeology.CRATE_COSTS.size}. Další bedna = +1 místo, za ${info.nextCrateCost} Střepů (máš ${info.shards})."
-                else "Máš všechny bedny. Další místa dá strom dovedností (Trpělivost) a Žebra Prastarého.", 14f, ui.inkSoft))
-            c4.addView(col4, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            info.nextCrateCost?.let { cost -> c4.addView(ui.button("Koupit", info.shards >= cost) { close(); onCrate() }) }
-            body.addView(c4)
-            // restaurování
+            val header = ui.column().apply { tag = WorkshopMenus.PINNED }
+            val list = ui.column()
+            body.addView(header); body.addView(list)
             val damaged = info.finds.filterValues { it == Quality.DAMAGED }.keys
-            if (damaged.isNotEmpty()) {
-                body.addView(ui.text("Restaurování (máš ${info.shards} Střepů)", 18f).apply { setPadding(0, ui.px(6f), 0, ui.px(4f)) })
-                body.addView(ui.text("Poškozený nález Saria slepí na „dobrý“. Dokonalý jen z nové, pečlivé vykopávky.", 14f, ui.inkSoft))
-                for (a in damaged) {
-                    val r = WorkshopMenus.card(ui)
-                    r.addView(ui.icon(DigArt.find(a), 24, 24, 40f))
-                    val cc = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
-                    cc.addView(ui.text(a.label, 17f))
-                    cc.addView(ui.text("${a.rarity.restoreShards} Střepů", 14f, ui.inkSoft))
-                    r.addView(cc, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    r.addView(ui.button("Slepit", info.shards >= a.rarity.restoreShards) { close(); onRestore(a) })
-                    body.addView(r)
-                }
+
+            fun wallet(): LinearLayout = ui.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(ui.icon(SkillArt.resourceIcon(Resource.DIG_SHARD), SkillArt.ITEM, SkillArt.ITEM, 22f))
+                addView(ui.text(" ${info.shards} Střepů    ", 15f))
+                addView(ui.text("🪙 ${info.balance}", 15f))
+                setPadding(0, 0, 0, ui.px(6f))
             }
-            body.addView(ui.spacer(6f))
-            body.addView(ui.button("Sbírka nálezů") { close(); onCollection() })
+
+            /** Dvě tlačítka platby: Střepy / 🪙 (zašedlé, když na ně nemáš). */
+            fun payButtons(row: LinearLayout, shards: Int, onPay: (Boolean) -> Unit) {
+                val col = ui.column()
+                col.addView(ui.button("$shards Střepů", info.shards >= shards) { close(); onPay(false) })
+                val coins = SariaTrade.coinPrice(shards)
+                col.addView(ui.button("$coins 🪙", info.balance >= coins) { close(); onPay(true) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(4f) })
+                row.addView(col)
+            }
+
+            fun render() {
+                header.removeAllViews(); list.removeAllViews()
+                val counts = mapOf(SariaTrade.Tab.FINDS to info.pending.size, SariaTrade.Tab.SELL to SariaTrade.BUYBACK.sumOf { info.stock[it.first] ?: 0 },
+                    SariaTrade.Tab.CRATES to 0, SariaTrade.Tab.RESTORE to damaged.size)
+                val icons = mapOf(SariaTrade.Tab.FINDS to (DigArt.mystery() to DigArt.FIND_SIZE), SariaTrade.Tab.SELL to (SkillArt.resourceIcon(Resource.DIG_COIN) to SkillArt.ITEM),
+                    SariaTrade.Tab.CRATES to (SkillArt.resourceIcon(Resource.DIG_SHARD) to SkillArt.ITEM), SariaTrade.Tab.RESTORE to (DigArt.oldBrush() to 16))
+                header.addView(WorkshopMenus.chipRow(ui, SariaTrade.Tab.entries.map { t ->
+                    val n = counts[t] ?: 0
+                    WorkshopMenus.chip(ui, t.label + if (n > 0) " ($n)" else "", t == sariaTab, icons[t]!!.first, icons[t]!!.second) { sariaTab = t; render() }
+                }))
+                header.addView(wallet())
+                when (sariaTab) {
+                    SariaTrade.Tab.FINDS -> {
+                        val c = WorkshopMenus.card(ui)
+                        c.addView(ui.icon(DigArt.mystery(), DigArt.FIND_SIZE, DigArt.FIND_SIZE, 40f))
+                        // vzácnost se ukáže až po vykopání (docs/adr/0142) – Saria ví jen, kde co leží
+                        val bySite = info.pending.groupBy { it.site }.entries.joinToString { (s, l) -> "${l.size}× ${s.label}" }
+                        c.addView(ui.text(if (info.pending.isEmpty()) "Na vykopání teď nic nečeká. Kopej – občas se v sondě něco zaleskne."
+                            else "Na vykopání čeká ${info.pending.size}× ? ? ? – $bySite. Co to je, poznáš až v hlíně. " +
+                                "Jdi k nalezišti s kostí a otazníkem nad sondou.", 15f).apply { setPadding(ui.px(10f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        list.addView(c)
+                        val c2 = WorkshopMenus.card(ui)
+                        val clueText = when {
+                            info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. Přímo v hrobce ${where(info.target)} je v písku přerušovaný kruh " +
+                                "s cedulkou a otazníkem. Dojdi k němu, klepni na něj a hledej sondou " +
+                                "(${Archaeology.prospectCost(DigSites.index(info.target))} Střepů za hledání)."
+                            info.nextLocked != null -> "🗺️ Další naleziště zatím neznáš. Vykopej na posledním odkrytém místě ${Archaeology.CLUE_AFTER} nálezy – v hlíně najdeš stopu."
+                            else -> "🗺️ Odkryl jsi všechna naleziště hrobky."
+                        }
+                        c2.addView(ui.text(clueText, 15f), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        list.addView(c2)
+                    }
+                    SariaTrade.Tab.SELL -> {
+                        list.addView(ui.text("Saria vykupuje, co písek vydá. Za vzácnější kus dá víc. Střepy si nech – jimi se u ní platí.", 14f, ui.inkSoft)
+                            .apply { setPadding(0, 0, 0, ui.px(6f)) })
+                        for ((res, each) in SariaTrade.BUYBACK) {
+                            val have = info.stock[res] ?: 0
+                            val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
+                            val top = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+                            top.addView(ui.icon(SkillArt.resourceIcon(res), SkillArt.ITEM, SkillArt.ITEM, 32f))
+                            val col = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
+                            col.addView(ui.text("${res.label}: ${have}×", 17f))
+                            col.addView(ui.text("$each 🪙 za kus", 14f, ui.inkSoft))
+                            top.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                            c.addView(top)
+                            val lots = SariaTrade.lots(have)
+                            if (lots.isEmpty()) c.addView(ui.text("Zatím nemáš co prodat.", 14f, ui.inkSoft).apply { setPadding(0, ui.px(4f), 0, 0) })
+                            else c.addView(WorkshopMenus.chipRow(ui, lots.map { n ->
+                                val label = (if (n == have && lots.size > 1) "Vše $n×" else "$n×") + " → ${n * each} 🪙"
+                                WorkshopMenus.chip(ui, label, false) { close(); onSell(res, n) }
+                            }))
+                            list.addView(c)
+                        }
+                    }
+                    SariaTrade.Tab.CRATES -> {
+                        val c = WorkshopMenus.card(ui)
+                        c.addView(ui.text("📦", 28f))
+                        val col = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
+                        col.addView(ui.text("Místa na nálezy: ${info.pending.size} / ${info.slots}", 18f))
+                        col.addView(ui.text(if (info.nextCrateCost != null)
+                            "Bedny ${info.crates}/${Archaeology.CRATE_COSTS.size}. Další bedna = +1 místo pro čekající nález. Zaplatit jde Střepy, nebo mincemi."
+                            else "Máš všechny bedny. Další místa dá strom dovedností (Trpělivost) a Žebra Prastarého.", 14f, ui.inkSoft))
+                        c.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        info.nextCrateCost?.let { cost -> payButtons(c, cost, onCrate) }
+                        list.addView(c)
+                        // přehled cen všech beden – vidět, kolik stojí každá další
+                        val prices = Archaeology.CRATE_COSTS.mapIndexed { i, cost ->
+                            val st = if (i < info.crates) "✔" else if (i == info.crates) "▶" else "·"
+                            "$st ${i + 1}. bedna: $cost Střepů / ${SariaTrade.coinPrice(cost)} 🪙"
+                        }
+                        list.addView(ui.text(prices.joinToString("\n"), 14f, ui.inkSoft).apply { setPadding(ui.px(4f), ui.px(4f), 0, 0) })
+                    }
+                    SariaTrade.Tab.RESTORE -> {
+                        list.addView(ui.text("Poškozený nález Saria slepí na „dobrý“. Dokonalý jen z nové, pečlivé vykopávky.", 14f, ui.inkSoft)
+                            .apply { setPadding(0, 0, 0, ui.px(6f)) })
+                        if (damaged.isEmpty()) list.addView(ui.text("Nemáš nic poškozeného. 🧩", 15f))
+                        for (a in damaged) {
+                            val r = WorkshopMenus.card(ui)
+                            r.addView(ui.icon(DigArt.find(a), 24, 24, 40f))
+                            val cc = ui.column().apply { setPadding(ui.px(10f), 0, 0, 0) }
+                            cc.addView(ui.text(a.label, 17f))
+                            cc.addView(ui.text("${a.rarity.label} · ${stars(Quality.DAMAGED)}", 14f, ui.inkSoft))
+                            r.addView(cc, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                            payButtons(r, a.rarity.restoreShards) { coins -> onRestore(a, coins) }
+                            list.addView(r)
+                        }
+                    }
+                }
+                list.addView(ui.spacer(6f))
+                list.addView(ui.button("Sbírka nálezů") { close(); onCollection() })
+            }
+            render()
         }
     }
 

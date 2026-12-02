@@ -4213,7 +4213,9 @@ class MakromonMapActivity : AppCompatActivity() {
     // ── Písečná hrobka: Archeologie (docs/adr/0123) ──
 
     private fun findsText(r: cz.uhk.macroflow.pokemon.skills.SkillStore.GatherResult?): String =
-        if (r == null || r.finds.isEmpty()) "" else "\n🦴 Nález! Nad sondou ${r.spot.label} čeká ${r.finds.joinToString { it.rarity.label.lowercase() }} nález na vykopání."
+        if (r == null || r.finds.isEmpty()) "" else "\n🦴 Nález! Nad sondou ${r.spot.label} čeká ${findCount(r.finds.size)} – co to je, ukáže až vykopávka."
+
+    private fun findCount(n: Int) = if (n == 1) "neznámý nález" else "$n neznámé nálezy"
 
     private data class DigState(val revealed: Set<cz.uhk.macroflow.pokemon.skills.GatherSpot>, val target: cz.uhk.macroflow.pokemon.skills.GatherSpot?,
                                 val pending: List<cz.uhk.macroflow.pokemon.skills.Artifact>, val digging: cz.uhk.macroflow.pokemon.skills.GatherSpot?)
@@ -4232,9 +4234,8 @@ class MakromonMapActivity : AppCompatActivity() {
                     spot == d.target -> cz.uhk.macroflow.pokemon.skills.ui.DigSiteView.State.PROSPECT
                     else -> cz.uhk.macroflow.pokemon.skills.ui.DigSiteView.State.HIDDEN
                 }
-                val find = d.pending.filter { it.site == spot }.maxByOrNull { it.rarity.ordinal }
-                v.hasFind = find != null
-                find?.let { v.findColor = it.rarity.color.toInt(); v.findRarity = it.rarity.ordinal }
+                // vzácnost se neprozrazuje – jen že tu něco čeká (docs/adr/0142)
+                v.hasFind = d.pending.any { it.site == spot }
                 v.digging = d.digging == spot
             }
         }
@@ -4260,7 +4261,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     }
                     if (pend >= slots) { digFullWarned = true; showMapToast("🦴 Místa na nálezy jsou plná ($pend/$slots). Dokud čekající nález nevykopeš, další nepadají – kopání vynáší jen suroviny.") }
                 }
-                if (r != null && r.finds.isNotEmpty()) showMapToast("🦴 TIK! V sondě ${r.spot.label} se něco zalesklo – ${r.finds.joinToString { it.rarity.label.lowercase() }} nález čeká na vykopání.")
+                if (r != null && r.finds.isNotEmpty()) showMapToast("🦴 TIK! V sondě ${r.spot.label} se něco zalesklo – ${findCount(r.finds.size)} čeká na vykopání. Co to je, se ukáže až v hlíně.")
                 if (r != null) refreshGatherPlaque()
             }
             mapWorld.postDelayed(this, 15_000)
@@ -4304,7 +4305,8 @@ class MakromonMapActivity : AppCompatActivity() {
             SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_COIN.itemId), SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Resource.DIG_SHARD.itemId),
             AS.finds(ctx), AS.pending(ctx), AS.prospectTarget(ctx), rev,
             cz.uhk.macroflow.pokemon.skills.DigSites.ALL.firstOrNull { it !in rev },
-            SS.state(ctx).findSlots, AS.crates(ctx), AS.nextCrateCost(ctx))
+            SS.state(ctx).findSlots, AS.crates(ctx), AS.nextCrateCost(ctx),
+            AS.coinBalance(ctx), cz.uhk.macroflow.pokemon.skills.SariaTrade.BUYBACK.associate { (r, _) -> r to SS.count(ctx, r.itemId) })
     }
 
     private fun onSaria() {
@@ -4334,26 +4336,38 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 return@launch
             }
+            cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.sariaTab = cz.uhk.macroflow.pokemon.skills.SariaTrade.Tab.FINDS
+            showSariaShop()
+        }
+    }
+
+    /** Okno Sarie se záložkami (docs/adr/0142); po každém obchodu se otevře znovu na stejné záložce s novými čísly. */
+    private fun showSariaShop() {
+        val ctx = applicationContext
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
+        lifecycleScope.launch {
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) { sariaInfo(ctx) }
+            fun after(msg: String) { showMapToast(msg); showSariaShop() }
             cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.saria(root, info,
-                onExchange = {
+                onSell = { res, n ->
                     lifecycleScope.launch {
-                        val got = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.exchangeCoins(ctx) }
-                        showMapToast(if (got > 0) "🪙 Saria přepočítá mince a podá ti $got 🪙." else "Nemáš žádné Staré mince.")
+                        val got = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.sell(ctx, res, n) }
+                        after(if (got > 0) "🪙 Saria přepočítá ${n}× ${res.label.lowercase()} a podá ti $got 🪙." else "Tolik toho nemáš.")
                     }
                 },
-                onRestore = { a ->
+                onRestore = { a, coins ->
                     lifecycleScope.launch {
-                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.restore(ctx, a) }
-                        showMapToast(if (ok) "🧩 Saria slepila ${a.label}. Ve Sbírce je teď jako dobrý nález." else "Na restaurování nemáš dost Střepů.")
+                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.restore(ctx, a, coins) }
+                        after(if (ok) "🧩 Saria slepila ${a.label}. Ve Sbírce je teď jako dobrý nález." else "Na restaurování nemáš dost ${if (coins) "🪙" else "Střepů"}.")
                     }
                 },
                 onCollection = { openArchCollection() },
-                onCrate = {
+                onCrate = { coins ->
                     lifecycleScope.launch {
-                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.buyCrate(ctx) }
+                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.buyCrate(ctx, coins) }
                         if (ok) digFullWarned = false
-                        showMapToast(if (ok) "📦 Saria ti přistaví další bednu. Na vykopání teď může čekat o nález víc." else "Na bednu nemáš dost Střepů.")
+                        after(if (ok) "📦 Saria ti přistaví další bednu. Na vykopání teď může čekat o nález víc." else "Na bednu nemáš dost ${if (coins) "🪙" else "Střepů"}.")
                     }
                 })
         }

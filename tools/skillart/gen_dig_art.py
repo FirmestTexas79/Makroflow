@@ -19,6 +19,7 @@ for k, f in F.FINDS.items():
     n = len({tuple(img[y, x, :3]) for y in range(img.shape[0]) for x in range(img.shape[1]) if img[y, x, 3]})
     assert n <= 62, (k, n)
     grids.append(kotlin_grid("FIND_" + k, img))
+grids.append(kotlin_grid("FIND_MYSTERY", F.mystery()))
 finds = "\n".join(f"        Artifact.{k} -> FIND_{k}" for k in F.FINDS)
 src = """package cz.uhk.macroflow.pokemon.skills
 
@@ -71,6 +72,8 @@ object DigArt {
 """ + finds + """
     }) }
 
+    /** Nevykopaný nález se zlatým otazníkem – vzácnost se ukáže až po vykopání (docs/adr/0142). */
+    fun mystery(): IntArray = decode(FIND_MYSTERY)
     fun oldTrowel(): IntArray = decode(TROWEL_OLD)
     fun oldBrush(): IntArray = decode(BRUSH_OLD)
     fun skillIcon(): IntArray = decode(TROWEL_COPPER)

@@ -616,6 +616,50 @@ def heart_stone():
     return ic.finish(seams=False)
 
 
+def mystery():
+    """Nevykopaný nález (docs/adr/0142): hrouda ztvrdlého písku se zlatým otazníkem – vzácnost se ukáže až po vykopání."""
+    ic = I()
+    rng = np.random.default_rng(7)
+    pts = []
+    for k in range(13):
+        a = k / 13 * 2 * math.pi
+        r = 1 + rng.uniform(-0.10, 0.05)
+        pts.append((12.0 + math.cos(a) * 10.2 * r, 13.2 + math.sin(a) * 8.8 * r))
+    top = ic.poly(pts)
+    side = ic.poly([(x, y + 1.8) for x, y in pts]) & ~top
+    ic.part(side, "clay", "flat", bias=-0.45)
+    ic.part(top, "clay", "dome", ambient=0.40)
+    for (x, y) in ((5, 10), (6, 11), (18, 16), (19, 15), (8, 18), (16, 8)): ic.shade_px(x, y, -1)     # zrnitost
+    for (x, y) in ((4, 15), (5, 16), (20, 11)): ic.shade_px(x, y, -2)                                 # prasklinky
+    # zlatý otazník: tučný glyf s tmavým lemem, vystouplý z hroudy
+    G = ["..XXXXX..",
+         ".XXXXXXX.",
+         "XXX...XXX",
+         "XXX...XXX",
+         ".....XXX.",
+         "....XXX..",
+         "...XXX...",
+         "...XXX...",
+         ".........",
+         "...XXX...",
+         "...XXX..."]
+    q = np.zeros((N, N), bool)
+    for gy, row in enumerate(G):
+        for gx, ch in enumerate(row):
+            if ch == "X": q[3 + gy, 8 + gx] = True
+    ring = np.zeros_like(q)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            ring |= np.roll(np.roll(q, dy, 0), dx, 1)
+    sh = np.roll(np.roll(q, 1, 0), 1, 1)
+    for y, x in zip(*np.nonzero(sh & ~q & top)): ic.shade_px(x, y, -2)                              # vržený stín
+    ic.part(q, "gold", "dome", ambient=0.55)
+    for y, x in zip(*np.nonzero(ring & ~q)): ic.px(x, y, R["bronze"][0])                               # lem
+    for (x, y) in ((10, 3), (11, 3), (9, 4)): ic.px(x, y, R["gold"][5])
+    for (x, y, c) in ((3, 4, 4), (20, 3, 5), (21, 5, 3), (2, 6, 3)): ic.px(x, y, R["gold"][c])          # jiskřičky
+    return ic.finish()
+
+
 FINDS = {
     "LEAF_PRINT": leaf_print, "ARH_COPPER": arh_copper, "AMMONITE": ammonite, "NAME_TABLET": name_tablet, "DEATH_MASK": death_mask,
     "SHELL": shell, "ARH_SILVER": arh_silver, "AMBER_FLY": amber_fly, "BONE_FLUTE": bone_flute, "COLOSSUS_SKULL": colossus_skull,

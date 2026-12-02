@@ -1397,6 +1397,33 @@ object DigArt {
             "............0...........",
             "...........010.........."))
 
+    private val FIND_MYSTERY = Grid(24, 24, longArrayOf(0xFF1A101E, 0xFF341C16, 0xFFFFFFE8, 0xFFFFF09C, 0xFFFFD044, 0xFFE09C22, 0xFFFAF0D8, 0xFFE8D0A4, 0xFFC8A476, 0xFF9C7652, 0xFF6A4A38),
+        listOf(
+            "........................",
+            ".........0000000........",
+            "........011111110...0...",
+            "...0...01122334110.020..",
+            "..030.0112455544110.00..",
+            "..00..0124511133410.040.",
+            ".040006155511134510..0..",
+            "..006771111112451180....",
+            "..0777777711245118880...",
+            "..07777777124511888880..",
+            ".067787777155518888890..",
+            "08877898871111188888a80.",
+            "0a788888881235188888890.",
+            ".09888888815551888899880",
+            ".0a7888888111119999999a0",
+            "..07a88888899999999a9aa0",
+            "..098a889889999999a99aa0",
+            "..0a78899899999999999a0.",
+            "..0a7899a8999999999aaa0.",
+            "...09aaa8999999999aaaa0.",
+            "...0aaaaaaaaa9aaaaaaa0..",
+            "...0aaaaaaaaaaaaaaa00...",
+            "....0000aaaaaaaaaa0.....",
+            "........00000a0000......"))
+
     const val FIND_SIZE = 24
 
     fun resource(r: Resource): IntArray? = when (r) {
@@ -1470,6 +1497,8 @@ object DigArt {
         Artifact.HEART_STONE -> FIND_HEART_STONE
     }) }
 
+    /** Nevykopaný nález se zlatým otazníkem – vzácnost se ukáže až po vykopání (docs/adr/0142). */
+    fun mystery(): IntArray = decode(FIND_MYSTERY)
     fun oldTrowel(): IntArray = decode(TROWEL_OLD)
     fun oldBrush(): IntArray = decode(BRUSH_OLD)
     fun skillIcon(): IntArray = decode(TROWEL_COPPER)

@@ -26,10 +26,6 @@ class DigSiteView(ctx: Context, private val k: Float) : View(ctx) {
         set(v) { field = v; invalidate() }
     var hasFind = false
         set(v) { field = v; invalidate() }
-    /** Barva vzácnosti čekajícího nálezu (záře kolem kosti). */
-    var findColor: Int = 0xFFF2B43A.toInt()
-    /** Vzácnost čekajícího nálezu (0 běžný … 4 legendární): drahokam, tečky pod kostí a paprsky. */
-    var findRarity: Int = 0
     /** Barva naleziště (paleta lahviček, DigSites.colors): kolíky, provázek, praporek a otazník – každé naleziště jinak. */
     var siteColor: IntArray = intArrayOf(0xFF7A2E1E.toInt(), 0xFFC8443A.toInt(), 0xFFEEDCB0.toInt(), 0xFFFFFFFF.toInt())
         set(v) { field = v; invalidate() }
@@ -43,8 +39,6 @@ class DigSiteView(ctx: Context, private val k: Float) : View(ctx) {
     val centerX = 20f
     val centerY = 36f
 
-    private fun lighten(c: Int) = Color.rgb(minOf(255, Color.red(c) + 70), minOf(255, Color.green(c) + 70), minOf(255, Color.blue(c) + 70))
-    private fun darken(c: Int) = Color.rgb(Color.red(c) * 6 / 10, Color.green(c) * 6 / 10, Color.blue(c) * 6 / 10)
 
     private fun px(c: Canvas, x: Float, y: Float, col: Int, w: Float = 1f, h: Float = 1f) {
         p.color = col
@@ -118,13 +112,13 @@ class DigSiteView(ctx: Context, private val k: Float) : View(ctx) {
                 px(c, x, y, Color.argb(((1 - ph) * 230).toInt(), 240, 196, 144))
             }
         }
-        // čekající nález: kost s fajfkou se vznáší nad sondou
+        // čekající nález: kost se vznáší nad sondou, vzácnost neprozradí
         if (hasFind) {
             val bob = sin(t * 3f) * 1.4f
             val by = cy - 19 + bob
             val glow = (100 + 80 * sin(t * 4f)).toInt()
             for (y in -5..5) for (x in -8..8) if (x * x / 64f + y * y / 25f <= 1f && (x + y) % 2 == 0)
-                px(c, cx + x, by + y, Color.argb(glow / 3 + 20 * findRarity, Color.red(findColor), Color.green(findColor), Color.blue(findColor)))
+                px(c, cx + x, by + y, Color.argb(glow / 3, 255, 214, 120))
             val bone = 0xFFF4ECD8.toInt(); val boneD = 0xFFB4A48A.toInt(); val out = 0xFF2A1A14.toInt()
             // kost: obrys, pak tělo (dřík + dvě kulaté hlavice na každém konci)
             val shape = HashSet<Pair<Int, Int>>()
@@ -133,24 +127,29 @@ class DigSiteView(ctx: Context, private val k: Float) : View(ctx) {
             for ((x, y) in shape) for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1))
                 if ((x + dx) to (y + dy) !in shape) px(c, cx + x + dx, by + y + dy, out)
             for ((x, y) in shape) px(c, cx + x, by + y, if (y >= 1) boneD else bone)
-            // vzácnost: drahokam v barvě vzácnosti (vzácnější = větší), pod kostí tečky 1–5, od epického rotující paprsky
-            val gem = findColor or 0xFF000000.toInt()
-            val gx = cx + 6; val gy = by - 7; val gr = if (findRarity >= 3) 4 else 3
-            for (y in -gr - 1..gr + 1) for (x in -gr - 1..gr + 1) {
-                val d = abs(x) + abs(y)
-                if (d == gr + 1) px(c, gx + x, gy + y, out) else if (d <= gr) px(c, gx + x, gy + y, if (y < 0 && x <= 0) lighten(gem) else if (y > 0) darken(gem) else gem)
+            // vzácnost je tajemství až do vykopání (docs/adr/0142): zlatý otazník na bronzovém štítku, kolem jiskra
+            val gx = cx + 7; val gy = by - 8
+            val rim = 0xFF7A4A1E.toInt(); val plate = 0xFF3A2414.toInt(); val gold = 0xFFF4C43A.toInt(); val goldL = 0xFFFFF0A0.toInt(); val goldD = 0xFFB0701A.toInt()
+            for (y in -6..6) for (x in -5..5) {
+                val corner = abs(x) == 5 && abs(y) >= 5 || abs(x) >= 4 && abs(y) == 6
+                if (corner) continue
+                val edge = abs(x) == 5 || abs(y) == 6 || (abs(x) == 4 && abs(y) == 5)
+                px(c, gx + x, gy + y, if (edge) out else if (abs(x) == 4 || abs(y) == 5) rim else plate)
             }
-            px(c, gx - 1, gy - gr + 1, Color.WHITE)
-            val n = findRarity + 1
-            for (i in 0 until n) {
-                val dx = cx - (n - 1) + i * 2
-                px(c, dx, by + 5, out); px(c, dx, by + 4, gem)
-            }
-            if (findRarity >= 3) for (i in 0 until 8) {
-                val a = i / 8.0 * 2 * Math.PI + t * 1.2
-                val r = 8 + (if (i % 2 == 0) 2 else 0)
-                px(c, cx + (cos(a) * r).toFloat(), by + (sin(a) * (r - 2)).toFloat(), Color.argb(glow + 60, Color.red(gem), Color.green(gem), Color.blue(gem)))
-            }
+            px(c, gx - 3, gy - 4, 0xFFA86E34.toInt(), 2f, 1f)                                          // odlesk hrany štítku
+            val glyph = listOf(".XXX.", "X...X", "....X", "...X.", "..X..", ".....", "..X..")
+            glyph.forEachIndexed { y, row -> row.forEachIndexed { x, ch ->
+                if (ch == 'X') {
+                    px(c, gx - 2 + x + 1, gy - 3 + y + 1, goldD)                                          // stín glyfu
+                    px(c, gx - 2 + x, gy - 3 + y, if (y == 0 || (y == 1 && x == 0)) goldL else gold)
+                }
+            } }
+            // jiskra obíhá štítek
+            val a = t * 2.2
+            val sx = gx + (cos(a) * 8).toFloat(); val sy = gy + (sin(a) * 9).toFloat()
+            val tw = Color.argb(glow + 60, 255, 240, 170)
+            px(c, sx, sy, tw); px(c, sx - 1, sy, Color.argb(glow / 2, 255, 224, 140)); px(c, sx + 1, sy, Color.argb(glow / 2, 255, 224, 140))
+            px(c, sx, sy - 1, Color.argb(glow / 2, 255, 224, 140)); px(c, sx, sy + 1, Color.argb(glow / 2, 255, 224, 140))
         }
         postInvalidateDelayed(if (digging || hasFind) 70 else 400)
     }

@@ -104,7 +104,8 @@ class ExcavationActivity : AppCompatActivity() {
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val top = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         top.addView(label("VYKOPÁVKA · ${artifact.site.label.uppercase()}", 22f))
-        top.addView(label("Nález: ${artifact.rarity.label}", 18f, artifact.rarity.color.toInt()))
+        // vzácnost je tajemství, dokud nález nevyprostíš (docs/adr/0142)
+        top.addView(label("Nález: ? ? ?", 18f, Color.parseColor("#FFD25A")))
         hint = label("", 15f).apply { setPadding(dp(16f), dp(2f), dp(16f), 0) }
         top.addView(hint)
         root.addView(top, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))

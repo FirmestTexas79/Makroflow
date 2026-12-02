@@ -123,7 +123,7 @@ object WorkshopMenus {
         cz.uhk.macroflow.pokemon.skills.GearSlot.TROWEL, cz.uhk.macroflow.pokemon.skills.GearSlot.BRUSH)
 
     /** Malý přepínač (štítek) – vybraný je tmavé dřevo se světlým písmem, ostatní pergamen. */
-    private fun chip(ui: WoodUi, label: String, selected: Boolean, icon: IntArray? = null, iconW: Int = 16, onClick: () -> Unit): View {
+    fun chip(ui: WoodUi, label: String, selected: Boolean, icon: IntArray? = null, iconW: Int = 16, onClick: () -> Unit): View {
         val r = ui.row().apply {
             setPadding(ui.px(8f), ui.px(5f), ui.px(9f), ui.px(6f))
             background = if (selected) WoodPanelDrawable(1.2f * ui.dp, parchment = false)
@@ -138,7 +138,7 @@ object WorkshopMenus {
     }
 
     /** Řada štítků, která se při nedostatku místa posouvá do strany. */
-    private fun chipRow(ui: WoodUi, chips: List<View>): View {
+    fun chipRow(ui: WoodUi, chips: List<View>): View {
         val row = ui.row()
         chips.forEachIndexed { i, c -> row.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) leftMargin = ui.px(6f) }) }
         return android.widget.HorizontalScrollView(ui.ctx).apply {

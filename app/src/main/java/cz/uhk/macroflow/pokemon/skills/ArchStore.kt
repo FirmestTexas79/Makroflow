@@ -97,9 +97,10 @@ object ArchStore {
         (listOf(40, 80, 160, 320, 700)[a.rarity.ordinal] * when (q) { Quality.PERFECT -> 1.5; Quality.GOOD -> 1.0; Quality.DAMAGED -> 0.6 }).toInt()
 
     /** Restaurování poškozeného nálezu na „dobrý“ za Střepy. */
-    fun restore(ctx: Context, a: Artifact): Boolean {
+    /** Restaurování poškozeného nálezu; platí se Střepy, nebo 🪙 ([withCoins], SariaTrade.coinPrice). */
+    fun restore(ctx: Context, a: Artifact, withCoins: Boolean = false): Boolean {
         if (Quality.fromCode(SkillStore.count(ctx, artId(a))) != Quality.DAMAGED) return false
-        if (!SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, a.rarity.restoreShards)) return false
+        if (!pay(ctx, a.rarity.restoreShards, withCoins)) return false
         SkillStore.set(ctx, artId(a), Quality.GOOD.code)
         return true
     }
@@ -109,10 +110,10 @@ object ArchStore {
     /** Cena další bedny, nebo null, když jsou všechny koupené. */
     fun nextCrateCost(ctx: Context): Int? = Archaeology.CRATE_COSTS.getOrNull(crates(ctx))
 
-    /** Koupí další bednu za Střepy (+1 místo pro nález). False = všechny koupené nebo chybí Střepy. */
-    fun buyCrate(ctx: Context): Boolean {
+    /** Koupí další bednu (+1 místo pro nález) za Střepy, nebo 🪙. False = všechny koupené nebo chybí na zaplacení. */
+    fun buyCrate(ctx: Context, withCoins: Boolean = false): Boolean {
         val cost = nextCrateCost(ctx) ?: return false
-        if (!SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, cost)) return false
+        if (!pay(ctx, cost, withCoins)) return false
         SkillStore.set(ctx, CRATES, crates(ctx) + 1)
         return true
     }
@@ -124,13 +125,31 @@ object ArchStore {
     }
 
     /** Výměna všech Starých mincí za 🪙. Vrací počet připsaných 🪙. */
-    fun exchangeCoins(ctx: Context): Int {
-        val n = SkillStore.count(ctx, Resource.DIG_COIN.itemId)
-        if (n <= 0 || !SkillStore.consume(ctx, Resource.DIG_COIN.itemId, n)) return 0
+    fun exchangeCoins(ctx: Context): Int = sell(ctx, Resource.DIG_COIN, SkillStore.count(ctx, Resource.DIG_COIN.itemId))
+
+    /** Prodej [n] kusů suroviny Sarii (SariaTrade.BUYBACK). Vrací připsané 🪙 (0 = nic se neprodalo). */
+    fun sell(ctx: Context, r: Resource, n: Int): Int {
+        val each = SariaTrade.price(r)
+        if (n <= 0 || each <= 0 || !SkillStore.consume(ctx, r.itemId, n)) return 0
         val coins = AppDatabase.getDatabase(ctx).coinDao()
-        coins.addCoins(n * Archaeology.COIN_VALUE)
+        coins.addCoins(n * each)
+        syncCoins(ctx)
+        return n * each
+    }
+
+    fun coinBalance(ctx: Context): Int = AppDatabase.getDatabase(ctx).coinDao().getBalance()?.balance ?: 0
+
+    /** Zaplatí [shards] Střepů, nebo jejich cenu v 🪙. */
+    private fun pay(ctx: Context, shards: Int, withCoins: Boolean): Boolean {
+        if (!withCoins) return SkillStore.consume(ctx, Resource.DIG_SHARD.itemId, shards)
+        if (!AppDatabase.getDatabase(ctx).coinDao().spendCoins(SariaTrade.coinPrice(shards))) return false
+        syncCoins(ctx)
+        return true
+    }
+
+    private fun syncCoins(ctx: Context) {
+        val coins = AppDatabase.getDatabase(ctx).coinDao()
         if (FirebaseRepository.isLoggedIn) coins.getBalance()?.let { b -> scope.launch { runCatching { FirebaseRepository.uploadCoins(b) } } }
-        return n * Archaeology.COIN_VALUE
     }
 
     fun isRevived(ctx: Context) = SkillStore.count(ctx, REVIVED) > 0

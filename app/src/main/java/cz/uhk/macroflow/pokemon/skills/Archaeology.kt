@@ -83,6 +83,28 @@ object DigSites {
     fun colors(site: GatherSpot): IntArray = cz.uhk.macroflow.pokemon.alchemy.AlchemyArt.liquid(index(site).coerceAtLeast(0) + 1)
 }
 
+/**
+ * Obchod archeoložky Sarie (docs/adr/0142): záložky, výkup surovin z hrobky za 🪙 po různých dávkách
+ * a druhá měna – bedny a restaurování jdou zaplatit Střepy, nebo 🪙.
+ */
+object SariaTrade {
+    enum class Tab(val label: String) { FINDS("Nálezy"), SELL("Výkup"), CRATES("Bedny"), RESTORE("Dílna") }
+
+    /** Co Saria vykupuje a kolik 🪙 dá za kus (vzácnější surovina = víc). Střepy nevykupuje – jsou to její peníze. */
+    val BUYBACK: List<Pair<Resource, Int>> = listOf(
+        Resource.DIG_COIN to Archaeology.COIN_VALUE, Resource.DIG_BONE to 1, Resource.DIG_VERTEBRA to 4, Resource.DIG_AMBER to 8)
+
+    fun price(r: Resource): Int = BUYBACK.firstOrNull { it.first == r }?.second ?: 0
+
+    /** Kolik 🪙 stojí jeden Střep, když hráč platí mincemi. */
+    const val COINS_PER_SHARD = 2
+
+    fun coinPrice(shards: Int): Int = shards * COINS_PER_SHARD
+
+    /** Dávky k prodeji: 1, 10, 50 (jen menší než zásoba) a „vše“ = celá zásoba. */
+    fun lots(owned: Int): List<Int> = if (owned <= 0) emptyList() else (listOf(1, 10, 50).filter { it < owned } + owned).distinct()
+}
+
 /** Unikátní nálezy. Kód je trvalý (ukládá se), nikdy ho neměnit. */
 enum class Artifact(
     val code: Int,

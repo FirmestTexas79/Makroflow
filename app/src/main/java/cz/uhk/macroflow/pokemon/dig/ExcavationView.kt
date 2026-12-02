@@ -58,9 +58,21 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         /** Kolik řádků nejvýš doplnit pod scénu a odkud brát čistý písek (pod rohoží už nic neleží). */
         private const val BOTTOM_PAD = 12
         private const val SAND_Y = 295
+
+        /** Prostředí vykopávky podle naleziště (tools/mapgen/gen_excavation.py THEMES, docs/adr/0142). */
+        fun sceneFor(site: cz.uhk.macroflow.pokemon.skills.GatherSpot): Int = when (site) {
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_DUNE -> R.drawable.excavation_bg_dune
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_STELE -> R.drawable.excavation_bg_stele
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_STEPS -> R.drawable.excavation_bg_steps
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_OSSUARY -> R.drawable.excavation_bg_ossuary
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_RAVINE -> R.drawable.excavation_bg_ravine
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_CHAMBER -> R.drawable.excavation_bg_chamber
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_HEART -> R.drawable.excavation_bg_heart
+            else -> R.drawable.excavation_bg                                   // U Žeber a cokoli dalšího
+        }
     }
 
-    private val bg: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.excavation_bg, BitmapFactory.Options().apply { inScaled = false })
+    private val bg: Bitmap = BitmapFactory.decodeResource(resources, sceneFor(dig.artifact.site), BitmapFactory.Options().apply { inScaled = false })
     private val bgPx = IntArray(W * H).also { bg.getPixels(it, 0, W, 0, 0, W, H) }
     private val buf = IntArray(W * H)
     private val p = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
@@ -113,13 +125,8 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
     )
     private val DUST = 0xFFECC892.toInt()
 
-    /** Třpyt hrany a teček podle vzácnosti nálezu (běžný světle krémový → barva vzácnosti). */
-    private fun mix(a: Int, b: Int, f: Float): Int {
-        fun ch(sh: Int) = (((a shr sh) and 0xFF) * (1 - f) + ((b shr sh) and 0xFF) * f).toInt() shl sh
-        return ch(16) or ch(8) or ch(0)
-    }
-    private val rank = dig.artifact.rarity.ordinal
-    private val sparkle = if (rank == 0) 0xFFF8DC else mix(0xFFF8DC, rarityColor and 0xFFFFFF, 0.45f + 0.12f * rank)
+    /** Třpyt hrany a teček – neutrální, vzácnost se prozradí až září při vyzvednutí (docs/adr/0142). */
+    private val sparkle = 0xFFF8DC
     /** Provázky mřížky v barvě naleziště (paleta lahviček) – každá vykopávka vypadá jinak. */
     private val stringCol = cz.uhk.macroflow.pokemon.skills.DigSites.colors(dig.artifact.site)[2] and 0xFFFFFF
 
