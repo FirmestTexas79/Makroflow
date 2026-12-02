@@ -200,7 +200,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         val lastOther = if (customIds != null) null
             else all.filter { WorkoutTemplates.parse(it.template)?.first == kind && it.day < todayDay }.maxByOrNull { it.day }
         v.findViewById<TextView>(R.id.tvSessionSub).text = buildString {
-            append("${today.dayOfMonth}. ${today.monthValue}. · ${ids.size} cviků")
+            append("${today.dayOfMonth}. ${today.monthValue}. · ${ids.size} " + when (ids.size) { 1 -> "cvik"; in 2..4 -> "cviky"; else -> "cviků" })
             lastOther?.let { append(" · minule ${WorkoutTemplates.label(it.template!!)} (${date(it.day)})") }
         }
 

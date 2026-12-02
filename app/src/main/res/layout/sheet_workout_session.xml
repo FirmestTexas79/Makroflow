@@ -139,7 +139,7 @@
                 android:layout_marginTop="14dp"
                 android:alpha="0.55"
                 android:lineSpacingExtra="1dp"
-                android:text="Připravenost = váha pro cílová opakování se 2 v rezervě podle modelu síly (Kalmanův filtr nad odhady 1RM z tvých sérií; pomalé spouštění se přepočítá). Čím víc zápisů, tím přesnější."
+                android:text="Návrh váhy = progresivní přetížení: pracovní série 6–8 opakování, při 10 přidat váhu, při opakovaném zaváhání odlehčit. Odhad 1RM a trend počítá model síly z tvých sérií (rozehřívací se nepočítají). Čím víc zápisů, tím přesnější."
                 android:textColor="@color/brand_dark"
                 android:textSize="11sp" />
         </LinearLayout>

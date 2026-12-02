@@ -157,6 +157,9 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
     /** Odhad 1RM pro rekordy – stejný jako po zápisu série a v Atlasu (docs/adr/0140); rozehřívací = null. */
     private fun e1rm(s: WorkoutSetEntity): Double? = Progression.recordEstimate(s.toLogged())
 
+    /** Česká množná čísla: 1 série · 2–4 série · 5 sérií. */
+    private fun plural(n: Int, one: String, few: String, many: String) = when (n) { 1 -> one; in 2..4 -> few; else -> many }
+
     /** Série jako pilulka: vlastní váha jen opakování, u rozehřívací a dojížděcí zkratka druhu. */
     private fun setText(s: WorkoutSetEntity) =
         (if (s.weightKg <= 0.0) "${s.reps} ×" else "${LogSetSheet.kg(s.weightKg)} × ${s.reps}") +
@@ -173,9 +176,11 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
             .sortedBy { it.createdAt }
         col.removeAllViews()
 
+        val fresh = args.getBoolean("fresh")
         val minutes = if (mine.isEmpty()) 0 else {
+            // bez rychlého zápisu začátek = první série; právě dokončený trénink končí teď (docs/adr/0140)
             val start = if (startedAt > 0) startedAt else mine.first().createdAt
-            val end = if (startedAt > 0) maxOf(System.currentTimeMillis(), mine.last().createdAt) else mine.last().createdAt
+            val end = if (startedAt > 0 || fresh) maxOf(System.currentTimeMillis(), mine.last().createdAt) else mine.last().createdAt
             ((end - start) / 60_000).toInt().coerceAtLeast(0)
         }
         val intensity = mine.groupBy { it.exerciseId }.flatMap { (id, sets) ->
@@ -207,7 +212,7 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
             val byEx = mine.groupBy { it.exerciseId }
             val volume = mine.sumOf { it.weightKg * it.reps }
             col.addView(card(sand).apply {
-                addView(statRow(stat("${mine.size}", "sérií"), stat("${byEx.size}", "cviků"),
+                addView(statRow(stat("${mine.size}", plural(mine.size, "série", "série", "sérií")), stat("${byEx.size}", plural(byEx.size, "cvik", "cviky", "cviků")),
                     stat("${mine.sumOf { it.reps }}", "opakování"), stat(LogSetSheet.kg(volume), "kg celkem")))
             })
 
@@ -250,7 +255,7 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
                     addView(LinearLayout(requireContext()).apply {
                         gravity = Gravity.CENTER_VERTICAL
                         addView(tv(ExerciseLibrary.byId(id)?.name ?: id, 15f, dark, black = true), LinearLayout.LayoutParams(0, -2, 1f))
-                        addView(tv("${sets.size} sérií", 12f, dark, alpha = 0.6f))
+                        addView(tv("${sets.size} ${plural(sets.size, "série", "série", "sérií")}", 12f, dark, alpha = 0.6f))
                     })
                     addView(ChipGroup(requireContext()).apply {
                         chipSpacingHorizontal = dp(6f); chipSpacingVertical = dp(6f); setPadding(0, dp(10f), 0, 0)

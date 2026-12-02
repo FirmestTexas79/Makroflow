@@ -186,7 +186,7 @@ class PlanFragment : Fragment() {
                 val fatBurnedGrams = burnedCalories / (cz.uhk.macroflow.energy.MacroPlanner.KCAL_PER_KG_TISSUE / 1000.0)
 
                 if (!isGoalReached) {
-                    tvFatLabel?.text = String.format(Locale.getDefault(), "🔥 %.1fg TUKU SPÁLENO", fatBurnedGrams)
+                    tvFatLabel?.text = String.format(Locale.forLanguageTag("cs"), "🔥 %.1f g TUKU SPÁLENO", fatBurnedGrams)
                     tvEmoji?.text = "👟"
                     tvFatLabel?.setTextColor(if (isKardioMode) colorCream else Color.parseColor("#BC6C25"))
                 } else {
@@ -406,8 +406,9 @@ class PlanFragment : Fragment() {
                 val count = WorkoutRepository.templateIds(ctx, key).size
                 val doneToday = history.count { it.day == todayDay && it.template == key }
                 title.text = WorkoutTemplates.label(key)
-                sub.text = if (doneToday > 0) "$count cviků · dnes zapsáno $doneToday sérií"
-                    else "$count cviků · střídá se s ${WorkoutTemplates.label(WorkoutTemplates.key(kind, if (variant == 'A') 'B' else 'A'))}"
+                fun cz(n: Int, one: String, few: String, many: String) = "$n " + when (n) { 1 -> one; in 2..4 -> few; else -> many }
+                sub.text = if (doneToday > 0) "${cz(count, "cvik", "cviky", "cviků")} · dnes zapsáno ${cz(doneToday, "série", "série", "sérií")}"
+                    else "${cz(count, "cvik", "cviky", "cviků")} · střídá se s ${WorkoutTemplates.label(WorkoutTemplates.key(kind, if (variant == 'A') 'B' else 'A'))}"
                 start.text = if (doneToday > 0) "Pokračovat" else "Začít trénink"
                 val summaryBtn = view.findViewById<View>(R.id.btnWorkoutSummary)
                 summaryBtn.visibility = if (doneToday > 0) View.VISIBLE else View.GONE

@@ -136,7 +136,7 @@ object WorkoutPickerSheet {
                 })
                 tile.addView(TextView(ctx).apply {
                     val n = counts[WorkoutTemplates.key(kind, v)] ?: 0
-                    text = if (isNext) "NA ŘADĚ" else "$n cviků"
+                    text = if (isNext) "NA ŘADĚ" else "$n " + when (n) { 1 -> "cvik"; in 2..4 -> "cviky"; else -> "cviků" }
                     textSize = 8.5f; letterSpacing = 0.06f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
                     setTextColor(if (isNext) c(R.color.brand_dark) else fg); alpha = if (isNext) 1f else 0.6f
                 })

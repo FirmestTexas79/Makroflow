@@ -646,7 +646,7 @@ object ExerciseLibrary {
                 "Pomalu zpět do protažení horní části prsou."),
             listOf("Cílí na horní (klíčkovou) část prsního svalu.", "Úchop o něco užší než u rovného tlaku bývá pro ramena příjemnější."),
             listOf("Příliš vysoký sedák – z cviku se stane tlak na ramena.", "Zvedání ramen k uším.")),
-        ex("pec_deck", "Peck deck (motýlek)", "Pec deck", Equipment.MACHINE, 1,
+        ex("pec_deck", "Pec deck (motýlek)", "Pec deck", Equipment.MACHINE, 1,
             setOf(CHEST), setOf(FRONT_DELTS),
             listOf("m. pectoralis major"),
             listOf("m. deltoideus (pars clavicularis)", "m. coracobrachialis"),
