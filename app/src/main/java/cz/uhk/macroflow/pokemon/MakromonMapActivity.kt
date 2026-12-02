@@ -1846,6 +1846,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     addGroundDecor(cz.uhk.macroflow.pokemon.cave.SwampFxView(this@MakromonMapActivity, worldScale).apply {
                         layoutParams = FrameLayout.LayoutParams(SW.MAP.artW * worldScale, SW.MAP.artH * worldScale)
                     })
+                    placeGatherSpots()                                  // trsy bylin (docs/adr/0144)
                 }
                 // přízemí věže (docs/adr/0129): kotel bublá, svíce blikají; Charmirra stojí u kotle a dívá se k němu
                 currentBiome == BiomeType.ALCH_TOWER -> if (worldScale > 0) {
