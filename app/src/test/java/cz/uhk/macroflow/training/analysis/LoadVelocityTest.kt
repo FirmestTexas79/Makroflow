@@ -132,4 +132,44 @@ class LoadVelocityTest {
         assertNull(a.suggestedLoadKg)
         assertTrue(a.lines.first().startsWith("Zadej zátěž"))
     }
+
+    // ── Osobní MVT (docs/adr/0138) ──
+
+    private fun cand(date: String, load: Double?, reps: Int, mcv: Double, q: Double = 0.9) = MaxAttemptCandidate(date, load, reps, mcv, q)
+
+    @Test
+    fun personalMvtFromHeavySinglesOnly() {
+        val sets = listOf(
+            cand("2026-10-01", 140.0, 1, 0.25),   // pokus o maximum
+            cand("2026-11-01", 145.0, 1, 0.24),   // pokus o maximum
+            cand("2026-11-01", 60.0, 1, 0.80),    // rychlá jednička na rozcvičení – ne
+            cand("2026-11-01", 120.0, 5, 0.32),   // víc repů – ne
+            cand("2026-11-02", 140.0, 1, 0.26, q = 0.3))   // špatně sledovaná – ne
+        val m = MvtCalibration.resolve(Lift.SQUAT, sets)
+        assertEquals(2, m.attempts)
+        assertEquals(0.245, m.mvt, 1e-9)
+        assertTrue(m.personal)
+    }
+
+    @Test
+    fun singleAttemptCountsHalfAndOutliersAreClamped() {
+        val one = MvtCalibration.resolve(Lift.SQUAT, listOf(cand("2026-11-01", 150.0, 1, 0.22)))
+        assertEquals(0.30 + (0.22 - 0.30) * 0.5, one.mvt, 1e-9)
+        // chyba kamery: 0,05 m/s u dřepu se omezí na populační − 0,08
+        val bad = MvtCalibration.resolve(Lift.SQUAT, listOf(cand("2026-11-01", 150.0, 1, 0.05), cand("2026-11-02", 150.0, 1, 0.06)))
+        assertEquals(0.22, bad.mvt, 1e-9)
+        assertFalse(MvtCalibration.resolve(Lift.SQUAT, emptyList()).personal)
+        assertEquals(Lift.SQUAT.mvt, MvtCalibration.resolve(Lift.SQUAT, emptyList()).mvt, 1e-9)
+    }
+
+    @Test
+    fun personalMvtShiftsE1rm() {
+        val pts = listOf(LvPoint(60.0, v(60.0)), LvPoint(100.0, v(100.0)), LvPoint(120.0, v(120.0)))
+        val pop = LoadVelocity.fit(Lift.SQUAT, pts)!!
+        val mine = LoadVelocity.fit(Lift.SQUAT, pts, mvt = PersonalMvt(Lift.SQUAT, 0.24, 2, 0.24))!!
+        assertEquals(150.0, pop.e1rmKg, 0.01)
+        assertEquals((1.20 - 0.24) / 0.006, mine.e1rmKg, 0.01)        // 160 kg – pomalejší maximum = víc kg
+        assertTrue(mine.personalMvt)
+        assertEquals(0.24, mine.mvt, 1e-9)
+    }
 }

@@ -6,6 +6,9 @@ import cz.uhk.macroflow.training.analysis.Lift
 import cz.uhk.macroflow.training.analysis.LoadVelocity
 import cz.uhk.macroflow.training.analysis.LoadVelocityProfile
 import cz.uhk.macroflow.training.analysis.LvPoint
+import cz.uhk.macroflow.training.analysis.MaxAttemptCandidate
+import cz.uhk.macroflow.training.analysis.MvtCalibration
+import cz.uhk.macroflow.training.analysis.PersonalMvt
 import cz.uhk.macroflow.training.analysis.RepMetrics
 import cz.uhk.macroflow.training.analysis.SetSummary
 
@@ -39,12 +42,18 @@ object BarbellMapper {
      * Profil zátěž–rychlost pro [date]: z jeho sérií, a když na přímku nestačí,
      * se sklonem z předchozích dnů v [sets] (sety jednoho cviku, typicky 6 týdnů zpět).
      */
-    fun profileFor(lift: Lift, date: String, sets: List<BarbellSetEntity>): LoadVelocityProfile? {
+    fun profileFor(lift: Lift, date: String, sets: List<BarbellSetEntity>, mvtSets: List<BarbellSetEntity> = sets): LoadVelocityProfile? {
         val mine = sets.filter { it.exercise == lift.name }
         val today = mine.filter { it.date == date }.mapNotNull(::toLvPoint)
         val earlier = mine.filter { it.date < date }.groupBy { it.date }.values.map { d -> d.mapNotNull(::toLvPoint) }
-        return LoadVelocity.fit(lift, today, LoadVelocity.historicalSlopes(lift, earlier))
+        return LoadVelocity.fit(lift, today, LoadVelocity.historicalSlopes(lift, earlier), personalMvt(lift, date, mvtSets))
     }
+
+    /** Osobní MVT ze sérií cviku do [date] včetně (docs/adr/0138); typicky půl roku zpět. */
+    fun personalMvt(lift: Lift, date: String, sets: List<BarbellSetEntity>): PersonalMvt =
+        MvtCalibration.resolve(lift, sets.filter { it.exercise == lift.name && it.date <= date }.map {
+            MaxAttemptCandidate(it.date, it.loadKg, it.repCount, it.bestMcv, it.quality)
+        })
 
     fun toSummary(set: BarbellSetEntity, reps: List<BarbellRepEntity>) = SetSummary(
         lift = Lift.from(set.exercise),

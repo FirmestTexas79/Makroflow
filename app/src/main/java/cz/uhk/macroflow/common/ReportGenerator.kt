@@ -303,8 +303,12 @@ object ReportGenerator {
         val profileFrom = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
             .format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -42) }.time)
         val profileSets = dao.getSetsSince(profileFrom)
+        // osobní MVT z pokusů o maximum za půl roku (docs/adr/0138)
+        val mvtFrom = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            .format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -182) }.time)
+        val mvtSets = dao.getSetsSince(mvtFrom)
         val profiles = sets.map { it.date to it.exercise }.distinct().associateWith { (date, ex) ->
-            BarbellMapper.profileFor(Lift.from(ex), date, profileSets)
+            BarbellMapper.profileFor(Lift.from(ex), date, profileSets, mvtSets)
         }
 
         // ── Vývoj odhadu maxima ──
@@ -327,6 +331,12 @@ object ReportGenerator {
                     } else line = candidate
                 }
                 newPageIfNeeded(12f); c.drawText(line, MARGIN, y, paint); y += 11f
+                // osobní MVT (docs/adr/0138)
+                entries.mapNotNull { it.value }.lastOrNull { it.personalMvt }?.let { p ->
+                    newPageIfNeeded(11f)
+                    c.drawText(String.format(Locale.US, "    osobní rychlost maxima %.2f m/s (populačně %.2f) z pokusů o maximum", p.mvt, lift.mvt), MARGIN, y, paint)
+                    y += 10f
+                }
             }
             paint.typeface = Typeface.DEFAULT; paint.textSize = 7.5f; paint.color = Color.DKGRAY
             c.drawText("Přímka z nejrychlejšího repu každé série se zadanou zátěží, maximum = zátěž při minimální rychlosti cviku " +

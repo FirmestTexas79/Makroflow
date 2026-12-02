@@ -377,9 +377,14 @@ class TrainerFragment : Fragment() {
                 // Profil zátěž–rychlost: dnešní série + sklon z posledních 6 týdnů
                 val from = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                     .format(Date(setStartedAt - 42L * 24 * 3600 * 1000))
-                val profile = BarbellMapper.profileFor(setLift, date, dao.getExerciseSetsSince(setLift.name, from))
+                // osobní MVT z pokusů o maximum za půl roku (docs/adr/0138)
+                val mvtFrom = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    .format(Date(setStartedAt - 182L * 24 * 3600 * 1000))
+                val halfYear = dao.getExerciseSetsSince(setLift.name, mvtFrom)
+                val profile = BarbellMapper.profileFor(setLift, date, halfYear.filter { it.date >= from }, halfYear)
+                val mvt = profile?.mvt ?: BarbellMapper.personalMvt(setLift, date, halfYear).mvt
                 // Série do tréninkového deníku (docs/adr/0027) – createdAt = začátek série
-                val logged = if (AppSettings.cameraToDiary(ctx)) CameraToDiary.draft(summary, load)?.let { d ->
+                val logged = if (AppSettings.cameraToDiary(ctx)) CameraToDiary.draft(summary, load, mvt)?.let { d ->
                     WorkoutSetEntity(
                         date = date, createdAt = setStartedAt, exerciseId = d.exerciseId,
                         weightKg = d.weightKg, reps = d.reps, slowEccentric = d.slowEccentric, rir = d.rir
@@ -441,7 +446,7 @@ class TrainerFragment : Fragment() {
         refreshStatus()
         box.addView(status)
         box.addView(label(
-            if (CameraToDiary.nearFailure(set)) "Poslední opakování bylo skoro na rychlosti maxima – RIR odhadnuto na 0. Kolik ti ještě zbývalo?"
+            if (logged.rir == 0) "Poslední opakování bylo skoro na rychlosti maxima – RIR odhadnuto na 0. Kolik ti ještě zbývalo?"
             else "Kolik opakování ti ještě zbývalo? (výchozí 2)", 12f).apply { alpha = 0.75f; setPadding(0, px(6), 0, px(4)) })
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val buttons = (0..4).map { r ->

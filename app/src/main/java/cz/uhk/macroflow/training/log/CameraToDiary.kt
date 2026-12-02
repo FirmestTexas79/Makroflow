@@ -33,17 +33,18 @@ object CameraToDiary {
         Lift.DEADLIFT -> "deadlift"
     }
 
-    fun nearFailure(s: SetSummary): Boolean = s.lastMcv > 0.0 && s.lastMcv <= s.lift.mvt + NEAR_FAILURE_MPS
+    /** [mvt] = osobní MVT, když je známá (docs/adr/0138), jinak populační hodnota cviku. */
+    fun nearFailure(s: SetSummary, mvt: Double = s.lift.mvt): Boolean = s.lastMcv > 0.0 && s.lastMcv <= mvt + NEAR_FAILURE_MPS
 
     /** Návrh zápisu, nebo null (bez zátěže nebo bez opakování). */
-    fun draft(s: SetSummary, loadKg: Double?): Draft? {
+    fun draft(s: SetSummary, loadKg: Double?, mvt: Double = s.lift.mvt): Draft? {
         if (loadKg == null || loadKg <= 0.0 || s.repCount < 1) return null
         return Draft(
             exerciseId = exerciseId(s.lift),
             weightKg = loadKg,
             reps = s.repCount,
             slowEccentric = s.avgEccentricMs >= SLOW_ECCENTRIC_MS,
-            rir = if (nearFailure(s)) 0 else StrengthModel.DEFAULT_RIR
+            rir = if (nearFailure(s, mvt)) 0 else StrengthModel.DEFAULT_RIR
         )
     }
 }

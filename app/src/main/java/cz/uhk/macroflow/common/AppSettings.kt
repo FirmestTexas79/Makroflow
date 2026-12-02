@@ -1,6 +1,7 @@
 package cz.uhk.macroflow.common
 
 import android.content.Context
+import kotlinx.coroutines.launch
 
 /**
  * Uživatelská nastavení aplikace (SharedPreferences „SettingsPrefs“) – docs/adr/0022.
@@ -75,10 +76,30 @@ object AppSettings {
 
     /** Vlastní pauza cviku nastavená v Atlasu (docs/adr/0134); null = žádná. */
     fun customRest(ctx: Context, exerciseId: String?): Int? =
-        exerciseId?.let { prefs(ctx).getInt("rest_ex_$it", 0).takeIf { s -> s > 0 } }
-    fun setCustomRest(ctx: Context, exerciseId: String, seconds: Int?) = prefs(ctx).edit().apply {
-        if (seconds == null) remove("rest_ex_$exerciseId") else putInt("rest_ex_$exerciseId", seconds)
-    }.apply()
+        exerciseId?.let { prefs(ctx).getInt(REST_PREFIX + it, 0).takeIf { s -> s > 0 } }
+    fun setCustomRest(ctx: Context, exerciseId: String, seconds: Int?) {
+        prefs(ctx).edit().apply {
+            if (seconds == null) remove(REST_PREFIX + exerciseId) else putInt(REST_PREFIX + exerciseId, seconds)
+        }.apply()
+        // do cloudu celý seznam, ať se projeví i smazání (docs/adr/0139)
+        val all = customRests(ctx)
+        cloud.launch { runCatching { cz.uhk.macroflow.data.FirebaseRepository.uploadRestTimes(all) } }
+    }
+
+    private const val REST_PREFIX = "rest_ex_"
+    private val cloud = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /** Všechny vlastní pauzy cviků (id cviku → s). */
+    fun customRests(ctx: Context): Map<String, Int> =
+        prefs(ctx).all.mapNotNull { (k, v) -> if (k.startsWith(REST_PREFIX) && v is Int && v > 0) k.removePrefix(REST_PREFIX) to v else null }.toMap()
+
+    /** Nahradí vlastní pauzy stavem z cloudu (po přihlášení / obnově). */
+    fun replaceCustomRests(ctx: Context, rests: Map<String, Int>) {
+        val e = prefs(ctx).edit()
+        prefs(ctx).all.keys.filter { it.startsWith(REST_PREFIX) }.forEach { e.remove(it) }
+        rests.filterValues { it > 0 }.forEach { (id, s) -> e.putInt(REST_PREFIX + id, s) }
+        e.apply()
+    }
 
     // ── Hlášení pádů (Firebase Crashlytics) ─────────────────────────────────
 

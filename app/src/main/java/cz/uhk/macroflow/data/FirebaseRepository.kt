@@ -88,6 +88,23 @@ object FirebaseRepository {
         return snap.data as? Map<String, String> ?: emptyMap()
     }
 
+    // ========== VLASTNÍ PAUZY CVIKŮ (docs/adr/0139) ==========
+
+    /** Celý seznam najednou (set, ne merge), aby se v cloudu projevilo i smazání pauzy. */
+    suspend fun uploadRestTimes(rests: Map<String, Int>) {
+        if (!isLoggedIn) return
+        userDoc().collection("data").document("rest_times").set(mapOf("seconds" to rests)).await()
+    }
+
+    /** null = v cloudu nic není (pak se lokální stav nemění). */
+    suspend fun downloadRestTimes(): Map<String, Int>? {
+        if (!isLoggedIn) return null
+        val snap = userDoc().collection("data").document("rest_times").get().await()
+        if (!snap.exists()) return null
+        @Suppress("UNCHECKED_CAST")
+        return (snap.get("seconds") as? Map<String, Number>)?.mapValues { it.value.toInt() }
+    }
+
     // ========== CHECK-INY ==========
 
     suspend fun uploadCheckIn(checkIn: CheckInEntity) {
@@ -619,6 +636,8 @@ object FirebaseRepository {
         }
         localDb.mealTemplateDao().allSync().forEach { uploadMealTemplate(it) }
         localDb.gameEventDao().allSync().forEach { uploadGameEvent(it) }
+        // prázdné pauzy nenahrávat – čerstvá instalace by jinak smazala cloud dřív, než se stáhne
+        cz.uhk.macroflow.common.AppSettings.customRests(context).takeIf { it.isNotEmpty() }?.let { uploadRestTimes(it) }
 
         Log.d("FB_SYNC", "Upload dokončen")
     }
@@ -652,6 +671,7 @@ object FirebaseRepository {
             val workoutTemplates = downloadAllWorkoutTemplates()
             val mealTemplates = downloadAllMealTemplates()
             val gameEvents = downloadAllGameEvents()
+            val restTimes = downloadRestTimes()
 
             profile?.let { localDb.userProfileDao().saveProfile(it) }
             if (plan.isNotEmpty()) {
@@ -706,6 +726,7 @@ object FirebaseRepository {
             mealTemplates.forEach { localDb.mealTemplateDao().upsert(it) }
             // herní události se slučují (nic lokálního se nemaže – mohly vzniknout offline)
             GameEvents.missing(localDb.gameEventDao().allSync(), gameEvents).forEach { localDb.gameEventDao().insert(it) }
+            restTimes?.let { cz.uhk.macroflow.common.AppSettings.replaceCustomRests(context, it) }
 
             if (analytics.isNotEmpty()) {
                 localDb.analyticsDao().deleteAllLocally()

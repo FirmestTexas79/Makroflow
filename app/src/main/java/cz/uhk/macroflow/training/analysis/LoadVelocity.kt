@@ -53,7 +53,10 @@ data class LoadVelocityProfile(
     val e1rmKg: Double,
     val confidence: Confidence,
     /** Sklon převzatý z dřívějších dnů – dnes byla jen jedna zátěž. */
-    val fromHistory: Boolean
+    val fromHistory: Boolean,
+    /** Minimální rychlost, ze které se maximum počítalo (osobní z pokusů o maximum, jinak [Lift.mvt]). */
+    val mvt: Double = lift.mvt,
+    val personalMvt: Boolean = false
 ) {
     fun velocityAt(loadKg: Double): Double = intercept + slope * loadKg
     fun loadFor(velocity: Double): Double = (velocity - intercept) / slope
@@ -71,24 +74,25 @@ object LoadVelocity {
      * medián sklonu z dřívějších dnů a přímka se posune přes dnešní body – denní forma
      * mění hlavně výšku přímky, sklon je u člověka poměrně stálý.
      */
-    fun fit(lift: Lift, today: List<LvPoint>, historicalSlopes: List<Double> = emptyList()): LoadVelocityProfile? {
+    fun fit(lift: Lift, today: List<LvPoint>, historicalSlopes: List<Double> = emptyList(),
+            mvt: PersonalMvt = PersonalMvt.population(lift)): LoadVelocityProfile? {
         val pts = today.filter { it.loadKg > 0 && it.mcv > 0 && it.quality >= MIN_QUALITY }
         if (pts.isEmpty()) return null
-        strictFit(lift, pts)?.let { return it }
+        strictFit(lift, pts, mvt)?.let { return it }
 
         val slope = median(historicalSlopes.filter { it < 0 }) ?: return null
         val intercept = pts.map { it.mcv - slope * it.loadKg }.average()
         val top = pts.maxOf { it.loadKg }
-        val e1rm = ((lift.mvt - intercept) / slope).coerceAtLeast(top)
+        val e1rm = ((mvt.mvt - intercept) / slope).coerceAtLeast(top)
         // Čím dál od maxima dnešní nejtěžší série, tím víc se extrapoluje
         val conf = if (top / e1rm >= 0.75) Confidence.MEDIUM else Confidence.LOW
         return LoadVelocityProfile(lift, intercept, slope, r2 = Double.NaN, points = pts.size,
             distinctLoads = pts.map { it.loadKg }.distinct().size, topLoadKg = top,
-            e1rmKg = e1rm, confidence = conf, fromHistory = true)
+            e1rmKg = e1rm, confidence = conf, fromHistory = true, mvt = mvt.mvt, personalMvt = mvt.personal)
     }
 
     /** Profil jen z vlastních bodů dne, bez historie; null, pokud na přímku nestačí. */
-    fun strictFit(lift: Lift, points: List<LvPoint>): LoadVelocityProfile? {
+    fun strictFit(lift: Lift, points: List<LvPoint>, mvt: PersonalMvt = PersonalMvt.population(lift)): LoadVelocityProfile? {
         val pts = points.filter { it.loadKg > 0 && it.mcv > 0 && it.quality >= MIN_QUALITY }
         val loads = pts.map { it.loadKg }
         val distinct = loads.distinct().size
@@ -111,14 +115,15 @@ object LoadVelocity {
         val r2 = if (ssTot > 0) 1 - ssRes / ssTot else 0.0
         if (r2 < 0.6) return null
 
-        val e1rm = ((lift.mvt - intercept) / slope).coerceAtLeast(top)
+        val e1rm = ((mvt.mvt - intercept) / slope).coerceAtLeast(top)
         val heavyEnough = top / e1rm >= 0.70
         val conf = when {
             distinct >= 3 && r2 >= 0.90 && heavyEnough -> Confidence.HIGH
             r2 >= 0.80 && (heavyEnough || distinct >= 3) -> Confidence.MEDIUM
             else -> Confidence.LOW
         }
-        return LoadVelocityProfile(lift, intercept, slope, r2, pts.size, distinct, top, e1rm, conf, fromHistory = false)
+        return LoadVelocityProfile(lift, intercept, slope, r2, pts.size, distinct, top, e1rm, conf, fromHistory = false,
+            mvt = mvt.mvt, personalMvt = mvt.personal)
     }
 
     /** Medián sklonů z dřívějších dnů (každý den zvlášť, jen spolehlivé profily). */
@@ -133,6 +138,51 @@ object LoadVelocity {
         if (v.isEmpty()) return null
         val s = v.sorted()
         return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
+    }
+}
+
+/**
+ * Osobní minimální rychlost (MVT, docs/adr/0138). [mvt] = hodnota pro výpočet maxima, [attempts] = kolik pokusů
+ * o maximum ji určilo, [personal] = liší se od populační hodnoty cviku.
+ */
+data class PersonalMvt(val lift: Lift, val mvt: Double, val attempts: Int, val measured: Double?) {
+    val personal: Boolean get() = attempts > 0
+    companion object {
+        fun population(lift: Lift) = PersonalMvt(lift, lift.mvt, 0, null)
+    }
+}
+
+/** Série z historie, ze které se dá poznat pokus o maximum. */
+data class MaxAttemptCandidate(val date: String, val loadKg: Double?, val repCount: Int, val mcv: Double, val quality: Double)
+
+/**
+ * Individuální MVT z pokusů o maximum (docs/adr/0138). MVT se mezi lidmi liší o ±0,03–0,05 m/s a o tolik se
+ * pak posune celý odhad maxima. Pokus o maximum = **jediné opakování** se zátěží aspoň [HEAVY] nejtěžší zátěže
+ * cviku v okně, dobře sledované a pomalé (≤ populační MVT + [MAX_ABOVE]) – rychlá „jednička“ na rozcvičení
+ * maximum není. Z posledních [KEEP] pokusů se vezme medián, omezí se na populační ± [MAX_SHIFT] (chyba kamery
+ * nesmí odhad rozbít) a jediný pokus se s populační hodnotou průměruje napůl.
+ */
+object MvtCalibration {
+    const val HEAVY = 0.90
+    const val MAX_ABOVE = 0.12
+    const val MAX_SHIFT = 0.08
+    const val KEEP = 3
+
+    fun attempts(lift: Lift, sets: List<MaxAttemptCandidate>): List<MaxAttemptCandidate> {
+        val heaviest = sets.mapNotNull { it.loadKg }.maxOrNull() ?: return emptyList()
+        return sets.filter {
+            it.repCount == 1 && it.loadKg != null && it.loadKg >= HEAVY * heaviest &&
+                it.quality >= LoadVelocity.MIN_QUALITY && it.mcv > 0 && it.mcv <= lift.mvt + MAX_ABOVE
+        }
+    }
+
+    fun resolve(lift: Lift, sets: List<MaxAttemptCandidate>): PersonalMvt {
+        val recent = attempts(lift, sets).sortedByDescending { it.date }.take(KEEP)
+        if (recent.isEmpty()) return PersonalMvt.population(lift)
+        val measured = LoadVelocity.median(recent.map { it.mcv })!!
+        val clamped = measured.coerceIn(lift.mvt - MAX_SHIFT, lift.mvt + MAX_SHIFT)
+        val weight = if (recent.size >= 2) 1.0 else 0.5
+        return PersonalMvt(lift, lift.mvt + (clamped - lift.mvt) * weight, recent.size, measured)
     }
 }
 
@@ -185,6 +235,9 @@ object Autoregulation {
                 "${profile.distinctLoads} zátěže" + (if (profile.r2.isNaN()) "" else String.format(CZ, ", R² %.2f", profile.r2))
             lines += String.format(CZ, "Odhad dnešního maxima: %.1f kg (spolehlivost %s; %s)",
                 profile.e1rmKg, profile.confidence.label, src)
+            if (profile.personalMvt)
+                lines += String.format(CZ, "Rychlost maxima %.2f m/s je tvoje – z pokusů o maximum (běžně %.2f m/s).",
+                    profile.mvt, profile.lift.mvt)
         } else if (loadKg == null) {
             lines += "Zadej zátěž – bez ní nejde spočítat profil zátěž–rychlost ani odhad maxima."
         } else {

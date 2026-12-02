@@ -90,11 +90,11 @@ object DebugStory {
     val TRPITEL = Line("trpitel", "Trpitel · bůh ve Stromu",
         "Probuzení a volba konce. Reset smaže zvolený i dohraný konec, Trpitel zase spí.",
         steps = listOf(Step(Trpitel.MET_KEY, "Trpitel probuzen")),
-        resetFlags = Trpitel.KEYS + Finale.KEYS, resetPrefs = setOf(Finale.LAY_DAY_KEY, Aftermath.SEEN_KEY))
+        resetFlags = Trpitel.KEYS + Finale.KEYS + Aftermath.SEEN_KEY, resetPrefs = setOf(Finale.LAY_DAY_KEY))
 
     val FINALE = Line("finale", "Střed kořenů · konce", "Poslední světlo a mechové lůžko. Reset smaže dohraný konec (volba u Trpitele zůstane).",
         steps = listOf(Step(Finale.ARRIVED_KEY, "Příchod do Středu")),
-        resetFlags = Finale.KEYS, resetPrefs = setOf(Finale.LAY_DAY_KEY, Aftermath.SEEN_KEY))
+        resetFlags = Finale.KEYS + Aftermath.SEEN_KEY, resetPrefs = setOf(Finale.LAY_DAY_KEY))
 
     private val TOWER = BiomeType.entries.filter { it.name.startsWith("TOWER_") }.toSet()
 
