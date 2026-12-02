@@ -101,8 +101,17 @@ class QuestJournalFragment : Fragment() {
                 cz.uhk.macroflow.pokemon.story.Dreams.dreamed(flags).isNotEmpty()) View.VISIBLE else View.GONE
         }
         showTab(if (showDailyFirst) Tab.DAILY else Tab.CHARACTER)
+        // Debug: rovnou záložka nebo strom (adb … --es debug_journal AWARDS | tree)
+        debugOpen?.let { d ->
+            debugOpen = null
+            if (d == "tree") rootView.postDelayed({ if (isAdded) openTree() }, 400)
+            else Tab.entries.firstOrNull { it.name == d }?.let { showTab(it) }
+        }
         return rootView
     }
+
+    /** Jen debug: co otevřít po vytvoření (název záložky nebo „tree“). */
+    var debugOpen: String? = null
 
     // Metoda pro refresh zvenčí (z MakromonMapActivity)
     fun refreshData() {

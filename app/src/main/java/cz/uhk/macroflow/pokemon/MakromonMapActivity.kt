@@ -445,6 +445,10 @@ class MakromonMapActivity : AppCompatActivity() {
             if (BuildConfig.DEBUG) intent.getIntExtra("debug_quest_complete", 0).takeIf { it > 0 }?.let { n ->
                 (1..n).forEach { i -> mapWorld.postDelayed({ if (!isFinishing) questManager.debugCompleteStage() }, 1500L + i * 600L) }
             }
+            // Debug: deník na záložce / strom dovedností (adb … --es debug_journal AWARDS | tree)
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_journal")?.let { page ->
+                replaceMapContent(QuestJournalFragment().apply { debugOpen = page }, TAG_JOURNAL)
+            }
             // Debug: rovnou souboj v aréně dané lokace (adb … --es debug_battle WATER)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_battle")?.let { b ->
                 if (runCatching { BiomeType.valueOf(b) }.isSuccess) {
