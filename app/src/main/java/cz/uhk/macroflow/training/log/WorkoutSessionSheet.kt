@@ -223,11 +223,13 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             row.findViewById<TextView>(R.id.tvSxIndex).text = (i + 1).toString()
             row.findViewById<TextView>(R.id.tvSxName).text = e.name
             val range = Progression.repRange(e)
+            val todaySets = entities.filter { it.exerciseId == e.id && it.date == today.toString() }.sortedBy { it.createdAt }
             row.findViewById<TextView>(R.id.tvSxModel).text = insight.estimate?.let { est ->
                 val pm = ((est.upper - est.lower) / 2).roundToInt()
                 val trend = est.weeklyChangePct.let { t -> (if (t >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(t)).replace('.', ',') }
                 "1RM ≈ ${LogSetSheet.kg(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno"
-            } ?: "Rozsah ${range.min}–${range.max} opakování · zatím bez zápisu"
+            } ?: ("Rozsah ${range.min}–${range.max} opakování · " +
+                if (todaySets.isEmpty()) "zatím bez zápisu" else "první zápis dnes, odhad 1RM od příště")
             row.findViewById<View>(R.id.rowExHeader).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }
 
             row.findViewById<TextView>(R.id.tvSxReady).text = readyW?.let { "${LogSetSheet.kg(it)} kg × ${insight.readyReps}" }
@@ -241,7 +243,6 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 text = last?.let { s -> "Minule (${date(s.day)}): " + s.sets.joinToString(" · ") { label(it.weightKg, it.reps, it.slowEccentric, it.rir, it.kind) } } ?: ""
             }
 
-            val todaySets = entities.filter { it.exerciseId == e.id && it.date == today.toString() }.sortedBy { it.createdAt }
             val chips = row.findViewById<ChipGroup>(R.id.chipsSxToday)
             todaySets.forEachIndexed { n, s ->
                 chips.addView(Chip(requireContext()).apply {
