@@ -10,7 +10,9 @@ enum class AwardCategory(val label: String) {
     GENERAL("Všeobecné"), CATCHING("Chytání"), CRAFTING("Výroba"), HARVESTING("Pěstování"),
     MINING("Těžba"), LOGGING("Kácení"), BUG_CATCHING("Chytání hmyzu"),
     // Region 2 a 3 (docs/adr/0137)
-    ORCHARD("Sadařství"), FISHING("Rybaření"), ARCHAEOLOGY("Archeologie"), JOURNEY("Výprava")
+    ORCHARD("Sadařství"), FISHING("Rybaření"), ARCHAEOLOGY("Archeologie"),
+    /** docs/adr/0144 */
+    HERBALISM("Bylinkářství"), JOURNEY("Výprava")
 }
 
 /** Obtížnost = barva medaile. */
@@ -84,7 +86,9 @@ enum class AwardSymbol { BALL, SHINY, CROWN, DEX, TEAM, SCROLL, TROPHY, FOREST, 
     BUG_SPARK, BUG_CRYSTAL, BUG_MAGMA,
     // region 2 a 3 (docs/adr/0137)
     FRUIT_APPLE, FRUIT_PEAR, FRUIT_ORANGE, FISH_PERCH, FISH_TROUT, FISH_GRAYLING,
-    GATE, MASK, CHAIN, ROOT, DRAGON, HEART, SKULL, BONE, BRUSH, MOON, TOWER }
+    GATE, MASK, CHAIN, ROOT, DRAGON, HEART, SKULL, BONE, BRUSH, MOON, TOWER,
+    // Bylinkářství (docs/adr/0144)
+    HERB_PEATMOSS, HERB_MARIGOLD, HERB_GLOWCAP, HERB_WISPBLOOM }
 
 data class Award(
     val id: String,
@@ -114,6 +118,7 @@ object Awards {
     private val O = AwardCategory.ORCHARD
     private val F = AwardCategory.FISHING
     private val A = AwardCategory.ARCHAEOLOGY
+    private val HB = AwardCategory.HERBALISM
     private val J = AwardCategory.JOURNEY
     private val B = AwardTier.BRONZE
     private val S = AwardTier.SILVER
@@ -191,6 +196,12 @@ object Awards {
         a("revive", A, Gd, "Dech života", "Oživ u lebky Prastarého, co se dá oživit.", 1, AwardSymbol.SKULL) { if (it.revived) 1 else 0 },
         a("colossus", A, P, "Kostra Prastarého", "Vykopej všech sedm částí kostry Prastarého.", Artifact.COLOSSUS.size, AwardSymbol.BONE) { f -> Artifact.COLOSSUS.count { it in f.finds } },
 
+        // ── Bylinkářství (docs/adr/0144) ──
+        a("peatmoss_100", HB, B, "Rašelinář", "Nasbírej v bažině 100 rašeliníků.", 100, AwardSymbol.HERB_PEATMOSS) { it.got(Resource.HERB_PEATMOSS) },
+        a("marigold_50", HB, S, "Zlatý břeh", "Nasbírej 50 blatouchů.", 50, AwardSymbol.HERB_MARIGOLD) { it.got(Resource.HERB_MARIGOLD) },
+        a("glowcap_25", HB, Gd, "Svítí i v kapse", "Nasbírej 25 svítivek.", 25, AwardSymbol.HERB_GLOWCAP) { it.got(Resource.HERB_GLOWCAP) },
+        a("herbalism_20", HB, P, "Mistr bylinkář", "Dosáhni levelu 20 v Bylinkářství.", 20, AwardSymbol.STAR) { it.level(Skill.HERBALISM) },
+
         // ── Výprava: region 2 a Hlubina (docs/adr/0137) ──
         a("region2", J, B, "Za Branou světa", "Navštiv všech sedm míst druhého regionu.", AwardKeys.REGION2.size, AwardSymbol.GATE) { it.count(AwardKeys.REGION2) },
         a("masters", J, S, "Pět Mistrů", "Poraz všech pět Mistrů Arény.", AwardKeys.MASTERS.size, AwardSymbol.MASK) { it.count(AwardKeys.MASTERS) },
@@ -236,6 +247,7 @@ object AwardArt {
         AwardCategory.ORCHARD -> intArrayOf(c(0xFF6A3A0A), c(0xFFD07A1E), c(0xFFF4B45A))
         AwardCategory.FISHING -> intArrayOf(c(0xFF0E3A4A), c(0xFF1E7A92), c(0xFF5AC2D8))
         AwardCategory.ARCHAEOLOGY -> intArrayOf(c(0xFF5A4012), c(0xFFB08A3A), c(0xFFE6C87A))
+        AwardCategory.HERBALISM -> intArrayOf(c(0xFF1E3A22), c(0xFF3E7A3A), c(0xFF8CC86A))
         AwardCategory.JOURNEY -> intArrayOf(c(0xFF3A1E5A), c(0xFF7A44A8), c(0xFFB07CE0))
     }
 
@@ -262,6 +274,10 @@ object AwardArt {
         AwardSymbol.FISH_PERCH -> FishArt.fish(Resource.FISH_PERCH)!!
         AwardSymbol.FISH_TROUT -> FishArt.fish(Resource.FISH_TROUT)!!
         AwardSymbol.FISH_GRAYLING -> FishArt.fish(Resource.FISH_GRAYLING)!!
+        AwardSymbol.HERB_PEATMOSS -> HerbArt.resource(Resource.HERB_PEATMOSS)!!
+        AwardSymbol.HERB_MARIGOLD -> HerbArt.resource(Resource.HERB_MARIGOLD)!!
+        AwardSymbol.HERB_GLOWCAP -> HerbArt.resource(Resource.HERB_GLOWCAP)!!
+        AwardSymbol.HERB_WISPBLOOM -> HerbArt.resource(Resource.HERB_WISPBLOOM)!!
         else -> AwardMedal.glyph(s.name) ?: IntArray(AwardMedal.GLYPH * AwardMedal.GLYPH)
     }
 

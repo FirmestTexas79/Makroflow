@@ -235,7 +235,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val ctx = applicationContext
             lifecycleScope.launch(Dispatchers.IO) {
                 val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
-                (cz.uhk.macroflow.pokemon.skills.GearCrafting.SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.FISHER_SET +
+                (cz.uhk.macroflow.pokemon.skills.GearCrafting.SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.SPARK_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.PRISM_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.ORCHARD_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.HERB_SET + cz.uhk.macroflow.pokemon.skills.GearCrafting.FISHER_SET +
                     cz.uhk.macroflow.pokemon.skills.GearCrafting.ACCESSORIES + cz.uhk.macroflow.pokemon.skills.GearCrafting.TOOLS).forEach { g ->
                     cz.uhk.macroflow.pokemon.skills.GearCrafting.recipe(g)?.forEach { (id, n) -> SS.add(ctx, id, n) }
                 }
@@ -1089,7 +1089,8 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.skills.MeadowLayout.TABLE_NODE -> openCraftingTable()
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
-                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo" ->
+                "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo",
+                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
@@ -4010,6 +4011,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private val orchardFruit = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.OrchardFruitView>()
     private val fishingSpots = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.FishingSpotView>()
     private val digSites = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.DigSiteView>()
+    private val herbPatches = HashMap<cz.uhk.macroflow.pokemon.skills.GatherSpot, cz.uhk.macroflow.pokemon.skills.ui.HerbPatchView>()
 
     private fun placeGatherSpots() {
         if (mapWorld.width == 0) return
@@ -4054,6 +4056,19 @@ class MakromonMapActivity : AppCompatActivity() {
                 addGroundDecor(dv)
                 digSites[spot] = dv
                 vh = (14 * k).toInt()
+            }
+            // trs bylin (Bylinkářství, docs/adr/0144): zralý trs; při sběru se poseče a doroste s každým kusem
+            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.HERBALISM) {
+                val k = place.artScale * geo.scale
+                val hv = cz.uhk.macroflow.pokemon.skills.ui.HerbPatchView(this, k, spot.resource).apply {
+                    layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
+                    x = base.x - wantedWidth / 2f; y = base.y - wantedHeight
+                    elevation = 1.6f
+                    contentDescription = spot.label
+                }
+                addGroundDecor(hv)
+                herbPatches[spot] = hv
+                vh = (18 * k).toInt()
             }
             // rybářské místo (Rybaření, docs/adr/0120): kroužky na vodě, při rybaření splávek se záběrem
             if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.FISHING) {
@@ -4112,6 +4127,11 @@ class MakromonMapActivity : AppCompatActivity() {
                 v.secPerUnit = if (on) info!!.second!! else 0
                 v.activity = if (on) info!!.first else null
             }
+            herbPatches.forEach { (spot, v) ->
+                val on = info != null && info.first.spot == spot && info.second != null
+                v.secPerUnit = if (on) info!!.second!! else 0
+                v.activity = if (on) info!!.first else null
+            }
             // ovoce na stromech v sadu roste jen na stromě, kde se zrovna češe
             orchardFruit.forEach { (spot, v) ->
                 val on = info != null && info.first.spot == spot && info.second != null
@@ -4156,6 +4176,11 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.skills.GatherSpot.LAKE_PIER -> "🎣 Rybář Merrin ti podá starý bambusový prut: „Na, ať tu nestojíš s holýma rukama. Až budeš mít lepší, vrať ho jezeru.“"
                 else -> "🎣 Na zábradlí visutého mostu visí starý bambusový prut. Vlasec je zauzlovaný, ale okouna z mělčiny vytáhne – bereš si ho."
             })
+            // první trs v bažině: v trávě leží starý srp (docs/adr/0144)
+            val sickleFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.HERBALISM && kotlinx.coroutines.withContext(Dispatchers.IO) {
+                SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_SICKLE.id)
+            }
+            if (sickleFound) showMapToast("🌿 V mokré trávě u trsu se něco zalesklo – rezavý srp s rukojetí omotanou provázkem. Mech pořeže pořád, bereš si ho.")
             if (pickerFound) showMapToast("🧺 Na žebříku u jabloní visí starý česák. Drátěný koš je pokroucený, ale jablko utrhne – bereš si ho.")
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
                 val st = SS.state(ctx)
@@ -4533,6 +4558,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun clearDecor() {
         gatherPlaques.clear()
         digSites.clear()
+        herbPatches.clear()
         gardenView = null
         craftTableView = null
         crystalAnimators.forEach { it.cancel() }

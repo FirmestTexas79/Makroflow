@@ -81,7 +81,8 @@ object SkillTreeOverlay {
         panel.addView(head)
 
         // záložky dovedností
-        val tabs = ui.row().apply { gravity = Gravity.CENTER; setPadding(0, ui.px(8f), 0, ui.px(6f)) }
+        // dovedností je deset (docs/adr/0144) – dvě řady po pěti, ať ikony nejsou maličké
+        val tabs = ui.column().apply { setPadding(0, ui.px(8f), 0, ui.px(6f)) }
         panel.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         // přepínač Strom I / Strom II
         val tierRow = ui.row().apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, ui.px(6f)) }
@@ -192,7 +193,13 @@ object SkillTreeOverlay {
                 tierRow.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.px(3f); marginEnd = ui.px(3f) })
             }
             tabs.removeAllViews()
-            Skill.entries.forEach { s ->
+            val perRow = if (Skill.entries.size > 8) (Skill.entries.size + 1) / 2 else Skill.entries.size
+            var tabRow = ui.row()
+            Skill.entries.forEachIndexed { i, s ->
+                if (i % perRow == 0) {
+                    tabRow = ui.row().apply { gravity = Gravity.CENTER }
+                    tabs.addView(tabRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = ui.px(4f) })
+                }
                 val f = FrameLayout(root.context).apply {
                     background = BevelDrawable.navy(u, selected = s == skill)
                     contentDescription = s.label
@@ -203,7 +210,7 @@ object SkillTreeOverlay {
                 val pts = state.freePoints(s)
                 if (pts > 0) f.addView(outlined(ui.text("+$pts", 14f, GOLD)).apply { setPadding(0, ui.px(1f), ui.px(4f), 0) },
                     FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.TOP))
-                tabs.addView(f, LinearLayout.LayoutParams(0, ui.px(48f), 1f).apply { marginStart = ui.px(2f); marginEnd = ui.px(2f) })
+                tabRow.addView(f, LinearLayout.LayoutParams(0, ui.px(44f), 1f).apply { marginStart = ui.px(2f); marginEnd = ui.px(2f) })
             }
             val pts = state.availablePoints(skill, tier)
             val spent = state.spentPoints(skill, tier)

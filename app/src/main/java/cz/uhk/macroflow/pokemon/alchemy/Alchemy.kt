@@ -259,11 +259,11 @@ object Alchemy {
         val cost: Double, val growth: Double, val materials: Map<Resource, Int>, val effect: Effect
     ) {
         BREW("odvar", 12, "Bylinkový odvar", "+5 % XP Makromonů za souboj", 1, 1e5, 1.0,
-            mapOf(Resource.FRUIT_APPLE to 30, Resource.FRUIT_PEAR to 20), Effect.Xp(0.05)),
+            mapOf(Resource.FRUIT_APPLE to 30, Resource.FRUIT_PEAR to 20, Resource.HERB_PEATMOSS to 20), Effect.Xp(0.05)),
         SCALE_OIL("olej", 13, "Šupinový olej", "−10 % poškození od vody", 1, 3e5, 1.0,
             mapOf(Resource.FISH_PERCH to 30), Effect.Resist(MakromonType.WATER, 0.10)),
         ANTIDOTE("protijed", 14, "Protijed", "−10 % poškození od jedu", 1, 1e6, 1.0,
-            mapOf(Resource.FRUIT_PEAR to 30, Resource.DIG_BONE to 20), Effect.Resist(MakromonType.POISON, 0.10)),
+            mapOf(Resource.FRUIT_PEAR to 30, Resource.DIG_BONE to 20, Resource.HERB_MARIGOLD to 20), Effect.Resist(MakromonType.POISON, 0.10)),
         STRENGTH("sila", 15, "Elixír síly", "+5 % útok týmu", 1, 5e6, 1.0,
             mapOf(Resource.FRUIT_ORANGE to 30, Resource.FISH_TROUT to 20), Effect.Attack(0.05)),
         WARD("ochrana", 16, "Ochranný lektvar", "5 % šance odrazit stav (spánek, jed…) za stupeň", 5, 2e7, 4.0,
@@ -271,7 +271,7 @@ object Alchemy {
         TALISMAN("talisman", 17, "Kostěný talisman", "−10 % poškození od duchů", 1, 1e8, 1.0,
             mapOf(Resource.DIG_VERTEBRA to 15, Resource.DIG_BONE to 40), Effect.Resist(MakromonType.GHOST, 0.10)),
         AMBER("jantar", 18, "Jantarová mysl", "−10 % poškození od psychiky", 1, 5e8, 1.0,
-            mapOf(Resource.DIG_AMBER to 20, Resource.FISH_GRAYLING to 15), Effect.Resist(MakromonType.PSYCHIC, 0.10)),
+            mapOf(Resource.DIG_AMBER to 20, Resource.FISH_GRAYLING to 15, Resource.HERB_WISPBLOOM to 10), Effect.Resist(MakromonType.PSYCHIC, 0.10)),
         LUCK("stesti", 19, "Lektvar štěstí", "+10 % kořisti ze soubojů", 1, 1e9, 1.0,
             mapOf(Resource.FRUIT_BANANA to 30, Resource.DIG_COIN to 20), Effect.Drop(0.10)),
         MASTER("velmistr", 20, "Velmistrovská destilace", "+3 % XP Makromonů za stupeň", 5, 3e9, 3.0,

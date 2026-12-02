@@ -134,12 +134,12 @@ object JournalPages {
         }
         val tabs = ui.row().apply { gravity = Gravity.CENTER }
         GearTab.entries.forEach { t ->
-            tabs.addView(outlined(ui.text(t.label, 16f, if (t == tab) WHITE else Color.parseColor("#C9B8A8"), Gravity.CENTER)).apply {
+            tabs.addView(outlined(ui.text(t.label, if (GearTab.entries.size > 4) 13f else 16f, if (t == tab) WHITE else Color.parseColor("#C9B8A8"), Gravity.CENTER)).apply {
                 background = BevelDrawable(1.5f * ui.dp,
                     if (t == tab) Color.parseColor("#8A6450") else Color.parseColor("#4A3328"),
                     if (t == tab) Color.parseColor("#B08A74") else Color.parseColor("#5E4236"),
                     Color.parseColor("#2E1E16"), Color.parseColor("#1E140C"), selected = t == tab)
-                setPadding(ui.px(8f), ui.px(5f), ui.px(8f), ui.px(6f))
+                setPadding(ui.px(4f), ui.px(5f), ui.px(4f), ui.px(6f))
                 setOnClickListener { if (t != tab) onTab(t) }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.px(3f); marginEnd = ui.px(3f) })
         }
@@ -260,6 +260,11 @@ object JournalPages {
                 stat("Čekající nálezy", "nejvýš ${state.findSlots}")
                 stat("AFK nejvýš", "${state.afkCapHours(s)} h")
             }
+            Skill.HERBALISM -> {
+                stat("Dvojitý trs", pct(state.multiChance(s)))
+                if (state.efficiencyBonus(s) > 0) stat("Efektivita srpu", "+" + pct(state.efficiencyBonus(s)))
+                stat("AFK nejvýš", "${state.afkCapHours(s)} h")
+            }
             Skill.ORCHARD -> {
                 stat("Dvojitý kus ovoce", pct(state.multiChance(s)))
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita česáku", "+" + pct(state.efficiencyBonus(s)))
@@ -356,6 +361,7 @@ object JournalPages {
             Section("Z vody", "#2A5A8A", res(Resource.FISH_GRAYLING), listOf(res(Resource.FISH_PERCH), res(Resource.FISH_TROUT), res(Resource.FISH_GRAYLING))),
             Section("Ze sadu", "#8A3A2A", res(Resource.FRUIT_APPLE), listOf(res(Resource.FRUIT_APPLE), res(Resource.FRUIT_PEAR), res(Resource.FRUIT_ORANGE), res(Resource.FRUIT_BANANA))),
             Section("Z hrobky", "#8A6A3A", res(Resource.DIG_SHARD), listOf(res(Resource.DIG_SHARD), res(Resource.DIG_BONE), res(Resource.DIG_VERTEBRA), res(Resource.DIG_AMBER), res(Resource.DIG_COIN))),
+            Section("Z bažiny", "#3E6A3A", res(Resource.HERB_MARIGOLD), listOf(res(Resource.HERB_PEATMOSS), res(Resource.HERB_MARIGOLD), res(Resource.HERB_GLOWCAP), res(Resource.HERB_WISPBLOOM))),
             Section("Vyrobené", "#6B4A8A", Makroball.entries.first().let { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) },
                 Makroball.entries.map { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) })
         )

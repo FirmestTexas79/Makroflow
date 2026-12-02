@@ -39,8 +39,15 @@ object GatherLayout {
         GatherSpot.DIG_OSSUARY to Place(72, 372 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
         GatherSpot.DIG_RAVINE to Place(160, 452 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
         GatherSpot.DIG_CHAMBER to Place(250, 582 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
-        GatherSpot.DIG_HEART to Place(156, 596 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f)
+        GatherSpot.DIG_HEART to Place(156, 596 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        // Bludná bažina (docs/adr/0144): pata trsu bylin – Swamp.PATCHES
+        GatherSpot.PEAT_BOG to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_PEAT_NODE),
+        GatherSpot.MARIGOLD_BANK to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_MARIGOLD_NODE),
+        GatherSpot.GLOWCAP_RING to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_GLOW_NODE),
+        GatherSpot.WISP_GLADE to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_WISP_NODE)
     )
+
+    private fun herb(node: String): Place = cz.uhk.macroflow.pokemon.cave.Swamp.PATCHES.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
     /** Rozměr obrázku mapy lokace, ve kterém jsou souřadnice [PLACES]. */
     fun imageSize(biome: String): Pair<Int, Int> = when (biome) {
@@ -53,6 +60,7 @@ object GatherLayout {
         "OZVENA" -> cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artW to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artH
         "MISTY_LAKE" -> cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artW to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artH
         "SAND_TOMB" -> cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artW to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artH
+        "SWAMP" -> cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artH
         else -> 688 to 1536
     }
 }

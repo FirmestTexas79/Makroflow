@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 
 /** Záložky vybavení v okně postavy – každá ukáže jeden sloupec čtyř slotů. */
-enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2") }
+enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2"), TOOLS3("TOOLS 3") }
 
 enum class GearSlot(val id: String, val label: String, val tab: GearTab, val locked: Boolean = false) {
     HELMET("helmet", "Přilba", GearTab.EQUIPS),
@@ -30,7 +30,9 @@ enum class GearSlot(val id: String, val label: String, val tab: GearTab, val loc
     PICKER("picker", "Česák", GearTab.TOOLS2),
     ROD("rod", "Prut", GearTab.TOOLS2),
     TROWEL("trowel", "Lopatka", GearTab.TOOLS2),
-    BRUSH("brush", "Štětec", GearTab.TOOLS2);
+    BRUSH("brush", "Štětec", GearTab.TOOLS2),
+    // Nástroje nových povolání regionu 2 (docs/adr/0144): srp na Bylinkářství
+    SICKLE("sickle", "Srp", GearTab.TOOLS3);
 
     /** user_items „equip_<slot>“ = kód nasazeného předmětu (0 = prázdno). */
     val itemId: String get() = "equip_$id"
@@ -256,7 +258,33 @@ enum class Gear(
         xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.25), afkHours = mapOf(Skill.ARCHAEOLOGY to 3)),
     ARCH_BOOTS("gear_arch_boots", 60, GearSlot.BOOTS, "Archeologovy boty",
         "Vysoké šněrovací boty, do kterých se nedostane ani zrnko písku. +200 k efektivitě lopatky a +30 % XP za archeologii.", 0,
-        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.30), efficiencyBonus = mapOf(Skill.ARCHAEOLOGY to 200));
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.30), efficiencyBonus = mapOf(Skill.ARCHAEOLOGY to 200)),
+
+    // ── Srpy (docs/adr/0144): starý leží v rašeliništi + tři kovové stupně ──
+    OLD_SICKLE("tool_sickle_old", 61, GearSlot.SICKLE, "Starý srp",
+        "Rezavý srp s rukojetí omotanou provázkem. Někdo ho nechal ležet v rašeliništi – mech pořeže pořád. Síla 10.", 10),
+    COPPER_SICKLE("tool_sickle_copper", 62, GearSlot.SICKLE, "Měděný srp",
+        "Měděná čepel na dubové rukojeti. Síla 25, +5 % XP za bylinkářství.", 25, xpBonus = mapOf(Skill.HERBALISM to 0.05)),
+    SILVER_SICKLE("tool_sickle_silver", 63, GearSlot.SICKLE, "Stříbrný srp",
+        "Tenká stříbrná čepel, která blatouch usekne a list nepomačká. Síla 60, +10 % XP, +5 % šance na dvojitý trs.", 60,
+        xpBonus = mapOf(Skill.HERBALISM to 0.10), multiBonus = mapOf(Skill.HERBALISM to 0.05)),
+    GOLD_SICKLE("tool_sickle_gold", 64, GearSlot.SICKLE, "Zlatý srp",
+        "Zlatá čepel s vykládanými lístky, v mlze slabě svítí. Síla 150, +20 % XP a +8 % dvojitý trs, sbírá o 4 h déle bez tebe.", 150,
+        xpBonus = mapOf(Skill.HERBALISM to 0.20), multiBonus = mapOf(Skill.HERBALISM to 0.08), afkHours = mapOf(Skill.HERBALISM to 4)),
+
+    // ── Bylinkářův set (docs/adr/0144): byliny z bažiny, ryby a ovoce z regionu 2, suroviny z regionu 1 ──
+    HERB_HAT("gear_herb_hat", 65, GearSlot.HELMET, "Bylinkářův klobouk",
+        "Plstěný klobouk se širokou krempou, za páskou snítka blatouchu. +25 % XP za bylinkářství, +60 k efektivitě srpu.", 0,
+        xpBonus = mapOf(Skill.HERBALISM to 0.25), efficiencyBonus = mapOf(Skill.HERBALISM to 60)),
+    HERB_COAT("gear_herb_coat", 66, GearSlot.CHEST, "Bylinkářský kabátec",
+        "Mechově zelený kabátec s brašnou přes rameno, z brašny trčí kopřivy. +25 % XP za bylinkářství, +8 % šance na dvojitý trs.", 0,
+        xpBonus = mapOf(Skill.HERBALISM to 0.25), multiBonus = mapOf(Skill.HERBALISM to 0.08)),
+    HERB_PANTS("gear_herb_pants", 67, GearSlot.LEGS, "Kalhoty z kopřivového plátna",
+        "Šedozelené kalhoty s koleny od rašeliny a provázkem místo opasku. +25 % XP za bylinkářství, sbírá o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.HERBALISM to 0.25), afkHours = mapOf(Skill.HERBALISM to 3)),
+    HERB_BOOTS("gear_herb_boots", 68, GearSlot.BOOTS, "Rašelinné boty",
+        "Vysoké gumáky tmavé jako rašelina, s mechem na lemu – v bažině nezapadneš. +200 k efektivitě srpu a +30 % XP za bylinkářství.", 0,
+        xpBonus = mapOf(Skill.HERBALISM to 0.30), efficiencyBonus = mapOf(Skill.HERBALISM to 200));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -311,7 +339,12 @@ enum class GatherSpot(
     DIG_OSSUARY(21, "dig_5", Skill.ARCHAEOLOGY, "Kostnice", Resource.DIG_BONE, 70, 480, 48, "SAND_TOMB"),
     DIG_RAVINE(22, "dig_6", Skill.ARCHAEOLOGY, "Prašná rokle", Resource.DIG_SHARD, 90, 560, 62, "SAND_TOMB"),
     DIG_CHAMBER(23, "dig_7", Skill.ARCHAEOLOGY, "Zapečetěná komora", Resource.DIG_SHARD, 120, 660, 80, "SAND_TOMB"),
-    DIG_HEART(24, "dig_8", Skill.ARCHAEOLOGY, "Srdce hrobky", Resource.DIG_AMBER, 160, 780, 105, "SAND_TOMB");
+    DIG_HEART(24, "dig_8", Skill.ARCHAEOLOGY, "Srdce hrobky", Resource.DIG_AMBER, 160, 780, 105, "SAND_TOMB"),
+    // Bylinkářství v Bludné bažině (docs/adr/0144) – trsy bylin, hlouběji v bažině vzácnější; úlovky podle [catchTable]
+    PEAT_BOG(25, "byl_raseliniste", Skill.HERBALISM, "Rašeliniště", Resource.HERB_PEATMOSS, 10, 240, 12, "SWAMP"),
+    MARIGOLD_BANK(26, "byl_blatouchy", Skill.HERBALISM, "Blatouchy u tůně", Resource.HERB_MARIGOLD, 35, 420, 30, "SWAMP"),
+    GLOWCAP_RING(27, "byl_svitivky", Skill.HERBALISM, "Svítivky u věže", Resource.HERB_GLOWCAP, 70, 660, 55, "SWAMP"),
+    WISP_GLADE(28, "byl_bludicky", Skill.HERBALISM, "Bludičkový palouk", Resource.HERB_WISPBLOOM, 120, 960, 95, "SWAMP");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -330,6 +363,11 @@ enum class GatherSpot(
         DIG_RAVINE -> listOf(Resource.DIG_SHARD to 50, Resource.DIG_BONE to 28, Resource.DIG_VERTEBRA to 10, Resource.DIG_AMBER to 6, Resource.DIG_COIN to 6)
         DIG_CHAMBER -> listOf(Resource.DIG_SHARD to 46, Resource.DIG_BONE to 26, Resource.DIG_VERTEBRA to 12, Resource.DIG_AMBER to 8, Resource.DIG_COIN to 8)
         DIG_HEART -> listOf(Resource.DIG_SHARD to 40, Resource.DIG_BONE to 26, Resource.DIG_VERTEBRA to 14, Resource.DIG_AMBER to 12, Resource.DIG_COIN to 8)
+        // trsy v bažině (docs/adr/0144): každé místo má i trochu sousedních bylin
+        PEAT_BOG -> listOf(Resource.HERB_PEATMOSS to 85, Resource.HERB_MARIGOLD to 15)
+        MARIGOLD_BANK -> listOf(Resource.HERB_PEATMOSS to 30, Resource.HERB_MARIGOLD to 60, Resource.HERB_GLOWCAP to 10)
+        GLOWCAP_RING -> listOf(Resource.HERB_MARIGOLD to 25, Resource.HERB_GLOWCAP to 60, Resource.HERB_WISPBLOOM to 15)
+        WISP_GLADE -> listOf(Resource.HERB_PEATMOSS to 10, Resource.HERB_GLOWCAP to 40, Resource.HERB_WISPBLOOM to 50)
         else -> listOf(resource to 100)
     }
 
@@ -340,12 +378,13 @@ enum class GatherSpot(
         Skill.ORCHARD -> GearSlot.PICKER
         Skill.FISHING -> GearSlot.ROD
         Skill.ARCHAEOLOGY -> GearSlot.TROWEL
+        Skill.HERBALISM -> GearSlot.SICKLE
         else -> GearSlot.AXE
     }
-    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; Skill.FISHING -> "Rybařit"; Skill.ARCHAEOLOGY -> "Kopat"; else -> "Kácet" }
+    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; Skill.FISHING -> "Rybařit"; Skill.ARCHAEOLOGY -> "Kopat"; Skill.HERBALISM -> "Sbírat"; else -> "Kácet" }
     /** „Právě tu …“ */
-    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; Skill.FISHING -> "rybaříš"; Skill.ARCHAEOLOGY -> "kopeš"; else -> "kácíš" }
-    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; Skill.FISHING -> "🎣"; Skill.ARCHAEOLOGY -> "🦴"; else -> "🪓" }
+    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; Skill.FISHING -> "rybaříš"; Skill.ARCHAEOLOGY -> "kopeš"; Skill.HERBALISM -> "sbíráš byliny"; else -> "kácíš" }
+    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; Skill.FISHING -> "🎣"; Skill.ARCHAEOLOGY -> "🦴"; Skill.HERBALISM -> "🌿"; else -> "🪓" }
 
     /** Kde to na mapě je (pro cedule a deník). */
     val placeLabel: String get() = when (biome) {
@@ -360,6 +399,7 @@ enum class GatherSpot(
         "OZVENA" -> "Ozvěna – rybník v parku vlevo dole, lávka od uličky"
         "MISTY_LAKE" -> "Mlžné jezero – konec mola (schody od výtahu v Ozvěně)"
         "SAND_TOMB" -> "Písečná hrobka (štěrbinou ve skále u kostí v Ozvěnovém kaňonu)"
+        "SWAMP" -> "Bludná bažina (Merrinovou loďkou z Mlžného jezera)"
         else -> biome
     }
 
@@ -495,7 +535,9 @@ enum class GearSet(
     FISHER("Rybářský set", listOf(Gear.FISHER_HAT, Gear.FISHER_VEST, Gear.FISHER_WADERS, Gear.FISHER_BOOTS),
         xp = mapOf(Skill.FISHING to 0.10), multi = mapOf(Skill.FISHING to 0.05), afkHours = mapOf(Skill.FISHING to 2)),
     ARCHAEOLOGIST("Archeologův set", listOf(Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS),
-        xp = mapOf(Skill.ARCHAEOLOGY to 0.10), multi = mapOf(Skill.ARCHAEOLOGY to 0.05), afkHours = mapOf(Skill.ARCHAEOLOGY to 2));
+        xp = mapOf(Skill.ARCHAEOLOGY to 0.10), multi = mapOf(Skill.ARCHAEOLOGY to 0.05), afkHours = mapOf(Skill.ARCHAEOLOGY to 2)),
+    HERBALIST("Bylinkářův set", listOf(Gear.HERB_HAT, Gear.HERB_COAT, Gear.HERB_PANTS, Gear.HERB_BOOTS),
+        xp = mapOf(Skill.HERBALISM to 0.10), multi = mapOf(Skill.HERBALISM to 0.05), afkHours = mapOf(Skill.HERBALISM to 2));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -505,6 +547,7 @@ enum class GearSet(
             Skill.ORCHARD in xp -> "sadařství"
             Skill.FISHING in xp -> "rybaření"
             Skill.ARCHAEOLOGY in xp -> "archeologii"
+            Skill.HERBALISM in xp -> "bylinkářství"
             else -> "těžbu, kácení i chytání hmyzu"
         }) }
         multi.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % dvojitý kus") }
@@ -526,11 +569,13 @@ object GearCrafting {
     val ORCHARD_SET = GearSet.ORCHARD.pieces
     val FISHER_SET = GearSet.FISHER.pieces
     val ARCH_SET = GearSet.ARCHAEOLOGIST.pieces
+    val HERB_SET = GearSet.HERBALIST.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
         Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD,
-        Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH, Gear.GOLD_BRUSH)
+        Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH, Gear.GOLD_BRUSH,
+        Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE)
 
     fun recipe(g: Gear): Map<String, Int>? = when (g) {
         Gear.ADV_CAP -> linkedMapOf(Resource.ENERGY.itemId to 5, Resource.BERRY_BLUE.itemId to 3)
@@ -570,6 +615,15 @@ object GearCrafting {
         Gear.COPPER_BRUSH -> linkedMapOf(Resource.ORE_COPPER.itemId to 8, Resource.LOG_OAK.itemId to 8, Resource.LEAF_DRY.itemId to 4, Resource.DIG_SHARD.itemId to 30, Resource.BERRY_GREEN.itemId to 4)
         Gear.SILVER_BRUSH -> linkedMapOf(Resource.ORE_SILVER.itemId to 12, Resource.LOG_BIRCH.itemId to 10, Resource.SOUL_WISP.itemId to 4, Resource.DIG_BONE.itemId to 24, Resource.BERRY_BLUE.itemId to 4)
         Gear.GOLD_BRUSH -> linkedMapOf(Resource.ORE_GOLD.itemId to 14, Resource.LOG_MAPLE.itemId to 12, Resource.PIXIE_DUST.itemId to 4, Resource.DIG_AMBER.itemId to 10, Resource.BERRY_BLACK.itemId to 2)
+        // Srpy (docs/adr/0144): kovová čepel, dřevěná rukojeť a byliny, které jde useknout srpem o stupeň horším
+        Gear.COPPER_SICKLE -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 12, Resource.HERB_PEATMOSS.itemId to 15, Resource.BERRY_GREEN.itemId to 4)
+        Gear.SILVER_SICKLE -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 16, Resource.HERB_MARIGOLD.itemId to 14, Resource.FISH_TROUT.itemId to 6, Resource.BERRY_BLUE.itemId to 4)
+        Gear.GOLD_SICKLE -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 20, Resource.HERB_GLOWCAP.itemId to 14, Resource.DIG_AMBER.itemId to 6, Resource.BERRY_BLACK.itemId to 2)
+        // Bylinkářův set: byliny z bažiny + ryby, ovoce a nálezy z regionu 2 + region 1
+        Gear.HERB_HAT -> linkedMapOf(Resource.HERB_PEATMOSS.itemId to 60, Resource.FRUIT_APPLE.itemId to 20, Resource.LEAF_DRY.itemId to 8)
+        Gear.HERB_COAT -> linkedMapOf(Resource.HERB_MARIGOLD.itemId to 40, Resource.HERB_PEATMOSS.itemId to 40, Resource.FISH_PERCH.itemId to 20, Resource.BUG_SPARK.itemId to 20)
+        Gear.HERB_PANTS -> linkedMapOf(Resource.HERB_GLOWCAP.itemId to 30, Resource.FISH_TROUT.itemId to 20, Resource.ORE_SILVER.itemId to 30)
+        Gear.HERB_BOOTS -> linkedMapOf(Resource.HERB_WISPBLOOM.itemId to 20, Resource.DIG_VERTEBRA.itemId to 12, Resource.ORE_GOLD.itemId to 30, Resource.FRUIT_BANANA.itemId to 12)
         // Archeologův set: suroviny z hrobky + ryby a ovoce z regionu 2 + region 1
         Gear.ARCH_HAT -> linkedMapOf(Resource.DIG_SHARD.itemId to 120, Resource.FRUIT_APPLE.itemId to 20, Resource.LEAF_DRY.itemId to 8)
         Gear.ARCH_SHIRT -> linkedMapOf(Resource.DIG_BONE.itemId to 60, Resource.FISH_PERCH.itemId to 30, Resource.FRUIT_PEAR.itemId to 20, Resource.BUG_SPARK.itemId to 20)
@@ -614,6 +668,8 @@ object GearCrafting {
         Gear.FISHER_HAT -> 260; Gear.FISHER_VEST -> 300; Gear.FISHER_WADERS -> 380; Gear.FISHER_BOOTS -> 480
         Gear.COPPER_TROWEL, Gear.COPPER_BRUSH -> 80; Gear.SILVER_TROWEL, Gear.SILVER_BRUSH -> 180; Gear.GOLD_TROWEL, Gear.GOLD_BRUSH -> 360
         Gear.ARCH_HAT -> 280; Gear.ARCH_SHIRT -> 320; Gear.ARCH_PANTS -> 400; Gear.ARCH_BOOTS -> 500
+        Gear.COPPER_SICKLE -> 80; Gear.SILVER_SICKLE -> 180; Gear.GOLD_SICKLE -> 360
+        Gear.HERB_HAT -> 280; Gear.HERB_COAT -> 320; Gear.HERB_PANTS -> 400; Gear.HERB_BOOTS -> 500
         else -> 0
     }
 

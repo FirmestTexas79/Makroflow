@@ -18,6 +18,14 @@ object Swamp {
     const val SEDGE_NODE = "ostrice"
     const val STONE_NODE = "kamen"
     const val DOOR_NODE = "vez_charmirry"
+
+    // Bylinkářství (docs/adr/0144): kde hráč stojí u trsu; trs kreslí HerbPatchView na PATCHES (pata trsu, art px)
+    const val HERB_PEAT_NODE = "byl_raseliniste"
+    const val HERB_MARIGOLD_NODE = "byl_blatouchy"
+    const val HERB_GLOW_NODE = "byl_svitivky"
+    const val HERB_WISP_NODE = "byl_bludicky"
+    val HERB_NODES = setOf(HERB_PEAT_NODE, HERB_MARIGOLD_NODE, HERB_GLOW_NODE, HERB_WISP_NODE)
+    val PATCHES = mapOf(HERB_PEAT_NODE to (66 to 86), HERB_MARIGOLD_NODE to (118 to 56), HERB_GLOW_NODE to (72 to 250), HERB_WISP_NODE to (146 to 190))
     const val NAME = "Alchymistka Charmirra"
 
     /** Kde stojí Charmirra ve dveřích věže v úvodní cutscéně Alchymie (art px). */
@@ -32,11 +40,14 @@ object Swamp {
         nodes = listOf(
             CaveNode(ENTRY_NODE, 36, 34), CaveNode("b1", 48, 78), CaveNode("chodnik", 62, 114), CaveNode("b2", 74, 150),
             CaveNode(WISP_NODE, 120, 132), CaveNode("b3", 54, 210), CaveNode(SEDGE_NODE, 26, 206), CaveNode(STONE_NODE, 26, 254),
-            CaveNode("b4", 68, 274), CaveNode(DOOR_NODE, 100, 310)
+            CaveNode("b4", 68, 274), CaveNode(DOOR_NODE, 100, 310),
+            CaveNode(HERB_PEAT_NODE, 52, 90), CaveNode(HERB_MARIGOLD_NODE, 102, 40), CaveNode(HERB_GLOW_NODE, 56, 254),
+            CaveNode(HERB_WISP_NODE, 130, 182)
         ),
         edges = listOf(
             ENTRY_NODE to "b1", "b1" to "chodnik", "chodnik" to "b2", "b2" to WISP_NODE, "b2" to "b3", "b3" to SEDGE_NODE,
-            "b3" to STONE_NODE, "b3" to "b4", "b4" to DOOR_NODE
+            "b3" to STONE_NODE, "b3" to "b4", "b4" to DOOR_NODE,
+            "b1" to HERB_PEAT_NODE, ENTRY_NODE to HERB_MARIGOLD_NODE, "b4" to HERB_GLOW_NODE, "b2" to HERB_WISP_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = MistyLake.BOAT_NODE,
@@ -50,11 +61,13 @@ object Swamp {
             WISP_NODE to Triple(126, 92, 22),
             SEDGE_NODE to Triple(14, 184, 16),
             STONE_NODE to Triple(24, 234, 10),
-            DOOR_NODE to Triple(100, 292, 10)
+            DOOR_NODE to Triple(100, 292, 10),
+            HERB_PEAT_NODE to Triple(66, 78, 11), HERB_MARIGOLD_NODE to Triple(118, 48, 11),
+            HERB_GLOW_NODE to Triple(72, 242, 11), HERB_WISP_NODE to Triple(146, 182, 11)
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, STONE_NODE, DOOR_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, STONE_NODE, DOOR_NODE) + HERB_NODES
 
     const val STONE_TEXT = "🪨 Runový kámen. Spirála do něj vyrytá slabě svítí, i když na ni nic nesvítí. " +
         "Když k ní přiložíš dlaň, je teplá – jako by v kameni něco pomalu vřelo."

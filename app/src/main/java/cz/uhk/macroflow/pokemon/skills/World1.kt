@@ -70,6 +70,11 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     DIG_VERTEBRA("dig_vertebra", "Prastarý obratel", "Těžký zkamenělý obratel. Hlouběji v hrobce jich je víc."),
     DIG_AMBER("dig_amber", "Jantar", "Kapka zlaté pryskyřice, která pamatuje dobu, kdy tu rostl les."),
     DIG_COIN("dig_coin", "Stará mince", "Ohlazená mince bez čitelného nápisu. Archeoložka ti ji vymění za 5 🪙."),
+    // Bylinkářství v Bludné bažině – sbírá se srpem (docs/adr/0144)
+    HERB_PEATMOSS("herb_peatmoss", "Rašeliník", "Nasáklý mech z rašeliniště, na špičkách rudé hvězdičky. Charmirra jím vystýlá kotel."),
+    HERB_MARIGOLD("herb_marigold", "Blatouch", "Žluté kalíšky z břehu tůně, lesklé jako lakované. Prý zahánějí jed."),
+    HERB_GLOWCAP("herb_glowcap", "Svítivka", "Tyrkysová houba, která svítí i v kapse. V noci podle ní najdeš cestu z bažiny."),
+    HERB_WISPBLOOM("herb_wispbloom", "Bludičkový květ", "Bledé zvonky, nad kterými se vznáší jiskra. Rostou jen tam, kde bludičky tančí."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
 
     // Materiály z Makromonů (docs/adr/0040)
@@ -100,6 +105,8 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     val isFish: Boolean get() = itemId.startsWith("fish_")
     /** Z Písečné hrobky (Archeologie). */
     val isDig: Boolean get() = itemId.startsWith("dig_")
+    /** Bylina z Bludné bažiny (Bylinkářství). */
+    val isHerb: Boolean get() = itemId.startsWith("herb_")
 
     companion object {
         fun from(itemId: String?): Resource? = entries.firstOrNull { it.itemId == itemId }

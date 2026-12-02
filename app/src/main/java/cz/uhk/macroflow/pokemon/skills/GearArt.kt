@@ -117,6 +117,8 @@ object GearArt {
         Gear.FISHER_HAT, Gear.FISHER_VEST, Gear.FISHER_WADERS, Gear.FISHER_BOOTS -> FishArt.gear(g)!!
         Gear.OLD_TROWEL, Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.OLD_BRUSH, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH,
         Gear.GOLD_BRUSH, Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS -> DigArt.gear(g)!!
+        Gear.OLD_SICKLE, Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE,
+        Gear.HERB_HAT, Gear.HERB_COAT, Gear.HERB_PANTS, Gear.HERB_BOOTS -> HerbArt.gear(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */
@@ -397,6 +399,7 @@ object GearArt {
         Skill.ORCHARD -> FruitArt.skillIcon()
         Skill.FISHING -> FishArt.skillIcon()
         Skill.ARCHAEOLOGY -> DigArt.skillIcon()
+        Skill.HERBALISM -> HerbArt.skillIcon()
         else -> null
     }
 
@@ -438,6 +441,7 @@ object GearArt {
             GearSlot.ROD -> silhouette(FishArt.oldRod(), tint)
             GearSlot.TROWEL -> silhouette(DigArt.oldTrowel(), tint)
             GearSlot.BRUSH -> silhouette(DigArt.oldBrush(), tint)
+            GearSlot.SICKLE -> silhouette(HerbArt.oldSickle(), tint)
             else -> {
                 val rows = GHOSTS[if (slot == GearSlot.RING_2) GearSlot.RING_1 else slot].orEmpty()
                 val p = px(ICON, ICON)
@@ -520,6 +524,7 @@ object GearArt {
         Resource.FRUIT_APPLE, Resource.FRUIT_PEAR, Resource.FRUIT_ORANGE, Resource.FRUIT_BANANA -> FruitArt.fruit(r)
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
         Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
+        Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
         else -> MaterialArt.icon(r)
     }
 
@@ -578,7 +583,7 @@ object GearArt {
     /** Obrázek místa na mapě; mušky (Chytání) žádný nemají – poletují živě (MinesFxView). */
     fun spot(spot: GatherSpot): Triple<IntArray, Int, Int>? = when (spot.skill) {
         Skill.MINING -> Triple(rock(spot), ROCK_W, ROCK_H)
-        Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
+        Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
         else -> Triple(tree(spot), TREE_W, TREE_H)
     }
 }
