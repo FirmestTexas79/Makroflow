@@ -76,11 +76,27 @@ object Progression {
     /** Nejlepší série podle odhadu 1RM. */
     fun best(sets: List<LoggedSet>): LoggedSet? = sets.maxByOrNull { e1rm(it.weightKg, it.reps) }
 
-    /** Je [set] nový osobní rekord (odhad 1RM) proti [previous]? První zápis rekord není. */
-    fun isPersonalRecord(set: LoggedSet, previous: List<LoggedSet>): Boolean {
-        val before = best(previous.filter { it.exerciseId == set.exerciseId && it.id != set.id }) ?: return false
-        return e1rm(set.weightKg, set.reps) > e1rm(before.weightKg, before.reps) + 1e-9
-    }
+    // ── Rekordy (docs/adr/0140) ──
+    // Jedna definice pro toast po zápisu, „Rekord (1RM)“ v Atlasu i „Nové rekordy“ ve výpisu tréninku:
+    // odhad 1RM z modelu síly (Epley + rezerva RIR + tempo), rozehřívací série se nepočítají a nový rekord
+    // musí být aspoň o [RECORD_MARGIN] nad dosavadním (šum zápisu a zaokrouhlení vah rekord nedělá).
+
+    const val RECORD_MARGIN = 0.01
+
+    /** Odhad 1RM série pro rekordy; null = rozehřívací, vlastní váha, přes 20 opakování. */
+    fun recordEstimate(s: LoggedSet): Double? = if (s.kind == SetKind.WARMUP) null else StrengthModel.setEstimate(s)
+
+    /** Nejlepší série a její odhad 1RM. */
+    fun bestRecord(sets: List<LoggedSet>): Pair<LoggedSet, Double>? =
+        sets.mapNotNull { s -> recordEstimate(s)?.let { s to it } }.maxByOrNull { it.second }
+
+    /** Je odhad [estimate] nový rekord proti dosavadnímu [previousBest]? Bez předchozího zápisu rekord není. */
+    fun isRecord(estimate: Double?, previousBest: Double?): Boolean =
+        estimate != null && previousBest != null && estimate > previousBest * (1 + RECORD_MARGIN)
+
+    /** Je [set] nový osobní rekord proti [previous]? První zápis rekord není. */
+    fun isPersonalRecord(set: LoggedSet, previous: List<LoggedSet>): Boolean =
+        isRecord(recordEstimate(set), bestRecord(previous.filter { it.exerciseId == set.exerciseId && it.id != set.id })?.second)
 
     /** Tvrdé série na partii: hlavní sval 1, pomocný 0,5; rozehřívací se nepočítají. */
     fun weeklySets(sets: List<LoggedSet>, exercises: (String) -> Exercise?): Map<Muscle, Double> {

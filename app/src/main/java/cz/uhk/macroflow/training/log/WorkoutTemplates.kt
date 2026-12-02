@@ -1,7 +1,7 @@
 package cz.uhk.macroflow.training.log
 
 /**
- * Šablony tréninkových dnů PUSH/PULL/LEGS ve dvou variantách A a B, které se střídají
+ * Šablony tréninkových dnů PUSH/PULL/LEGS/FULL ve dvou variantách A a B, které se střídají
  * (rytmus 1/1/1 a pak znovu) – čistý Kotlin, pokryto testy. docs/adr/0024.
  */
 object WorkoutTemplates {

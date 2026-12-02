@@ -76,4 +76,12 @@ class ProgressiveOverloadTest {
         assertEquals(80.0, ProgressiveOverload.backoffLoad(100.0, 2.5), 1e-9)
         assertEquals(47.5, ProgressiveOverload.warmupLoad(80.0, 2.5), 1e-9)
     }
+
+    @Test fun `lehka vaha se neodlehci na nulu`() {
+        val curl = ExerciseLibrary.byId("hammer_curl")!!          // jednoručky, +2 kg
+        fun s(day: Int, r: Int) = LoggedSet(day = day, exerciseId = curl.id, weightKg = 2.0, reps = r)
+        val d = ProgressiveOverload.decide(curl, listOf(s(85, 5), s(90, 4)), 100)!!
+        assertEquals(Kind.HOLD, d.kind)
+        assertEquals(2.0, d.weightKg, 1e-9)
+    }
 }

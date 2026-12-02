@@ -103,6 +103,8 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
     private fun renderRows() {
         val ctx = requireContext()
         view?.findViewById<TextView>(R.id.tvEditorCount)?.text = countLabel(ids.size)
+        // prázdná šablona by se po uložení tiše vrátila na výchozí cviky – uložit jde až s aspoň jedním cvikem
+        view?.findViewById<View>(R.id.btnEditorSave)?.let { it.isEnabled = ids.isNotEmpty(); it.alpha = if (ids.isNotEmpty()) 1f else 0.4f }
         rows.removeAllViews()
         ids.forEachIndexed { i, id ->
             val e = ExerciseLibrary.byId(id) ?: return@forEachIndexed

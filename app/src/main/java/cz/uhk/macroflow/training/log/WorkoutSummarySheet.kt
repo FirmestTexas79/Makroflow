@@ -154,7 +154,13 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
         background = round(bg, 14f); setPadding(dp(11f), dp(6f), dp(11f), dp(6f))
     }
 
-    private fun e1rm(s: WorkoutSetEntity) = s.weightKg * (1 + s.reps / 30.0)
+    /** Odhad 1RM pro rekordy – stejný jako po zápisu série a v Atlasu (docs/adr/0140); rozehřívací = null. */
+    private fun e1rm(s: WorkoutSetEntity): Double? = Progression.recordEstimate(s.toLogged())
+
+    /** Série jako pilulka: vlastní váha jen opakování, u rozehřívací a dojížděcí zkratka druhu. */
+    private fun setText(s: WorkoutSetEntity) =
+        (if (s.weightKg <= 0.0) "${s.reps} ×" else "${LogSetSheet.kg(s.weightKg)} × ${s.reps}") +
+            s.setKind.short.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
 
     private fun build(data: Data) {
         val args = requireArguments()
@@ -210,15 +216,16 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
 
             val before = data.all.filter { it.date < today.toString() }.groupBy { it.exerciseId }
             val records = byEx.mapNotNull { (id, sets) ->
-                val prev = before[id]?.maxOfOrNull { e1rm(it) } ?: return@mapNotNull null
-                val best = sets.maxByOrNull { e1rm(it) } ?: return@mapNotNull null
-                if (e1rm(best) > prev * 1.01) (ExerciseLibrary.byId(id)?.name ?: id) to best else null
+                val prev = before[id]?.mapNotNull { e1rm(it) }?.maxOrNull() ?: return@mapNotNull null
+                val best = sets.mapNotNull { s -> e1rm(s)?.let { s to it } }.maxByOrNull { it.second } ?: return@mapNotNull null
+                if (Progression.isRecord(best.second, prev)) Triple(ExerciseLibrary.byId(id)?.name ?: id, best.first, best.second) else null
             }
             if (records.isNotEmpty() && args.getBoolean("fresh")) {
                 cz.uhk.macroflow.learning.LearningData.setPendingPr(requireContext(),
-                    records.joinToString(", ") { (name, s) -> "$name (1RM ≈ ${LogSetSheet.kg(e1rm(s))} kg)" })
+                    records.joinToString(", ") { (name, _, e) -> "$name (1RM ≈ ${LogSetSheet.kg(e)} kg)" })
             }
-            val heaviest = mine.maxWithOrNull(compareBy<WorkoutSetEntity>({ it.weightKg }, { it.reps }))
+            // vlastní váha (0 kg) nejtěžší sérií není
+            val heaviest = mine.filter { it.weightKg > 0.0 }.maxWithOrNull(compareBy<WorkoutSetEntity>({ it.weightKg }, { it.reps }))
             if (heaviest != null || records.isNotEmpty()) {
                 col.addView(card(amber).apply {
                     heaviest?.let {
@@ -228,8 +235,8 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
                     }
                     if (records.isNotEmpty()) {
                         addView(tv("Nové rekordy", 12.5f, dark, alpha = 0.65f).apply { setPadding(0, dp(14f), 0, dp(6f)) })
-                        records.forEach { (name, s) ->
-                            addView(pill("★ $name · 1RM ${LogSetSheet.kg(e1rm(s))} kg", mint, bold = true),
+                        records.forEach { (name, _, e) ->
+                            addView(pill("★ $name · 1RM ${LogSetSheet.kg(e)} kg", mint, bold = true),
                                 LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6f) })
                         }
                     }
@@ -238,7 +245,7 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
 
             heading("Cviky")
             byEx.forEach { (id, sets) ->
-                val best = sets.maxByOrNull { e1rm(it) }
+                val best = sets.filter { e1rm(it) != null }.maxByOrNull { e1rm(it)!! }
                 col.addView(card(Color.parseColor("#FFFDF3"), stroke = true).apply {
                     addView(LinearLayout(requireContext()).apply {
                         gravity = Gravity.CENTER_VERTICAL
@@ -247,7 +254,7 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
                     })
                     addView(ChipGroup(requireContext()).apply {
                         chipSpacingHorizontal = dp(6f); chipSpacingVertical = dp(6f); setPadding(0, dp(10f), 0, 0)
-                        sets.forEach { addView(pill("${LogSetSheet.kg(it.weightKg)} × ${it.reps}", if (it === best) chipBest else chip, bold = it === best)) }
+                        sets.forEach { addView(pill(setText(it), if (it === best) chipBest else chip, bold = it === best)) }
                     })
                 })
             }

@@ -108,8 +108,9 @@ object ProgressiveOverload {
             }
             s < p.repsMin -> {
                 val stalls = history.takeLastWhile { it.first().weightKg == w && score(it, p) < p.repsMin }.size
-                if (stalls >= p.stallSessions) {
-                    val lighter = floor(w * (1 - p.deloadPct) / inc + 1e-9) * inc
+                // u lehkých vah (jednoručky 2–4 kg) by odlehčení spadlo na 0 kg – pak jen držet váhu (docs/adr/0140)
+                val lighter = floor(w * (1 - p.deloadPct) / inc + 1e-9) * inc
+                if (stalls >= p.stallSessions && lighter > 0.0 && lighter < w) {
                     Decision(lighter, p.repsMax, Kind.DELOAD,
                         "${stalls}× po sobě pod ${p.repsMin} opakování – uber na ${LogSetSheet.kg(lighter)} kg a znovu nahoru.", s)
                 } else Decision(w, p.repsMin, Kind.HOLD, "Drž ${LogSetSheet.kg(w)} kg a dostaň pracovní série aspoň na ${p.repsMin} opakování.", s)

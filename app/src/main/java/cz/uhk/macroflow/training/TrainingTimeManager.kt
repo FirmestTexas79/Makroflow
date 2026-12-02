@@ -38,6 +38,9 @@ object TrainingTimeManager {
         // rychlý zápis „Jdu na trénink“ má na dnešek přednost před týdenním plánem (docs/adr/0065)
         QuickWorkout.today(context)?.let { return it.time }
         val day = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
+        // den přepnutý na volno si čas z dřívějška pamatuje – ten už neplatí (docs/adr/0140)
+        val type = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("type_$day", "rest")
+        if (type.isNullOrBlank() || type.equals("rest", ignoreCase = true)) return null
         return getTrainingTime(context, day)
     }
 
@@ -63,6 +66,11 @@ object TrainingTimeManager {
         val training = parseTime(timeStr) ?: return MealContext.NO_TRAINING
         val trainingEnd = training.clone() as Calendar
         trainingEnd.add(Calendar.MINUTE, DURATION_MIN)
+        // skutečný trénink má přednost před plánovanou délkou: běží = DURING, hotový = okno po tréninku od konce
+        QuickWorkout.today(context)?.let { q ->
+            if (q.running()) return MealContext.DURING
+            if (q.finishedAt > 0) trainingEnd.timeInMillis = q.finishedAt
+        }
 
         val diffToStart = (training.timeInMillis - now.timeInMillis) / 60_000L  // minuty do startu
         val diffFromEnd = (now.timeInMillis - trainingEnd.timeInMillis) / 60_000L // minuty od konce
@@ -73,7 +81,7 @@ object TrainingTimeManager {
             diffToStart in 0..29   -> MealContext.IMMINENT
             diffToStart < 0 && diffFromEnd < 0 -> MealContext.DURING
             diffFromEnd in 0..120  -> MealContext.POST_WORKOUT_EARLY
-            diffFromEnd in 120..300 -> MealContext.POST_WORKOUT_LATE
+            diffFromEnd in 121..300 -> MealContext.POST_WORKOUT_LATE
             diffFromEnd > 300      -> MealContext.LONG_AFTER
             else                   -> MealContext.NO_TRAINING
         }
@@ -112,27 +120,5 @@ object TrainingTimeManager {
         minutes > 0   -> "${minutes}min"
         minutes == 0L -> "právě teď"
         else          -> "${-minutes}min zpět"
-    }
-
-    /**
-     * Popis kontextu pro trenéra na dashboardu
-     */
-    fun getMealContextLabel(context: Context): String? {
-        val timeStr = getTrainingTimeForToday(context) ?: return null
-        val minutes = minutesToTraining(context) ?: return null
-        val trainingType = QuickWorkout.today(context)?.label?.uppercase() ?: context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString("type_${SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())}", "rest")
-            ?.uppercase() ?: "REST"
-
-        return when (getMealContext(context)) {
-            MealContext.LONG_BEFORE       -> "$trainingType v $timeStr — máš čas se dobře najíst"
-            MealContext.PRE_WORKOUT       -> "$trainingType za ${formatCountdown(minutes)} — čas na PRE jídlo!"
-            MealContext.IMMINENT          -> "$trainingType za ${formatCountdown(minutes)} — jen lehké jídlo!"
-            MealContext.DURING            -> "$trainingType probíhá — hydratace!"
-            MealContext.POST_WORKOUT_EARLY-> "$trainingType hotov — kritické okno! Dej POST jídlo hned"
-            MealContext.POST_WORKOUT_LATE -> "$trainingType hotov — ${formatCountdown(-minutes)}min zpět"
-            MealContext.LONG_AFTER        -> "$trainingType byl dnes v $timeStr"
-            MealContext.NO_TRAINING       -> null
-        }
     }
 }

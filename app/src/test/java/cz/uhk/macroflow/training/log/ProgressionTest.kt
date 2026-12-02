@@ -79,4 +79,20 @@ class ProgressionTest {
         assertEquals(62.5, Progression.roundTo(61.3, 2.5), 1e-9)
         assertEquals(22.0, Progression.roundTo(21.1, 2.0), 1e-9)
     }
+
+    // ── Rekordy (docs/adr/0140) ──
+
+    @Test
+    fun recordsIgnoreWarmupsAndNeedMargin() {
+        val prev = listOf(set(1, 100.0, 5, id = 1))
+        val e = Progression.bestRecord(prev)!!.second
+        assertEquals(100.0 * (1 + 7 / 30.0), e, 1e-9)                       // 5 opakování + RIR 2
+        assertFalse(Progression.isRecord(e * 1.005, e))                       // pod 1 %
+        assertTrue(Progression.isRecord(e * 1.02, e))
+        assertFalse(Progression.isRecord(e * 2, null))                        // první zápis
+        val warm = LoggedSet(day = 2, exerciseId = "bench_press", weightKg = 140.0, reps = 5, kind = SetKind.WARMUP)
+        assertNull(Progression.recordEstimate(warm))
+        assertFalse(Progression.isPersonalRecord(warm, prev))
+        assertEquals(1L, Progression.bestRecord(prev + warm)!!.first.id)
+    }
 }

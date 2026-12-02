@@ -12,6 +12,8 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Rychlý zápis „Jdu na trénink“ a běžící trénink (docs/adr/0065, body 5 a 6).
@@ -98,7 +100,7 @@ object QuickWorkout {
         return out.take(max)
     }
 
-    /** Výchozí pauza mezi sériemi (později v nastavení a per cvik v šabloně). */
+    /** Výchozí pauza mezi sériemi; skutečnou určuje [cz.uhk.macroflow.common.AppSettings.restSecondsFor] (nastavení, cvik, Atlas). */
     const val REST_MS = 3L * 60 * 1000
     /** Aktivní trénink = série za posledních 45 min (docs/adr/0065, bod 5). */
     const val ACTIVE_WINDOW_MS = 45L * 60 * 1000
@@ -178,6 +180,18 @@ object QuickWorkout {
     fun start(ctx: Context, kind: String, variant: Char?, muscles: Set<Muscle> = emptySet()) {
         val now = System.currentTimeMillis()
         save(ctx, kind, variant, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), now, muscles)
+    }
+
+    /**
+     * Trénink podle šablony z Plánu ukončený „Dokončit trénink“ bez rychlého zápisu (docs/adr/0140): zapíše
+     * [GameEventType.WORKOUT_DONE], aby o něm věděl Makrosvět (bonus k útoku a chytání, výdrž, Mistři). Nejvýš
+     * jednou za den – druhý trénink téhož dne už odměnu nepřidá. Vrací true, když se událost zapsala.
+     */
+    suspend fun recordTemplateWorkout(ctx: Context, kind: String): Boolean = withContext(Dispatchers.IO) {
+        val db = AppDatabase.getDatabase(ctx)
+        if (db.gameEventDao().countOnDate(GameEventType.WORKOUT_DONE.name, today()) > 0) return@withContext false
+        GameEvents.record(db, GameEventType.WORKOUT_DONE, payload = kind)
+        true
     }
 
     /**

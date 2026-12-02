@@ -30,7 +30,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
- * Trénink podle šablony (docs/adr/0024): PUSH/PULL/LEGS A/B. U každého cviku model síly
+ * Trénink podle šablony (docs/adr/0024, 0134): PUSH/PULL/LEGS/FULL A/B. U každého cviku model síly
  * (1RM teď, trend), na jakou váhu je uživatel dnes připraven, předpověď na příště, minulý
  * trénink a dnešní série. Varianta A/B se střídá automaticky, jde přepnout ručně.
  */
@@ -148,8 +148,15 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             val q = cz.uhk.macroflow.training.QuickWorkout.today(ctx)
             val running = q?.running() == true
             val startedAt = q?.startedAt ?: 0L
-            runCatching { if (running) cz.uhk.macroflow.training.QuickWorkout.finish(ctx, done = true) else cz.uhk.macroflow.training.QuickWorkout.markEnded(ctx) }
-            WorkoutSummarySheet.show(fm, title, k, startedAt, running, fresh = true)
+            // bez rychlého zápisu se trénink do Makrosvěta zapíše tady (jednou za den, docs/adr/0140)
+            val rewarded = runCatching {
+                if (running) { cz.uhk.macroflow.training.QuickWorkout.finish(ctx, done = true); true }
+                else {
+                    cz.uhk.macroflow.training.QuickWorkout.markEnded(ctx)
+                    cz.uhk.macroflow.training.QuickWorkout.recordTemplateWorkout(ctx, if (customIds != null) CUSTOM_TEMPLATE else kind.name)
+                }
+            }.getOrDefault(false)
+            WorkoutSummarySheet.show(fm, title, k, startedAt, rewarded, fresh = true)
             dismiss()
         }
     }
@@ -199,7 +206,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
 
         val box = v.findViewById<LinearLayout>(R.id.llSessionExercises)
         box.removeAllViews()
-                val tr = cz.uhk.macroflow.loop.LoopData.training(requireContext())
+        val tr = cz.uhk.macroflow.loop.LoopData.training(requireContext())
         if (tr != null) box.addView(TextView(requireContext()).apply {
             val d = resources.displayMetrics.density
             text = "Dnešní forma ${tr.score}/100: ber objem na ${(tr.factor * 100).roundToInt()} % plánu (třeba o sérii méně u cviku) a drž v rezervě o ${tr.rir} opakování víc." +

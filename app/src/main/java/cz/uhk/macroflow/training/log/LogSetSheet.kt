@@ -117,7 +117,9 @@ object LogSetSheet {
         fun w() = if (swLbs.isChecked) exactKg ?: Lbs.toKg(typed()) else typed()
         fun shown(kg: Double) = if (swLbs.isChecked) Lbs.fromKg(kg) else kg
         fun r() = etR.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 0
-        val prevBest = history.filter { it.exerciseId == exercise.id }.mapNotNull { StrengthModel.setEstimate(it) }.maxOrNull()
+        /** Druh série (pracovní / rozehřívací / dojížděcí) – mění předvyplnění i to, jestli jde o rekord. */
+        var kind = SetKind.WORK
+        val prevBest = Progression.bestRecord(history.filter { it.exerciseId == exercise.id })?.second
 
         fun refreshEquipment() {
             val r = rig ?: return
@@ -142,7 +144,7 @@ object LogSetSheet {
                 w() <= 0.0 && !bodyweight -> "Zadej váhu – obrázek ukáže, co naložit"
                 w() <= 0.0 -> "${r()} opakování s vlastní vahou"
                 e1 == null -> "Přes ${StrengthModel.MAX_REPS} opakování – do odhadu 1RM se nepočítá"
-                prevBest != null && e1 > prevBest -> "Odhad 1RM ${kg(e1)} kg – nový rekord 🏆"
+                kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest) -> "Odhad 1RM ${kg(e1)} kg – nový rekord 🏆"
                 else -> "Odhad 1RM ${kg(e1)} kg"
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
             tvUnit.text = if (swLbs.isChecked) "lb" else "kg"
@@ -178,7 +180,6 @@ object LogSetSheet {
         v.findViewById<View>(R.id.btnRirPlus).setOnClickListener { rir = (rir + 1).coerceAtMost(StrengthModel.MAX_RIR); refresh() }
 
         // ── Druh série: rozehřívací a dojížděcí jedou s menším procentem pracovní váhy ──
-        var kind = SetKind.WORK
         val chipsKind = v.findViewById<ChipGroup>(R.id.chipsSetKind)
         val po = ProgressiveOverload.DEFAULT
         SetKind.entries.forEach { k ->
@@ -220,7 +221,7 @@ object LogSetSheet {
                 slowEccentric = swSlow.isChecked, template = template, rir = rir, kind = kind.name
             )
             val e1 = StrengthModel.setEstimate(entity.toLogged())
-            val isPr = kind == SetKind.WORK && e1 != null && prevBest != null && e1 > prevBest
+            val isPr = kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest)
             dialog.dismiss()
             v.rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             scope.launch {

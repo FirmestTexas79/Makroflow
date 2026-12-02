@@ -42,15 +42,17 @@ class WorkoutLogSection(private val fragment: Fragment, private val root: View, 
         val range = Progression.repRange(exercise)
         val bodyweight = Progression.increment(exercise) == 0.0
 
-        // Rekord
-        val best = Progression.best(all.filter { it.weightKg > 0 || bodyweight })
+        // Rekord: stejný odhad 1RM jako toast po zápisu a výpis tréninku (docs/adr/0140)
+        val record = Progression.bestRecord(all)
+        val mostReps = all.filter { it.kind != SetKind.WARMUP }.maxByOrNull { it.reps }
+        val best = record?.first ?: mostReps.takeIf { bodyweight }
         root.findViewById<TextView>(R.id.tvLogBest).text = when {
-            best == null -> "–"
-            bodyweight && best.weightKg == 0.0 -> "${all.maxOf { it.reps }} ×"
-            else -> "${kg(Progression.e1rm(best.weightKg, best.reps))} kg"
+            record != null -> "${kg(record.second)} kg"
+            bodyweight && mostReps != null -> "${mostReps.reps} ×"
+            else -> "–"
         }
         root.findViewById<TextView>(R.id.tvLogBestSub).text = best?.let {
-            "${setLabel(it.weightKg, it.reps)} · ${date(it.day)}"
+            "${setLabel(it.weightKg, it.reps, it.slowEccentric, it.rir)} · ${date(it.day)}"
         } ?: "zatím bez zápisu"
 
         // Návrh na příště
