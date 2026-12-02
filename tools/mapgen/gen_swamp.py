@@ -36,12 +36,12 @@ NODES = {
     "bludicky": (120, 132), "b3": (54, 210), "ostrice": (26, 206), "kamen": (26, 254),
     "b4": (68, 274), "vez_charmirry": (100, 310),
     # Bylinkářství (docs/adr/0144) – trsy kreslí aplikace (HerbPatchView), tady jen kde hráč stojí
-    "byl_raseliniste": (52, 90), "byl_blatouchy": (102, 40), "byl_svitivky": (56, 254), "byl_bludicky": (130, 182),
+    "byl_raseliniste": (52, 90), "byl_blatouchy": (92, 48), "byl_svitivky": (56, 254), "byl_bludicky": (58, 310),
 }
 EDGES = [
     ("vstup_z_lodky", "b1"), ("b1", "chodnik"), ("chodnik", "b2"), ("b2", "bludicky"), ("b2", "b3"), ("b3", "ostrice"),
     ("b3", "kamen"), ("b3", "b4"), ("b4", "vez_charmirry"),
-    ("b1", "byl_raseliniste"), ("vstup_z_lodky", "byl_blatouchy"), ("b4", "byl_svitivky"), ("b2", "byl_bludicky"),
+    ("b1", "byl_raseliniste"), ("vstup_z_lodky", "byl_blatouchy"), ("b4", "byl_svitivky"), ("b4", "byl_bludicky"),
 ]
 TOWER_CX, TOWER_BOTTOM = 104, 306          # spodní střed spritu věže (64 × 140)
 CHARMIRRA = (136, 304)                     # pata spritu Charmirry (aplikace ji kreslí ostře z originálu)
