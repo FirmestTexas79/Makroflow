@@ -445,6 +445,29 @@ class MakromonMapActivity : AppCompatActivity() {
             if (BuildConfig.DEBUG) intent.getIntExtra("debug_quest_complete", 0).takeIf { it > 0 }?.let { n ->
                 (1..n).forEach { i -> mapWorld.postDelayed({ if (!isFinishing) questManager.debugCompleteStage() }, 1500L + i * 600L) }
             }
+            // Debug Archeologie (docs/adr/0142): vykopávka na nalezišti, Saria na záložce, čekající nálezy a suroviny
+            //   adb … --es debug_dig DIG_OSSUARY | --es debug_saria SELL | --es debug_arch_seed 1
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_arch_seed")?.let {
+                val AS = cz.uhk.macroflow.pokemon.skills.ArchStore; val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+                val ctx = applicationContext
+                lifecycleScope.launch(Dispatchers.IO) {
+                    cz.uhk.macroflow.pokemon.skills.DigSites.ALL.forEach { AS.reveal(ctx, it) }
+                    if (AS.pending(ctx).isEmpty()) AS.addPending(ctx, cz.uhk.macroflow.pokemon.skills.DigSites.ALL.take(2).mapNotNull { s ->
+                        cz.uhk.macroflow.pokemon.skills.Artifact.entries.lastOrNull { it.site == s } })
+                    listOf(cz.uhk.macroflow.pokemon.skills.Resource.DIG_SHARD to 500, cz.uhk.macroflow.pokemon.skills.Resource.DIG_COIN to 37,
+                        cz.uhk.macroflow.pokemon.skills.Resource.DIG_BONE to 64, cz.uhk.macroflow.pokemon.skills.Resource.DIG_AMBER to 6)
+                        .forEach { (r, n) -> SS.add(ctx, r.itemId, n) }
+                }
+            }
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_dig")?.let { site ->
+                cz.uhk.macroflow.pokemon.skills.Artifact.entries.firstOrNull { it.site.name == site }?.let {
+                    startActivity(cz.uhk.macroflow.pokemon.dig.ExcavationActivity.intent(this, it))
+                }
+            }
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_saria")?.let { tab ->
+                cz.uhk.macroflow.pokemon.skills.SariaTrade.Tab.entries.firstOrNull { it.name == tab }?.let { cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.sariaTab = it }
+                mapWorld.postDelayed({ if (!isFinishing) showSariaShop() }, 1200)
+            }
             // Debug: deník na záložce / strom dovedností (adb … --es debug_journal AWARDS | tree)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_journal")?.let { page ->
                 replaceMapContent(QuestJournalFragment().apply { debugOpen = page }, TAG_JOURNAL)
