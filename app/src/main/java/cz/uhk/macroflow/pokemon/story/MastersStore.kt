@@ -19,7 +19,7 @@ object MastersStore {
         if (to.isBefore(from)) return 0
         val days = generateSequence(to) { it.minusDays(1) }.takeWhile { !it.isBefore(from) }.map { it.toString() }.toList()
         val first = days.last(); val last = days.first()
-        val setDays = db.workoutDao().getAllSync().map { it.date }.filter { it in first..last }.toSet()
+        val setDays = db.workoutDao().betweenSync(first, last).map { it.date }.toSet()
         val events = db.gameEventDao()
         val acts = db.wearableDao().getActivitiesBetweenSync(first, last)
         return days.count { d ->

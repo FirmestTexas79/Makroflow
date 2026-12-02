@@ -27,19 +27,23 @@ object WorkoutTemplates {
     }
     fun label(key: String) = parse(key)?.let { (k, v) -> "${k.label} $v" } ?: key
 
-    // Výchozí cviky (id z ExerciseLibrary) podle Samuelova tréninku.
+    // Výchozí cviky (id z ExerciseLibrary). A = Samuelův trénink, B = jiné cviky na stejné partie (jiný úhel,
+    // jiné náčiní), docs/adr/0141 – střídáním A/B sval dostane pestřejší podnět.
     private val PUSH = listOf("machine_chest_press", "incline_machine_press", "skull_crusher", "lateral_raise", "triceps_kickback", "pec_deck")
+    private val PUSH_B = listOf("incline_db_press", "machine_shoulder_press", "overhead_extension", "cable_lateral_raise", "triceps_pushdown", "cable_fly")
     private val PULL = listOf("lat_pulldown", "close_grip_pulldown", "wide_cable_row", "seated_cable_row", "single_arm_supported_curl", "hammer_curl", "ez_bar_curl", "reverse_pec_deck")
+    private val PULL_B = listOf("pull_up", "straight_arm_pulldown", "machine_row", "db_row", "preacher_curl", "incline_db_curl", "face_pull")
     private val LEGS = listOf("seated_leg_curl", "rdl", "single_leg_press", "standing_calf_raise", "leg_extension")
+    private val LEGS_B = listOf("lying_leg_curl", "hip_thrust", "hack_squat", "seated_calf_raise", "walking_lunge")
     // Celé tělo: nohy první (nejtěžší), pak tlak a tah střídavě, nakonec core. B = jiné cviky na stejné partie.
     private val FULL_A = listOf("leg_press", "machine_chest_press", "lat_pulldown", "rdl", "machine_shoulder_press", "seated_cable_row", "cable_crunch")
     private val FULL_B = listOf("bulgarian_split_squat", "incline_db_press", "wide_cable_row", "hip_thrust", "lateral_raise", "close_grip_pulldown", "pallof_press")
 
-    /** Výchozí šablony = Samuelův trénink; A i B zatím stejné, liší se úpravou v editoru šablony. */
+    /** Výchozí šablony; vlastní úprava v editoru šablony má přednost (uloží se do DB i do cloudu). */
     val DEFAULTS: Map<String, List<String>> = mapOf(
-        "PUSH_A" to PUSH, "PUSH_B" to PUSH,
-        "PULL_A" to PULL, "PULL_B" to PULL,
-        "LEGS_A" to LEGS, "LEGS_B" to LEGS,
+        "PUSH_A" to PUSH, "PUSH_B" to PUSH_B,
+        "PULL_A" to PULL, "PULL_B" to PULL_B,
+        "LEGS_A" to LEGS, "LEGS_B" to LEGS_B,
         "FULL_A" to FULL_A, "FULL_B" to FULL_B
     )
 
@@ -65,8 +69,12 @@ object WorkoutTemplates {
      * Varianta pro dnešek: opak té, se kterou se tenhle typ dne cvičil naposledy (A → B → A…).
      * Když se dnes už podle šablony cvičilo, zůstane dnešní. Bez historie A.
      */
-    fun variantFor(kind: Kind, history: List<LoggedSet>, today: Int): Char {
-        val mine = history.mapNotNull { s -> parse(s.template)?.takeIf { it.first == kind }?.let { s.day to it.second } }
+    fun variantFor(kind: Kind, history: List<LoggedSet>, today: Int): Char =
+        variantForDays(kind, TemplateDay.of(history), today)
+
+    /** Totéž nad [TemplateDay] (z DAO bez načtení celého deníku, docs/adr/0141). */
+    fun variantForDays(kind: Kind, days: List<TemplateDay>, today: Int): Char {
+        val mine = days.mapNotNull { s -> parse(s.template)?.takeIf { it.first == kind }?.let { s.day to it.second } }
         mine.filter { it.first == today }.maxByOrNull { it.first }?.let { return it.second }
         val last = mine.filter { it.first < today }.maxByOrNull { it.first }?.second ?: return 'A'
         return if (last == 'A') 'B' else 'A'

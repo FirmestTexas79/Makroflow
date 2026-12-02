@@ -233,6 +233,8 @@ object LogSetSheet {
     }
 
     private const val RIG_PREFS = "EquipmentPrefs"
+    /** Zvolené náčiní cviků („rig_<id>“) – čte i převod starých zápisů (docs/adr/0141). */
+    fun rigPrefs(ctx: Context) = ctx.getSharedPreferences(RIG_PREFS, Context.MODE_PRIVATE)
     private const val LBS_KEY = "auto_lbs"
 
     /** Kilogramy pro výpisy: nejvýš dvě desetinná místa, nuly na konci pryč (80 · 82,5 · 20,41). */

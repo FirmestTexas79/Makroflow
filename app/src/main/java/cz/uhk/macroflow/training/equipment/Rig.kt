@@ -15,7 +15,8 @@ import kotlin.math.roundToInt
  * | jednoručky (1 / 2) | jedna jednoručka | hlavy rostou s vahou |
  * | olympijská osa | celkem včetně osy 20 kg | kotouče na každé straně |
  * | rovná / EZ činka | celkem (pevná činka) | konce rostou s vahou |
- * | stroj na kotouče (obě / jedna strana) | na jednu stranu | kotouče na rameni stroje |
+ * | stroj na kotouče, obě strany | celkem na obou stranách (docs/adr/0141) | kotouče na rameni stroje |
+ * | stroj na kotouče, jedna strana | na zatíženou stranu | kotouče na rameni stroje |
  * | blok závaží (kladka, stroj s kolíkem) | celkem | bloky závaží na konci lanka |
  */
 enum class Rig(val label: String, val weightHint: String) {
@@ -24,7 +25,7 @@ enum class Rig(val label: String, val weightHint: String) {
     OLYMPIC_BAR("Osa + kotouče", "Celkem včetně osy 20 kg"),
     STRAIGHT_BAR("Rovná činka", "Váha pevné činky"),
     EZ_BAR("EZ činka", "Váha pevné EZ činky"),
-    MACHINE_BOTH("Obě strany", "Váha na jednu stranu"),
+    MACHINE_BOTH("Obě strany", "Celkem na obou stranách"),
     MACHINE_ONE("Jedna strana", "Váha na zatíženou stranu"),
     STACK("Blok závaží", "Váha na bloku závaží");
 
@@ -79,10 +80,11 @@ object RigMath {
         val perSideKg: Double get() = perSide.sum()
     }
 
-    /** Váha na jednu stranu k naložení (osa: bez osy, stroj: zapsaná váha). */
+    /** Váha na jednu stranu k naložení (osa: bez osy, stroj na obě strany: půlka, na jednu: celá). */
     fun perSideKg(rig: Rig, weightKg: Double): Double = when (rig) {
         Rig.OLYMPIC_BAR -> ((weightKg - Rig.OLYMPIC_BAR_KG) / 2).coerceAtLeast(0.0)
-        Rig.MACHINE_BOTH, Rig.MACHINE_ONE -> weightKg.coerceAtLeast(0.0)
+        Rig.MACHINE_BOTH -> (weightKg / 2).coerceAtLeast(0.0)
+        Rig.MACHINE_ONE -> weightKg.coerceAtLeast(0.0)
         else -> 0.0
     }
 
@@ -139,7 +141,7 @@ object RigMath {
                 if (w < Rig.OLYMPIC_BAR_KG) "Jen osa 20 kg (zapsáno ${kg(w)} kg)"
                 else platesText(plates(rig, w), "osa 20 kg")
             }
-            Rig.MACHINE_BOTH -> platesText(plates(rig, w), "celkem ${kg(w * 2)} kg")
+            Rig.MACHINE_BOTH -> platesText(plates(rig, w), "celkem ${kg(w)} kg")
             Rig.MACHINE_ONE -> platesText(plates(rig, w), "jen jedna strana")
             Rig.STACK -> {
                 val s = stack(w)

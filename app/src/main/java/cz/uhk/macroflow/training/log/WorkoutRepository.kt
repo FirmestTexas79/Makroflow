@@ -4,7 +4,12 @@ import android.content.Context
 import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.data.FirebaseRepository
 import cz.uhk.macroflow.data.WorkoutSetEntity
+import cz.uhk.macroflow.training.equipment.MachineWeightUpgrade
+import cz.uhk.macroflow.training.equipment.Rig
+import cz.uhk.macroflow.training.exercises.ExerciseLibrary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Zápis deníku a šablon lokálně i do cloudu (docs/adr/0023, 0024). */
@@ -30,6 +35,26 @@ object WorkoutRepository {
     suspend fun delete(ctx: Context, set: WorkoutSetEntity) = withContext(Dispatchers.IO) {
         dao(ctx).delete(set)
         runCatching { FirebaseRepository.deleteWorkoutSet(set.createdAt) }
+    }
+
+    private val upgradeLock = Mutex()
+
+    /**
+     * Staré zápisy strojů na kotouče (váha na stranu) → celkem na obou stranách (docs/adr/0141).
+     * Spouští se při startu a po obnově z cloudu; převedené řádky nahraje zpět, aby je ostatní
+     * zařízení nepřevedla podruhé. Bez starých řádků je to jeden prázdný dotaz.
+     */
+    suspend fun upgradeMachineWeights(ctx: Context) = withContext(Dispatchers.IO) {
+        upgradeLock.withLock {
+            val legacy = dao(ctx).legacyWeightSync()
+            if (legacy.isEmpty()) return@withLock
+            val prefs = LogSetSheet.rigPrefs(ctx)
+            val converted = MachineWeightUpgrade.convert(legacy) { id ->
+                ExerciseLibrary.byId(id)?.let { Rig.resolve(it, prefs.getString("rig_$id", null)) }
+            }
+            dao(ctx).update(converted)
+            converted.forEach { runCatching { FirebaseRepository.uploadWorkoutSet(it) } }
+        }
     }
 
     /** Všechny série jako čistá data, s pořadím v rámci dne. */

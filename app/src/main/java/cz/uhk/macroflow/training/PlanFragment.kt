@@ -392,19 +392,18 @@ class PlanFragment : Fragment() {
         val kind = WorkoutTemplates.Kind.fromPlanType(trainingPrefs.getString("type_$dayName", "rest"))
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            val history = withContext(Dispatchers.IO) {
-                WorkoutRepository.toLogged(AppDatabase.getDatabase(ctx).workoutDao().getAllSync())
-            }
+            // jen dny se šablonou, ne celý deník (docs/adr/0141)
+            val history = withContext(Dispatchers.IO) { AppDatabase.getDatabase(ctx).workoutDao().templateDaysSync() }
             val todayDay = java.time.LocalDate.now().toEpochDay().toInt()
             card.visibility = View.VISIBLE
             val title = view.findViewById<TextView>(R.id.tvTodayWorkout)
             val sub = view.findViewById<TextView>(R.id.tvTodayWorkoutSub)
             val start = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnStartWorkout)
             if (kind != null) {
-                val variant = WorkoutTemplates.variantFor(kind, history, todayDay)
+                val variant = WorkoutTemplates.variantForDays(kind, history, todayDay)
                 val key = WorkoutTemplates.key(kind, variant)
                 val count = WorkoutRepository.templateIds(ctx, key).size
-                val doneToday = history.count { it.day == todayDay && it.template == key }
+                val doneToday = history.filter { it.template == key && it.day == todayDay }.sumOf { it.sets }
                 title.text = WorkoutTemplates.label(key)
                 fun cz(n: Int, one: String, few: String, many: String) = "$n " + when (n) { 1 -> one; in 2..4 -> few; else -> many }
                 sub.text = if (doneToday > 0) "${cz(count, "cvik", "cviky", "cviků")} · dnes zapsáno ${cz(doneToday, "série", "série", "sérií")}"
@@ -424,7 +423,7 @@ class PlanFragment : Fragment() {
         }
     }
 
-    private fun pickWorkout(history: List<cz.uhk.macroflow.training.log.LoggedSet>, todayDay: Int) {
+    private fun pickWorkout(history: List<cz.uhk.macroflow.training.log.TemplateDay>, todayDay: Int) {
         val ctx = requireContext().applicationContext
         val dayName = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
         val todayKind = WorkoutTemplates.Kind.fromPlanType(trainingPrefs.getString("type_$dayName", "rest"))

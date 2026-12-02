@@ -303,7 +303,7 @@ class HistoryFragment : Fragment() {
 
             // Den s tréninkem: klepnutí na řádek otevře výpis
             val daySets = withContext(Dispatchers.IO) {
-                runCatching { db.workoutDao().getAllSync().filter { it.date == dateKey } }.getOrDefault(emptyList())
+                runCatching { db.workoutDao().betweenSync(dateKey, dateKey) }.getOrDefault(emptyList())
             }
             if (daySets.isNotEmpty()) {
                 val tpl = daySets.groupBy { it.template }.maxByOrNull { it.value.size }?.key

@@ -32,7 +32,10 @@ class RigTest {
 
     @Test
     fun machineWeightIsPerSide() {
-        assertEquals(listOf(20.0, 5.0), RigMath.plates(Rig.MACHINE_BOTH, 25.0).perSide)
+        // obě strany = zapsáno celkem (docs/adr/0141): 50 kg = 25 na stranu
+        assertEquals(listOf(20.0, 5.0), RigMath.plates(Rig.MACHINE_BOTH, 50.0).perSide)
+        assertEquals(25.0, RigMath.perSideKg(Rig.MACHINE_BOTH, 50.0), 1e-9)
+        assertEquals(0.0, RigMath.plates(Rig.MACHINE_BOTH, 2.5).remainderKg, 1e-9)   // 1,25 na stranu jde naložit
         assertEquals(listOf(20.0, 5.0), RigMath.plates(Rig.MACHINE_ONE, 25.0).perSide)
         assertTrue(RigMath.plates(Rig.STACK, 25.0).perSide.isEmpty())
     }
@@ -83,7 +86,7 @@ class RigTest {
         assertEquals("2 × 22,5 kg = 45 kg", RigMath.summary(Rig.DUMBBELL_PAIR, 22.5))
         assertEquals("Na stranu 20 + 20 kg · osa 20 kg", RigMath.summary(Rig.OLYMPIC_BAR, 100.0))
         assertEquals("Jen osa 20 kg (zapsáno 15 kg)", RigMath.summary(Rig.OLYMPIC_BAR, 15.0))
-        assertEquals("Na stranu 20 + 5 kg · celkem 50 kg", RigMath.summary(Rig.MACHINE_BOTH, 25.0))
+        assertEquals("Na stranu 20 + 5 kg · celkem 50 kg", RigMath.summary(Rig.MACHINE_BOTH, 50.0))
         assertEquals("Na stranu 20 + 5 kg · jen jedna strana", RigMath.summary(Rig.MACHINE_ONE, 25.0))
         assertEquals("4 × 5 kg + 2,5 kg = 22,5 kg", RigMath.summary(Rig.STACK, 22.5))
         assertEquals("EZ činka 30 kg", RigMath.summary(Rig.EZ_BAR, 30.0))

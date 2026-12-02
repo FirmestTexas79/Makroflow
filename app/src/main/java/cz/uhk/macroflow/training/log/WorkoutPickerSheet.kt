@@ -28,7 +28,7 @@ object WorkoutPickerSheet {
     /** [counts] = počet cviků v šabloně podle klíče (PUSH_A …), [todayKind] = trénink z dnešního plánu. */
     fun show(
         ctx: Context,
-        history: List<LoggedSet>,
+        history: List<TemplateDay>,
         todayDay: Int,
         counts: Map<String, Int>,
         todayKind: WorkoutTemplates.Kind?,
@@ -64,7 +64,7 @@ object WorkoutPickerSheet {
 
         WorkoutTemplates.Kind.entries.forEach { kind ->
             val planned = kind == todayKind
-            val next = WorkoutTemplates.variantFor(kind, history, todayDay)
+            val next = WorkoutTemplates.variantForDays(kind, history, todayDay)
             val last = history.filter { WorkoutTemplates.parse(it.template)?.first == kind }.maxOfOrNull { it.day }
             val fg = if (planned) c(R.color.brand_cream) else c(R.color.brand_dark)
 

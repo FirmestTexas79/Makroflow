@@ -23,8 +23,13 @@ import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.data.WorkoutSetEntity
 import cz.uhk.macroflow.training.atlas.ExerciseDetailSheet
 import cz.uhk.macroflow.training.exercises.ExerciseLibrary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -163,24 +168,53 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
 
     private fun key() = if (customIds != null) CUSTOM_TEMPLATE else WorkoutTemplates.key(kind, variant)
 
-    /** Série i šablona jako Flow – po zápisu, smazání nebo úpravě šablony se vše přepočítá. */
+    /** Co okno potřebuje, spočítané mimo hlavní vlákno (docs/adr/0141). [byExercise] = historie cviků šablony. */
+    private class SessionData(
+        val entities: List<WorkoutSetEntity>, val ids: List<String>,
+        val byExercise: Map<String, List<LoggedSet>>, val insights: Map<String, ExerciseInsight>, val lastOther: LoggedSet?
+    )
+
+    /**
+     * Série i šablona jako Flow – po zápisu, smazání nebo úpravě šablony se vše přepočítá (docs/adr/0141):
+     * načte se jen historie cviků v šabloně, dnešek a zápisy téže šablony (ne celý deník) a model síly
+     * se počítá na pozadí, jednou na cvik.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observe() {
         observeJob?.cancel()
         val dao = AppDatabase.getDatabase(requireContext()).workoutDao()
+        val custom = customIds
+        val defaults = WorkoutTemplates.DEFAULTS[key()].orEmpty()
+        val sameKind = if (custom != null) "-" else "${kind.name}_%"
         observeJob = viewLifecycleOwner.lifecycleScope.launch {
-            combine(dao.all(), dao.template(editKey ?: key())) { sets, rows -> sets to rows }.collect { (sets, rows) ->
-                val saved = rows.map { it.exerciseId }
-                val ids = customIds?.let { saved.ifEmpty { it } } ?: saved.ifEmpty { WorkoutTemplates.DEFAULTS[key()].orEmpty() }
-                render(sets, ids)
-            }
+            dao.template(editKey ?: key())
+                .map { rows -> rows.map { it.exerciseId }.let { saved -> custom?.let { saved.ifEmpty { it } } ?: saved.ifEmpty { defaults } } }
+                .distinctUntilChanged()
+                .flatMapLatest { ids ->
+                    val today = LocalDate.now()
+                    dao.forSession(ids, today.toString(), sameKind).distinctUntilChanged().map { sets -> prepare(sets, ids, today, custom != null) }
+                }
+                .flowOn(Dispatchers.Default)
+                .collect { render(it) }
         }
     }
 
-    private fun render(entities: List<WorkoutSetEntity>, ids: List<String>) {
-        val v = view ?: return
-        val today = LocalDate.now()
+    private fun prepare(entities: List<WorkoutSetEntity>, ids: List<String>, today: LocalDate, custom: Boolean): SessionData {
         val todayDay = today.toEpochDay().toInt()
-        val all = WorkoutRepository.toLogged(entities)
+        val logged = WorkoutRepository.toLogged(entities)
+        val byExercise = logged.groupBy { it.exerciseId }
+        val insights = ids.mapNotNull { ExerciseLibrary.byId(it) }
+            .associate { e -> e.id to ExerciseInsight.of(e, byExercise[e.id].orEmpty(), todayDay) }
+        val lastOther = if (custom) null
+            else logged.filter { WorkoutTemplates.parse(it.template)?.first == kind && it.day < todayDay }.maxByOrNull { it.day }
+        return SessionData(entities, ids, byExercise, insights, lastOther)
+    }
+
+    private fun render(data: SessionData) {
+        val v = view ?: return
+        val entities = data.entities
+        val ids = data.ids
+        val today = LocalDate.now()
 
         val todayCount = entities.count { it.date == today.toString() }
         entities.filter { it.date == today.toString() }.maxByOrNull { it.createdAt }.let { newest ->
@@ -197,8 +231,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         lastTodayCount = todayCount
 
         v.findViewById<TextView>(R.id.tvSessionTitle).text = requireArguments().getString(ARG_TITLE) ?: WorkoutTemplates.label(key())
-        val lastOther = if (customIds != null) null
-            else all.filter { WorkoutTemplates.parse(it.template)?.first == kind && it.day < todayDay }.maxByOrNull { it.day }
+        val lastOther = data.lastOther
         v.findViewById<TextView>(R.id.tvSessionSub).text = buildString {
             append("${today.dayOfMonth}. ${today.monthValue}. · ${ids.size} " + when (ids.size) { 1 -> "cvik"; in 2..4 -> "cviky"; else -> "cviků" })
             lastOther?.let { append(" · minule ${WorkoutTemplates.label(it.template!!)} (${date(it.day)})") }
@@ -217,7 +250,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             layoutParams = android.view.ViewGroup.MarginLayoutParams(-1, -2).apply { bottomMargin = (8 * d).toInt() }
         })
         ids.mapNotNull { ExerciseLibrary.byId(it) }.forEachIndexed { i, e ->
-            val insight = ExerciseInsight.of(e, all, todayDay)
+            val history = data.byExercise[e.id].orEmpty()
+            val insight = data.insights[e.id] ?: return@forEachIndexed
             val readyW = insight.readyWeightKg?.let { loopAdjust(it, Progression.increment(e), tr) }
             val row = layoutInflater.inflate(R.layout.item_session_exercise, box, false)
             row.findViewById<TextView>(R.id.tvSxIndex).text = (i + 1).toString()
@@ -258,7 +292,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             row.findViewById<TextView>(R.id.btnSxLog).apply {
                 text = if (todaySets.isEmpty()) "Zapsat sérii" else "Zapsat ${todaySets.size + 1}. sérii"
                 setOnClickListener {
-                    LogSetSheet.show(requireContext(), viewLifecycleOwner.lifecycleScope, e, key(), all, todaySets,
+                    LogSetSheet.show(requireContext(), viewLifecycleOwner.lifecycleScope, e, key(), history, todaySets,
                         prefillWeight = readyW ?: insight.suggestion?.weightKg, prefillReps = insight.readyReps)
                 }
             }

@@ -28,7 +28,7 @@ object LearningData {
         val db = AppDatabase.getDatabase(ctx.applicationContext)
         val first = listOfNotNull(
             db.checkInDao().getAllCheckInsSync().minOfOrNull { it.date },
-            db.workoutDao().getAllSync().minOfOrNull { it.date },
+            db.workoutDao().firstDateSync(),
             db.adaptiveTdeeDao().getAllSync().minOfOrNull { it.date }
         ).minOrNull()
         val snap = db.adaptiveTdeeDao().getLatestSync()?.takeIf { it.status == "OK" }

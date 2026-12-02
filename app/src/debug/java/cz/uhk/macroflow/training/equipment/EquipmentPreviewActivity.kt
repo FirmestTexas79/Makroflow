@@ -17,9 +17,9 @@ import android.widget.TextView
 class EquipmentPreviewActivity : Activity() {
     private val sets = listOf(
         mapOf(Rig.DUMBBELL_PAIR to 12.0, Rig.DUMBBELL_SINGLE to 32.0, Rig.OLYMPIC_BAR to 60.0, Rig.STRAIGHT_BAR to 20.0,
-            Rig.EZ_BAR to 30.0, Rig.MACHINE_BOTH to 25.0, Rig.MACHINE_ONE to 5.0, Rig.STACK to 22.5),
+            Rig.EZ_BAR to 30.0, Rig.MACHINE_BOTH to 50.0, Rig.MACHINE_ONE to 5.0, Rig.STACK to 22.5),
         mapOf(Rig.DUMBBELL_PAIR to 40.0, Rig.DUMBBELL_SINGLE to 6.0, Rig.OLYMPIC_BAR to 142.5, Rig.STRAIGHT_BAR to 45.0,
-            Rig.EZ_BAR to 12.5, Rig.MACHINE_BOTH to 61.25, Rig.MACHINE_ONE to 40.0, Rig.STACK to 75.0),
+            Rig.EZ_BAR to 12.5, Rig.MACHINE_BOTH to 122.5, Rig.MACHINE_ONE to 40.0, Rig.STACK to 75.0),
         mapOf(Rig.DUMBBELL_PAIR to 2.0, Rig.DUMBBELL_SINGLE to 60.0, Rig.OLYMPIC_BAR to 20.0, Rig.STRAIGHT_BAR to 5.0,
             Rig.EZ_BAR to 60.0, Rig.MACHINE_BOTH to 0.0, Rig.MACHINE_ONE to 1.25, Rig.STACK to 0.0)
     )

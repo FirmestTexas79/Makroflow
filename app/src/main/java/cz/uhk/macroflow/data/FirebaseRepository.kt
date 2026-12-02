@@ -255,7 +255,8 @@ object FirebaseRepository {
         val data = mapOf(
             "date" to set.date, "createdAt" to set.createdAt, "exerciseId" to set.exerciseId,
             "weightKg" to set.weightKg, "reps" to set.reps,
-            "slowEccentric" to set.slowEccentric, "template" to set.template, "rir" to set.rir, "kind" to set.kind
+            "slowEccentric" to set.slowEccentric, "template" to set.template, "rir" to set.rir, "kind" to set.kind,
+            "totalWeight" to set.totalWeight
         )
         userDoc().collection("workout_sets").document(set.createdAt.toString()).set(data, SetOptions.merge()).await()
     }
@@ -277,7 +278,9 @@ object FirebaseRepository {
                 slowEccentric = doc.getBoolean("slowEccentric") ?: false,
                 template = doc.getString("template"),
                 rir = (doc.getLong("rir") ?: 2L).toInt(),
-                kind = doc.getString("kind") ?: "WORK"
+                kind = doc.getString("kind") ?: "WORK",
+                // chybí = zápis ze staré verze (stroj: váha na stranu) – převede MachineWeightUpgrade
+                totalWeight = doc.getBoolean("totalWeight") ?: false
             )
         }
     }
@@ -721,6 +724,7 @@ object FirebaseRepository {
             if (workoutSets.isNotEmpty()) {
                 localDb.workoutDao().deleteAllLocally()
                 workoutSets.forEach { localDb.workoutDao().insert(it) }
+                cz.uhk.macroflow.training.log.WorkoutRepository.upgradeMachineWeights(context)
             }
             workoutTemplates.forEach { (key, ids) -> localDb.workoutDao().replaceTemplate(key, ids) }
             mealTemplates.forEach { localDb.mealTemplateDao().upsert(it) }

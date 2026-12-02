@@ -98,7 +98,18 @@ class StrengthModelTest {
             "single_arm_supported_curl", "hammer_curl", "ez_bar_curl", "reverse_pec_deck"), WorkoutTemplates.DEFAULTS["PULL_A"])
         assertEquals(listOf("seated_leg_curl", "rdl", "single_leg_press", "standing_calf_raise", "leg_extension"),
             WorkoutTemplates.DEFAULTS["LEGS_A"])
-        for (k in listOf("PUSH", "PULL", "LEGS")) assertEquals(WorkoutTemplates.DEFAULTS["${k}_A"], WorkoutTemplates.DEFAULTS["${k}_B"])
+    }
+
+    @Test
+    fun variantBUsesDifferentExercisesForSameMuscles() {
+        for (k in listOf("PUSH", "PULL", "LEGS", "FULL")) {
+            val a = WorkoutTemplates.DEFAULTS.getValue("${k}_A").map { ExerciseLibrary.byId(it)!! }
+            val b = WorkoutTemplates.DEFAULTS.getValue("${k}_B").map { ExerciseLibrary.byId(it)!! }
+            assertTrue(k, a.map { it.id }.intersect(b.map { it.id }.toSet()).isEmpty())
+            assertEquals(k, b.size, b.map { it.id }.toSet().size)
+            // každá hlavní partie z A dostane práci i v B
+            a.flatMap { it.primary }.toSet().forEach { m -> assertTrue("$k $m", b.any { it.works(m) }) }
+        }
     }
 
     @Test
@@ -112,6 +123,18 @@ class StrengthModelTest {
         // Dnes už se cvičilo B → zůstává B
         val today = afterA + set(10, 60.0, 8, template = "PUSH_B")
         assertEquals('B', WorkoutTemplates.variantFor(k, today, 10))
+    }
+
+    @Test
+    fun variantsFromTemplateDays() {
+        val k = WorkoutTemplates.Kind.PULL
+        val sets = listOf(set(5, 60.0, 8, template = "PULL_A"), set(5, 60.0, 8, template = "PULL_A"), set(6, 60.0, 8, template = "PUSH_B"))
+        val days = TemplateDay.of(sets)
+        assertEquals(2, days.size)
+        assertEquals(2, days.first { it.template == "PULL_A" }.sets)
+        assertEquals(5, days.first { it.template == "PULL_A" }.day)
+        assertEquals(WorkoutTemplates.variantFor(k, sets, 10), WorkoutTemplates.variantForDays(k, days, 10))
+        assertEquals('B', WorkoutTemplates.variantForDays(k, days, 10))
     }
 
     @Test

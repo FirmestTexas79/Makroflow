@@ -59,7 +59,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
     private var variant: Char? = null
     private var whenMode = When.IN_15
     private var custom: LocalTime = LocalTime.now().plusMinutes(15)
-    private var history: List<LoggedSet> = emptyList()
+    private var history: List<cz.uhk.macroflow.training.log.TemplateDay> = emptyList()
     private var cancelArmed = false
     private var confirmDone = false
     private val ticker = object : Runnable {
@@ -93,7 +93,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
         }
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            history = withContext(Dispatchers.IO) { WorkoutRepository.toLogged(AppDatabase.getDatabase(ctx).workoutDao().getAllSync()) }
+            history = withContext(Dispatchers.IO) { AppDatabase.getDatabase(ctx).workoutDao().templateDaysSync() }
             kind?.let { k -> if (variant == null) variant = nextVariant(k) }
             render()
         }
@@ -132,7 +132,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
     private fun strengthOf(k: String?) = WorkoutTemplates.Kind.entries.firstOrNull { it.name == k }
 
     private fun nextVariant(k: String): Char? = strengthOf(k)?.let {
-        WorkoutTemplates.variantFor(it, history, LocalDate.now().toEpochDay().toInt())
+        WorkoutTemplates.variantForDays(it, history, LocalDate.now().toEpochDay().toInt())
     }
 
     private fun setKind(k: String, lightMuscles: Boolean) {

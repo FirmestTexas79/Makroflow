@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.Flow
  * spouštění, [template] = šablona dne („PUSH_A“), null = zápis mimo šablonu (z atlasu),
  * [rir] = opakování v rezervě (výchozí 2, viz StrengthModel.DEFAULT_RIR),
  * [kind] = druh série (SetKind: WORK / WARMUP / BACKOFF, docs/adr/0105).
+ * U strojů na kotouče s oběma stranami je [weightKg] celkem na obou stranách (docs/adr/0141);
+ * [totalWeight] = false jen u starých zápisů, kde to byla váha na jednu stranu (převede MachineWeightUpgrade).
  */
 @Entity(tableName = "workout_sets", indices = [Index(value = ["exerciseId", "date"]), Index(value = ["date"])])
 data class WorkoutSetEntity(
@@ -29,7 +31,8 @@ data class WorkoutSetEntity(
     val slowEccentric: Boolean = false,
     val template: String? = null,
     val rir: Int = 2,
-    @androidx.room.ColumnInfo(defaultValue = "WORK") val kind: String = "WORK"
+    @androidx.room.ColumnInfo(defaultValue = "WORK") val kind: String = "WORK",
+    @androidx.room.ColumnInfo(defaultValue = "0") val totalWeight: Boolean = true
 ) {
     val setKind get() = cz.uhk.macroflow.training.log.SetKind.entries.firstOrNull { it.name == kind } ?: cz.uhk.macroflow.training.log.SetKind.WORK
 
@@ -56,6 +59,13 @@ abstract class WorkoutDao {
     @Delete
     abstract fun delete(set: WorkoutSetEntity)
 
+    @androidx.room.Update
+    abstract fun update(sets: List<WorkoutSetEntity>)
+
+    /** Staré zápisy před docs/adr/0141 (stroj na kotouče = váha na stranu). */
+    @Query("SELECT * FROM workout_sets WHERE totalWeight = 0")
+    abstract fun legacyWeightSync(): List<WorkoutSetEntity>
+
     @Query("SELECT * FROM workout_sets WHERE exerciseId = :exerciseId ORDER BY date ASC, createdAt ASC")
     abstract fun forExercise(exerciseId: String): Flow<List<WorkoutSetEntity>>
 
@@ -67,6 +77,20 @@ abstract class WorkoutDao {
 
     @Query("SELECT * FROM workout_sets ORDER BY date ASC, createdAt ASC")
     abstract fun all(): Flow<List<WorkoutSetEntity>>
+
+    /**
+     * Okno tréninku (docs/adr/0141): celá historie cviků [ids] (model síly), vše od [since] (dnešní série)
+     * a zápisy šablon podle vzoru [templatePattern] („PUSH_%“ – kdy byl naposledy). Ne celý deník.
+     */
+    @Query("SELECT * FROM workout_sets WHERE exerciseId IN (:ids) OR date >= :since OR template LIKE :templatePattern ORDER BY date ASC, createdAt ASC")
+    abstract fun forSession(ids: List<String>, since: String, templatePattern: String): Flow<List<WorkoutSetEntity>>
+
+    /** Dny se šablonou a počet sérií – na střídání A/B stačí tohle místo celého deníku. */
+    @Query("SELECT date, template, COUNT(*) AS sets FROM workout_sets WHERE template IS NOT NULL GROUP BY date, template")
+    abstract fun templateDaysSync(): List<cz.uhk.macroflow.training.log.TemplateDay>
+
+    @Query("SELECT MIN(date) FROM workout_sets")
+    abstract fun firstDateSync(): String?
 
     @Query("SELECT * FROM workout_sets")
     abstract fun getAllSync(): List<WorkoutSetEntity>

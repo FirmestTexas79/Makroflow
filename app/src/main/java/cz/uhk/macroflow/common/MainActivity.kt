@@ -104,8 +104,10 @@ class MainActivity : AppCompatActivity() {
         MakroflowNotifications.createChannels(this)
 
         // ── Cloud sync při startu (pojistka pro offline změny) ────────
-        if (FirebaseRepository.isLoggedIn) {
-            lifecycleScope.launch(Dispatchers.IO) {
+        // Nejdřív převod starých zápisů strojů na celkovou váhu (docs/adr/0141), ať se nahraje už převedené
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { cz.uhk.macroflow.training.log.WorkoutRepository.upgradeMachineWeights(applicationContext) }
+            if (FirebaseRepository.isLoggedIn) {
                 try {
                     FirebaseRepository.syncLocalDataToCloud(applicationContext)
                 } catch (e: Exception) { e.printStackTrace() }

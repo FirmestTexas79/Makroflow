@@ -28,7 +28,7 @@ object LoopData {
         val checks = db.checkInDao().getAllCheckInsSync().filter { it.date >= fromKey }.associateBy { it.date }
         val water = db.waterDao().getWaterSinceSync(fromKey).groupBy { it.date }.mapValues { e -> e.value.sumOf { it.amountMl } }
         val steps = db.stepsDao().getAllStepsSync().associate { it.date to it.count }
-        val vol = db.workoutDao().getAllSync().filter { it.date >= fromKey }.groupBy { it.date }.mapValues { e -> e.value.sumOf { it.weightKg * it.reps } }
+        val vol = db.workoutDao().betweenSync(fromKey, today.toString()).groupBy { it.date }.mapValues { e -> e.value.sumOf { it.weightKg * it.reps } }
 
         fun model(d: LocalDate) = runCatching {
             MacroCalculator.calculateForDate(app, Date.from(d.atStartOfDay(ZoneId.systemDefault()).toInstant()), applyAdaptive = false)
