@@ -253,8 +253,18 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Stat cards — 5 bloků, FULL/STAIRS jako první -->
+            <!-- Plánovač silového týdne (docs/adr/0143) – v režimu Power místo dlaždic, pásku dnů a karty dne -->
             <LinearLayout
+                android:id="@+id/llPowerWeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="18dp" />
+
+            <!-- Stat cards — 5 bloků, FULL/STAIRS jako první (jen Kardio) -->
+            <LinearLayout
+                android:id="@+id/llStatTiles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -652,6 +662,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
+                android:id="@+id/llWeekDivider"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"

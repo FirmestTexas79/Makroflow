@@ -328,7 +328,61 @@ class PlanFragment : Fragment() {
         strip.render(days, selectedDay, (java.time.LocalDate.now().dayOfWeek.value - 1).coerceIn(0, 6), isKardioMode)
     }
 
+    // ── Plánovač silového týdne (docs/adr/0143) ─────────────────────────────
+
+    /** Power: sedm řádků týdne + list dne; Kardio: původní dlaždice, pásek dnů a karta dne. */
+    private fun renderPowerWeek(view: View) {
+        val host = view.findViewById<LinearLayout>(R.id.llPowerWeek) ?: return
+        val power = !isKardioMode
+        host.visibility = if (power) View.VISIBLE else View.GONE
+        listOf(R.id.llStatTiles, R.id.llWeekDivider, R.id.llWeekStrip, R.id.rvTrainingPlan).forEach {
+            view.findViewById<View>(it)?.visibility = if (power) View.GONE else View.VISIBLE
+        }
+        if (!power) return
+        val ctx = requireContext().applicationContext
+        val today = java.time.LocalDate.now()
+        val dates = cz.uhk.macroflow.training.plan.PowerWeek.dates(today)
+        fun days(done: Map<String, Int>) = cz.uhk.macroflow.training.plan.PowerWeek.DAY_KEYS.mapIndexed { i, key ->
+            cz.uhk.macroflow.training.plan.PowerWeekView.Day(i, trainingPrefs.getString("type_$key", "rest") ?: "rest",
+                TrainingTimeManager.getTrainingTime(ctx, key), done[dates[i].toString()] ?: 0)
+        }
+        // nejdřív hned z nastavení, odcvičené série dopočítá dotaz na tento týden
+        cz.uhk.macroflow.training.plan.PowerWeekView.render(host, today, days(lastDone)) { openDayPlan(view, it) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val done = withContext(Dispatchers.IO) {
+                AppDatabase.getDatabase(ctx).workoutDao().betweenSync(dates.first().toString(), dates.last().toString())
+                    .filter { it.kind != "WARMUP" }.groupingBy { it.date }.eachCount()
+            }
+            if (done != lastDone && isAdded) {
+                lastDone = done
+                cz.uhk.macroflow.training.plan.PowerWeekView.render(host, today, days(done)) { openDayPlan(view, it) }
+            }
+        }
+    }
+
+    private var lastDone: Map<String, Int> = emptyMap()
+
+    private fun openDayPlan(view: View, index: Int) {
+        val key = cz.uhk.macroflow.training.plan.PowerWeek.DAY_KEYS[index]
+        val date = cz.uhk.macroflow.training.plan.PowerWeek.dates(java.time.LocalDate.now())[index]
+        cz.uhk.macroflow.training.plan.DayPlanSheet.show(requireContext(), parentFragmentManager, index, date,
+            trainingPrefs.getString("type_$key", "rest") ?: "rest", TrainingTimeManager.getTrainingTime(requireContext(), key),
+            onType = { t ->
+                trainingPrefs.edit().putString("type_$key", t).apply()
+                (activity as? MainActivity)?.refreshStickyNotification()
+                MakroflowNotifications.rescheduleWorkout(requireContext())
+                if (isAdded) updateStats(view)
+            },
+            onTime = { time ->
+                TrainingTimeManager.setTrainingTime(requireContext(), key, time)
+                (activity as? MainActivity)?.refreshStickyNotification()
+                MakroflowNotifications.rescheduleWorkout(requireContext())
+                if (isAdded) renderPowerWeek(view)
+            })
+    }
+
     private fun updateStats(view: View) {
+        renderPowerWeek(view)
         refreshStrip()
         var full = 0; var a = 0; var b = 0; var c = 0; var rest = 0
         val prefix    = if (isKardioMode) "kardio_type_" else "type_"

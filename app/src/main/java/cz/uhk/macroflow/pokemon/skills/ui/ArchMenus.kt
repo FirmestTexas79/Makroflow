@@ -88,7 +88,7 @@ object ArchMenus {
 
             fun render() {
                 header.removeAllViews(); list.removeAllViews()
-                val counts = mapOf(SariaTrade.Tab.FINDS to info.pending.size, SariaTrade.Tab.SELL to SariaTrade.BUYBACK.sumOf { info.stock[it.first] ?: 0 },
+                val counts = mapOf(SariaTrade.Tab.FINDS to info.pending.size, SariaTrade.Tab.SELL to 0,
                     SariaTrade.Tab.CRATES to 0, SariaTrade.Tab.RESTORE to damaged.size)
                 val icons = mapOf(SariaTrade.Tab.FINDS to (DigArt.mystery() to DigArt.FIND_SIZE), SariaTrade.Tab.SELL to (SkillArt.resourceIcon(Resource.DIG_COIN) to SkillArt.ITEM),
                     SariaTrade.Tab.CRATES to (SkillArt.resourceIcon(Resource.DIG_SHARD) to SkillArt.ITEM), SariaTrade.Tab.RESTORE to (DigArt.oldBrush() to 16))
