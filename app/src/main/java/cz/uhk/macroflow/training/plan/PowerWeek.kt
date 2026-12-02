@@ -16,7 +16,7 @@ object PowerWeek {
         Type("push", "Push", 0xFF606C38, 0xFFA9C98B),
         Type("pull", "Pull", 0xFFDDA15E, 0xFFF5BC8A),
         Type("legs", "Nohy", 0xFFBC6C25, 0xFFF0A59B),
-        Type("full", "Celé tělo", 0xFF5C4033, 0xFFC3B1E3),
+        Type("full", "Celé tělo", 0xFF5C4033, 0xFFD9C2A7),
         Type("rest", "Volno", 0xFFB8B49A, 0xFFECE9D8)
     )
 

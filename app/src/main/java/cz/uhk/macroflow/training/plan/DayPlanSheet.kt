@@ -96,14 +96,14 @@ object DayPlanSheet {
                 alpha = if (t.key == "rest" && !sel) 0.4f else 1f
             }
             val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = if (wide) Gravity.START else Gravity.CENTER_HORIZONTAL }
-            texts.addView(TextView(ctx).apply { text = t.label; typeface = black; textSize = 20f; setTextColor(fg); gravity = Gravity.CENTER })
+            texts.addView(TextView(ctx).apply { text = t.label; typeface = black; textSize = 20f; setTextColor(fg); gravity = if (wide) Gravity.START else Gravity.CENTER })
             texts.addView(TextView(ctx).apply {
                 text = PowerWeek.muscles(t.key); textSize = 11.5f; setTextColor(fg); alpha = 0.75f
                 gravity = if (wide) Gravity.START else Gravity.CENTER; maxLines = 3
             })
             if (sel) texts.addView(TextView(ctx).apply {
                 text = "✓ VYBRÁNO"; textSize = 9.5f; letterSpacing = 0.1f; setTypeface(typeface, Typeface.BOLD); setTextColor(c(R.color.brand_accent_warm))
-                gravity = Gravity.CENTER
+                gravity = if (wide) Gravity.START else Gravity.CENTER
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(4) })
             if (wide) {
                 box.addView(body, LinearLayout.LayoutParams(px(64), px(70)))
