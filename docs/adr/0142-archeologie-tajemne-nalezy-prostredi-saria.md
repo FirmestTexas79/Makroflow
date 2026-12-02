@@ -24,7 +24,7 @@ písek, vrstvy stěny, dno a světlo (`excavation_bg_*.png`, ExcavationView.scen
 
 | naleziště | scéna |
 |---|---|
-| U Žeber | soumrak, sloupové skály, žebra a lebka Prastarého (původní obrázek beze změny) |
+| U Žeber | dopoledne v táboře: obří žebra Prastarého se klenou přes oblohu, stan Sarie s praporky, páteř v písku (dřívější soumrak nahrazen) |
 | Závětří duny | poledne, bledé nebe, tři vrstvy dun |
 | U povalené stély | svítání, obelisk s glyfy a povalená stéla |
 | Chrámové schody | odpoledne, stupňovitý chrám a sloupy |

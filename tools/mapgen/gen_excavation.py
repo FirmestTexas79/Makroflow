@@ -2,7 +2,7 @@
 Použití:  python tools/mapgen/gen_excavation.py
 Výstup:   app/src/main/res/drawable-nodpi/excavation_bg*.png (144 × 300) – jedno prostředí na naleziště (THEMES, ADR 0142)
 
-Scéna aktivní vykopávky Archeologie (docs/adr/0123) – „Sonda za soumraku“:
+Scéna aktivní vykopávky Archeologie (docs/adr/0123, 0142) – společné pracoviště; nebe a dominanta podle naleziště (THEMES):
 - nahoře soumrak nad Písečnou hrobkou: nebe od fialové do rudo-oranžové, slunce v prachovém oparu, dvě vrstvy
   sloupových skal (vzdálená fialová, bližší rudá s nasvícenými hranami) a proti nebi obří žebra a lebka Prastarého;
 - uprostřed sonda ve 3/4 pohledu: zadní stěna se stratigrafií (navátý písek, okr, rudý jíl, tmavá hlína) a v ní
@@ -45,86 +45,6 @@ def blend(y, x, col, a):
 
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
-
-def sky_ribs():
-    """U Žeber: soumrak, sloupové skály, žebra a lebka Prastarého (původní scéna)."""
-    global rng
-    # ── nebe: soumrak, dithrované pásy (pixel art, žádný hladký přechod) ──
-    SKY = [(0x2A, 0x18, 0x3A), (0x46, 0x22, 0x4A), (0x6E, 0x2C, 0x4E), (0x9E, 0x3C, 0x48), (0xC8, 0x5A, 0x3C), (0xE8, 0x86, 0x48), (0xF6, 0xB4, 0x6A)]
-    for y in range(HORIZON):
-        t = (y / HORIZON) ** 0.85 * (len(SKY) - 1)
-        k = int(t); f = t - k
-        for x in range(W):
-            idx = k + (1 if f > BAYER[y % 4, x % 4] and k + 1 < len(SKY) else 0)
-            img[y, x, :3] = SKY[idx]
-    # slunce vlevo za skalami, záře a paprsky v oparu
-    SUN = (26, 50)
-    for y in range(HORIZON):
-        for x in range(W):
-            d = math.hypot(x - SUN[0], (y - SUN[1]) * 1.2)
-            if d < 9: img[y, x, :3] = (0xFF, 0xEC, 0xB8) if d < 7 else (0xFF, 0xD2, 0x8A)
-            elif d < 34:
-                a = (1 - d / 34) ** 2 * 0.55
-                if a > BAYER[y % 4, x % 4] * 0.6: blend(y, x, (0xFF, 0xC8, 0x80), a)
-    # protáhlé mraky prosvícené zespodu (shluky dithrovaných elips)
-    for (cx, cy, rx, ry) in ((96, 12, 26, 3.4), (124, 18, 18, 2.6), (40, 22, 22, 2.8), (70, 30, 30, 2.4), (8, 8, 16, 2.2)):
-        for y in range(int(cy - ry - 1), int(cy + ry + 2)):
-            for x in range(int(cx - rx - 2), int(cx + rx + 3)):
-                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                if d <= 1 and 0 <= y < HORIZON and 0 <= x < W:
-                    under = y > cy + ry * 0.2
-                    a = 0.75 if d < 0.6 else 0.45
-                    if a > BAYER[y % 4, x % 4] * 0.9:
-                        blend(y, x, (0xFF, 0xC0, 0x80) if under else (0x7A, 0x34, 0x5A), a)
-
-    # ── vzdálené skály (fialové), bližší sloupové skály (rudé, nasvícené hrany) ──
-    def ridge(base, amp, seed, freq):
-        r = np.random.default_rng(seed)
-        ph = r.uniform(0, 6, 4)
-        return [base - amp * (0.5 + 0.25 * math.sin(x / freq + ph[0]) + 0.15 * math.sin(x / (freq * 0.37) + ph[1]) + 0.1 * math.sin(x / 3.1 + ph[2])) for x in range(W)]
-
-
-    far = ridge(HORIZON - 6, 18, 3, 13)
-    for x in range(W):
-        for y in range(int(far[x]), HORIZON + 4):
-            img[y, x, :3] = (0x6A, 0x34, 0x52) if y > far[x] + 1 else (0x8E, 0x48, 0x5E)
-    # bližší skály jako sloupy různé výšky
-    x = 0
-    cols = []
-    while x < W:
-        w = int(rng.integers(5, 11)); top = HORIZON - int(rng.integers(2, 20))
-        if 60 < x < 92: top = HORIZON - int(rng.integers(0, 5))           # průhled na žebra
-        cols.append((x, w, top)); x += w
-    for (x0, w, top) in cols:
-        for xx_ in range(x0, min(W, x0 + w)):
-            t = (xx_ - x0) / max(1, w - 1)
-            for y in range(top + int(2 * math.sin(xx_)), HORIZON + 10):
-                k = 0 if t > 0.75 else 1 if t > 0.4 else 2
-                img[y, xx_, :3] = [(0x4A, 0x20, 0x1E), (0x6E, 0x30, 0x26), (0x9A, 0x48, 0x30)][k]
-                if y == top + int(2 * math.sin(xx_)): img[y, xx_, :3] = (0xD8, 0x7A, 0x48) if t < 0.5 else (0x9A, 0x48, 0x30)
-            if xx_ == x0:
-                for y in range(top, HORIZON + 10): img[y, xx_, :3] = (0x3A, 0x18, 0x18)
-    # obří žebra a lebka Prastarého proti nebi (silueta s okrajovým světlem zleva)
-    RIB = (0x3E, 0x24, 0x2A); RIM = (0xF4, 0xC0, 0x8A)
-    for k, cx in enumerate((70, 80, 90, 100)):
-        for i in range(40):
-            t = i / 39
-            x = cx + 10 * math.sin(t * math.pi * 0.6) + 2 * k
-            y = HORIZON - 2 - (26 - 3 * k) * math.sin(t * math.pi * 0.55)
-            w = 2.2 - 1.4 * t
-            for dx in np.arange(-w, w + 0.1, 0.5):
-                xi, yi = int(x + dx), int(y)
-                if 0 <= xi < W and 0 <= yi < H:
-                    img[yi, xi, :3] = RIM if dx < -w + 0.6 else RIB
-    for y in range(HORIZON - 14, HORIZON + 2):                               # lebka vpravo
-        for x in range(108, 136):
-            dx, dy = (x - 121) / 13, (y - (HORIZON - 4)) / 9
-            if dx * dx + dy * dy <= 1:
-                img[y, x, :3] = RIM if dx < -0.75 and dy < 0.3 else RIB
-    for (x, y) in ((116, HORIZON - 7), (117, HORIZON - 7), (116, HORIZON - 6)):
-        img[y, x, :3] = (0x1E, 0x0E, 0x12)
-
-
 
 # ═════════ PROSTŘEDÍ PODLE NALEZIŠTĚ (docs/adr/0142) ═════════
 # Každé naleziště má vlastní nebe / strop, dominantu na horizontu, barvu písku, vrstvy ve stěně sondy a světlo.
@@ -196,6 +116,69 @@ def stars(seed, n, ymax):
         if b > 0.93:
             for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if 0 <= x + dx < W and 0 <= y + dy < ymax: blend(y + dy, x + dx, (0xB8, 0xC4, 0xE8), 0.5)
+
+
+# ── 1 · U Žeber: dopoledne v táboře pod obřím hrudníkem Prastarého ──
+BONE = [(0x3A, 0x26, 0x2A), (0x7A, 0x62, 0x58), (0xB4, 0x9E, 0x86), (0xDC, 0xCC, 0xAE), (0xF4, 0xEA, 0xD0), (0xFF, 0xFA, 0xEC)]
+TENT = [(0x5A, 0x1C, 0x1E), (0x9A, 0x30, 0x28), (0xD0, 0x5A, 0x3A), (0xF2, 0xE2, 0xC2), (0xC8, 0xB4, 0x92)]
+
+
+def rib_arc(x0, y0, x1, y1, bend, w0, w1, steps=160):
+    """Objemové žebro: kvadratický oblouk z [x0,y0] do [x1,y1], tloušťka w0→w1, světlo zleva shora (vzdálenostní pole)."""
+    mx, my = (x0 + x1) / 2 + bend[0], (y0 + y1) / 2 + bend[1]
+    t = np.linspace(0, 1, steps)
+    px_ = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1
+    py_ = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1
+    wr = w0 + (w1 - w0) * t
+    ys, xs = np.mgrid[0:HORIZON + 24, 0:W].astype(np.float32) + 0.5
+    dx = xs[..., None] - px_[None, None, :]; dy = ys[..., None] - py_[None, None, :]
+    d = np.sqrt(dx * dx + dy * dy) / wr[None, None, :]
+    k = d.argmin(axis=2)
+    dn = np.take_along_axis(d, k[..., None], 2)[..., 0]
+    ox = np.take_along_axis(dx, k[..., None], 2)[..., 0]; oy = np.take_along_axis(dy, k[..., None], 2)[..., 0]
+    w = wr[k]
+    for y, x in zip(*np.nonzero(dn <= 1.0)):
+        if dn[y, x] > 1.0 - 0.9 / w[y, x]: img[y, x, :3] = BONE[0]; continue      # obrys
+        n = (-ox[y, x] - oy[y, x]) / (w[y, x] * 1.2)
+        kk = 5 if n > 0.62 else 4 if n > 0.2 else 3 if n > -0.25 else 2 if n > -0.6 else 1
+        img[y, x, :3] = BONE[kk]
+
+
+def sky_ribs():
+    sky_bands([(0x3E, 0x88, 0xB8), (0x5C, 0xA2, 0xC4), (0x82, 0xBA, 0xC8), (0xAE, 0xCC, 0xC0), (0xD8, 0xD6, 0xAE), (0xF0, 0xD8, 0x9E), (0xFA, 0xE2, 0xB0)], 1.0)
+    sun(112, 16, (0xFF, 0xFC, 0xE8), (0xFF, 0xEC, 0xB0), (0xFF, 0xF0, 0xC0), r=6, reach=32, k=0.5)
+    clouds(((30, 14, 24, 2.2), (70, 26, 18, 1.8), (124, 34, 14, 1.4)), (0xFF, 0xFA, 0xEE), (0xC0, 0xD8, 0xE0))
+    far_ridge(HORIZON - 4, 14, 71, 16, (0xB0, 0x64, 0x4A), (0xD4, 0x88, 0x5E))              # rudé stolové hory
+    far_ridge(HORIZON + 2, 6, 72, 9, (0xC8, 0x80, 0x4E), (0xE6, 0xA8, 0x6C), depth=10)
+    # tábor: stan se šňůrou praporků a vlajkou, kousek páteře v písku
+    tx, ty = 40, HORIZON + 3
+    for y in range(ty - 16, ty):
+        hw = (y - (ty - 16)) * 1.1
+        for x in range(int(tx - hw), int(tx + hw) + 1):
+            if 0 <= x < W:
+                stripe = ((x - tx) // 3) % 2
+                img[y, x, :3] = TENT[3] if stripe else TENT[2]
+                if x > tx: img[y, x, :3] = TENT[4] if stripe else TENT[1]          # stinná strana
+        if 0 <= int(tx - hw) < W: img[y, int(tx - hw), :3] = TENT[0]
+    for y in range(ty - 6, ty): img[y, tx, :3] = (0x2A, 0x16, 0x14)                    # vchod
+    for y in range(ty - 26, ty - 15): img[y, tx, :3] = (0x5A, 0x3A, 0x22)
+    for (dx, dy) in ((1, 0), (2, 0), (3, 0), (1, 1), (2, 1), (1, 2)): img[ty - 26 + dy, tx + dx, :3] = (0xE0, 0x40, 0x30)
+    for i in range(30):                                                                   # šňůra s praporky
+        x = tx + 2 + i; y = ty - 14 + int(4 * math.sin(i / 29 * math.pi))
+        img[y, x, :3] = (0x5A, 0x3A, 0x22)
+        if i % 5 == 2: img[y + 1, x, :3] = [(0xE0, 0x40, 0x30), (0xF4, 0xC4, 0x44), (0x2A, 0x6E, 0xC0)][(i // 5) % 3]
+    for k in range(6):                                                                    # obratle páteře na horizontu
+        cx = 70 + k * 7
+        for y in range(HORIZON - 3, HORIZON + 3):
+            for x in range(cx - 2, cx + 3):
+                img[y, x, :3] = BONE[3] if x < cx and y < HORIZON else BONE[2] if y < HORIZON + 1 else BONE[1]
+        img[HORIZON - 4, cx, :3] = BONE[4]; img[HORIZON - 5, cx, :3] = BONE[2]
+    # obří žebra Prastarého: vyrůstají z písku po stranách a klenou se přes oblohu (popředí rámuje scénu)
+    # (horní řádky nesmí obsahovat žebro – ExcavationView je na vysokém displeji opakuje nahoru jako nebe)
+    rib_arc(-6, HORIZON + 14, 60, 9, (-30, -16), 5.0, 2.4)
+    rib_arc(6, HORIZON + 16, 64, 19, (-24, -10), 4.2, 2.0)
+    rib_arc(W + 6, HORIZON + 14, 84, 9, (30, -16), 5.0, 2.4)
+    rib_arc(W - 6, HORIZON + 16, 80, 19, (24, -10), 4.2, 2.0)
 
 
 # ── 2 · Závětří duny: poledne, bledé nebe, vrstvy obřích dun ──
