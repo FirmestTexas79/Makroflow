@@ -137,11 +137,12 @@ class DigSiteView(ctx: Context, private val k: Float) : View(ctx) {
                 px(c, gx + x, gy + y, if (edge) out else if (abs(x) == 4 || abs(y) == 5) rim else plate)
             }
             px(c, gx - 3, gy - 4, 0xFFA86E34.toInt(), 2f, 1f)                                          // odlesk hrany štítku
-            val glyph = listOf(".XXX.", "X...X", "....X", "...X.", "..X..", ".....", "..X..")
+            // tučný otazník (tahy 2 px): světlá horní hrana, tmavší pravá strana tahu
+            val glyph = listOf(".XXXX.", "XX..XX", "....XX", "...XX.", "..XX..", "..XX..", "......", "..XX..", "..XX..")
             glyph.forEachIndexed { y, row -> row.forEachIndexed { x, ch ->
                 if (ch == 'X') {
-                    px(c, gx - 2 + x + 1, gy - 3 + y + 1, goldD)                                          // stín glyfu
-                    px(c, gx - 2 + x, gy - 3 + y, if (y == 0 || (y == 1 && x == 0)) goldL else gold)
+                    val rightEdge = x + 1 >= row.length || row[x + 1] != 'X'
+                    px(c, gx - 3 + x, gy - 4 + y, if (y == 0) goldL else if (rightEdge) goldD else gold)
                 }
             } }
             // jiskra obíhá štítek

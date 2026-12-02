@@ -152,10 +152,23 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         big = Bitmap.createBitmap(wd, hd, Bitmap.Config.ARGB_8888)
     }
 
-    private fun put(x: Int, y: Int, col: Int) {
+    /** Světlo naleziště (stejné jako „grade“ v gen_excavation.py): hlína a nářadí v noci a pod zemí ztmavnou. */
+    private val light: FloatArray? = when (dig.artifact.site) {
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_OSSUARY -> floatArrayOf(0.66f, 0.72f, 0.92f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_RAVINE -> floatArrayOf(0.96f, 0.9f, 0.82f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_CHAMBER -> floatArrayOf(0.74f, 0.68f, 0.62f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_HEART -> floatArrayOf(0.8f, 0.64f, 0.56f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_STELE -> floatArrayOf(1f, 0.94f, 0.95f)
+        else -> null
+    }
+    private var shaded = false
+
+    private fun put(x: Int, y: Int, col0: Int) {
         if (x !in 0 until W || y !in 0 until H) return
-        val a = col ushr 24
+        val a = col0 ushr 24
         if (a == 0) return
+        val l = light
+        val col = if (shaded && l != null) (a shl 24) or Color.rgb((Color.red(col0) * l[0]).toInt(), (Color.green(col0) * l[1]).toInt(), (Color.blue(col0) * l[2]).toInt()) else col0
         val i = y * W + x
         buf[i] = if (a == 255) col else {
             val d = buf[i]; val f = a / 255f
@@ -195,7 +208,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         System.arraycopy(bgPx, 0, buf, 0, buf.size)
         val lifting = dig.phase == Excavation.Phase.LIFT || dig.phase == Excavation.Phase.DONE
         if (!lifting) drawArtifact(0f, 0f)
-        drawSoil()
+        shaded = true; drawSoil(); shaded = false
         if (outline && !lifting) for (i in dig.artCells) if (dig.layers[i] > 1) {
             val t = (System.currentTimeMillis() % 1600) / 1600f
             val x0 = cellX(i % Excavation.COLS); val y0 = cellY(i / Excavation.COLS) - dig.layers[i] * LAYER_H
@@ -212,7 +225,7 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             }
         }
         drawStrings()
-        drawTools()
+        shaded = true; drawTools(); shaded = false
         for (pt in parts) put(pt.x.toInt(), pt.y.toInt(), alpha(pt.col, pt.life))
         // prach ve světle lampy
         val t = System.currentTimeMillis() / 1000f
