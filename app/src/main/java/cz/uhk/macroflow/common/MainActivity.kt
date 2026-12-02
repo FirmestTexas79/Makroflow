@@ -124,10 +124,8 @@ class MainActivity : AppCompatActivity() {
         // ── Výchozí fragment ──────────────────────────────────────────
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
 
-        // ── Úvod pro testery při prvním spuštění (docs/adr/0136) ─────
-        if (savedInstanceState == null && (TesterIntro.shouldShow(this) ||
-                (cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_tester_intro", false))))
-            window.decorView.postDelayed({ if (!isFinishing) TesterIntro.show(supportFragmentManager) }, 700)
+        // ── Úvod pro testery při prvním spuštění (docs/adr/0136) – ukáže se v onResume ─────
+        testerIntroForced = cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_tester_intro", false)
 
         // ── Oprávnění + naplánování notifikací ────────────────────────
         requestPermissionsAndSchedule()
@@ -165,8 +163,19 @@ class MainActivity : AppCompatActivity() {
         updateMakromonVisibility()
     }
 
+    /** Debug: úvod pro testery i když už byl viděn (adb … --ez debug_tester_intro true). */
+    private var testerIntroForced = false
+
     override fun onResume() {
         super.onResume()
+        // Úvod až v onResume: při prvním spuštění se současně ptá na oprávnění k notifikacím a při změně konfigurace
+        // se aktivita znovu vytvoří – z onCreate se dialog někdy neukázal vůbec (stav už byl uložený).
+        if (TesterIntro.shouldShow(this) || testerIntroForced) window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                testerIntroForced = false
+                TesterIntro.show(supportFragmentManager)
+            }
+        }, 700)
         if (cz.uhk.macroflow.pokemon.PortalTransitionView.pendingExitReveal) {
             cz.uhk.macroflow.pokemon.PortalTransitionView.pendingExitReveal = false
             cz.uhk.macroflow.pokemon.PortalTransitionView.reveal(window.decorView as android.view.ViewGroup, exit = true)
