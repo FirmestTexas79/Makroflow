@@ -184,7 +184,11 @@ object TavernMenus {
                 if (sv.noFlour) body.addView(ui.text("Došla mouka – další porce se uvaří, až ji koupíš u Mazánka.", 15f, ui.rust))
             }
             val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
-            c.addView(ui.text("${d.label} · rank $rank / ${Cooking.MAX_RANK}", 18f))
+            c.addView(ui.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(ui.icon(CookArt.dish(d), SkillArt.ITEM, SkillArt.ITEM, 40f))
+                addView(ui.text("${d.label} · rank $rank / ${Cooking.MAX_RANK}", 18f).apply { setPadding(ui.px(8f), 0, 0, 0) })
+            })
             if (rank < Cooking.MAX_RANK) {
                 val need = Cooking.portionsToRank(rank)
                 val prog = info.progs[d] ?: 0
@@ -210,8 +214,14 @@ object TavernMenus {
             Dish.entries.filter { (info.ranks[it] ?: 0) > 0 }.sortedBy { it.tier }.forEach { d ->
                 val rank = info.ranks[d] ?: 1
                 val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
-                c.addView(ui.text("${d.label} · rank $rank", 17f))
-                c.addView(ui.text("1 porce za ${Cooking.clock(Cooking.portionSeconds(d, rank, info.cookSpeed))} · ${d.bonus}", 13f, ui.inkSoft))
+                val head = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+                head.addView(ui.icon(CookArt.dish(d), SkillArt.ITEM, SkillArt.ITEM, 36f))
+                head.addView(ui.column().apply {
+                    setPadding(ui.px(8f), 0, 0, 0)
+                    addView(ui.text("${d.label} · rank $rank", 17f))
+                    addView(ui.text("1 porce za ${Cooking.clock(Cooking.portionSeconds(d, rank, info.cookSpeed))} · ${d.bonus}", 13f, ui.inkSoft))
+                })
+                c.addView(head)
                 val r = ui.row().apply { setPadding(0, ui.px(4f), 0, 0) }
                 r.addView(ui.button("Vařit") { close(); a.onCook(d, false) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 r.addView(ui.button("Na všech") { close(); a.onCook(d, true) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = ui.px(6f) })
@@ -301,6 +311,8 @@ object TavernMenus {
     /** Odkrytí pokličky: nový recept (velký nápis) nebo už známé jídlo (jen XP). */
     fun reveal(root: FrameLayout, f: CookStore.Found, levelText: String) {
         WorkshopMenus.show(root, if (f.isNew) "Nový recept!" else f.dish.label, null) { ui, body, close ->
+            body.addView(ui.row().apply { gravity = Gravity.CENTER; addView(ui.icon(CookArt.dish(f.dish), SkillArt.ITEM, SkillArt.ITEM, 72f)) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             body.addView(ui.text(f.dish.label, 30f, ui.ink, Gravity.CENTER))
             body.addView(ui.text(stars(f.dish.tier) + "   " + f.dish.spices.joinToString(" + ") { it.label }, 15f, ui.inkSoft, Gravity.CENTER)
                 .apply { setPadding(0, ui.px(2f), 0, ui.px(10f)) })
@@ -322,9 +334,10 @@ object TavernMenus {
                 val rank = ranks[d] ?: 0
                 val outer = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
                 val c = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
-                val col = ui.column()
+                if (rank > 0) c.addView(ui.icon(CookArt.dish(d), SkillArt.ITEM, SkillArt.ITEM, 40f).apply { contentDescription = d.label })
+                val col = ui.column().apply { setPadding(if (rank > 0) ui.px(8f) else 0, 0, 0, 0) }
                 col.addView(ui.text(if (rank > 0) d.label else "? ? ?", 18f, if (rank > 0) ui.ink else ui.inkSoft))
-                col.addView(ui.text(if (rank > 0) "rank $rank · ${d.bonus}" else "neobjevený recept · ${d.tier} ${if (d.tier == 1) "koření" else "druhy koření"}",
+                col.addView(ui.text(if (rank > 0) "rank $rank · ${Cooking.boostText(d, rank)}" else "neobjevený recept · ${d.tier} ${if (d.tier == 1) "koření" else "druhy koření"}",
                     13f, ui.inkSoft))
                 c.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 val icons = ui.row()
@@ -351,6 +364,36 @@ object TavernMenus {
                 }
                 body.addView(outer)
             }
+        }
+    }
+
+    /** Dlouhý stůl zblízka: každé jídlo na svém podtácku (materiál a zdobení podle ranku), neobjevená jako prázdné místo. */
+    fun table(root: FrameLayout, ranks: Map<Dish, Int>, onBook: () -> Unit) {
+        val known = ranks.count { it.value > 0 }
+        WorkshopMenus.show(root, "Dlouhý stůl", "Na stole je $known z ${Dish.entries.size} jídel") { ui, body, close ->
+            body.addView(ui.text("Podtácek se mění s rankem: hliněný, měděný, stříbrný, zlatý, nefritový a ametystový – a v každém " +
+                "materiálu je čím dál zdobenější.", 14f, ui.inkSoft).apply { setPadding(0, 0, 0, ui.px(8f)) })
+            Dish.entries.chunked(3).forEach { row ->
+                val r = ui.row()
+                row.forEachIndexed { idx, d ->
+                    val rank = ranks[d] ?: 0
+                    val cell = ui.column().apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        setPadding(ui.px(2f), ui.px(4f), ui.px(2f), ui.px(6f))
+                        contentDescription = if (rank > 0) "${d.label}, rank $rank" else "Prázdné místo"
+                    }
+                    val px = if (rank > 0) CookArt.served(d, rank) else CookArt.emptyPlate()
+                    cell.addView(ui.icon(px, CookArt.SERVED_W, CookArt.SERVED_H, 64f).apply { alpha = if (rank > 0) 1f else 0.45f })
+                    cell.addView(ui.text(if (rank > 0) d.label else "? ? ?", 13f, if (rank > 0) ui.ink else ui.inkSoft, Gravity.CENTER))
+                    if (rank > 0) cell.addView(ui.text("rank $rank · ${Cooking.boostValue(d, rank)}",
+                        12f, ui.olive, Gravity.CENTER))
+                    r.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (idx > 0) leftMargin = ui.px(4f) })
+                }
+                repeat(3 - row.size) { r.addView(View(ui.ctx), LinearLayout.LayoutParams(0, 1, 1f)) }
+                body.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
+            body.addView(ui.spacer(6f))
+            body.addView(fullWidth(ui.button("📖 Kuchařka") { close(); onBook() }))
         }
     }
 

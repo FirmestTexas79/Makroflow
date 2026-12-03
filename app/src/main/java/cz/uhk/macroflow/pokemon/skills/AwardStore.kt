@@ -71,7 +71,8 @@ object AwardStore {
             flags = runCatching { cz.uhk.macroflow.pokemon.story.StoryFlags.all(ctx) }.getOrDefault(emptySet()),
             finds = ArchStore.finds(all),
             revived = n(ArchStore.REVIVED) > 0,
-            grandMasters = SkillTree.NODES.count { it.tier == 2 && it.effect is SkillTree.Effect.Many && st.rank(it.id) > 0 }
+            grandMasters = SkillTree.NODES.count { it.tier == 2 && it.effect is SkillTree.Effect.Many && st.rank(it.id) > 0 },
+            dishRanks = cz.uhk.macroflow.pokemon.cooking.Dish.entries.map { all[cz.uhk.macroflow.pokemon.cooking.CookStore.rankId(it)] ?: 0 }
         )
     }
 

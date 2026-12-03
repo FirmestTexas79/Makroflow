@@ -182,7 +182,10 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
                 // odolnost z Výhně (docs/adr/0118) a z Alchymie (docs/adr/0125): snižuje poškození, které dostává hráčův Makromon
                 val resist = if (isPlayer) 1.0 else (forge?.damageMult(mv.type) ?: 1.0) * (alchemy?.damageMult(mv.type) ?: 1.0)
                 val raw = BattleEngine.calcDamage(atk.level, power, atkStat, defStat, mv.type, typeOf(def))
-                val dmg = if (raw > 0) (raw * resist).toInt().coerceAtLeast(1) else raw
+                // jídla z hostince (docs/adr/0145): Dračí čili posílí ohnivé útoky, Žhavá pečeně dává kritický zásah
+                val fire = if (isPlayer && mv.type == MakromonType.FIRE) 1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.FIRE) else 1.0
+                val crit = isPlayer && raw > 0 && rng.nextDouble() < cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.CRIT)
+                val dmg = if (raw > 0) (raw * resist * fire * (if (crit) 1.5 else 1.0)).toInt().coerceAtLeast(1) else raw
                 playMoveAnim(isPlayer, mv) {
                     hurt(!isPlayer, dmg); invalidate()
                     handler.postDelayed({
@@ -194,6 +197,7 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
                                 eff == 0f -> say("IT DOESNT AFFECT", def.name) { afterAction(isPlayer) }
                                 eff > 1f -> say("SUPER EFFECTIVE!", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
                                 eff < 1f -> say("NOT VERY EFFECTIVE", "$dmg DAMAGE...") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
+                                crit -> say("CRITICAL HIT!", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
                                 else -> say("IT DEALT", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
                             }
                         }
@@ -224,7 +228,8 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
     }
     // Ochranný lektvar z Alchymie (docs/adr/0125): šance, že tým stav odrazí
     if (res == cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED && !isPlayer
-        && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.ward ?: 0.0)) {
+        && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.ward ?: 0.0) +
+            (if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.POISON) cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.POISON) else 0.0)) {
         condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
         say("ALCHEMY WARD", "SHRUGGED IT OFF!") { afterAction(isPlayer) }
         return

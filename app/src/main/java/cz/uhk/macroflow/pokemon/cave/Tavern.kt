@@ -19,6 +19,10 @@ object Tavern {
     const val INNKEEPER_X = 76
     const val INNKEEPER_Y = 246
 
+    /** Levý horní roh míst pro jídla na desce stolu (gen_tavern.py: long_table na 153, 334 → deska 139–166 × 223–327). */
+    const val TABLE_X = 140
+    const val TABLE_Y = 224
+
     /** Stanice 1–8: střed kamen a pata (gen_tavern.py: STATIONS). */
     val STATIONS = listOf(22 to 112, 56 to 112, 120 to 112, 154 to 112, 22 to 190, 56 to 190, 120 to 190, 154 to 190)
     fun stationNode(i: Int) = "ho_st${i + 1}"
@@ -65,8 +69,7 @@ object Tavern {
     val ACTION_NODES: Set<String> = setOf(ENTRY_NODE, INNKEEPER_NODE, TABLE_NODE) + STATIONS.indices.map { stationNode(it) }
 
     val TEXTS = mapOf(
-        TABLE_NODE to "🍽️ Dlouhý stůl u zdi s lněným běhounem. Mazánek říká, že sem jednou postaví všechno, co v hostinci uvaříš – " +
-            "každé jídlo na podtácku, který si zaslouží."
+        TABLE_NODE to "🍽️ Dlouhý stůl u zdi s lněným běhounem. Každé objevené jídlo tu stojí na podtácku, který si zaslouží."
     )
 
     /** Mazánkovo přivítání (poprvé) a krátké repliky (potom). */

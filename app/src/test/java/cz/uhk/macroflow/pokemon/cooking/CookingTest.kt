@@ -162,4 +162,25 @@ class CookingTest {
         assertTrue((1 until Cooking.MAX_STATIONS).all { Cooking.stationCost(it).values.all { n -> n > 0 } })
         assertEquals(3, Cooking.Upgrade.entries.size)
     }
+
+    @Test fun dishBonuses() {
+        assertTrue(Dish.entries.all { it.boosts.isNotEmpty() })
+        val b = Cooking.bonuses(mapOf(Dish.BREAD to 10, Dish.PRETZEL to 30, Dish.FISHERS_POT to 30, Dish.ANCIENT_DISH to 0))
+        assertEquals(0.10, b.of(Boost.MON_XP), 1e-9)
+        assertEquals(0.30, b.of(Boost.XP, Skill.MINING), 1e-9)
+        assertEquals(6, b.hours(Boost.AFK_ALL))
+        assertEquals(0.0, b.of(Boost.ATTACK), 1e-9)
+        // Královská hostina rank 20 = +10 % ke všem ostatním
+        val k = Cooking.bonuses(mapOf(Dish.BREAD to 10, Dish.KINGS_FEAST to 20))
+        assertEquals(0.11, k.of(Boost.MON_XP), 1e-9)
+        assertEquals(0.0, k.of(Boost.ALL_DISHES), 1e-9)
+        assertEquals("+30 % XP Těžby", Cooking.boostText(Dish.PRETZEL, 30))
+        assertEquals("+6 h AFK hodiny sběru", Cooking.boostText(Dish.FISHERS_POT, 30))
+        // zapojení do dovedností
+        val st = cz.uhk.macroflow.pokemon.skills.SkillState(cook = b)
+        val base = cz.uhk.macroflow.pokemon.skills.SkillState()
+        assertTrue(st.xpMultiplier(Skill.MINING) > base.xpMultiplier(Skill.MINING))
+        assertEquals(6, st.afkCapHours(Skill.FISHING) - base.afkCapHours(Skill.FISHING))
+        assertEquals(0, st.afkCapHours(Skill.COOKING) - base.afkCapHours(Skill.COOKING))
+    }
 }

@@ -1138,7 +1138,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_NODE -> onInnkeeper()
                 in cz.uhk.macroflow.pokemon.cave.Tavern.STATIONS.indices.map { cz.uhk.macroflow.pokemon.cave.Tavern.stationNode(it) } ->
                     cz.uhk.macroflow.pokemon.cave.Tavern.stationOf(nodeName)?.let { openStation(it) }
-                cz.uhk.macroflow.pokemon.cave.Tavern.TABLE_NODE -> openCookbook()
+                cz.uhk.macroflow.pokemon.cave.Tavern.TABLE_NODE -> openTable()
                 // Kapitola V · OZVĚNA (docs/adr/0095): Brann ji začíná, Vessa dává Pamětní knihu
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.BAKERY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VENKA_NODE -> {
                     questManager.loadQuest(cz.uhk.macroflow.pokemon.story.Ozvena.QUEST_ID)
@@ -1795,6 +1795,7 @@ class MakromonMapActivity : AppCompatActivity() {
                     placeMakromonNpc(R.drawable.makromon_30_gudwin, cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_X,
                         cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_Y, cz.uhk.macroflow.pokemon.cave.Tavern.NAME)
                     placeStations()
+                    placeTable()
                 }
                 // živé interiéry Věže: lampy, hvězdy v oknech, kyvadlo, myš, potrubní pošta
                 currentBiome == BiomeType.TOWER_LOBBY -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.LOBBY)
@@ -4461,6 +4462,7 @@ class MakromonMapActivity : AppCompatActivity() {
     // ── Hostinec U Plného kotle – Vaření (docs/adr/0145) ──
 
     private val stationViews = mutableListOf<View>()
+    private val tableViews = mutableListOf<View>()
     private var stationRefresh: Runnable? = null
 
     private fun pixelBitmap(res: Int): android.graphics.Bitmap =
@@ -4483,6 +4485,31 @@ class MakromonMapActivity : AppCompatActivity() {
     }
 
     /** Kamna podle stavu stanic: vlastní hoří (při objevování s hrncem, hotové s bublinou), zamčené pod plachtou. */
+    /** Dlouhý stůl v hostinci (fáze 3): každé objevené jídlo na malém podtácku na svém místě (3 sloupce × 12 řad). */
+    private fun placeTable() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val ranks = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cooking.CookStore.ranks(ctx) }
+            if (isFinishing || currentBiome != BiomeType.TAVERN || worldScale <= 0) return@launch
+            tableViews.forEach { v -> (v.parent as? ViewGroup)?.removeView(v); decorViews -= v }
+            tableViews.clear()
+            val s = worldScale
+            val CA = cz.uhk.macroflow.pokemon.cooking.CookArt
+            cz.uhk.macroflow.pokemon.cooking.Dish.entries.forEach { d ->
+                val rank = ranks[d] ?: 0
+                if (rank <= 0) return@forEach
+                val i = d.ordinal
+                val v = pixelView(CA.tableMini(d, rank), CA.MINI_W, CA.MINI_H, CA.MINI_W * s, CA.MINI_H * s).apply {
+                    x = (cz.uhk.macroflow.pokemon.cave.Tavern.TABLE_X + (i % 3) * 9f) * s
+                    y = (cz.uhk.macroflow.pokemon.cave.Tavern.TABLE_Y + (i / 3) * 8f) * s
+                    elevation = 1.5f
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                addDecor(v); tableViews += v
+            }
+        }
+    }
+
     private fun placeStations() {
         val ctx = applicationContext
         val T = cz.uhk.macroflow.pokemon.cave.Tavern
@@ -4594,6 +4621,14 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
+    private fun openTable() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val ranks = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cooking.CookStore.ranks(ctx) }
+            cz.uhk.macroflow.pokemon.cooking.TavernMenus.table(findViewById(R.id.mapRootContainer), ranks) { openCookbook() }
+        }
+    }
+
     private fun openCookbook() {
         val ctx = applicationContext
         val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
@@ -4605,6 +4640,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val r = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.rankUp(ctx, d) }
                     showMapToast(if (r != null) "⭐ ${d.label}: rank $r" else "Na zvýšení ranku něco chybí.")
+                    if (r != null) placeTable()
                     openCookbook()
                 }
             }
@@ -4649,6 +4685,7 @@ class MakromonMapActivity : AppCompatActivity() {
                         val f = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.claim(ctx, i, System.currentTimeMillis() / 1000) }
                         if (f != null) TM.reveal(root, f, skillLevelText(f.xp))
                         placeStations()
+                        if (f?.isNew == true) placeTable()
                         checkAwards()
                     }
                 },

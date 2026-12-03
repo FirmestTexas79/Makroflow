@@ -132,9 +132,11 @@ object ArchStore {
         val each = SariaTrade.price(r)
         if (n <= 0 || each <= 0 || !SkillStore.consume(ctx, r.itemId, n)) return 0
         val coins = AppDatabase.getDatabase(ctx).coinDao()
-        coins.addCoins(n * each)
+        // Zlatý závin z hostince (docs/adr/0145): víc mincí z prodeje
+        val got = Math.round(n * each * (1.0 + SkillStore.state(ctx).cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.SALE_COINS))).toInt()
+        coins.addCoins(got)
         syncCoins(ctx)
-        return n * each
+        return got
     }
 
     fun coinBalance(ctx: Context): Int = AppDatabase.getDatabase(ctx).coinDao().getBalance()?.balance ?: 0

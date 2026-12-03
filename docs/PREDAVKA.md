@@ -138,7 +138,8 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
 - Vylepšení stanic za přebytečné koření: Oheň a Štěstí hotové (`Cooking.Upgrade`, klíče `cook_st{i}_fire|luck`),
   Rychlost až s vařením porcí.
 - Fáze 2 hotová s výchozími čísly (ADR 0145, „Fáze 2“) – Samuel je doladí při testování.
-### Další: fáze 3 (stůl s podtácky, bonusy jídel zapojené do hry, ocenění, cloud).
+- Fáze 3 hotová: ikony jídel, podtácky, stůl na mapě i zblízka, bonusy zapojené do hry, ocenění (ADR 0145, „Fáze 3“).
+- Vaření je tím celé; další povolání / funkce jen po Samuelově souhlasu.
 
 ### Další postup (až Samuel potvrdí)
 - **Fáze 2:**

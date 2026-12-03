@@ -12,7 +12,9 @@ enum class AwardCategory(val label: String) {
     // Region 2 a 3 (docs/adr/0137)
     ORCHARD("Sadařství"), FISHING("Rybaření"), ARCHAEOLOGY("Archeologie"),
     /** docs/adr/0144 */
-    HERBALISM("Bylinkářství"), JOURNEY("Výprava")
+    HERBALISM("Bylinkářství"), JOURNEY("Výprava"),
+    /** docs/adr/0145 */
+    COOKING("Vaření")
 }
 
 /** Obtížnost = barva medaile. */
@@ -46,7 +48,9 @@ data class AwardFacts(
     /** Axlu oživen u lebky Prastarého. */
     val revived: Boolean = false,
     /** Kolik vrcholů Stromu II (velmistr) má hráč odemčeno. */
-    val grandMasters: Int = 0
+    val grandMasters: Int = 0,
+    /** Ranky objevených jídel v hostinci (docs/adr/0145). */
+    val dishRanks: List<Int> = emptyList()
 ) {
     val totalLevel: Int get() = Skill.entries.sumOf { skillLevels[it] ?: 1 }
     fun level(s: Skill) = skillLevels[s] ?: 1
@@ -88,7 +92,9 @@ enum class AwardSymbol { BALL, SHINY, CROWN, DEX, TEAM, SCROLL, TROPHY, FOREST, 
     FRUIT_APPLE, FRUIT_PEAR, FRUIT_ORANGE, FISH_PERCH, FISH_TROUT, FISH_GRAYLING,
     GATE, MASK, CHAIN, ROOT, DRAGON, HEART, SKULL, BONE, BRUSH, MOON, TOWER,
     // Bylinkářství (docs/adr/0144)
-    HERB_PEATMOSS, HERB_MARIGOLD, HERB_GLOWCAP, HERB_WISPBLOOM }
+    HERB_PEATMOSS, HERB_MARIGOLD, HERB_GLOWCAP, HERB_WISPBLOOM,
+    // Vaření (docs/adr/0145)
+    DISH_BREAD, DISH_FEAST, DISH_KING }
 
 data class Award(
     val id: String,
@@ -120,6 +126,7 @@ object Awards {
     private val A = AwardCategory.ARCHAEOLOGY
     private val HB = AwardCategory.HERBALISM
     private val J = AwardCategory.JOURNEY
+    private val CK = AwardCategory.COOKING
     private val B = AwardTier.BRONZE
     private val S = AwardTier.SILVER
     private val Gd = AwardTier.GOLD
@@ -202,6 +209,12 @@ object Awards {
         a("glowcap_25", HB, Gd, "Svítí i v kapse", "Nasbírej 25 svítivek.", 25, AwardSymbol.HERB_GLOWCAP) { it.got(Resource.HERB_GLOWCAP) },
         a("herbalism_20", HB, P, "Mistr bylinkář", "Dosáhni levelu 20 v Bylinkářství.", 20, AwardSymbol.STAR) { it.level(Skill.HERBALISM) },
 
+        // ── Vaření (docs/adr/0145) ──
+        a("recipe_1", CK, B, "Sůl a chleba", "Objev v hostinci svůj první recept.", 1, AwardSymbol.DISH_BREAD) { f -> f.dishRanks.count { it > 0 } },
+        a("recipes_15", CK, S, "Kuchařka", "Objev 15 receptů.", 15, AwardSymbol.SCROLL) { f -> f.dishRanks.count { it > 0 } },
+        a("dish_rank_10", CK, Gd, "Specialita podniku", "Vyvař jedno jídlo na rank 10.", 10, AwardSymbol.DISH_FEAST) { f -> f.dishRanks.maxOrNull() ?: 0 },
+        a("cooking_20", CK, P, "Šéfkuchař", "Dosáhni levelu 20 ve Vaření.", 20, AwardSymbol.DISH_KING) { it.level(Skill.COOKING) },
+
         // ── Výprava: region 2 a Hlubina (docs/adr/0137) ──
         a("region2", J, B, "Za Branou světa", "Navštiv všech sedm míst druhého regionu.", AwardKeys.REGION2.size, AwardSymbol.GATE) { it.count(AwardKeys.REGION2) },
         a("masters", J, S, "Pět Mistrů", "Poraz všech pět Mistrů Arény.", AwardKeys.MASTERS.size, AwardSymbol.MASK) { it.count(AwardKeys.MASTERS) },
@@ -249,6 +262,7 @@ object AwardArt {
         AwardCategory.ARCHAEOLOGY -> intArrayOf(c(0xFF5A4012), c(0xFFB08A3A), c(0xFFE6C87A))
         AwardCategory.HERBALISM -> intArrayOf(c(0xFF1E3A22), c(0xFF3E7A3A), c(0xFF8CC86A))
         AwardCategory.JOURNEY -> intArrayOf(c(0xFF3A1E5A), c(0xFF7A44A8), c(0xFFB07CE0))
+        AwardCategory.COOKING -> intArrayOf(c(0xFF5A1E12), c(0xFFA8461E), c(0xFFE8945A))
     }
 
     /** Symbol 12 × 12. */
@@ -275,6 +289,9 @@ object AwardArt {
         AwardSymbol.FISH_TROUT -> FishArt.fish(Resource.FISH_TROUT)!!
         AwardSymbol.FISH_GRAYLING -> FishArt.fish(Resource.FISH_GRAYLING)!!
         AwardSymbol.HERB_PEATMOSS -> HerbArt.resource(Resource.HERB_PEATMOSS)!!
+        AwardSymbol.DISH_BREAD -> cz.uhk.macroflow.pokemon.cooking.CookArt.dish(cz.uhk.macroflow.pokemon.cooking.Dish.BREAD)
+        AwardSymbol.DISH_FEAST -> cz.uhk.macroflow.pokemon.cooking.CookArt.dish(cz.uhk.macroflow.pokemon.cooking.Dish.HERO_FEAST)
+        AwardSymbol.DISH_KING -> cz.uhk.macroflow.pokemon.cooking.CookArt.dish(cz.uhk.macroflow.pokemon.cooking.Dish.KINGS_FEAST)
         AwardSymbol.HERB_MARIGOLD -> HerbArt.resource(Resource.HERB_MARIGOLD)!!
         AwardSymbol.HERB_GLOWCAP -> HerbArt.resource(Resource.HERB_GLOWCAP)!!
         AwardSymbol.HERB_WISPBLOOM -> HerbArt.resource(Resource.HERB_WISPBLOOM)!!

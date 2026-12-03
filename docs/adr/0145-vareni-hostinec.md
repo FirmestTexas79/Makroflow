@@ -1,6 +1,6 @@
 # 0145 – Vaření: hostinec v Ozvěně, koření, objevování receptů a ranky jídel
 
-Stav: **fáze 1 a 2 hotové, fáze 3 (stůl, bonusy) čeká** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
+Stav: **hotovo (fáze 1–3), čísla se ladí při testování** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
 
 ## Kontext
 Druhé nové povolání po Bylinkářství (0144). Samuel ho navrhl takto: vlastní hostinec, stanice na vaření
@@ -137,6 +137,21 @@ Každé běžné koření má jídlo samo za sebe, vzácné jde jen v kombinaci.
 - **Stanice 2–8** u Mazánka: 150 / 400 / 1 000 / 2 500 / 6 000 / 15 000 / 40 000 🪙, k tomu polena a ruda
   (2.–4. dub a měď, dál bříza a stříbro) a level Vaření 3 / 6 / 10 / 15 / 20 / 25 / 30.
 - **Rychlost** stanice (třetí vylepšení za koření): +15 % rychlosti porcí za level.
+
+## Fáze 3 – jak je hotová
+- **34 ikon jídel** 12 × 12 (`tools/skillart/dish_art.py` → `CookArt.dish`) v Kuchařce, při odkrytí, ve výběru a na vařící stanici.
+- **Podtácky** 6 materiálů × 5 zdobení (hliněný, měděný, stříbrný, zlatý, nefritový, ametystový; pásek → tečky → zlatá
+  linka → kameny), ručně stínované 18 × 10 (`plate_big`). Rank 1–5 hliněný, 6–10 měděný … 26–30 ametystový.
+- **Stůl**: na mapě stojí každé objevené jídlo zmenšené na malém podtácku na svém místě (3 sloupce × 12 řad, `placeTable`);
+  ťuknutí na stůl otevře „Dlouhý stůl“ zblízka (jídlo na velkém podtácku, rank a hodnota bonusu).
+- **Bonusy** (`Dish.boosts`, `Cooking.bonuses` → `SkillState.cook`), hodnota × rank:
+  XP dovedností +1 %/rank, XP všech +0,5 %, XP Makromonů +1 %, útok / obrana / HP / rychlost +0,5 % (Prastarý pokrm 0,3 %
+  na všechny čtyři, Rybí hostina 0,4 % HP a obrana), kritický zásah +0,3 % šance (×1,5), ohnivé útoky +1 %, odolnost
+  proti jedu +1 % šance stav setřást, mince z bojů a z prodeje +1 %, kořist +0,5 %, efektivita všech nástrojů +0,5 %,
+  efektivita prutu +1 %, AFK sběru a Vaření +0,2 h, dvojitý kus (ryby, byliny) +0,3 %, rychlost vaření / objevování,
+  štěstí na recepty a nález koření +1 %. Královská hostina +0,5 %/rank ke všem ostatním bonusům.
+- **Ocenění** Vaření: první recept, 15 receptů, jídlo na ranku 10, level 20 Vaření.
+- Cloud: všechno je v user_items (`cook_*`, `flour`, `spice_*`), synchronizuje se jako ostatní předměty.
 
 ## Postup (každá část dotažená, než začne další)
 1. Hostinec v Ozvěně, koření z povolání, jedna stanice a objevování (Sůl → Chléb).

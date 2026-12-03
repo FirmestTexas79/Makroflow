@@ -70,7 +70,7 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
     SAFFRON_CAKE("Šafránový koláč", setOf(Spice.SAFFRON, Spice.HONEY, Spice.CINNAMON), "štěstí při objevování"),
     SWAMP_SOUP("Bažinná polévka", setOf(Spice.THYME, Spice.DILL, Spice.CUMIN), "odolnost proti jedu"),
     HERO_FEAST("Hostina hrdiny", setOf(Spice.SALT, Spice.CUMIN, Spice.PEPPER, Spice.THYME), "XP všech dovedností"),
-    SWEET_FEAST("Sladká hostina", setOf(Spice.HONEY, Spice.CINNAMON, Spice.SAFFRON, Spice.PEPPER), "šance na vzácný úlovek"),
+    SWEET_FEAST("Sladká hostina", setOf(Spice.HONEY, Spice.CINNAMON, Spice.SAFFRON, Spice.PEPPER), "kořist z Makromonů"),
     FISH_FEAST("Rybí hostina", setOf(Spice.DILL, Spice.THYME, Spice.PEPPER, Spice.SALT), "HP a obrana Makromonů"),
     ANCIENT_DISH("Prastarý pokrm", setOf(Spice.SAFFRON, Spice.THYME, Spice.HONEY, Spice.DILL), "všechny staty Makromonů"),
     PEPPER_TOAST("Pepřová topinka", setOf(Spice.PEPPER), "XP Kácení"),
@@ -81,12 +81,52 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
     GLOW_PUDDING("Světluščí pudink", setOf(Spice.GLOW_HONEY, Spice.CINNAMON), "šance na koření"),
     GOLD_STRUDEL("Zlatý závin", setOf(Spice.GOLD_CINNAMON, Spice.HONEY), "mince z prodeje"),
     DRAGON_CHILI("Dračí čili", setOf(Spice.DRAGON_PEPPER, Spice.CUMIN, Spice.SALT), "síla ohnivých útoků"),
-    MIST_ROLLS("Mlžné závitky", setOf(Spice.MIST_KELP, Spice.DILL, Spice.SALT), "šance na vzácné ryby"),
+    MIST_ROLLS("Mlžné závitky", setOf(Spice.MIST_KELP, Spice.DILL, Spice.SALT), "efektivita prutu"),
     WISP_BROTH("Bludičkový vývar", setOf(Spice.WISP_LEAF, Spice.THYME), "dvojitá sklizeň bylin"),
     KINGS_FEAST("Královská hostina", setOf(Spice.INCENSE, Spice.SAFFRON, Spice.HONEY, Spice.CINNAMON), "všechny bonusy jídel");
 
     /** Kód v user_items (0 = nic). */
     val code: Int get() = ordinal + 1
+
+    /** Co jídlo zlepšuje: hodnota za každý rank (rank 30 = 30×). */
+    val boosts: List<DishBoost> get() = when (this) {
+        BREAD -> listOf(DishBoost(Boost.MON_XP, 0.01))
+        HONEY_PORRIDGE -> xp(Skill.BUG_CATCHING)
+        CUMIN_SOUP -> xp(Skill.HARVESTING)
+        BAKED_APPLE -> xp(Skill.ORCHARD)
+        DILL_SAUCE -> xp(Skill.FISHING)
+        THYME_TEA -> xp(Skill.HERBALISM)
+        PRETZEL -> xp(Skill.MINING)
+        HONEY_CAKE -> listOf(DishBoost(Boost.COOK_SPEED, 0.01))
+        BAKED_TROUT -> listOf(DishBoost(Boost.MULTI, 0.003, Skill.FISHING))
+        PEPPER_GOULASH -> listOf(DishBoost(Boost.ATTACK, 0.005))
+        HERB_OMELETTE -> xp(Skill.COOKING)
+        FISH_SOUP -> listOf(DishBoost(Boost.HP, 0.005))
+        PEPPER_PERCH -> listOf(DishBoost(Boost.DEFENSE, 0.005))
+        SAFFRON_RICE -> xp(Skill.ARCHAEOLOGY)
+        MINERS_GOULASH -> listOf(DishBoost(Boost.EFF_ALL, 0.005))
+        HONEY_PASTRY -> listOf(DishBoost(Boost.BATTLE_COINS, 0.01))
+        FISHERS_POT -> listOf(DishBoost(Boost.AFK_ALL, 0.2))
+        HERB_BREAD -> listOf(DishBoost(Boost.DISCOVER_SPEED, 0.01))
+        SAFFRON_CAKE -> listOf(DishBoost(Boost.RECIPE_LUCK, 0.01))
+        SWAMP_SOUP -> listOf(DishBoost(Boost.POISON, 0.01))
+        HERO_FEAST -> listOf(DishBoost(Boost.XP_ALL, 0.005))
+        SWEET_FEAST -> listOf(DishBoost(Boost.DROPS, 0.005))
+        FISH_FEAST -> listOf(DishBoost(Boost.HP, 0.004), DishBoost(Boost.DEFENSE, 0.004))
+        ANCIENT_DISH -> listOf(Boost.ATTACK, Boost.DEFENSE, Boost.HP, Boost.SPEED).map { DishBoost(it, 0.003) }
+        PEPPER_TOAST -> xp(Skill.LOGGING)
+        FARM_SAUSAGE -> listOf(DishBoost(Boost.SPEED, 0.005))
+        EMBER_ROAST -> listOf(DishBoost(Boost.CRIT, 0.003))
+        MOON_LOAF -> listOf(DishBoost(Boost.AFK, 0.2, Skill.COOKING))
+        GLOW_PUDDING -> listOf(DishBoost(Boost.SPICE_FIND, 0.01))
+        GOLD_STRUDEL -> listOf(DishBoost(Boost.SALE_COINS, 0.01))
+        DRAGON_CHILI -> listOf(DishBoost(Boost.FIRE, 0.01))
+        MIST_ROLLS -> listOf(DishBoost(Boost.EFF, 0.01, Skill.FISHING))
+        WISP_BROTH -> listOf(DishBoost(Boost.MULTI, 0.003, Skill.HERBALISM))
+        KINGS_FEAST -> listOf(DishBoost(Boost.ALL_DISHES, 0.005))
+    }
+
+    private fun xp(s: Skill) = listOf(DishBoost(Boost.XP, 0.01, s))
     /** Kolik koření jídlo potřebuje = jak vzácné je (1–4). */
     val tier: Int get() = spices.size
 
@@ -94,6 +134,15 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
         fun fromCode(c: Int): Dish? = entries.getOrNull(c - 1)
     }
 }
+
+/** Druh bonusu z jídla (docs/adr/0145, fáze 3). AFK je v hodinách, ostatní jako podíl (0,1 = +10 %). */
+enum class Boost(val hours: Boolean = false) {
+    XP, XP_ALL, MON_XP, ATTACK, DEFENSE, HP, SPEED, CRIT, FIRE, POISON, BATTLE_COINS, SALE_COINS, DROPS,
+    EFF, EFF_ALL, AFK(true), AFK_ALL(true), MULTI, COOK_SPEED, DISCOVER_SPEED, RECIPE_LUCK, SPICE_FIND, ALL_DISHES
+}
+
+/** Bonus jídla za jeden rank; [skill] jen u XP, EFF, AFK a MULTI. */
+data class DishBoost(val boost: Boost, val per: Double, val skill: Skill? = null)
 
 /** Čistá pravidla Vaření (docs/adr/0145) – bez Androidu, kvůli testům. */
 object Cooking {
@@ -200,6 +249,37 @@ object Cooking {
         }
 
         fun bonus(level: Int): Double = per * level.coerceIn(0, MAX_UPGRADE)
+    }
+
+    // ── Bonusy jídel (fáze 3) ──
+
+    /** Součet bonusů ze všech jídel podle ranku; Královská hostina násobí všechny ostatní. */
+    data class Bonuses(private val v: Map<Pair<Boost, Skill?>, Double> = emptyMap()) {
+        fun of(b: Boost, s: Skill? = null): Double = v[b to s] ?: 0.0
+        /** Hodiny AFK celé (zaokrouhleno dolů). */
+        fun hours(b: Boost, s: Skill? = null): Int = of(b, s).toInt()
+    }
+
+    fun bonuses(ranks: Map<Dish, Int>): Bonuses {
+        val raw = mutableMapOf<Pair<Boost, Skill?>, Double>()
+        for ((d, r) in ranks) {
+            val rank = r.coerceIn(0, MAX_RANK)
+            if (rank == 0) continue
+            d.boosts.forEach { b -> raw[b.boost to b.skill] = (raw[b.boost to b.skill] ?: 0.0) + b.per * rank }
+        }
+        val all = raw.remove(Boost.ALL_DISHES to null) ?: 0.0
+        return Bonuses(raw.mapValues { it.value * (1.0 + all) })
+    }
+
+    /** „+15 % útok Makromonů“, „+6 h AFK hodiny sběru“ – hodnota jídla na daném ranku. */
+    fun boostText(d: Dish, rank: Int): String = "${boostValue(d, rank)} ${d.bonus}"
+
+    /** Jen hodnota: „+15 %“, „+6 h“. */
+    fun boostValue(d: Dish, rank: Int): String {
+        val b = d.boosts.first()
+        val v = b.per * rank.coerceIn(1, MAX_RANK)
+        return "+" + if (b.boost.hours) String.format(java.util.Locale("cs"), "%.1f h", v).replace(",0 h", " h")
+        else "${String.format(java.util.Locale("cs"), "%.1f", v * 100).removeSuffix(",0")} %"
     }
 
     // ── Vaření porcí, ranky, mouka a stanice (fáze 2) ──

@@ -5,6 +5,9 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.random.Random
 
+/** Zkratka pro bonusy jídel (docs/adr/0145). */
+private typealias CB = cz.uhk.macroflow.pokemon.cooking.Boost
+
 /**
  * Dovednosti Makrosvěta (docs/adr/0034) po vzoru Legends of IdleOn – svět 1 má tři:
  * Chytání, Výrobu a Pěstování. Čistý Kotlin, pokryto testy.
@@ -486,7 +489,9 @@ data class SkillState(
     /** Vykopané nálezy z Archeologie a jejich kvalita – jejich bonusy se přičítají (docs/adr/0123). */
     val finds: Map<Artifact, Quality> = emptyMap(),
     /** Koupené bedny na nálezy u Sarie (0–3), každá +1 místo pro čekající nález. */
-    val crates: Int = 0
+    val crates: Int = 0,
+    /** Bonusy z uvařených jídel podle ranku (docs/adr/0145). */
+    val cook: cz.uhk.macroflow.pokemon.cooking.Cooking.Bonuses = cz.uhk.macroflow.pokemon.cooking.Cooking.Bonuses()
 ) {
     fun totalXp(skill: Skill): Long = xp[skill] ?: 0L
     fun level(skill: Skill): Int = SkillMath.levelOf(totalXp(skill))
@@ -553,7 +558,8 @@ data class SkillState(
         listOf(treeXp(skill)).filter { it > 0 } +
             gear.mapNotNull { it.xpBonus[skill] } +
             GearSet.complete(gear).mapNotNull { it.xp[skill] } +          // bonus celé sady (docs/adr/0053)
-            listOf(artXp(skill)).filter { it > 0 }                         // nálezy z Archeologie (docs/adr/0123)
+            listOf(artXp(skill)).filter { it > 0 } +                       // nálezy z Archeologie (docs/adr/0123)
+            listOf(cook.of(CB.XP, skill) + cook.of(CB.XP_ALL)).filter { it > 0 }   // jídla z hostince (docs/adr/0145)
 
     // ── Nálezy z Archeologie (docs/adr/0123) ──
     fun artXp(skill: Skill): Double =
@@ -581,16 +587,17 @@ data class SkillState(
 
     // ── Vaření (docs/adr/0145) ──
     /** Zrychlení vaření porcí ze stromu. */
-    val cookSpeed: Double get() = sum<SkillTree.Effect.CookSpeed> { it.add }
+    val cookSpeed: Double get() = sum<SkillTree.Effect.CookSpeed> { it.add } + cook.of(CB.COOK_SPEED)
     /** Zrychlení objevování receptů ze stromu. */
-    val discoverSpeed: Double get() = sum<SkillTree.Effect.DiscoverSpeed> { it.add }
+    val discoverSpeed: Double get() = sum<SkillTree.Effect.DiscoverSpeed> { it.add } + cook.of(CB.DISCOVER_SPEED)
     /** O kolik častěji padá koření při sběru. */
-    val spiceFind: Double get() = sum<SkillTree.Effect.SpiceFind> { it.add }
+    val spiceFind: Double get() = sum<SkillTree.Effect.SpiceFind> { it.add } + cook.of(CB.SPICE_FIND)
     /** Štěstí na vzácnější recepty. */
-    val recipeLuck: Double get() = sum<SkillTree.Effect.RecipeLuck> { it.add }
+    val recipeLuck: Double get() = sum<SkillTree.Effect.RecipeLuck> { it.add } + cook.of(CB.RECIPE_LUCK)
 
     /** Násobitel šance na kořist z Makromonů: vybavení + strom Chytání. */
-    val dropRate: Double get() = 1.0 + gear.sumOf { it.dropRate } + sum<SkillTree.Effect.DropRate> { it.add } + Archaeology.sum<ArtBonus.Drop>(finds) { it.add }
+    val dropRate: Double get() = 1.0 + gear.sumOf { it.dropRate } + sum<SkillTree.Effect.DropRate> { it.add } + Archaeology.sum<ArtBonus.Drop>(finds) { it.add } +
+        cook.of(CB.DROPS)
 
     /** Snížení šance na útěk z ballu: pasivní bonus Chytání + vybavení + strom, nejvýš 90 %. */
     val catchReduction: Double get() =
@@ -607,17 +614,18 @@ data class SkillState(
     /** Bonus efektivity nástroje ze stromu (0,2 = +20 %): vlastní uzly + Nástrojář z Výroby. */
     fun efficiencyBonus(skill: Skill): Double =
         sum<SkillTree.Effect.Efficiency>({ n, _ -> n.skill == skill }) { it.add } +
-            (if (skill in GATHERING) sum<SkillTree.Effect.EfficiencyAll> { it.add } else 0.0) + artEff(skill)
+            (if (skill in GATHERING) sum<SkillTree.Effect.EfficiencyAll> { it.add } + cook.of(CB.EFF_ALL) else 0.0) + artEff(skill) + cook.of(CB.EFF, skill)
 
     /** Kolik hodin AFK se nejvýš započítá (základ 12 h + strom). */
     fun afkCapHours(skill: Skill): Int = 12 + sum<SkillTree.Effect.AfkHours>({ n, _ -> n.skill == skill }) { it.hours.toDouble() }.toInt() +
-        gear.sumOf { it.afkHours[skill] ?: 0 } + GearSet.complete(gear).sumOf { it.afkHours[skill] ?: 0 } + artAfk(skill)
+        gear.sumOf { it.afkHours[skill] ?: 0 } + GearSet.complete(gear).sumOf { it.afkHours[skill] ?: 0 } + artAfk(skill) +
+        cook.hours(CB.AFK, skill) + (if (skill in GATHERING) cook.hours(CB.AFK_ALL) else 0)
 
     /** Šance na dvojitý kus ze stromu (Plná síťka, Dvojitá výroba, Bohatá úroda…). */
     fun treeMulti(skill: Skill): Double = sum<SkillTree.Effect.MultiChance>({ n, _ -> n.skill == skill }) { it.add }
 
     /** Celková šance na dvojitý kus (těžba, kácení, hmyz, výroba, sklizeň): pasivní bonus + vybavení + strom. */
-    fun multiChance(skill: Skill): Double = passive(skill) + gearMulti(skill) + treeMulti(skill)
+    fun multiChance(skill: Skill): Double = passive(skill) + gearMulti(skill) + treeMulti(skill) + cook.of(CB.MULTI, skill)
 
     fun xpMultiplier(skill: Skill): Double = SkillMath.xpMultiplier(xpAdditive(skill))
 

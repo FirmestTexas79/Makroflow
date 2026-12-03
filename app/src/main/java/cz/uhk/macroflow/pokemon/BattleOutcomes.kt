@@ -125,7 +125,9 @@ internal fun PokemonBattleView.enemyFainted() {
     // --- QUEST SYSTÉM: OZNÁMENÍ VÝHRY ---
     // Zjistíme typ nepřítele (bereme typ prvního útoku, jak to máš v dmg výpočtu)
     val enemyType = gs.enemy.speciesType
-    val coins = if (special == null) cz.uhk.macroflow.pokemon.wild.BattleRewards.coinsForWin() else 0
+    // Medové pečivo z hostince (docs/adr/0145): víc mincí z bojů
+    val coins = if (special == null) Math.round(cz.uhk.macroflow.pokemon.wild.BattleRewards.coinsForWin() *
+        (1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.BATTLE_COINS))).toInt() else 0
 
     // Informujeme QuestManager o výhře nad konkrétním typem
     (context as? MakromonMapActivity)?.let { map ->
@@ -290,7 +292,7 @@ internal fun PokemonBattleView.caught() {
  */
 internal fun PokemonBattleView.awardXpToActiveMakromon(baseXp: Int) {
     // Bylinkový odvar a Velmistrovská destilace z Alchymie (docs/adr/0125)
-    val xpAmount = (baseXp * (alchemy?.xpMult ?: 1.0)).toInt()
+    val xpAmount = (baseXp * (alchemy?.xpMult ?: 1.0) * (1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.MON_XP))).toInt()
     val prefs = context.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
     val activeCapturedId = party.getOrNull(partyIdx)?.capturedId?.takeIf { it > 0 }
         ?: prefs.getInt("currentOnBarCapturedId", -1)

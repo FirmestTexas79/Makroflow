@@ -60,7 +60,9 @@ object SkillStore {
             ranks = SkillTree.NODES.mapNotNull { n -> (all[n.itemId] ?: 0).takeIf { it > 0 }?.let { n.id to it } }.toMap(),
             gear = GearSlot.entries.mapNotNull { Gear.fromCode(all[it.itemId] ?: 0) }.toSet(),
             finds = ArchStore.finds(all),
-            crates = (all[ArchStore.CRATES] ?: 0).coerceIn(0, Archaeology.CRATE_COSTS.size)
+            crates = (all[ArchStore.CRATES] ?: 0).coerceIn(0, Archaeology.CRATE_COSTS.size),
+            cook = cz.uhk.macroflow.pokemon.cooking.Cooking.bonuses(
+                cz.uhk.macroflow.pokemon.cooking.Dish.entries.associateWith { all[cz.uhk.macroflow.pokemon.cooking.CookStore.rankId(it)] ?: 0 })
         )
     }
 
