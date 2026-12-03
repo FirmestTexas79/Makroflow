@@ -167,13 +167,12 @@ class PokemonBattleView @JvmOverloads constructor(
             val fb = forge
             val ab = alchemy
             val cb = cook
-            val CB = cz.uhk.macroflow.pokemon.cooking.Boost
             fun boosted(m: Makromon): Makromon {
-                val hpMult = (fb?.hpMult ?: 1.0) * (1.0 + cb.of(CB.HP))
+                val hpMult = (fb?.hpMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.HP))
                 val hp = (m.maxHp * hpMult).toInt()
-                return m.copy(attack = (m.attack * tb.attackMultiplier * (ab?.attackMult ?: 1.0) * (1.0 + cb.of(CB.ATTACK))).toInt(),
-                    defense = (m.defense * (fb?.defenseMult ?: 1.0) * (1.0 + cb.of(CB.DEFENSE))).toInt(),
-                    speed = (m.speed * (1.0 + cb.of(CB.SPEED))).toInt(),
+                return m.copy(attack = (m.attack * tb.attackMultiplier * (ab?.attackMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.ATTACK))).toInt(),
+                    defense = (m.defense * (fb?.defenseMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.DEFENSE))).toInt(),
+                    speed = (m.speed * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.SPEED))).toInt(),
                     maxHp = hp, currentHp = (m.currentHp * hpMult).toInt().coerceAtMost(hp))
             }
             val playerWithStats = boosted(createPlayerMakromon(mId, playerLevel).copy(
