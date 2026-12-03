@@ -48,7 +48,7 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
     /**
      * Místa s ikonou na mapě (lokace, pozice v lokaci jako u hráče, ikona) – jen dovednosti a povolání: sběrná místa
      * (jedna ikona na povolání v lokaci, uprostřed jeho míst), záhony, výrobna, hostinec (Vaření), Stará kovárna (Výheň)
-     * a věž Alchymie.
+     * a věž Alchymie; navíc místo konce příběhu (Poslední světlo ve Středu kořenů).
      */
     private class Poi(val biome: String, val frac: PointF, val icon: Bitmap?)
     private val pois: List<Poi> by lazy {
@@ -79,6 +79,10 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
         add("MOUNTAINS", listOf(cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.forge_furnace_icon) }
         add("OZVENA", listOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.TAVERN_NODE)) { skill(cz.uhk.macroflow.pokemon.skills.Skill.COOKING) }
         add("SWAMP", listOf(cz.uhk.macroflow.pokemon.cave.Swamp.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.alch_elixir) }
+        // konec příběhu: Poslední světlo ve Středu kořenů
+        add("ROOT_HEART", listOf(cz.uhk.macroflow.pokemon.cave.RootHeart.LIGHT_NODE)) {
+            px(cz.uhk.macroflow.pokemon.skills.AwardArt.symbol(cz.uhk.macroflow.pokemon.skills.AwardSymbol.HEART), 12, 12)
+        }
         out
     }
     var seen: Set<String> = setOf("TOWN")
