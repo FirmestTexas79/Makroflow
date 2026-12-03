@@ -168,8 +168,18 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
         context.assets.open(path).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inScaled = false }) }
     }.getOrNull()
 
+    /**
+     * Zvětšení značek (ikony, odznaky, růžice, cesty) proti Zóně 1: větší plátno Zóny 2 a 3 se do okna vejde menší,
+     * a značky by byly drobné – takhle mají na obrazovce stejnou velikost jako v Zóně 1.
+     */
+    private var k = 1f
+
     override fun onDraw(canvas: Canvas) {
         s = min(width / cw, height / ch)
+        k = (min(width / ZONE1_W, height / ZONE1_H) / s).coerceAtLeast(1f)
+        linkUnder.strokeWidth = 9f * k; linkPaint.strokeWidth = 4f * k
+        linkPaint.pathEffect = DashPathEffect(floatArrayOf(12f * k, 10f * k), 0f)
+        halo.strokeWidth = 8f * labelSize / 46f
         ox = (width - cw * s) / 2f; oy = (height - ch * s) / 2f
         canvas.drawColor(seaColor)                                   // moře i mimo plátno
         canvas.save()
@@ -193,12 +203,15 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             if (st == ZoneOne.Shown.HIDDEN) continue
             loc.bmp?.let { canvas.drawBitmap(it, null, loc.rect, if (st == ZoneOne.Shown.FOG) fogPaint else bmpPaint) }
             if (st == ZoneOne.Shown.FOG) {
-                text.textSize = 64f; text.color = 0xCC5A5448.toInt()
-                canvas.drawText("?", loc.rect.centerX(), loc.rect.centerY() + 22f, text)
+                text.textSize = 64f * k; text.color = 0xCC5A5448.toInt()
+                canvas.drawText("?", loc.rect.centerX(), loc.rect.centerY() + 22f * k, text)
             }
         }
         // název zóny a růžice: nad lokacemi (nesmí je nic zakrýt), celé uvnitř plátna
-        compass(canvas, titlePos.x.coerceIn(150f, cw - 150f), titlePos.y.coerceIn(160f, ch - 90f))
+        val tx = titlePos.x.coerceIn(150f * k, cw - 150f * k); val ty = titlePos.y.coerceIn(160f * k, ch - 90f * k)
+        canvas.save(); canvas.scale(k, k, tx, ty)
+        compass(canvas, tx, ty)
+        canvas.restore()
         // vchody a východy
         for (k in links) {
             if (!ZoneOne.linkShown(k.a, k.b, current, seen)) continue
@@ -211,14 +224,16 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             val name = if (st == ZoneOne.Shown.FOG) "???" else ZoneOne.NAMES[id] ?: id
             text.textSize = labelSize; halo.textSize = labelSize
             text.color = if (st == ZoneOne.Shown.HERE) rust else ink
-            canvas.drawText(name, loc.label.x, loc.label.y, halo)
-            canvas.drawText(name, loc.label.x, loc.label.y, text)
+            val half = text.measureText(name) / 2f + 6f                  // celé jméno uvnitř plátna
+            val lx = if (2 * half < cw) loc.label.x.coerceIn(half, cw - half) else cw / 2f
+            canvas.drawText(name, lx, loc.label.y, halo)
+            canvas.drawText(name, lx, loc.label.y, text)
         }
         // hlavy NPC
         for (n in npcs) {
             val st = state[n.biome]
             if (st != ZoneOne.Shown.KNOWN && st != ZoneOne.Shown.HERE) continue
-            badge(canvas, n.pos.x, n.pos.y, 27f, n.head, ink)
+            badge(canvas, n.pos.x, n.pos.y, 27f * k, n.head, ink)
         }
         // místa s ikonou (Stará kovárna): pec v papírovém kolečku, jen v objevené lokaci
         for (p in pois) {
@@ -227,12 +242,12 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             val loc = locs[p.biome] ?: continue
             val px = loc.map[0] + p.frac.x * loc.map[1]
             val py = loc.map[2] + p.frac.y * loc.map[3]
-            fill.color = paper; canvas.drawCircle(px, py, 22f, fill)
+            fill.color = paper; canvas.drawCircle(px, py, 22f * k, fill)
             p.icon?.let {
-                val k = 36f / max(it.width, it.height)
-                canvas.drawBitmap(it, null, RectF(px - it.width * k / 2f, py - it.height * k / 2f, px + it.width * k / 2f, py + it.height * k / 2f), bmpPaint)
+                val q = 36f * k / max(it.width, it.height)
+                canvas.drawBitmap(it, null, RectF(px - it.width * q / 2f, py - it.height * q / 2f, px + it.width * q / 2f, py + it.height * q / 2f), bmpPaint)
             }
-            stroke.color = ink; stroke.strokeWidth = 4f; canvas.drawCircle(px, py, 22f, stroke)
+            stroke.color = ink; stroke.strokeWidth = 4f * k; canvas.drawCircle(px, py, 22f * k, stroke)
         }
         // hráč
         val here = locs[current]
@@ -241,10 +256,10 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             val hx = here.map[0] + f.x * here.map[1]
             val hy = here.map[2] + f.y * here.map[3]
             val t = (SystemClock.uptimeMillis() % 1400L) / 1400f
-            stroke.color = rust; stroke.strokeWidth = 4f; stroke.alpha = (255 * (1f - t)).toInt()
-            canvas.drawCircle(hx, hy, 22f + 26f * t, stroke)
+            stroke.color = rust; stroke.strokeWidth = 4f * k; stroke.alpha = (255 * (1f - t)).toInt()
+            canvas.drawCircle(hx, hy, (22f + 26f * t) * k, stroke)
             stroke.alpha = 255
-            badge(canvas, hx, hy, 24f, heroHead, rust)
+            badge(canvas, hx, hy, 24f * k, heroHead, rust)
             postInvalidateDelayed(40)
         }
         canvas.restore()
@@ -292,8 +307,8 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
     }
 
     private fun door(canvas: Canvas, p: PointF) {
-        fill.color = paper; canvas.drawCircle(p.x, p.y, 8f, fill)
-        stroke.color = rust; stroke.strokeWidth = 3.5f; canvas.drawCircle(p.x, p.y, 8f, stroke)
+        fill.color = paper; canvas.drawCircle(p.x, p.y, 8f * k, fill)
+        stroke.color = rust; stroke.strokeWidth = 3.5f * k; canvas.drawCircle(p.x, p.y, 8f * k, stroke)
     }
 
     /** Kulatý odznak s hlavou (NPC nebo hráč). */
@@ -310,7 +325,13 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             canvas.drawCircle(x, y, r - 2f, headPaint)
             headPaint.shader = null
         }
-        stroke.color = ring; stroke.strokeWidth = 4f; canvas.drawCircle(x, y, r, stroke)
+        stroke.color = ring; stroke.strokeWidth = 4f * k; canvas.drawCircle(x, y, r, stroke)
+    }
+
+    private companion object {
+        /** Plátno Zóny 1 (assets/zone/zone1.json) – podle něj se ladí velikost značek. */
+        const val ZONE1_W = 1040f
+        const val ZONE1_H = 1340f
     }
 
     private var downX = 0f
