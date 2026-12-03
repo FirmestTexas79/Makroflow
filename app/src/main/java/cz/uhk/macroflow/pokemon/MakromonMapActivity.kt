@@ -1120,7 +1120,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
                 "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo",
-                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES ->
+                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES, in cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.keys ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
