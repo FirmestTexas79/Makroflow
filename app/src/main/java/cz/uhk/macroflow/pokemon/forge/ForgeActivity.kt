@@ -309,7 +309,7 @@ class ForgeActivity : AppCompatActivity() {
             c.costIcon = ForgeArt.icon(this, coin.icon); c.cost = s
             c.affordable = st.coals >= cost
             c.locked = !Forge.unlocked(st, up)
-            c.lockText = if (c.locked) "${describe(up)} · odemkne se po vydělání ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}" else ""
+            c.lockText = if (c.locked) "${describe(up)} · odemkne po ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}" else ""
             c.invalidate()
         }
         refreshUnlockBar()
