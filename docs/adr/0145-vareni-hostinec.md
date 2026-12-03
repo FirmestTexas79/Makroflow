@@ -156,6 +156,13 @@ Každé běžné koření má jídlo samo za sebe, vzácné jde jen v kombinaci.
 - **Ocenění** Vaření: první recept, 15 receptů, jídlo na ranku 10, level 20 Vaření.
 - Cloud: všechno je v user_items (`cook_*`, `flour`, `spice_*`), synchronizuje se jako ostatní předměty.
 
+## Kuchařské stoly (prosinec 2026)
+Cihlová kamna nahradily kuchařské stoly (`tools/mapgen/tavern/kitchen_parts.py`): deska z prken, skříňka, prkénko
+s mrkví, nožem a miskou bylinek, litinová plotna. Hrnec s naběračkou kreslí aplikace: v klidu stojí na studené plotně,
+při objevování a vaření hraje 18 snímků (spirála žhne, naběračka míchá, nabere, zvedne, podrží, vyleje, zajede zpátky,
+nad hladinou stoupají bublinky) a nůž krájí mrkev (6 snímků). Odpočet objevování je přes čelo skříňky. Nákupy
+u Mazánka, vylepšení stanice a zvýšení ranku se překreslí na místě (okno už nebliká).
+
 ## Postup (každá část dotažená, než začne další)
 1. Hostinec v Ozvěně, koření z povolání, jedna stanice a objevování (Sůl → Chléb).
 2. Vaření porcí, ranky, nákup stanic a „Vařit na všech“.

@@ -40,7 +40,8 @@ object TavernMenus {
     /** Akce stanice (aktivita je provede mimo hlavní vlákno a stanici znovu otevře). */
     class Actions(
         val onStart: (Set<Spice>) -> Unit, val onClaim: () -> Unit, val onCancel: () -> Unit, val onBook: () -> Unit,
-        val onUpgrade: (Cooking.Upgrade) -> Unit, val onCook: (Dish, Boolean) -> Unit, val onStop: () -> Unit
+        /** Koupí vylepšení; aktivita pak zavolá zpětné volání s novým stavem stanice (překreslí se na místě). */
+        val onUpgrade: (Cooking.Upgrade, (StationInfo) -> Unit) -> Unit, val onCook: (Dish, Boolean) -> Unit, val onStop: () -> Unit
     )
 
     enum class Page { MAIN, UPGRADES, PICK }
@@ -277,37 +278,44 @@ object TavernMenus {
     }
 
     /** Vylepšení stanice za koření: Oheň, Štěstí a Rychlost, každé do levelu 10. */
-    private fun upgrades(root: FrameLayout, info: StationInfo, a: Actions) {
-        val n = info.station.index + 1
+    private fun upgrades(root: FrameLayout, info0: StationInfo, a: Actions) {
+        val n = info0.station.index + 1
         WorkshopMenus.show(root, "Stanice $n", "Vylepšení za koření") { ui, body, close ->
-            body.addView(ui.text("Přebytečné koření se dá přiložit pod kamna. Každá stanice se vylepšuje zvlášť.", 15f, ui.inkSoft)
-                .apply { setPadding(0, 0, 0, ui.px(8f)) })
-            for (u in Cooking.Upgrade.entries) {
-                val lv = info.upgrades[u] ?: 0
-                val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
-                c.addView(ui.text("${u.label} · level $lv / ${Cooking.MAX_UPGRADE}", 18f))
-                c.addView(ui.text("+${(u.bonus(lv) * 100).roundToInt()} % ${u.what}" +
-                    (if (lv < Cooking.MAX_UPGRADE) " → +${(u.bonus(lv + 1) * 100).roundToInt()} %" else " (maximum)"), 14f, ui.inkSoft))
-                val cost = u.cost(lv)
-                if (cost.isNotEmpty()) {
-                    val r = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.px(4f), 0, ui.px(4f)) }
-                    cost.forEach { (s, need) ->
-                        val have = info.spices[s] ?: 0
-                        r.addView(ui.icon(CookArt.spice(s), SkillArt.ITEM, SkillArt.ITEM, 26f).apply { contentDescription = s.label })
-                        r.addView(ui.text("$have/$need  ", 14f, if (have >= need) ui.olive else ui.rust))
+            var info = info0
+            var busy = false
+            lateinit var render: () -> Unit
+            render = {
+                body.removeAllViews()
+                body.addView(ui.text("Přebytečné koření se dá přiložit pod plotnu. Každá stanice se vylepšuje zvlášť.", 15f, ui.inkSoft)
+                    .apply { setPadding(0, 0, 0, ui.px(8f)) })
+                for (u in Cooking.Upgrade.entries) {
+                    val lv = info.upgrades[u] ?: 0
+                    val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
+                    c.addView(ui.text("${u.label} · level $lv / ${Cooking.MAX_UPGRADE}", 18f))
+                    c.addView(ui.text("+${(u.bonus(lv) * 100).roundToInt()} % ${u.what}" +
+                        (if (lv < Cooking.MAX_UPGRADE) " → +${(u.bonus(lv + 1) * 100).roundToInt()} %" else " (maximum)"), 14f, ui.inkSoft))
+                    val cost = u.cost(lv)
+                    if (cost.isNotEmpty()) {
+                        val r = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.px(4f), 0, ui.px(4f)) }
+                        cost.forEach { (s, need) ->
+                            val have = info.spices[s] ?: 0
+                            r.addView(ui.icon(CookArt.spice(s), SkillArt.ITEM, SkillArt.ITEM, 26f).apply { contentDescription = s.label })
+                            r.addView(ui.text("$have/$need  ", 14f, if (have >= need) ui.olive else ui.rust))
+                        }
+                        c.addView(r)
+                        val ok = cost.all { (s, need) -> (info.spices[s] ?: 0) >= need }
+                        c.addView(fullWidth(ui.button("Přiložit (${cost.keys.joinToString { it.label }})", ok) {
+                            if (!busy) { busy = true; a.onUpgrade(u) { info = it; busy = false; render() } }
+                        }))
                     }
-                    c.addView(r)
-                    val ok = cost.all { (s, need) -> (info.spices[s] ?: 0) >= need }
-                    c.addView(ui.button("Přiložit (${cost.keys.joinToString { it.label }})", ok) { close(); a.onUpgrade(u) }.apply {
-                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    })
+                    body.addView(c)
                 }
-                body.addView(c)
+                body.addView(ui.text("⬅ Zpět", 16f, ui.rust, Gravity.CENTER).apply {
+                    setPadding(0, ui.px(8f), 0, ui.px(2f))
+                    setOnClickListener { close(); if (info.station.mode == Cooking.Mode.COOK) cooking(root, info.copy(served = null), a) else discover(root, info, a) }
+                })
             }
-            body.addView(ui.text("⬅ Zpět", 16f, ui.rust, Gravity.CENTER).apply {
-                setPadding(0, ui.px(8f), 0, ui.px(2f))
-                setOnClickListener { close(); if (info.station.mode == Cooking.Mode.COOK) cooking(root, info.copy(served = null), a) else discover(root, info, a) }
-            })
+            render()
         }
     }
 
@@ -367,10 +375,17 @@ object TavernMenus {
     }
 
     /** Kuchařka u dlouhého stolu: objevená jídla s kořením, porcemi do dalšího ranku a zvýšením ranku; neobjevená jen jako počet koření. */
-    fun cookbook(root: FrameLayout, ranks: Map<Dish, Int>, progs: Map<Dish, Int> = emptyMap(), have: Map<String, Int> = emptyMap(),
-                 onRankUp: (Dish) -> Unit = {}) {
-        val known = ranks.count { it.value > 0 }
-        WorkshopMenus.show(root, "Kuchařka", "Objeveno $known z ${Dish.entries.size} receptů") { ui, body, close ->
+    data class Book(val ranks: Map<Dish, Int>, val progs: Map<Dish, Int>, val have: Map<String, Int>)
+
+    fun cookbook(root: FrameLayout, book0: Book, onRankUp: (Dish, (Book) -> Unit) -> Unit) {
+        val known = book0.ranks.count { it.value > 0 }
+        WorkshopMenus.show(root, "Kuchařka", "Objeveno $known z ${Dish.entries.size} receptů") { ui, body, _ ->
+          var book = book0
+          var busy = false
+          lateinit var render: () -> Unit
+          render = {
+            body.removeAllViews()
+            val ranks = book.ranks; val progs = book.progs; val have = book.have
             Dish.entries.sortedWith(compareBy({ (ranks[it] ?: 0) == 0 }, { it.tier })).forEach { d ->
                 val rank = ranks[d] ?: 0
                 val outer = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
@@ -400,11 +415,15 @@ object TavernMenus {
                         }
                         outer.addView(r)
                         val ok = cost.all { (res, n) -> (have[res.itemId] ?: 0) >= n }
-                        outer.addView(fullWidth(ui.button("Zvýšit na rank ${rank + 1}", ok) { close(); onRankUp(d) }))
+                        outer.addView(fullWidth(ui.button("Zvýšit na rank ${rank + 1}", ok) {
+                            if (!busy) { busy = true; onRankUp(d) { book = it; busy = false; render() } }
+                        }))
                     }
                 }
                 body.addView(outer)
             }
+          }
+          render()
         }
     }
 
@@ -441,42 +460,52 @@ object TavernMenus {
     data class ShopInfo(val coins: Int, val flour: Int, val stations: Int, val level: Int, val have: Map<String, Int>)
 
     /** Hostinský Mazánek: replika, mouka, další stanice, Kuchařka. */
-    fun innkeeper(root: FrameLayout, title: String, line: String, shop: ShopInfo,
-                  onFlour: (Int) -> Unit, onStation: () -> Unit, onBook: () -> Unit) {
-        WorkshopMenus.show(root, title, "Máš ${shop.coins} 🪙") { ui, body, close ->
-            body.addView(ui.text(line, 15f).apply { setPadding(0, 0, 0, ui.px(8f)) })
-            val f = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
-            f.addView(ui.text("Mouka · ${Cooking.FLOUR_PRICE} 🪙 za kus (máš ${shop.flour})", 17f))
-            f.addView(ui.text("Každá porce na stanici spotřebuje 1 mouku.", 13f, ui.inkSoft))
-            val r = ui.row().apply { setPadding(0, ui.px(4f), 0, 0) }
-            listOf(10, 50, 200).forEachIndexed { idx, n ->
-                r.addView(ui.button("$n ks", shop.coins >= n * Cooking.FLOUR_PRICE) { close(); onFlour(n) },
-                    ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (idx > 0) leftMargin = ui.px(6f) })
-            }
-            f.addView(r)
-            body.addView(f)
-            val k = shop.stations
-            val s = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
-            if (k >= Cooking.MAX_STATIONS) s.addView(ui.text("Máš všech ${Cooking.MAX_STATIONS} stanic.", 17f))
-            else {
-                val lvl = Cooking.STATION_LEVEL[k]
-                val coins = Cooking.STATION_COINS[k]
-                val cost = Cooking.stationCost(k)
-                s.addView(ui.text("Stanice ${k + 1} · $coins 🪙", 17f))
-                val cr = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.px(3f), 0, ui.px(3f)) }
-                cost.forEach { (res, n) ->
-                    val h = shop.have[res.itemId] ?: 0
-                    SkillArt.resourceIcon(res)?.let { cr.addView(ui.icon(it, SkillArt.ITEM, SkillArt.ITEM, 22f).apply { contentDescription = res.label }) }
-                    cr.addView(ui.text("$h/$n ", 13f, if (h >= n) ui.olive else ui.rust))
+    /** Hostinský Mazánek: replika, mouka, další stanice, Kuchařka. Nákup se překreslí na místě (bez zavření okna). */
+    fun innkeeper(root: FrameLayout, title: String, line: String, shop0: ShopInfo,
+                  onFlour: (Int, (ShopInfo) -> Unit) -> Unit, onStation: ((ShopInfo) -> Unit) -> Unit, onBook: () -> Unit) {
+        WorkshopMenus.show(root, title, null) { ui, body, close ->
+            var shop = shop0
+            var busy = false
+            lateinit var render: () -> Unit
+            val refresh: (ShopInfo) -> Unit = { shop = it; busy = false; render() }
+            render = {
+                body.removeAllViews()
+                body.addView(ui.text(line, 15f).apply { setPadding(0, 0, 0, ui.px(6f)) })
+                body.addView(ui.text("Máš ${shop.coins} 🪙", 16f, ui.rust).apply { setPadding(0, 0, 0, ui.px(6f)) })
+                val f = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
+                f.addView(ui.text("Mouka · ${Cooking.FLOUR_PRICE} 🪙 za kus (máš ${shop.flour})", 17f))
+                f.addView(ui.text("Každá porce na stanici spotřebuje 1 mouku.", 13f, ui.inkSoft))
+                val r = ui.row().apply { setPadding(0, ui.px(4f), 0, 0) }
+                listOf(10, 50, 200).forEachIndexed { idx, n ->
+                    r.addView(ui.button("$n ks", shop.coins >= n * Cooking.FLOUR_PRICE) { if (!busy) { busy = true; onFlour(n, refresh) } },
+                        ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (idx > 0) leftMargin = ui.px(6f) })
                 }
-                s.addView(cr)
-                if (shop.level < lvl) s.addView(ui.text("Mazánek sundá plachtu od levelu $lvl Vaření (máš ${shop.level}).", 13f, ui.rust))
-                val ok = shop.level >= lvl && shop.coins >= coins && cost.all { (res, n) -> (shop.have[res.itemId] ?: 0) >= n }
-                s.addView(fullWidth(ui.button("Koupit stanici", ok) { close(); onStation() }))
+                f.addView(r)
+                body.addView(f)
+                val k = shop.stations
+                val sc = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
+                if (k >= Cooking.MAX_STATIONS) sc.addView(ui.text("Máš všech ${Cooking.MAX_STATIONS} stanic.", 17f))
+                else {
+                    val lvl = Cooking.STATION_LEVEL[k]
+                    val coins = Cooking.STATION_COINS[k]
+                    val cost = Cooking.stationCost(k)
+                    sc.addView(ui.text("Stanice ${k + 1} · $coins 🪙", 17f))
+                    val cr = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.px(3f), 0, ui.px(3f)) }
+                    cost.forEach { (res, n) ->
+                        val h = shop.have[res.itemId] ?: 0
+                        SkillArt.resourceIcon(res)?.let { cr.addView(ui.icon(it, SkillArt.ITEM, SkillArt.ITEM, 22f).apply { contentDescription = res.label }) }
+                        cr.addView(ui.text("$h/$n ", 13f, if (h >= n) ui.olive else ui.rust))
+                    }
+                    sc.addView(cr)
+                    if (shop.level < lvl) sc.addView(ui.text("Mazánek sundá plachtu od levelu $lvl Vaření (máš ${shop.level}).", 13f, ui.rust))
+                    val ok = shop.level >= lvl && shop.coins >= coins && cost.all { (res, n) -> (shop.have[res.itemId] ?: 0) >= n }
+                    sc.addView(fullWidth(ui.button("Koupit stanici", ok) { if (!busy) { busy = true; onStation(refresh) } }))
+                }
+                body.addView(sc)
+                body.addView(ui.spacer(6f))
+                body.addView(fullWidth(ui.button("📖 Kuchařka") { close(); onBook() }))
             }
-            body.addView(s)
-            body.addView(ui.spacer(6f))
-            body.addView(fullWidth(ui.button("📖 Kuchařka") { close(); onBook() }))
+            render()
         }
     }
 }

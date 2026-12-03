@@ -1,8 +1,9 @@
 package cz.uhk.macroflow.pokemon.cave
 
 /**
- * Hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). Osm stanic (cihlová kamna) ve dvou řadách: 1–4 u zadní
- * zdi pod měděnými digestořemi, 5–8 volně stojící. Oheň, hrnec a plachtu přes zamčenou stanici kreslí aplikace podle stavu.
+ * Hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). Osm stanic (kuchařské stoly s plotnou a prkénkem) ve dvou
+ * řadách: 1–4 u zadní zdi pod měděnými digestořemi, 5–8 volně stojící. Hrnec (v klidu / vaření s naběračkou), krájející
+ * nůž a plachtu přes zamčenou stanici kreslí aplikace podle stavu.
  * Hostinský Mazánek (Makromon Gudwin) stojí u výčepu, vpravo dlouhý stůl u zdi (fáze 3: objevená jídla na podtácích).
  * Uzly kopírují tools/mapgen/gen_tavern.py – ZDROJ PRAVDY je v obou místech.
  */
@@ -33,18 +34,15 @@ object Tavern {
         return node.removePrefix("ho_st").toIntOrNull()?.minus(1)?.takeIf { it in STATIONS.indices }
     }
 
-    // geometrie kamen a překryvů (tavern_parts.py)
-    const val STOVE_W = 28
+    // geometrie kuchařského stolu a překryvů (tools/mapgen/tavern/kitchen_parts.py)
+    const val STOVE_W = 30
     const val STOVE_H = 30
-    /** Topeniště v kamnech (x0, y0, x1, y1 od levého horního rohu kamen). */
-    val FIRE_BOX = intArrayOf(9, 14, 18, 23)
-    const val FIRE_W = 10
-    const val FIRE_H = 9
-    /** Střed kruhu na plotně (sem stojí hrnec). */
-    const val HOLE_X = 14
-    const val HOLE_Y = 4
-    const val POT_W = 20
-    const val POT_H = 16
+    /** Výřez hrnce s plotnou: x, y (od levého horního rohu stolu, y může být záporné), šířka, výška. */
+    val STOVE_BOX = intArrayOf(12, -21, 18, 35)
+    const val STOVE_FRAMES = 18
+    /** Výřez prkénka s nožem. */
+    val KNIFE_BOX = intArrayOf(0, -8, 15, 22)
+    const val KNIFE_FRAMES = 6
     const val COVER_W = 32
     const val COVER_H = 32
 
@@ -64,7 +62,7 @@ object Tavern {
         parentBiome = "OZVENA",
         isCave = false,
         tapAreas = mapOf(
-            ENTRY_NODE to Triple(88, 346, 12), INNKEEPER_NODE to Triple(76, 228, 20), TABLE_NODE to Triple(152, 278, 26)
+            ENTRY_NODE to Triple(88, 346, 12), INNKEEPER_NODE to Triple(76, 228, 20), TABLE_NODE to Triple(154, 278, 46)
         ) + STATIONS.mapIndexed { i, (x, y) -> stationNode(i) to Triple(x, y - 14, 15) }
     )
 

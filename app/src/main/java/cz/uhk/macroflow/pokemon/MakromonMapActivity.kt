@@ -4489,7 +4489,23 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
-    /** Kamna podle stavu stanic: vlastní hoří (při objevování s hrncem, hotové s bublinou), zamčené pod plachtou. */
+    /** Animace z pásu snímků vedle sebe (jeden PNG, [n] snímků po [w] art px). */
+    private fun sheetImage(res: Int, n: Int, frameMs: Int, w: Int, h: Int, ax: Int, ay: Int, elev: Float): ImageView {
+        val s = worldScale
+        val sheet = pixelBitmap(res)
+        return ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(w * s, h * s)
+            scaleType = ImageView.ScaleType.FIT_XY
+            setImageDrawable(android.graphics.drawable.AnimationDrawable().apply {
+                for (i in 0 until n) addFrame(android.graphics.drawable.BitmapDrawable(resources,
+                    android.graphics.Bitmap.createBitmap(sheet, i * w, 0, w, h)).apply { isFilterBitmap = false }, frameMs)
+                isOneShot = false
+            }.also { post { it.start() } })
+            x = ax * s.toFloat(); y = ay * s.toFloat(); elevation = elev
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+    }
+
     /** Dlouhý stůl v hostinci (fáze 3): každé objevené jídlo na malém podtácku na svém místě (3 sloupce × 12 řad). */
     private fun placeTable() {
         val ctx = applicationContext
@@ -4534,25 +4550,30 @@ class MakromonMapActivity : AppCompatActivity() {
                     add(artImage(listOf(R.drawable.tavern_cover), 0, T.COVER_W, T.COVER_H, x - T.COVER_W / 2, y + 1 - T.COVER_H, 1.6f))
                     return@forEachIndexed
                 }
-                val fx = sx + T.FIRE_BOX[0]; val fy = sy + T.FIRE_BOX[3] - T.FIRE_H + 1
-                val glow = glowView((22 * s).toInt(), 0xFFFF9A3A.toInt(), 0x88).apply {
-                    this.x = (fx + T.FIRE_W / 2f - 11f) * s; this.y = (fy + T.FIRE_H / 2f - 11f) * s; elevation = 1.55f
-                }
-                add(glow)
-                crystalAnimators += android.animation.ObjectAnimator.ofFloat(glow, "alpha", 0.55f, 1f, 0.7f, 0.95f, 0.55f).apply {
-                    duration = 1700L + i * 130L; repeatCount = android.animation.ValueAnimator.INFINITE; start()
-                }
-                add(artImage(listOf(R.drawable.tavern_fire_0, R.drawable.tavern_fire_1, R.drawable.tavern_fire_2, R.drawable.tavern_fire_3), 130,
-                    T.FIRE_W, T.FIRE_H, fx, fy, 1.6f))
                 val st = stations[i]
-                if (st.mode != cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.IDLE) {
-                    add(artImage(listOf(R.drawable.tavern_pot_0, R.drawable.tavern_pot_1), 420, T.POT_W, T.POT_H,
-                        sx + T.HOLE_X - T.POT_W / 2, sy + T.HOLE_Y + 3 - T.POT_H, 1.7f))
+                val active = st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.COOK ||
+                    (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && !st.done(now))
+                val pb = T.STOVE_BOX; val kb = T.KNIFE_BOX
+                if (active) {
+                    // vaří se: plotna žhne, naběračka míchá / nabírá / vylévá, nůž krájí, nad hrncem bublinky
+                    val glow = glowView((20 * s).toInt(), 0xFFFF8A3A.toInt(), 0x77).apply {
+                        this.x = (sx + 21.5f - 10f) * s; this.y = (sy + 8f - 10f) * s; elevation = 1.55f
+                    }
+                    add(glow)
+                    crystalAnimators += android.animation.ObjectAnimator.ofFloat(glow, "alpha", 0.55f, 1f, 0.7f, 0.95f, 0.55f).apply {
+                        duration = 1700L + i * 130L; repeatCount = android.animation.ValueAnimator.INFINITE; start()
+                    }
+                    add(sheetImage(R.drawable.tavern_stove_sheet, T.STOVE_FRAMES, 140, pb[2], pb[3], sx + pb[0], sy + pb[1], 1.7f))
+                    add(sheetImage(R.drawable.tavern_knife_sheet, T.KNIFE_FRAMES, 110, kb[2], kb[3], sx + kb[0], sy + kb[1], 1.7f))
+                } else {
+                    add(artImage(listOf(R.drawable.tavern_pot_idle), 0, pb[2], pb[3], sx + pb[0], sy + pb[1], 1.7f))
+                }
+                run {
                     if (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && !st.done(now)) {
-                        // odpočet a pruh nad kamny, dokud se objevuje
+                        // odpočet a pruh přes čelo skříňky (nahoře je hrnec s naběračkou), dokud se objevuje
                         add(cz.uhk.macroflow.pokemon.cooking.StationTimerView(this@MakromonMapActivity, st.since, st.seconds).apply {
-                            layoutParams = FrameLayout.LayoutParams(30 * s.toInt(), 13 * s.toInt())
-                            this.x = (x - 15) * s; this.y = (sy - 15) * s; elevation = 3f
+                            layoutParams = FrameLayout.LayoutParams(30 * s.toInt(), 12 * s.toInt())
+                            this.x = (x - 15) * s; this.y = (sy + 16) * s; elevation = 3f
                         })
                     }
                     if (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && st.done(now)) {
@@ -4566,7 +4587,7 @@ class MakromonMapActivity : AppCompatActivity() {
                             }
                             val size = (22 * d).toInt()
                             layoutParams = FrameLayout.LayoutParams(size, size)
-                            this.x = x * s - size / 2f; this.y = (sy - 6) * s - size; elevation = 3f
+                            this.x = x * s - size / 2f; this.y = (sy - 8) * s - size; elevation = 3f
                             contentDescription = "Stanice ${i + 1}: objevování je hotové"
                         }
                         add(bubble); bob(bubble, 3 * d, 1100L)
@@ -4603,29 +4624,29 @@ class MakromonMapActivity : AppCompatActivity() {
         val ctx = applicationContext
         val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
         val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+        fun shop() = cz.uhk.macroflow.pokemon.cooking.TavernMenus.ShopInfo(CS.coins(ctx), SS.count(ctx, CS.FLOUR), CS.stations(ctx),
+            SS.state(ctx).level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING), SS.counts(ctx))
         lifecycleScope.launch {
-            val shop = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                cz.uhk.macroflow.pokemon.cooking.TavernMenus.ShopInfo(CS.coins(ctx), SS.count(ctx, CS.FLOUR), CS.stations(ctx),
-                    SS.state(ctx).level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING), SS.counts(ctx))
-            }
+            val shop = kotlinx.coroutines.withContext(Dispatchers.IO) { shop() }
             cz.uhk.macroflow.pokemon.cooking.TavernMenus.innkeeper(root, T.NAME,
                 T.LINES[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % T.LINES.size], shop,
-                onFlour = { n ->
+                onFlour = { n, done ->
                     lifecycleScope.launch {
-                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyFlour(ctx, n) }
+                        val (ok, now) = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyFlour(ctx, n) to shop() }
                         showMapToast(if (ok) "🌾 +$n mouky" else "Na mouku nemáš dost 🪙.")
-                        onInnkeeper()
+                        done(now)
                     }
                 },
-                onStation = {
+                onStation = { done ->
                     lifecycleScope.launch {
-                        val r = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyStation(ctx) }
+                        val (r, now) = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyStation(ctx) to shop() }
                         showMapToast(when (r) {
                             is CookStore.Buy.Ok -> "🔥 Mazánek sundal plachtu – stanice ${r.stations} je tvoje."
                             is CookStore.Buy.Level -> "Další stanice až od levelu ${r.need} Vaření."
                             CookStore.Buy.Max -> "Už máš všechny stanice."
                             CookStore.Buy.Missing -> "Na stanici něco chybí."
                         })
+                        done(now)
                         placeStations()
                     }
                 },
@@ -4644,16 +4665,15 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun openCookbook() {
         val ctx = applicationContext
         val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
+        fun book() = cz.uhk.macroflow.pokemon.cooking.TavernMenus.Book(CS.ranks(ctx), CS.progresses(ctx), cz.uhk.macroflow.pokemon.skills.SkillStore.counts(ctx))
         lifecycleScope.launch {
-            val (ranks, progs, have) = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                Triple(CS.ranks(ctx), CS.progresses(ctx), cz.uhk.macroflow.pokemon.skills.SkillStore.counts(ctx))
-            }
-            cz.uhk.macroflow.pokemon.cooking.TavernMenus.cookbook(findViewById(R.id.mapRootContainer), ranks, progs, have) { d ->
+            val b = kotlinx.coroutines.withContext(Dispatchers.IO) { book() }
+            cz.uhk.macroflow.pokemon.cooking.TavernMenus.cookbook(findViewById(R.id.mapRootContainer), b) { d, done ->
                 lifecycleScope.launch {
-                    val r = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.rankUp(ctx, d) }
+                    val (r, now) = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.rankUp(ctx, d) to book() }
                     showMapToast(if (r != null) "⭐ ${d.label}: rank $r" else "Na zvýšení ranku něco chybí.")
                     if (r != null) placeTable()
-                    openCookbook()
+                    done(now)
                 }
             }
         }
@@ -4668,14 +4688,15 @@ class MakromonMapActivity : AppCompatActivity() {
         fun io(block: () -> Unit, then: () -> Unit) = lifecycleScope.launch {
             kotlinx.coroutines.withContext(Dispatchers.IO) { block() }; then()
         }
+        fun load(settle: Boolean): TavernMenus.StationInfo {
+            val served = if (settle) CS.settle(ctx, i, System.currentTimeMillis() / 1000) else null
+            val st = cz.uhk.macroflow.pokemon.skills.SkillStore.state(ctx)
+            return TavernMenus.StationInfo(CS.station(ctx, i), CS.stations(ctx), CS.spiceCounts(ctx), CS.known(ctx), CS.luck(ctx, i, st), CS.speed(ctx, i, st),
+                st.level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING), CS.upgrades(ctx, i), CS.ranks(ctx), CS.progresses(ctx),
+                cz.uhk.macroflow.pokemon.skills.SkillStore.count(ctx, CS.FLOUR), CS.cookSpeed(ctx, i, st), CS.capHours(st), served)
+        }
         lifecycleScope.launch {
-            val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                val served = CS.settle(ctx, i, System.currentTimeMillis() / 1000)
-                val st = cz.uhk.macroflow.pokemon.skills.SkillStore.state(ctx)
-                TavernMenus.StationInfo(CS.station(ctx, i), CS.stations(ctx), CS.spiceCounts(ctx), CS.known(ctx), CS.luck(ctx, i, st), CS.speed(ctx, i, st),
-                    st.level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING), CS.upgrades(ctx, i), CS.ranks(ctx), CS.progresses(ctx),
-                    cz.uhk.macroflow.pokemon.skills.SkillStore.count(ctx, CS.FLOUR), CS.cookSpeed(ctx, i, st), CS.capHours(st), served)
-            }
+            val info = kotlinx.coroutines.withContext(Dispatchers.IO) { load(settle = true) }
             info.served?.xp?.let { if (it.leveledUp) showMapToast("🍲 Vaření" + skillLevelText(it)) }
             val now = System.currentTimeMillis() / 1000
             TM.station(root, info, now, TavernMenus.Actions(
@@ -4709,12 +4730,12 @@ class MakromonMapActivity : AppCompatActivity() {
                     }
                 },
                 onBook = { openCookbook() },
-                onUpgrade = { u ->
+                onUpgrade = { u, done ->
                     lifecycleScope.launch {
-                        val lv = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyUpgrade(ctx, i, u) }
+                        val (lv, now) = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyUpgrade(ctx, i, u) to load(settle = false) }
                         showMapToast(if (lv != null) "🔥 ${u.label} stanice ${i + 1}: level $lv (+${(u.bonus(lv) * 100).toInt()} % ${u.what})."
                             else "Na tohle vylepšení ti chybí koření.")
-                        openStation(i, TavernMenus.Page.UPGRADES)
+                        done(now)
                     }
                 },
                 onCook = { d, all ->

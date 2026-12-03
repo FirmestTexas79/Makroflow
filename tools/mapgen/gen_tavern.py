@@ -1,15 +1,18 @@
 """
 Použití:  python tools/mapgen/gen_tavern.py
-Výstup:   app/src/main/res/drawable-nodpi/tavern.png (+ překryvy tavern_fire_0..3, tavern_pot_0..1, tavern_cover),
+Výstup:   app/src/main/res/drawable-nodpi/tavern.png (+ překryvy tavern_pot_idle, tavern_stove_sheet, tavern_knife_sheet,
+          tavern_cover),
           app/src/main/assets/walk/tavern.txt, tools/mapgen/tavern_debug.png
 
 Hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). 176 × 352 jako kovárna a místnosti Věže (stejné měřítko
 postavy), pohled 3/4 shora. Zadní zeď: dřevěný obklad dole, omítka nahoře, trám; nad čtyřmi kamny měděné digestoře
-s trubkami ke stropu, mezi nimi svícny, uprostřed regál s kořením a svazky bylin. Osm stanic = osmery cihlové kamna
-ve dvou řadách po čtyřech (zadní u zdi, přední volně stojící), mezi nimi ulička a uprostřed volný průchod.
+s trubkami ke stropu, mezi nimi svícny, uprostřed regál s kořením a svazky bylin. Osm stanic = osm kuchařských stolů
+(tavern/kitchen_parts.py: deska, skříňka, prkénko s mrkví a nožem, miska bylinek, litinová plotna) ve dvou řadách
+po čtyřech (zadní u zdi, přední volně stojící), mezi nimi ulička a uprostřed volný průchod.
 Dole vlevo výčep s hostinským (Makromon – kreslí ho aplikace), sudy a pytle mouky, vpravo dlouhý podélný stůl
 u zdi s lavicí (na něj aplikace ve fázi 3 staví objevená jídla na podtácích), od dveří vínový běhoun.
-Oheň v topeništi, hrnec a plachta přes zamčenou stanici jsou PŘEKRYVY – kreslí je aplikace podle stavu stanice.
+Hrnec s naběračkou (v klidu / 18 snímků vaření), krájející nůž (6 snímků) a plachta přes zamčenou stanici jsou
+PŘEKRYVY – kreslí je aplikace podle stavu stanice.
 NODES / EDGES / STATIONS jsou ZDROJ PRAVDY i pro cave/Tavern.kt.
 """
 import os, sys
@@ -20,6 +23,7 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "tavern")); sys.
 sys.path.insert(0, os.path.join(HERE, "tower")); sys.path.insert(0, os.path.join(HERE, "ashplain"))
 import walkmask  # noqa: E402
 import tavern_parts as T  # noqa: E402
+import kitchen_parts as K  # noqa: E402
 import smithy_parts as P  # noqa: E402
 import light as L  # noqa: E402
 
@@ -75,7 +79,7 @@ def place(spr, cx, by, collide=True, pad=2, foot=None, z=None):
     return o
 
 
-STOVE = T.stove()
+STOVE = K.kitchen()
 for (x, y) in STATIONS:
     place(STOVE, x, y, pad=1)
 place(T.counter(), 36, 252, pad=1)
@@ -155,7 +159,7 @@ def wall_put(spr, x, y):
 
 HOOD = T.hood()
 for x in COLS:
-    hx, hy = x - HOOD.w // 2, BACK_Y - T.STOVE_H - HOOD.h + 2
+    hx, hy = x - HOOD.w // 2, BACK_Y - K.KH - HOOD.h + 2
     for y in range(10, hy + 1):                                                       # trubka až k trámu
         for xx in range(x - 3, x + 3):
             v = 0.9 - (xx - (x - 3)) / 6 * 0.7
@@ -201,11 +205,14 @@ vg = np.zeros((AH, AW)); L.vignette(vg, AW / 2, AH * 0.5, AW * 0.66, AH * 0.6, k
 L.darken(img, vg, 0.7, (10, 4, 6), dither=True, steps=10)
 
 Image.fromarray(img[:, :, :3]).save(os.path.join(DRAW, "tavern.png"))
-# překryvy stanice
-for f in range(4):
-    Image.fromarray(T.fire(f).a, "RGBA").save(os.path.join(DRAW, f"tavern_fire_{f}.png"))
-for f in range(2):
-    Image.fromarray(T.pot(f).a, "RGBA").save(os.path.join(DRAW, f"tavern_pot_{f}.png"))
+# překryvy stanice: hrnec v klidu, pás snímků vaření a krájení (aplikace je rozřeže), plachta
+for old in [f"tavern_fire_{f}.png" for f in range(4)] + [f"tavern_pot_{f}.png" for f in range(2)]:
+    if os.path.exists(os.path.join(DRAW, old)): os.remove(os.path.join(DRAW, old))
+Image.fromarray(K.pot_idle(), "RGBA").save(os.path.join(DRAW, "tavern_pot_idle.png"))
+sheet = np.concatenate([K.stove_frame(f) for f in range(K.STOVE_FRAMES)], axis=1)
+Image.fromarray(sheet, "RGBA").save(os.path.join(DRAW, "tavern_stove_sheet.png"))
+sheet = np.concatenate([K.knife_frame(f) for f in range(K.KNIFE_FRAMES)], axis=1)
+Image.fromarray(sheet, "RGBA").save(os.path.join(DRAW, "tavern_knife_sheet.png"))
 Image.fromarray(T.cover().a, "RGBA").save(os.path.join(DRAW, "tavern_cover.png"))
 
 CELL = 2
@@ -216,14 +223,15 @@ for n, (x, y) in NODES.items():
 with open(os.path.join(ROOT, "app", "src", "main", "assets", "walk", "tavern.txt"), "w") as f:
     f.write(f"# mapa chůze tavern: obrázek {AW}x{AH}, buňka {CELL} px (tools/mapgen/gen_tavern.py)\n{AW} {AH} {CELL}\n")
     f.write("\n".join(rows) + "\n")
-# náhled se stanicemi tak, jak je aplikace skládá (1 hoří a vaří, 2–8 zakryté)
+# náhled se stanicemi tak, jak je aplikace skládá (1 vaří, 2 v klidu, 3–8 zakryté)
 prev = Image.fromarray(img[:, :, :3]).convert("RGBA")
 for i, (x, y) in enumerate(STATIONS):
-    sx, sy = x - T.STOVE_W // 2, y - T.STOVE_H
+    sx, sy = x - K.KW // 2, y - K.KH
     if i == 0:
-        fx0, fy0, fx1, fy1 = T.FIRE_BOX
-        prev.alpha_composite(Image.fromarray(T.fire(0).a, "RGBA"), (sx + fx0, sy + fy1 - T.FIRE_H + 1))
-        prev.alpha_composite(Image.fromarray(T.pot(0).a, "RGBA"), (sx + T.HOLE[0] - T.POT_W // 2, sy + T.HOLE[1] + 3 - T.POT_H))
+        prev.alpha_composite(Image.fromarray(K.stove_frame(8), "RGBA"), (sx + K.STOVE_BOX[0], sy + K.STOVE_BOX[1]))
+        prev.alpha_composite(Image.fromarray(K.knife_frame(2), "RGBA"), (sx + K.KNIFE_BOX[0], sy + K.KNIFE_BOX[1]))
+    elif i == 1:
+        prev.alpha_composite(Image.fromarray(K.pot_idle(), "RGBA"), (sx + K.STOVE_BOX[0], sy + K.STOVE_BOX[1]))
     else:
         prev.alpha_composite(Image.fromarray(T.cover().a, "RGBA"), (x - T.COVER_W // 2, y + 1 - T.COVER_H))
 prev.resize((AW * 3, AH * 3), Image.NEAREST).save(os.path.join(HERE, "tavern_preview.png"))

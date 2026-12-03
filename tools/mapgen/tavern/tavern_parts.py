@@ -1,7 +1,6 @@
 """
-Díly hostince U Plného kotle v Ozvěně (Vaření, docs/adr/0145): cihlová kamna s litinovou plotnou, měděné digestoře,
-regál s kořením, výčep, dlouhý stůl, lavice, pytle mouky; překryvy pro aplikaci – oheň v topeništi (4 snímky),
-měděný hrnec (2 snímky bublání) a plachta přes zamčenou stanici.
+Díly hostince U Plného kotle v Ozvěně (Vaření, docs/adr/0145): měděné digestoře, regál s kořením, výčep, dlouhý stůl,
+lavice, pytle mouky a plachta přes zamčenou stanici. Kuchařské stoly a jejich animace jsou v kitchen_parts.py.
 Světlo zleva shora (jako ve Věži a v kovárně), každý díl má vlastní rampu a obrys podle barvy (selout).
 """
 import math, os, sys
@@ -28,62 +27,7 @@ def ramp_at(r, v):
     return r[int(np.clip(round(v * (len(r) - 1)), 0, len(r) - 1))]
 
 
-# ── kamna (stanice) ────────────────────────────────────────────────────────
-STOVE_W, STOVE_H = 28, 30
-PLATE_H = 8                              # plotna shora (pohled 3/4)
-HOLE = (14, 4)                           # střed kruhu na plotně – sem aplikace postaví hrnec
-FIRE_BOX = (9, 14, 18, 23)               # otvor topeniště (x0, y0, x1, y1) – sem aplikace kreslí oheň
-
-
-def stove():
-    """Cihlová kamna: litinová plotna s kruhem na hrnec, cihlové tělo osvětlené zleva, klenuté topeniště s roštem."""
-    s = Spr(STOVE_W, STOVE_H)
-    W, H = STOVE_W, STOVE_H
-    # cihlové tělo (čelo) – lícované cihly 6 × 3, vazba na střídačku, světlo zleva
-    for y in range(PLATE_H, H - 3):
-        row = (y - PLATE_H) // 3
-        for x in range(W):
-            seam = (y - PLATE_H) % 3 == 2 or (x + (row % 2) * 3) % 6 == 5
-            lit = 1 - x / W
-            if seam:
-                col = BRICK[1]
-            else:
-                tone = 2 + (1 if lit > 0.55 else 0) + (1 if lit > 0.88 else 0) - (1 if x > W - 4 else 0)
-                if _h(x // 6, row, 3) % 5 == 0: tone = max(1, tone - 1)
-                col = BRICK[min(5, tone)]
-            s.px(x, y, col)
-    # sokl z kamene
-    for y in range(H - 3, H):
-        for x in range(W):
-            s.px(x, y, STONE[3] if y == H - 3 else STONE[2] if x < W // 2 else STONE[1])
-    # plotna: litina, horní hrana světlá, přední hrana (tloušťka) tmavá
-    for y in range(PLATE_H):
-        for x in range(W):
-            v = 0.75 - 0.35 * x / W - 0.06 * y
-            col = ramp_at(IRON, v)
-            if y == 0: col = IRON[5]
-            if y >= PLATE_H - 2: col = IRON[2] if y == PLATE_H - 2 else IRON[1]
-            s.px(x, y, col)
-    # kruh na hrnec: tmavý prstenec, uvnitř žhavé uhlíky (vidět skrz)
-    hx, hy = HOLE
-    for y in range(PLATE_H - 1):
-        for x in range(W):
-            d = ((x + .5 - hx) / 7.0) ** 2 + ((y + .5 - hy) / 2.8) ** 2
-            if d <= 1.0:
-                s.px(x, y, IRON[1] if d > 0.62 else IRON[0])
-                if d > 0.62 and y < hy and x < hx: s.px(x, y, IRON[4])
-    # klenuté topeniště s roštem a popelem
-    x0, y0, x1, y1 = FIRE_BOX
-    for y in range(y0 - 2, y1 + 1):
-        for x in range(x0 - 1, x1 + 2):
-            arch = y >= y0 or ((x + .5 - (x0 + x1 + 1) / 2) / ((x1 - x0 + 3) / 2)) ** 2 + ((y + .5 - y0) / 2.5) ** 2 <= 1
-            if not arch: continue
-            inner = x0 <= x <= x1 and (y >= y0 or ((x + .5 - (x0 + x1 + 1) / 2) / ((x1 - x0 + 1) / 2)) ** 2 + ((y + .5 - y0) / 1.6) ** 2 <= 1)
-            s.px(x, y, COALR[0] if inner else BRICK[0])
-    for x in range(x0, x1 + 1, 2): s.px(x, y1 - 2, IRON[3])                   # rošt
-    for x in range(x0, x1 + 1): s.px(x, y1 - 1, COALR[2] if x % 3 else COALR[3])   # popel
-    s.hline(x0 - 1, x1 + 1, y1 + 1, STONE[4])                                 # kamenný práh
-    return selout(s, 0.5, 0.85)
+# ── digestoř nad stolem u zadní zdi (stoly jsou v kitchen_parts.py) ──
 
 
 def hood():
@@ -112,67 +56,17 @@ def hood():
     return selout(s, 0.5, 0.85)
 
 
-# ── překryvy pro aplikaci ──────────────────────────────────────────────────
-FIRE_W, FIRE_H = 10, 9
-
-
-def fire(frame):
-    """Plameny v topeništi (4 snímky): žhavé uhlíky na roštu, nad nimi jazyky, které se střídavě natahují."""
-    s = Spr(FIRE_W, FIRE_H)
-    for x in range(FIRE_W):                                                  # uhlíky
-        s.px(x, FIRE_H - 1, EMBER[2] if (x + frame) % 3 else EMBER[4])
-        s.px(x, FIRE_H - 2, EMBER[3] if (x + frame) % 2 else EMBER[5])
-    tongues = [(1, 4), (3, 6), (5, 7), (7, 5), (9, 3)]
-    for i, (x, h) in enumerate(tongues):
-        h = max(2, h + (1 if (i + frame) % 4 == 0 else -1 if (i + frame) % 4 == 2 else 0))
-        for k in range(h):
-            y = FIRE_H - 3 - k
-            if y < 0: break
-            t = k / max(1, h - 1)
-            s.px(x, y, EMBER[6] if t < 0.25 else EMBER[5] if t < 0.5 else EMBER[4] if t < 0.8 else EMBER[3])
-            if t < 0.6 and 0 <= x - 1: s.px(x - 1 if (i + frame) % 2 else x + 1, y, EMBER[4] if t < 0.3 else EMBER[3])
-    return s
-
-
-POT_W, POT_H = 20, 16
-
-
-def pot(frame):
-    """Měděný hrnec na plotně (2 snímky): obloukové ucho, uvnitř bublající polévka, světlo zleva, odlesk."""
-    s = Spr(POT_W, POT_H)
-    cx = POT_W / 2
-    for y in range(4, POT_H):
-        for x in range(POT_W):
-            # břicho hrnce: elipsa zúžená ke dnu
-            ry = (y - 4) / (POT_H - 4)
-            hw = 8.6 - 2.2 * ry ** 2
-            if abs(x + .5 - cx) <= hw:
-                u = (x + .5 - (cx - hw)) / (2 * hw)
-                v = 0.95 - 0.85 * u - 0.12 * ry
-                s.px(x, y, ramp_at(COP, v))
-    for y in range(3, 7):                                                      # ústí – polévka
-        for x in range(POT_W):
-            d = ((x + .5 - cx) / 8.6) ** 2 + ((y + .5 - 4.6) / 1.9) ** 2
-            if d <= 1:
-                s.px(x, y, COP[4] if d > 0.6 and y < 5 else COP[1] if d > 0.6 else SOUP[2] if (x + y + frame) % 5 else SOUP[3])
-    for (bx, by) in (((6, 4), (12, 5)) if frame == 0 else ((9, 4), (14, 4))):   # bubliny
-        s.px(bx, by, SOUP[3]); s.px(bx + 1, by, c(0xF4D8A0))
-    s.px(4, 9, COP[6]); s.px(4, 10, COP[5]); s.px(5, 8, COP[5])                 # odlesk
-    for x in (0, POT_W - 1):                                                     # ucha
-        s.px(x, 7, IRON[3]); s.px(x, 8, IRON[2])
-    return selout(s, 0.5, 0.85)
-
-
+# ── překryv pro aplikaci ──
 COVER_W, COVER_H = 32, 32
 
 
 def cover():
-    """Plachta přes zamčenou stanici: hrubé plátno spadlé přes kamna a digestoř, záhyby, provaz s uzlem."""
+    """Plachta přes zamčenou stanici: hrubé plátno spadlé přes celý kuchařský stůl, záhyby, provaz s uzlem."""
     s = Spr(COVER_W, COVER_H)
     W, H = COVER_W, COVER_H
     for y in range(2, H):
         t = (y - 2) / (H - 3)
-        hw = 9 + 6.8 * min(1.0, t * 1.7)
+        hw = 14.2 + 1.6 * min(1.0, t * 1.7)                                  # přes celý kuchařský stůl
         for x in range(W):
             if abs(x + .5 - W / 2) <= hw:
                 u = (x + .5 - (W / 2 - hw)) / (2 * hw)
