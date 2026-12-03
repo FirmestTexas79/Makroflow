@@ -45,14 +45,46 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
     var heroFrac: PointF? = null
     var heroHead: Bitmap? = null
 
-    /** Místa s ikonou na mapě (lokace, pozice v lokaci jako u hráče, ikona): Stará kovárna v Horách (docs/adr/0118). */
+    /**
+     * Místa s ikonou na mapě (lokace, pozice v lokaci jako u hráče, ikona): sběrná místa povolání (jedna ikona na
+     * povolání v lokaci, uprostřed jeho míst), záhony, výrobna, obchod, Stará kovárna, hostinec, aréna a věž Alchymie.
+     */
     private class Poi(val biome: String, val frac: PointF, val icon: Bitmap?)
     private val pois: List<Poi> by lazy {
-        listOfNotNull(
-            cz.uhk.macroflow.pokemon.BiomeRegistry.nodePos(cz.uhk.macroflow.pokemon.BiomeRegistry.MOUNTAINS_GRAPH, cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE)?.let {
-                Poi("MOUNTAINS", it, BitmapFactory.decodeResource(resources, cz.uhk.macroflow.R.drawable.forge_furnace_icon, BitmapFactory.Options().apply { inScaled = false }))
-            }
-        )
+        val opts = BitmapFactory.Options().apply { inScaled = false }
+        fun res(id: Int) = BitmapFactory.decodeResource(resources, id, opts)
+        fun px(p: IntArray, w: Int, h: Int) = Bitmap.createBitmap(p, w, h, Bitmap.Config.ARGB_8888)
+        fun skill(s: cz.uhk.macroflow.pokemon.skills.Skill) =
+            px(cz.uhk.macroflow.pokemon.skills.SkillArt.skillIcon(s), cz.uhk.macroflow.pokemon.skills.SkillArt.ICON, cz.uhk.macroflow.pokemon.skills.SkillArt.ICON)
+        /** Střed uzlů [nodes] v lokaci [biome] (podíl světa jako pozice hráče). */
+        fun at(biome: String, nodes: List<String>): PointF? {
+            val type = runCatching { cz.uhk.macroflow.pokemon.BiomeType.valueOf(biome) }.getOrNull() ?: return null
+            val g = cz.uhk.macroflow.pokemon.BiomeRegistry.definition(type)?.graph ?: return null
+            val ps = nodes.mapNotNull { cz.uhk.macroflow.pokemon.BiomeRegistry.nodePos(g, it) }
+            if (ps.isEmpty()) return null
+            return PointF(ps.map { it.x }.average().toFloat(), ps.map { it.y }.average().toFloat())
+        }
+        val out = ArrayList<Poi>()
+        fun add(biome: String, nodes: List<String>, icon: () -> Bitmap?) {
+            at(biome, nodes)?.let { out += Poi(biome, it, runCatching(icon).getOrNull()) }
+        }
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.entries.groupBy { it.biome to it.skill }.forEach { (k, spots) ->
+            add(k.first, spots.map { it.node }) { skill(k.second) }
+        }
+        add("MEADOW", (0 until cz.uhk.macroflow.pokemon.skills.Garden.PLOTS).map { cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotNode(it) }) {
+            skill(cz.uhk.macroflow.pokemon.skills.Skill.HARVESTING)
+        }
+        add("MEADOW", listOf("vyrobna")) { skill(cz.uhk.macroflow.pokemon.skills.Skill.CRAFTING) }
+        add("TOWN", listOf("obchod")) {
+            px(cz.uhk.macroflow.pokemon.balls.Makroball.MAKRO.pixels, cz.uhk.macroflow.pokemon.balls.Makroball.SIZE, cz.uhk.macroflow.pokemon.balls.Makroball.SIZE)
+        }
+        add("MOUNTAINS", listOf(cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.forge_furnace_icon) }
+        add("OZVENA", listOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.TAVERN_NODE)) { skill(cz.uhk.macroflow.pokemon.skills.Skill.COOKING) }
+        add("OZVENA", listOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.ARENA_NODE)) {
+            px(cz.uhk.macroflow.pokemon.skills.AwardArt.symbol(cz.uhk.macroflow.pokemon.skills.AwardSymbol.TROPHY), 12, 12)
+        }
+        add("SWAMP", listOf(cz.uhk.macroflow.pokemon.cave.Swamp.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.alch_elixir) }
+        out
     }
     var seen: Set<String> = setOf("TOWN")
         set(v) { field = v; invalidate() }

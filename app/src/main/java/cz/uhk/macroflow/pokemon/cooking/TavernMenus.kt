@@ -136,7 +136,7 @@ object TavernMenus {
                         cand.isEmpty() -> "Z téhle kombinace nic nejde. Zkus jinou – koření ti zůstane."
                         else -> {
                             val p = Cooking.newChance(chosen, info.known, info.luck)
-                            if (p <= 0.0) "Z tohohle koření už máš všechno objevené – dostaneš jen XP."
+                            if (p <= 0.0) "Z tohohle koření už máš všechno objevené. Zkus přidat další koření."
                             else "Šance na nový recept: ${(p * 100).roundToInt().coerceAtLeast(1)} %"
                         }
                     }
@@ -144,8 +144,9 @@ object TavernMenus {
                     if (missing.isNotEmpty()) card.addView(ui.text("Chybí: " + missing.joinToString { "${it.label} (máš ${info.spices[it] ?: 0}/$each)" }, 14f, ui.rust))
                     body.addView(card)
                     body.addView(discoveryTable(ui, chosen, info))
-                    val ok = cand.isNotEmpty() && missing.isEmpty()
-                    body.addView(ui.button("Začít objevovat", ok) { lastChosen = chosen; close(); onStart(chosen) }.apply {
+                    val allKnown = cand.isNotEmpty() && cand.all { it in info.known }
+                    val ok = cand.isNotEmpty() && missing.isEmpty() && !allKnown
+                    body.addView(ui.button(if (allKnown) "Všechno už je objevené" else "Začít objevovat", ok) { lastChosen = chosen; close(); onStart(chosen) }.apply {
                         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     })
                     body.addView(ui.spacer(6f))

@@ -4707,6 +4707,7 @@ class MakromonMapActivity : AppCompatActivity() {
                             is CookStore.Start.Ok -> "🍲 Koření je v hrnci: ${chosen.joinToString(" + ") { it.label }}. Hotovo za ${cz.uhk.macroflow.pokemon.cooking.Cooking.clock(r.station.seconds)}."
                             is CookStore.Start.Missing -> "Chybí ${r.spice.label.lowercase()} – potřebuješ ${r.need}, máš ${r.have}."
                             CookStore.Start.Nothing -> "Z téhle kombinace nic nejde. Koření ti zůstává."
+                            CookStore.Start.AllKnown -> "Z tohohle koření už máš všechno objevené."
                             CookStore.Start.Busy -> "Na téhle stanici už se vaří."
                             CookStore.Start.NoSpices -> "Nejdřív vlož koření."
                         })

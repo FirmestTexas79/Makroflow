@@ -67,6 +67,8 @@ object CookStore {
         object NoSpices : Start()
         /** Z téhle kombinace nejde nic uvařit – koření zůstává. */
         object Nothing : Start()
+        /** Všechno, co z téhle kombinace jde, už je objevené – koření zůstává. */
+        object AllKnown : Start()
         data class Missing(val spice: Spice, val need: Int, val have: Int) : Start()
     }
 
@@ -74,6 +76,8 @@ object CookStore {
     fun startDiscovery(ctx: Context, i: Int, chosen: Set<Spice>, nowSec: Long, rng: Random = Random.Default): Start {
         if (chosen.isEmpty()) return Start.NoSpices
         if (station(ctx, i).mode != Cooking.Mode.IDLE) return Start.Busy
+        if (Cooking.candidates(chosen).isEmpty()) return Start.Nothing
+        if (Cooking.candidates(chosen).all { rank(ctx, it) > 0 }) return Start.AllKnown
         val st = SkillStore.state(ctx)
         val dish = Cooking.roll(chosen, luck(ctx, i, st), rng) ?: return Start.Nothing
         val each = Cooking.costEach(chosen.size)
