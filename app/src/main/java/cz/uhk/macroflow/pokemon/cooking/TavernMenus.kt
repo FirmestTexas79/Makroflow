@@ -26,7 +26,8 @@ object TavernMenus {
         val known: Set<Dish>,
         val luck: Double,
         val speed: Double,
-        val level: Int
+        val level: Int,
+        val upgrades: Map<Cooking.Upgrade, Int> = emptyMap()
     )
 
     /** Výběr koření se pamatuje mezi otevřeními (jako záložky v ostatních menu). */
@@ -35,7 +36,8 @@ object TavernMenus {
     private fun stars(tier: Int) = "●".repeat(tier) + "○".repeat(Cooking.MAX_SPICES - tier)
 
     fun station(root: FrameLayout, info: StationInfo, now: Long,
-                onStart: (Set<Spice>) -> Unit, onClaim: () -> Unit, onCancel: () -> Unit, onBook: () -> Unit) {
+                onStart: (Set<Spice>) -> Unit, onClaim: () -> Unit, onCancel: () -> Unit, onBook: () -> Unit,
+                onUpgrade: (Cooking.Upgrade) -> Unit, showUpgrades: Boolean = false) {
         val st = info.station
         val n = st.index + 1
         if (st.index >= info.owned) {
@@ -47,11 +49,11 @@ object TavernMenus {
         }
         when (st.mode) {
             Cooking.Mode.DISCOVER -> running(root, info, now, onClaim, onCancel)
-            else -> discover(root, info, onStart, onBook)
+            else -> if (showUpgrades) upgrades(root, info, onUpgrade, onStart, onBook) else discover(root, info, onStart, onBook, onUpgrade)
         }
     }
 
-    private fun discover(root: FrameLayout, info: StationInfo, onStart: (Set<Spice>) -> Unit, onBook: () -> Unit) {
+    private fun discover(root: FrameLayout, info: StationInfo, onStart: (Set<Spice>) -> Unit, onBook: () -> Unit, onUpgrade: (Cooking.Upgrade) -> Unit) {
         val n = info.station.index + 1
         WorkshopMenus.show(root, "Stanice $n", "Objevování receptu") { ui, body, close ->
             var chosen = lastChosen.filter { (info.spices[it] ?: 0) > 0 }.toSet()
@@ -59,6 +61,14 @@ object TavernMenus {
 
             fun spiceTile(s: Spice): View {
                 val have = info.spices[s] ?: 0
+                if (s.rare && have == 0 && info.level < Cooking.RARE_LEVEL) return ui.column().apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding(ui.px(4f), ui.px(6f), ui.px(4f), ui.px(5f))
+                    background = GradientDrawable().apply { cornerRadius = 3 * ui.dp; setColor(Color.parseColor("#14000000")) }
+                    contentDescription = "Vzácné koření, padá od levelu ${Cooking.RARE_LEVEL} Vaření"
+                    addView(ui.text("?", 26f, ui.inkSoft, Gravity.CENTER))
+                    addView(ui.text("od lv ${Cooking.RARE_LEVEL}", 12f, ui.inkSoft, Gravity.CENTER))
+                }
                 val sel = s in chosen
                 val tile = ui.column().apply {
                     gravity = Gravity.CENTER_HORIZONTAL
@@ -96,7 +106,7 @@ object TavernMenus {
                 val card = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
                 if (chosen.isEmpty()) {
                     card.addView(ui.text("Hrnec je prázdný.", 17f))
-                    card.addView(ui.text("Koření padá při sběru v ostatních povoláních – sůl v horách, kmín na záhonech, med od hmyzu…", 14f, ui.inkSoft))
+                    card.addView(ui.text("Koření padá při sběru v ostatních povoláních – každé má svoje: sůl Těžba, kmín Pěstování, pepř Kácení, med hmyz…", 14f, ui.inkSoft))
                 } else {
                     val each = Cooking.costEach(chosen.size)
                     val missing = chosen.filter { (info.spices[it] ?: 0) < each }
@@ -124,8 +134,47 @@ object TavernMenus {
                 body.addView(ui.text("📖 Kuchařka: ${info.known.size} / ${Dish.entries.size} receptů", 16f, ui.rust, Gravity.CENTER).apply {
                     setPadding(0, ui.px(8f), 0, ui.px(2f)); setOnClickListener { close(); onBook() }
                 })
+                val up = Cooking.Upgrade.entries.joinToString(" · ") { "${it.label} ${info.upgrades[it] ?: 0}" }
+                body.addView(ui.text("⚒ Vylepšit stanici ($up)", 16f, ui.rust, Gravity.CENTER).apply {
+                    setPadding(0, ui.px(6f), 0, ui.px(2f)); setOnClickListener { close(); upgrades(root, info, onUpgrade, onStart, onBook) }
+                })
             }
             render()
+        }
+    }
+
+    /** Vylepšení stanice za koření: Oheň (rychlejší objevování) a Štěstí (vzácnější recepty), každé do levelu 10. */
+    private fun upgrades(root: FrameLayout, info: StationInfo, onUpgrade: (Cooking.Upgrade) -> Unit,
+                         onStart: (Set<Spice>) -> Unit, onBook: () -> Unit) {
+        val n = info.station.index + 1
+        WorkshopMenus.show(root, "Stanice $n", "Vylepšení za koření") { ui, body, close ->
+            body.addView(ui.text("Přebytečné koření se dá přiložit pod kamna. Každá stanice se vylepšuje zvlášť.", 15f, ui.inkSoft)
+                .apply { setPadding(0, 0, 0, ui.px(8f)) })
+            for (u in Cooking.Upgrade.entries) {
+                val lv = info.upgrades[u] ?: 0
+                val c = WorkshopMenus.card(ui).apply { orientation = LinearLayout.VERTICAL }
+                c.addView(ui.text("${u.label} · level $lv / ${Cooking.MAX_UPGRADE}", 18f))
+                c.addView(ui.text("+${(u.bonus(lv) * 100).roundToInt()} % ${u.what}" +
+                    (if (lv < Cooking.MAX_UPGRADE) " → +${(u.bonus(lv + 1) * 100).roundToInt()} %" else " (maximum)"), 14f, ui.inkSoft))
+                val cost = u.cost(lv)
+                if (cost.isNotEmpty()) {
+                    val r = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.px(4f), 0, ui.px(4f)) }
+                    cost.forEach { (s, need) ->
+                        val have = info.spices[s] ?: 0
+                        r.addView(ui.icon(CookArt.spice(s), SkillArt.ITEM, SkillArt.ITEM, 26f).apply { contentDescription = s.label })
+                        r.addView(ui.text("$have/$need  ", 14f, if (have >= need) ui.olive else ui.rust))
+                    }
+                    c.addView(r)
+                    val ok = cost.all { (s, need) -> (info.spices[s] ?: 0) >= need }
+                    c.addView(ui.button("Přiložit (${cost.keys.joinToString { it.label }})", ok) { close(); onUpgrade(u) }.apply {
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    })
+                }
+                body.addView(c)
+            }
+            body.addView(ui.text("⬅ Zpět k objevování", 16f, ui.rust, Gravity.CENTER).apply {
+                setPadding(0, ui.px(8f), 0, ui.px(2f)); setOnClickListener { close(); discover(root, info, onStart, onBook, onUpgrade) }
+            })
         }
     }
 

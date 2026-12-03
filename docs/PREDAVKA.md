@@ -131,13 +131,14 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
 - **Dovednost:** `Skill.COOKING` se stromem I i II; efekty `DiscoverSpeed`, `CookSpeed`, `SpiceFind`, `RecipeLuck`.
 - **Ověřeno na emulátoru:** Sůl → Chléb, +25 XP Vaření.
 
-### Čeká na Samuela (otevřené body z ADR 0145)
-Výchozí hodnoty jsou v ADR. Samuel slíbil, že je přečte a doplní. Než začne fáze 2, zeptej se ho na:
-1. pravidlo kandidátů (podmnožina vloženého koření, nejvýš o 1 koření méně, u 4 koření max. 5 jídel)
-2. přiřazení koření → povolání a šance (kmín je kvůli pomalým záhonům 15 % za bobuli místo 4 %)
-3. mouku prodávanou hostinským
-4. vylepšení stanic jako v Idleonu (Rychlost / Oheň / Štěstí)
-5. čísla (časy, ceny, XP)
+### Rozhodnuto 3. 12. (Samuel)
+- Kombinace koření nechal na nás; první jsou ze soli, pepře a kmínu, později „spešl“ koření → 8 vzácných koření
+  (od levelu 10 Vaření) a 10 nových jídel (34 celkem), tabulky v ADR 0145.
+- Každé povolání má vlastní skupinu koření (běžné + vzácné), jinde nepadá. Pepř přešel na Kácení, skořice do sadu.
+- Vylepšení stanic za přebytečné koření: Oheň a Štěstí hotové (`Cooking.Upgrade`, klíče `cook_st{i}_fire|luck`),
+  Rychlost až s vařením porcí.
+### Ještě otevřené
+- mouka u hostinského, čísla (časy, ceny, XP) – zatím výchozí z ADR.
 
 ### Další postup (až Samuel potvrdí)
 - **Fáze 2:**

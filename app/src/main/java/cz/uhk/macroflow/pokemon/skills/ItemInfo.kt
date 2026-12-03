@@ -60,8 +60,8 @@ object ItemInfo {
                             Skill.ARCHAEOLOGY -> "Archeologie – za každý vykopaný nález"
                             Skill.HARVESTING -> "Pěstování – za každou sklizenou bobuli"
                             else -> "${sp.source.label} – za každý nasbíraný kus"
-                        }, pct(sp.chance) + " (víc se stromem Vaření)"),
-                        Source("Použití", "Hostinec v Ozvěně → stanice → Objevování receptů")
+                        }, pct(sp.chance) + (if (sp.rare) " · až od levelu ${cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL} Vaření" else "") + " (víc se stromem Vaření)"),
+                        Source("Použití", "Hostinec v Ozvěně → stanice → Objevování receptů nebo vylepšení stanice")
                     )
                 }
                 else -> GatherSpot.entries.filter { s -> s.catchTable.any { it.first == r } }.map { s ->

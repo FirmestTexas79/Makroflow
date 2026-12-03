@@ -15,27 +15,31 @@ Objevená jídla stojí na dlouhém stole v hostinci, na podtácích podle ranku
   (první svítí, ostatní zakryté), dlouhý podélný stůl u zdi.
 - Hostinský prodává další stanice (mince + suroviny) a **mouku** – jediný základ, který žádné povolání nedává.
 
-### Koření (objevování)
-Při každém kusu suroviny z jiného povolání je malá šance na koření (Archeologie: za každý vykopaný nález):
+### Koření (objevování) – skupiny podle povolání (rozhodnuto 3. 12. 2026)
+Každé povolání má **vlastní skupinu** koření a nikde jinde nepadá: jedno běžné a jedno vzácné. Vzácné („spešl“)
+padá až od **levelu 10 Vaření**. Šance je za každý kus suroviny (Archeologie: za nález, Pěstování: za bobuli).
+První kombinace jsou ze soli, pepře a kmínu – všechny tři jsou z regionu 1 (proto pepř přešel na Kácení a skořice do sadu).
 
-| koření | povolání | šance za kus |
-|---|---|---|
-| Sůl | Těžba | 4 % |
-| Kmín | Pěstování | 15 % za bobuli (záhonů je málo a rostou dlouho – 4 % by kmín skoro nepadal) |
-| Med | Chytání hmyzu | 4 % |
-| Skořice | Kácení | 4 % |
-| Pepř | Sadařství | 3 % |
-| Kopr | Rybaření | 3 % |
-| Tymián | Bylinkářství | 3 % |
-| Šafrán | Archeologie | 12 % za nález (vzácné) |
+| povolání | běžné | šance | vzácné | šance |
+|---|---|---|---|---|
+| Těžba | Sůl | 4 % | Žhnoucí sůl | 0,6 % |
+| Pěstování | Kmín | 15 % za bobuli | Měsíční kmín | 2,5 % za bobuli |
+| Kácení | Pepř | 4 % | Dračí pepř | 0,6 % |
+| Chytání hmyzu | Med | 4 % | Světluščí med | 0,6 % |
+| Sadařství | Skořice | 3 % | Zlatá skořice | 0,5 % |
+| Rybaření | Kopr | 3 % | Mlžná řasa | 0,5 % |
+| Bylinkářství | Tymián | 3 % | Bludičkový lístek | 0,5 % |
+| Archeologie | Šafrán | 12 % za nález | Kadidlo | 2 % za nález |
 
 ### Stanice
 - 1 stanice zdarma, další u hostinského: 2.–8. stanice za rostoucí mince + suroviny a od levelu Vaření
   3 / 6 / 10 / 15 / 20 / 25 / 30.
 - Každá stanice je buď v režimu **Objevování**, nebo **Vaření**, a běží i bez hráče (strop hodin jako u sběru).
 - „Vařit na všech“ přepne všechny stanice na stejné jídlo – rychlost se násobí počtem stanic.
-- *(Návrh podle Idleonu, k potvrzení)* vylepšení stanice: **Rychlost** (vaření), **Oheň** (objevování),
-  **Štěstí** (vzácnější recepty).
+- **Vylepšení stanice za přebytečné koření** (každá stanice zvlášť, level 0–10): **Oheň** +15 % rychlosti
+  objevování za level, **Štěstí** +10 % štěstí na vzácné recepty za level. Cena levelu L = 2 běžná koření po
+  `⌈5 · 1,45^L⌉` ks (dokola přes všech 8 běžných, takže se spotřebuje každé), od levelu 5 navíc L − 4 ks
+  jednoho vzácného. **Rychlost** (vaření porcí) přibude ve fázi 2.
 
 ### Objevování
 - Do stanice se dají 1–4 různá koření (stačí jedno). Při startu se spotřebuje koření:
@@ -59,24 +63,25 @@ Při každém kusu suroviny z jiného povolání je malá šance na koření (Ar
 - Objevená jídla se objeví na stole u zdi; podtácek podle ranku: **6 barev × 5 stupňů zdobení**
   (hliněný → měděný → stříbrný → zlatý → nefritový → ametystový; uvnitř barvy čím vyšší rank, tím zdobenější).
 
-### 24 jídel (koření → bonus za rank)
+### Jídla (koření → bonus za rank)
+Každé běžné koření má jídlo samo za sebe, vzácné jde jen v kombinaci. Kódy jídel jsou uložené – nová jen na konec.
 
 | # | jídlo | koření | bonus |
 |---|---|---|---|
 | 1 | Chléb | Sůl | XP Makromonů |
-| 2 | Medová kaše | Med | rychlost vaření |
+| 2 | Medová kaše | Med | XP Chytání hmyzu |
 | 3 | Kmínová polévka | Kmín | XP Pěstování |
 | 4 | Pečené jablko | Skořice | XP Sadařství |
 | 5 | Koprová omáčka | Kopr | XP Rybaření |
 | 6 | Tymiánový čaj | Tymián | XP Bylinkářství |
 | 7 | Slaný preclík | Sůl + Kmín | XP Těžby |
-| 8 | Medovník | Med + Skořice | XP Chytání hmyzu |
+| 8 | Medovník | Med + Skořice | rychlost vaření |
 | 9 | Pečený pstruh | Sůl + Kopr | dvojitý úlovek (Rybaření) |
 | 10 | Pepřený guláš | Sůl + Pepř | útok Makromonů |
-| 11 | Bylinková omeleta | Tymián + Kmín | XP Kácení |
+| 11 | Bylinková omeleta | Tymián + Kmín | XP Vaření |
 | 12 | Rybí polévka | Kopr + Tymián | HP Makromonů |
 | 13 | Okoun na pepři | Kopr + Pepř | obrana Makromonů |
-| 14 | Šafránová rýže | Šafrán + Sůl | XP Archeologie |
+| 14 | Šafránová rýže | Šafrán | XP Archeologie |
 | 15 | Hornický guláš | Sůl + Kmín + Pepř | efektivita všech nástrojů |
 | 16 | Medové pečivo | Med + Skořice + Kmín | mince z bojů |
 | 17 | Rybářský kotlík | Kopr + Tymián + Pepř | AFK hodiny sběru |
@@ -87,6 +92,16 @@ Při každém kusu suroviny z jiného povolání je malá šance na koření (Ar
 | 22 | Sladká hostina | Med + Skořice + Šafrán + Pepř | šance na vzácný úlovek |
 | 23 | Rybí hostina | Kopr + Tymián + Pepř + Sůl | HP a obrana Makromonů |
 | 24 | Prastarý pokrm | Šafrán + Tymián + Med + Kopr | všechny staty Makromonů |
+| 25 | Pepřová topinka | Pepř | XP Kácení |
+| 26 | Selská klobása | Kmín + Pepř | rychlost Makromonů |
+| 27 | Žhavá pečeně | Žhnoucí sůl + Pepř | kritický zásah Makromonů |
+| 28 | Měsíční bochník | Měsíční kmín + Sůl | delší vaření bez hráče |
+| 29 | Světluščí pudink | Světluščí med + Skořice | šance na koření |
+| 30 | Zlatý závin | Zlatá skořice + Med | mince z prodeje |
+| 31 | Dračí čili | Dračí pepř + Kmín + Sůl | síla ohnivých útoků |
+| 32 | Mlžné závitky | Mlžná řasa + Kopr + Sůl | šance na vzácné ryby |
+| 33 | Bludičkový vývar | Bludičkový lístek + Tymián | dvojitá sklizeň bylin |
+| 34 | Královská hostina | Kadidlo + Šafrán + Med + Skořice | všechny bonusy jídel |
 
 ### Dovednost Vaření
 - `Skill.COOKING` s levelem: XP za porce a objevy, vlastní strom (rychlost, úspora surovin, Štěstí,

@@ -150,23 +150,28 @@ object SkillStore {
         add(ctx, AwardStore.HARVESTED, n)
         if (berry == Berry.BLACK) add(ctx, AwardStore.HARVESTED_BLACK, n)
         val xp = addXp(ctx, Skill.HARVESTING, st.gain(Skill.HARVESTING, berry.harvestXp.toDouble()))
-        lastHarvestSpice = rollSpice(ctx, Skill.HARVESTING, n, st).values.sum()
+        lastHarvestSpice = rollSpice(ctx, Skill.HARVESTING, n, st)
         return n to xp
     }
 
-    /** Kolik kmínu padlo při poslední sklizni (docs/adr/0145) – čte ho toast po sklizni. */
-    @Volatile var lastHarvestSpice: Int = 0
+    /** Koření, které padlo při poslední sklizni (docs/adr/0145) – čte ho toast po sklizni. */
+    @Volatile var lastHarvestSpice: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap()
         private set
 
-    /** Hod na koření za [pieces] kusů z dovednosti [skill]; padlé koření rovnou přičte. */
+    /** Hod na koření za [pieces] kusů z dovednosti [skill] (její skupina; vzácné až od levelu Vaření); padlé rovnou přičte. */
     fun rollSpice(ctx: Context, skill: Skill, pieces: Int, st: SkillState = state(ctx)): Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> {
-        val sp = cz.uhk.macroflow.pokemon.cooking.Spice.forSkill(skill) ?: return emptyMap()
         if (pieces <= 0) return emptyMap()
-        val n = cz.uhk.macroflow.pokemon.cooking.Cooking.rollSpices(sp, pieces, st.spiceFind)
-        if (n <= 0) return emptyMap()
-        add(ctx, sp.itemId, n)
-        add(ctx, AwardStore.gatheredId(sp.itemId), n)
-        return mapOf(sp to n)
+        val rareOk = st.level(Skill.COOKING) >= cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL
+        val out = mutableMapOf<cz.uhk.macroflow.pokemon.cooking.Spice, Int>()
+        for (sp in cz.uhk.macroflow.pokemon.cooking.Spice.forSkill(skill)) {
+            if (sp.rare && !rareOk) continue
+            val n = cz.uhk.macroflow.pokemon.cooking.Cooking.rollSpices(sp, pieces, st.spiceFind)
+            if (n <= 0) continue
+            add(ctx, sp.itemId, n)
+            add(ctx, AwardStore.gatheredId(sp.itemId), n)
+            out[sp] = n
+        }
+        return out
     }
 
     // ── Výroba ──

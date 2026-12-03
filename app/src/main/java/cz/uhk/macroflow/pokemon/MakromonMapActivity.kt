@@ -3981,9 +3981,9 @@ class MakromonMapActivity : AppCompatActivity() {
                     if (res != null) {
                         val (n, xp) = res
                         val berry = plot.berry!!
-                        val cumin = SS.lastHarvestSpice
+                        val spice = SS.lastHarvestSpice
                         showMapToast("🧺 Sklizeno: ${n}× ${berry.label}" + (if (n > 1) " (dvojitá sklizeň!)" else "") +
-                            (if (cumin > 0) "\n🧂 Mezi bobulemi: ${cumin}× Kmín" else "") +
+                            (if (spice.isNotEmpty()) "\n🧂 Mezi bobulemi: " + spice.entries.joinToString { (k, v) -> "${v}× ${k.label}" } else "") +
                             "\n+${xp.gained} XP Pěstování" + skillLevelText(xp))
                     }
                     refreshGarden()
@@ -4577,7 +4577,7 @@ class MakromonMapActivity : AppCompatActivity() {
     }
 
     /** Stanice v hostinci: objevování receptu (výběr koření), průběh, odkrytí pokličky; zamčená jen poví, kdy se odkryje. */
-    private fun openStation(i: Int) {
+    private fun openStation(i: Int, upgrades: Boolean = false) {
         val ctx = applicationContext
         val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
         val TM = cz.uhk.macroflow.pokemon.cooking.TavernMenus
@@ -4585,8 +4585,8 @@ class MakromonMapActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
                 val st = cz.uhk.macroflow.pokemon.skills.SkillStore.state(ctx)
-                TavernMenus.StationInfo(CS.station(ctx, i), CS.stations(ctx), CS.spiceCounts(ctx), CS.known(ctx), st.recipeLuck, st.discoverSpeed,
-                    st.level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING))
+                TavernMenus.StationInfo(CS.station(ctx, i), CS.stations(ctx), CS.spiceCounts(ctx), CS.known(ctx), CS.luck(ctx, i, st), CS.speed(ctx, i, st),
+                    st.level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING), CS.upgrades(ctx, i))
             }
             val now = System.currentTimeMillis() / 1000
             TM.station(root, info, now,
@@ -4618,7 +4618,15 @@ class MakromonMapActivity : AppCompatActivity() {
                         placeStations()
                     }
                 },
-                onBook = { openCookbook() })
+                onBook = { openCookbook() },
+                onUpgrade = { u ->
+                    lifecycleScope.launch {
+                        val lv = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.buyUpgrade(ctx, i, u) }
+                        showMapToast(if (lv != null) "🔥 ${u.label} stanice ${i + 1}: level $lv (+${(u.bonus(lv) * 100).toInt()} % ${u.what})."
+                            else "Na tohle vylepšení ti chybí koření.")
+                        openStation(i, upgrades = true)
+                    }
+                }, showUpgrades = upgrades)
         }
     }
 

@@ -6,47 +6,61 @@ import kotlin.math.pow
 import kotlin.random.Random
 
 /**
- * Koření pro Vaření (docs/adr/0145): padá při sběru v jiných povoláních, utrácí se při objevování receptů.
+ * Koření pro Vaření (docs/adr/0145). Každé povolání má vlastní skupinu dvou koření a jinde nepadají:
+ * běžné (první řádek) a vzácné ([rare], padá až od levelu [Cooking.RARE_LEVEL] Vaření).
  * [chance] je šance za jeden kus suroviny (Archeologie: za každý vykopaný nález, Pěstování: za bobuli).
+ * Pořadí je uložené v maskách stanic – nové koření jen na konec.
  */
-enum class Spice(val resource: Resource, val source: Skill, val chance: Double) {
+enum class Spice(val resource: Resource, val source: Skill, val chance: Double, val rare: Boolean = false) {
     SALT(Resource.SPICE_SALT, Skill.MINING, 0.04),
     CUMIN(Resource.SPICE_CUMIN, Skill.HARVESTING, 0.15),     // záhonů je málo a rostou dlouho – za bobuli víc
     HONEY(Resource.SPICE_HONEY, Skill.BUG_CATCHING, 0.04),
-    CINNAMON(Resource.SPICE_CINNAMON, Skill.LOGGING, 0.04),
-    PEPPER(Resource.SPICE_PEPPER, Skill.ORCHARD, 0.03),
+    CINNAMON(Resource.SPICE_CINNAMON, Skill.ORCHARD, 0.03),
+    PEPPER(Resource.SPICE_PEPPER, Skill.LOGGING, 0.04),
     DILL(Resource.SPICE_DILL, Skill.FISHING, 0.03),
     THYME(Resource.SPICE_THYME, Skill.HERBALISM, 0.03),
-    SAFFRON(Resource.SPICE_SAFFRON, Skill.ARCHAEOLOGY, 0.12);
+    SAFFRON(Resource.SPICE_SAFFRON, Skill.ARCHAEOLOGY, 0.12),
+    EMBER_SALT(Resource.SPICE_EMBER_SALT, Skill.MINING, 0.006, true),
+    MOON_CUMIN(Resource.SPICE_MOON_CUMIN, Skill.HARVESTING, 0.025, true),
+    GLOW_HONEY(Resource.SPICE_GLOW_HONEY, Skill.BUG_CATCHING, 0.006, true),
+    GOLD_CINNAMON(Resource.SPICE_GOLD_CINNAMON, Skill.ORCHARD, 0.005, true),
+    DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.006, true),
+    MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.005, true),
+    WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.005, true),
+    INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, true);
 
     val bit: Int get() = 1 shl ordinal
     val label: String get() = resource.label
     val itemId: String get() = resource.itemId
 
     companion object {
-        fun forSkill(s: Skill): Spice? = entries.firstOrNull { it.source == s }
+        /** Skupina koření jednoho povolání (běžné, vzácné). */
+        fun forSkill(s: Skill): List<Spice> = entries.filter { it.source == s }
         fun mask(set: Collection<Spice>): Int = set.fold(0) { m, s -> m or s.bit }
         fun fromMask(m: Int): Set<Spice> = entries.filter { m and it.bit != 0 }.toSet()
         fun from(r: Resource): Spice? = entries.firstOrNull { it.resource == r }
     }
 }
 
-/** 24 jídel (docs/adr/0145) – koření, ze kterých se dají objevit, a bonus, který dávají za každý rank. */
+/**
+ * Jídla (docs/adr/0145) – koření, ze kterých se dají objevit, a bonus, který dávají za každý rank.
+ * Kód = pořadí + 1 je uložený v user_items – nová jídla jen na konec.
+ */
 enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
     BREAD("Chléb", setOf(Spice.SALT), "XP Makromonů"),
-    HONEY_PORRIDGE("Medová kaše", setOf(Spice.HONEY), "rychlost vaření"),
+    HONEY_PORRIDGE("Medová kaše", setOf(Spice.HONEY), "XP Chytání hmyzu"),
     CUMIN_SOUP("Kmínová polévka", setOf(Spice.CUMIN), "XP Pěstování"),
     BAKED_APPLE("Pečené jablko", setOf(Spice.CINNAMON), "XP Sadařství"),
     DILL_SAUCE("Koprová omáčka", setOf(Spice.DILL), "XP Rybaření"),
     THYME_TEA("Tymiánový čaj", setOf(Spice.THYME), "XP Bylinkářství"),
     PRETZEL("Slaný preclík", setOf(Spice.SALT, Spice.CUMIN), "XP Těžby"),
-    HONEY_CAKE("Medovník", setOf(Spice.HONEY, Spice.CINNAMON), "XP Chytání hmyzu"),
+    HONEY_CAKE("Medovník", setOf(Spice.HONEY, Spice.CINNAMON), "rychlost vaření"),
     BAKED_TROUT("Pečený pstruh", setOf(Spice.SALT, Spice.DILL), "dvojitý úlovek (Rybaření)"),
     PEPPER_GOULASH("Pepřený guláš", setOf(Spice.SALT, Spice.PEPPER), "útok Makromonů"),
-    HERB_OMELETTE("Bylinková omeleta", setOf(Spice.THYME, Spice.CUMIN), "XP Kácení"),
+    HERB_OMELETTE("Bylinková omeleta", setOf(Spice.THYME, Spice.CUMIN), "XP Vaření"),
     FISH_SOUP("Rybí polévka", setOf(Spice.DILL, Spice.THYME), "HP Makromonů"),
     PEPPER_PERCH("Okoun na pepři", setOf(Spice.DILL, Spice.PEPPER), "obrana Makromonů"),
-    SAFFRON_RICE("Šafránová rýže", setOf(Spice.SAFFRON, Spice.SALT), "XP Archeologie"),
+    SAFFRON_RICE("Šafránová rýže", setOf(Spice.SAFFRON), "XP Archeologie"),
     MINERS_GOULASH("Hornický guláš", setOf(Spice.SALT, Spice.CUMIN, Spice.PEPPER), "efektivita všech nástrojů"),
     HONEY_PASTRY("Medové pečivo", setOf(Spice.HONEY, Spice.CINNAMON, Spice.CUMIN), "mince z bojů"),
     FISHERS_POT("Rybářský kotlík", setOf(Spice.DILL, Spice.THYME, Spice.PEPPER), "AFK hodiny sběru"),
@@ -56,7 +70,18 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
     HERO_FEAST("Hostina hrdiny", setOf(Spice.SALT, Spice.CUMIN, Spice.PEPPER, Spice.THYME), "XP všech dovedností"),
     SWEET_FEAST("Sladká hostina", setOf(Spice.HONEY, Spice.CINNAMON, Spice.SAFFRON, Spice.PEPPER), "šance na vzácný úlovek"),
     FISH_FEAST("Rybí hostina", setOf(Spice.DILL, Spice.THYME, Spice.PEPPER, Spice.SALT), "HP a obrana Makromonů"),
-    ANCIENT_DISH("Prastarý pokrm", setOf(Spice.SAFFRON, Spice.THYME, Spice.HONEY, Spice.DILL), "všechny staty Makromonů");
+    ANCIENT_DISH("Prastarý pokrm", setOf(Spice.SAFFRON, Spice.THYME, Spice.HONEY, Spice.DILL), "všechny staty Makromonů"),
+    PEPPER_TOAST("Pepřová topinka", setOf(Spice.PEPPER), "XP Kácení"),
+    FARM_SAUSAGE("Selská klobása", setOf(Spice.CUMIN, Spice.PEPPER), "rychlost Makromonů"),
+    // ── ze vzácného koření ──
+    EMBER_ROAST("Žhavá pečeně", setOf(Spice.EMBER_SALT, Spice.PEPPER), "kritický zásah Makromonů"),
+    MOON_LOAF("Měsíční bochník", setOf(Spice.MOON_CUMIN, Spice.SALT), "delší vaření bez hráče"),
+    GLOW_PUDDING("Světluščí pudink", setOf(Spice.GLOW_HONEY, Spice.CINNAMON), "šance na koření"),
+    GOLD_STRUDEL("Zlatý závin", setOf(Spice.GOLD_CINNAMON, Spice.HONEY), "mince z prodeje"),
+    DRAGON_CHILI("Dračí čili", setOf(Spice.DRAGON_PEPPER, Spice.CUMIN, Spice.SALT), "síla ohnivých útoků"),
+    MIST_ROLLS("Mlžné závitky", setOf(Spice.MIST_KELP, Spice.DILL, Spice.SALT), "šance na vzácné ryby"),
+    WISP_BROTH("Bludičkový vývar", setOf(Spice.WISP_LEAF, Spice.THYME), "dvojitá sklizeň bylin"),
+    KINGS_FEAST("Královská hostina", setOf(Spice.INCENSE, Spice.SAFFRON, Spice.HONEY, Spice.CINNAMON), "všechny bonusy jídel");
 
     /** Kód v user_items (0 = nic). */
     val code: Int get() = ordinal + 1
@@ -73,6 +98,9 @@ object Cooking {
     const val MAX_STATIONS = 8
     const val MAX_SPICES = 4
     const val MAX_RANK = 30
+
+    /** Od jakého levelu Vaření začne padat vzácné koření (druhé ve skupině každého povolání). */
+    const val RARE_LEVEL = 10
 
     /** Od jakého levelu Vaření jde koupit stanice 1–8 (první je zdarma). */
     val STATION_LEVEL = intArrayOf(1, 3, 6, 10, 15, 20, 25, 30)
@@ -146,6 +174,29 @@ object Cooking {
         fun remaining(now: Long): Long = if (mode == Mode.DISCOVER) (since + seconds - now).coerceAtLeast(0) else 0
         fun progress(now: Long): Float = if (mode != Mode.DISCOVER || seconds <= 0) 0f else ((now - since).toFloat() / seconds).coerceIn(0f, 1f)
         fun done(now: Long): Boolean = mode == Mode.DISCOVER && now >= since + seconds
+    }
+
+    // ── Vylepšení stanice (za přebytečné koření) ──
+
+    const val MAX_UPGRADE = 10
+
+    /** Vylepšení jedné stanice. Rychlost porcí přibude s vařením porcí (fáze 2). */
+    enum class Upgrade(val label: String, val per: Double, val what: String, private val offset: Int) {
+        FIRE("Oheň", 0.15, "rychlejší objevování", 0),
+        LUCK("Štěstí", 0.10, "vzácnější recepty", 4);
+
+        /** Cena dalšího levelu (z [level] na [level] + 1): dvě běžná koření dokola přes všech 8, od levelu 5 i jedno vzácné. */
+        fun cost(level: Int): Map<Spice, Int> {
+            if (level >= MAX_UPGRADE) return emptyMap()
+            val basic = Spice.entries.filter { !it.rare }
+            val rare = Spice.entries.filter { it.rare }
+            val n = kotlin.math.ceil(5 * 1.45.pow(level)).toInt()
+            val out = linkedMapOf(basic[(2 * level + offset) % 8] to n, basic[(2 * level + 1 + offset) % 8] to n)
+            if (level >= 5) out[rare[(level + offset) % 8]] = level - 4
+            return out
+        }
+
+        fun bonus(level: Int): Double = per * level.coerceIn(0, MAX_UPGRADE)
     }
 
     /** „1 h 05 min“, „12 min“, „40 s“. */

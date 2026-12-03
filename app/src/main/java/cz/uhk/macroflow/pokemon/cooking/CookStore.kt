@@ -39,6 +39,28 @@ object CookStore {
 
     fun spiceCounts(ctx: Context): Map<Spice, Int> = Spice.entries.associateWith { SkillStore.count(ctx, it.itemId) }
 
+    // ── Vylepšení stanic (za koření) ──
+
+    fun upgradeId(i: Int, u: Cooking.Upgrade) = key(i, u.name.lowercase())
+    fun upgrade(ctx: Context, i: Int, u: Cooking.Upgrade): Int = SkillStore.count(ctx, upgradeId(i, u)).coerceIn(0, Cooking.MAX_UPGRADE)
+    fun upgrades(ctx: Context, i: Int): Map<Cooking.Upgrade, Int> = Cooking.Upgrade.entries.associateWith { upgrade(ctx, i, it) }
+
+    /** Štěstí a rychlost objevování na stanici [i] = strom + vylepšení stanice. */
+    fun luck(ctx: Context, i: Int, st: cz.uhk.macroflow.pokemon.skills.SkillState = SkillStore.state(ctx)) =
+        st.recipeLuck + Cooking.Upgrade.LUCK.bonus(upgrade(ctx, i, Cooking.Upgrade.LUCK))
+    fun speed(ctx: Context, i: Int, st: cz.uhk.macroflow.pokemon.skills.SkillState = SkillStore.state(ctx)) =
+        st.discoverSpeed + Cooking.Upgrade.FIRE.bonus(upgrade(ctx, i, Cooking.Upgrade.FIRE))
+
+    /** Koupí další level vylepšení; vrací nový level, nebo null (strop / chybí koření). */
+    fun buyUpgrade(ctx: Context, i: Int, u: Cooking.Upgrade): Int? {
+        val lv = upgrade(ctx, i, u)
+        val cost = u.cost(lv)
+        if (cost.isEmpty() || cost.any { (s, n) -> SkillStore.count(ctx, s.itemId) < n }) return null
+        cost.forEach { (s, n) -> SkillStore.consume(ctx, s.itemId, n) }
+        SkillStore.set(ctx, upgradeId(i, u), lv + 1)
+        return lv + 1
+    }
+
     sealed class Start {
         data class Ok(val station: Cooking.Station) : Start()
         object Busy : Start()
@@ -53,14 +75,14 @@ object CookStore {
         if (chosen.isEmpty()) return Start.NoSpices
         if (station(ctx, i).mode != Cooking.Mode.IDLE) return Start.Busy
         val st = SkillStore.state(ctx)
-        val dish = Cooking.roll(chosen, st.recipeLuck, rng) ?: return Start.Nothing
+        val dish = Cooking.roll(chosen, luck(ctx, i, st), rng) ?: return Start.Nothing
         val each = Cooking.costEach(chosen.size)
         for (s in chosen) {
             val have = SkillStore.count(ctx, s.itemId)
             if (have < each) return Start.Missing(s, each, have)
         }
         chosen.forEach { SkillStore.consume(ctx, it.itemId, each) }
-        val sec = Cooking.discoverSeconds(chosen.size, st.discoverSpeed)
+        val sec = Cooking.discoverSeconds(chosen.size, speed(ctx, i, st))
         SkillStore.set(ctx, key(i, "mask"), Spice.mask(chosen))
         SkillStore.set(ctx, key(i, "dish"), dish.code)
         SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(nowSec))

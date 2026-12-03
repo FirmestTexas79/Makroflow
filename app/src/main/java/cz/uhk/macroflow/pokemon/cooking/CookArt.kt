@@ -136,6 +136,126 @@ object CookArt {
             ".0bbbbbbbb0.",
             "..00000000.."))
 
+    private val SP_EMBER_SALT = Grid(12, 12, longArrayOf(0xFFFF7222, 0xFFFFF0A8, 0xFFFFB848, 0xFF1A101E, 0xFFCC3216, 0xFF821214, 0xFF3A0610),
+        listOf(
+            "............",
+            ".....0...1..",
+            "..2.........",
+            ".....333..0.",
+            "...331113...",
+            "..31222443..",
+            "..324204113.",
+            ".3000212243.",
+            "320545256453",
+            "354506662553",
+            ".3555555553.",
+            "..33345333.."))
+
+    private val SP_MOON_CUMIN = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFFFD044, 0xFFFFFFFF, 0xFFFFFFE8, 0xFFB4C0E6, 0xFFFFF09C, 0xFFE4ECFF, 0xFFE09C22, 0xFF26244E, 0xFF7E88C0, 0xFF4A4E88),
+        listOf(
+            "..0.........",
+            ".010......2.",
+            "030......4.4",
+            "010.....000.",
+            "0510...02640",
+            "071700022890",
+            ".0771702a90.",
+            "..002269990.",
+            "..024a8990..",
+            "..0999900...",
+            "...0000.....",
+            "............"))
+
+    private val SP_DRAGON_PEPPER = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFF3C9640, 0xFF22603C, 0xFFCE2222, 0xFF78C454, 0xFFBEE880, 0xFFFFA88A, 0xFFFFB848, 0xFFFF7222, 0xFFCC3216),
+        listOf(
+            "01100.......",
+            ".02230......",
+            "0451230.....",
+            "03223330....",
+            ".0366330....",
+            "..0036330...",
+            "....006330..",
+            "......0330..",
+            ".......0330.",
+            "........0307",
+            "........0308",
+            ".........0.9"))
+
+    private val SP_GLOW_HONEY = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFCC8E52, 0xFF6A362A, 0xFF3A1C26, 0xFFFFFFE0, 0xFFF0F6FF, 0xFFCCEC44, 0xFF262848, 0xFFB4D8F4, 0xFF3A6EB0, 0xFFF2FF9A, 0xFFFFFFFF, 0xFF8EBE1E),
+        listOf(
+            "...011110...",
+            "...023320.4.",
+            ".4..0550...6",
+            ".6..0770....",
+            "...088890...",
+            "..08999990..",
+            ".04abaaaa60.",
+            ".0aa5aaacc0.",
+            ".0c664accc0.",
+            "..0ccaccc0.a",
+            "...0cccc0...",
+            "....0000...."))
+
+    private val SP_GOLD_CINNAMON = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFFFFFE8, 0xFFFFF09C, 0xFFA05A16, 0xFFFFD044, 0xFFE09C22, 0xFF5A221E),
+        listOf(
+            "........000.",
+            ".......01110",
+            "..1...012130",
+            ".4.4.0125320",
+            "..4.0125630.",
+            "...0125330..",
+            "..0125630...",
+            ".0125330....",
+            "0145630.....",
+            "245300.....2",
+            "0530........",
+            ".00........."))
+
+    private val SP_MIST_KELP = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFF227A72, 0xFF164A52, 0xFF48AE96, 0xFFD6DCE8, 0xFFFFFFFF, 0xFFE0DACC, 0xFFB8AEA2, 0xFF887C7A, 0xFF564C54),
+        listOf(
+            "......0.....",
+            "..0..010.0..",
+            ".020030.010.",
+            "0110030.010.",
+            "011003100220",
+            ".01100121204",
+            "4501201310..",
+            "..01231320..",
+            "..0113110...",
+            "...013120...",
+            "...067780...",
+            "...076890..."))
+
+    private val SP_WISP_LEAF = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFC8FAFA, 0xFFFFFFFF, 0xFF3A9CB0, 0xFF7CD8E0, 0xFF526A34, 0xFF7C9446, 0xFF34462C),
+        listOf(
+            ".........0..",
+            "......00010.",
+            ".....021130.",
+            "...00211330.",
+            "..0221413303",
+            ".021111330.2",
+            ".0111433304.",
+            "021413430...",
+            "011133330...",
+            "01134300....",
+            "053330......",
+            "67000......."))
+
+    private val SP_INCENSE = Grid(12, 12, longArrayOf(0xFFD6DCE8, 0xFF9CA4BC, 0xFF1A101E, 0xFFFFF6D8, 0xFFEEB040, 0xFFFFDE8A, 0xFFC87A1A, 0xFF8A420E),
+        listOf(
+            ".......0....",
+            "......1.....",
+            ".......0....",
+            "....222.....",
+            "...23342....",
+            "...233442...",
+            ".224566622..",
+            "23557747562.",
+            "255377534672",
+            "26675766572.",
+            ".2777227772.",
+            "..222..222.."))
+
     private val SKILL = Grid(16, 16, longArrayOf(0xFFD6DCE8, 0xFF1A101E, 0xFF9C5E38, 0xFFFFFFFF, 0xFFCC8E52, 0xFF6A362A, 0xFFFFF2DC, 0xFFECC080, 0xFF3A1C26, 0xFF9A561C, 0xFFFFD09C, 0xFF5A2A10, 0xFFB8AEA2, 0xFF887C7A, 0xFF86362A, 0xFF564C54, 0xFFEC9C5C, 0xFFC46638, 0xFF2C2430, 0xFF461A26),
         listOf(
             "................",
@@ -164,6 +284,14 @@ object CookArt {
         Spice.DILL -> SP_DILL
         Spice.THYME -> SP_THYME
         Spice.SAFFRON -> SP_SAFFRON
+        Spice.EMBER_SALT -> SP_EMBER_SALT
+        Spice.MOON_CUMIN -> SP_MOON_CUMIN
+        Spice.DRAGON_PEPPER -> SP_DRAGON_PEPPER
+        Spice.GLOW_HONEY -> SP_GLOW_HONEY
+        Spice.GOLD_CINNAMON -> SP_GOLD_CINNAMON
+        Spice.MIST_KELP -> SP_MIST_KELP
+        Spice.WISP_LEAF -> SP_WISP_LEAF
+        Spice.INCENSE -> SP_INCENSE
     })
 
     fun resource(r: Resource): IntArray? = Spice.from(r)?.let { spice(it) }

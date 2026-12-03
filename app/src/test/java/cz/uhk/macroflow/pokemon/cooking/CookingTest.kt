@@ -20,19 +20,28 @@ class CookingTest {
         return out
     }
 
-    @Test fun twentyFourDishesWithUniqueSpiceSets() {
-        assertEquals(24, Dish.entries.size)
-        assertEquals(24, Dish.entries.map { it.spices }.toSet().size)
+    @Test fun dishesHaveUniqueSpiceSets() {
+        assertEquals(34, Dish.entries.size)
+        assertEquals(Dish.entries.size, Dish.entries.map { it.spices }.toSet().size)
+        assertEquals(1, Dish.BREAD.code)                                      // kódy jsou uložené – staré jídla drží místo
         assertTrue(Dish.entries.all { it.tier in 1..4 })
         Dish.entries.forEach { assertEquals(it, Dish.fromCode(it.code)) }
         assertNull(Dish.fromCode(0))
     }
 
-    @Test fun everySpiceComesFromAnotherSkill() {
-        assertEquals(8, Spice.entries.map { it.source }.toSet().size)
-        assertTrue(Spice.entries.none { it.source == Skill.COOKING })
-        assertTrue(Spice.entries.all { it.resource.isSpice && it.chance in 0.01..0.5 })
-        Spice.entries.forEach { assertEquals(it, Spice.forSkill(it.source)) }
+    /** Každé povolání má vlastní skupinu: jedno běžné a jedno vzácné koření, jinde nepadají. */
+    @Test fun everySkillHasItsOwnSpicePool() {
+        val skills = Spice.entries.map { it.source }.toSet()
+        assertEquals(8, skills.size)
+        assertTrue(Skill.COOKING !in skills)
+        for (sk in skills) {
+            val pool = Spice.forSkill(sk)
+            assertEquals(sk.label, 2, pool.size)
+            assertEquals(1, pool.count { it.rare })
+            assertTrue(pool.first { it.rare }.chance < pool.first { !it.rare }.chance)
+        }
+        assertTrue(Spice.entries.all { it.resource.isSpice && it.chance in 0.004..0.5 })
+        assertEquals(listOf(Spice.SALT, Spice.CUMIN, Spice.PEPPER).map { it.source }.toSet(), setOf(Skill.MINING, Skill.HARVESTING, Skill.LOGGING))
         assertEquals(setOf(Spice.SALT, Spice.DILL), Spice.fromMask(Spice.mask(setOf(Spice.SALT, Spice.DILL))))
     }
 
@@ -53,6 +62,33 @@ class CookingTest {
         assertTrue(Cooking.candidates(emptySet()).isEmpty())
     }
 
+    /** Každé běžné koření má svoje jídlo z jednoho koření; vzácné jen v kombinacích; každé koření je v nějakém jídle. */
+    @Test fun spicesAndDishes() {
+        Spice.entries.filter { !it.rare }.forEach { s -> assertTrue(s.label, Dish.entries.any { it.spices == setOf(s) }) }
+        Spice.entries.filter { it.rare }.forEach { s ->
+            assertTrue(s.label, Dish.entries.none { it.spices == setOf(s) })
+            assertTrue(s.label, Dish.entries.any { s in it.spices })
+        }
+        // první kombinace ze soli, pepře a kmínu
+        assertTrue(Cooking.candidates(setOf(Spice.SALT, Spice.PEPPER, Spice.CUMIN)).contains(Dish.MINERS_GOULASH))
+        assertTrue(Cooking.candidates(setOf(Spice.CUMIN, Spice.PEPPER)).contains(Dish.FARM_SAUSAGE))
+    }
+
+    @Test fun stationUpgrades() {
+        for (u in Cooking.Upgrade.entries) {
+            val costs = (0 until Cooking.MAX_UPGRADE).map { u.cost(it) }
+            assertTrue(costs.all { it.size in 2..3 })
+            assertTrue(costs.take(5).all { c -> c.keys.none { it.rare } })
+            assertTrue(costs.drop(5).all { c -> c.keys.count { it.rare } == 1 })
+            assertTrue(u.cost(Cooking.MAX_UPGRADE).isEmpty())
+            assertEquals(0.0, u.bonus(0), 1e-9)
+            assertEquals(u.per * Cooking.MAX_UPGRADE, u.bonus(99), 1e-9)
+            // přes všech 10 levelů se spotřebuje každé běžné koření
+            assertEquals(8, costs.flatMap { it.keys }.filter { !it.rare }.toSet().size)
+        }
+        assertEquals(mapOf(Spice.SALT to 5, Spice.CUMIN to 5), Cooking.Upgrade.FIRE.cost(0))
+    }
+
     /** Každé jídlo jde objevit přesně ze svého koření a tam má největší šanci. */
     @Test fun everyDishIsDiscoverable() {
         for (d in Dish.entries) {
@@ -70,7 +106,7 @@ class CookingTest {
         val plain = Cooking.odds(c).toMap().getValue(Dish.MINERS_GOULASH)
         val lucky = Cooking.odds(c, luck = 0.5).toMap().getValue(Dish.MINERS_GOULASH)
         assertTrue(lucky > plain)
-        val known = setOf(Dish.PRETZEL, Dish.PEPPER_GOULASH)
+        val known = setOf(Dish.PRETZEL, Dish.PEPPER_GOULASH, Dish.FARM_SAUSAGE)
         assertEquals(Cooking.odds(c).toMap().getValue(Dish.MINERS_GOULASH), Cooking.newChance(c, known), 1e-9)
     }
 
