@@ -137,4 +137,29 @@ class CookingTest {
         assertEquals(Cooking.MAX_STATIONS, Cooking.STATION_LEVEL.size)
         assertTrue(Cooking.STATION_LEVEL.toList().zipWithNext().all { (a, b) -> a < b })
     }
+
+    @Test fun portionsAndRanks() {
+        assertEquals(10, Cooking.portionsToRank(1))
+        assertTrue(Cooking.portionsToRank(29) in 900..1000)
+        assertEquals(120L, Cooking.portionSeconds(Dish.BREAD, 1))
+        assertEquals(900L, Cooking.portionSeconds(Dish.HERO_FEAST, 1))
+        assertTrue(Cooking.portionSeconds(Dish.BREAD, 30) in 360L..440L)                // rank 30 ≈ 3,3×
+        assertEquals(60L, Cooking.portionSeconds(Dish.BREAD, 1, speed = 1.0))
+        // AFK strop: 5 h s porcí po 2 min a stropem 4 h → 120 porcí
+        assertEquals(120, Cooking.portionsDone(5 * 3600L, 120, 4 * 3600L))
+        assertEquals(0, Cooking.portionsDone(-5, 120, 3600))
+        val cost = Cooking.rankUpCost(Dish.MINERS_GOULASH, 1)
+        assertEquals(setOf(cz.uhk.macroflow.pokemon.skills.Resource.FLOUR, cz.uhk.macroflow.pokemon.skills.Resource.ORE_COPPER,
+            cz.uhk.macroflow.pokemon.skills.Resource.BERRY_GREEN, cz.uhk.macroflow.pokemon.skills.Resource.LOG_OAK), cost.keys)
+        assertTrue(Cooking.rankUpCost(Dish.BREAD, 20).values.all { it > Cooking.rankUpCost(Dish.BREAD, 1).values.max() })
+        assertTrue(Spice.entries.none { it.ingredient.isSpice || it.ingredient == cz.uhk.macroflow.pokemon.skills.Resource.FLOUR })
+        assertTrue(Cooking.portionXp(Dish.HERO_FEAST) > Cooking.portionXp(Dish.BREAD))
+    }
+
+    @Test fun stationShop() {
+        assertEquals(Cooking.MAX_STATIONS, Cooking.STATION_COINS.size)
+        assertTrue(Cooking.STATION_COINS.toList().zipWithNext().all { (a, b) -> a < b })
+        assertTrue((1 until Cooking.MAX_STATIONS).all { Cooking.stationCost(it).values.all { n -> n > 0 } })
+        assertEquals(3, Cooking.Upgrade.entries.size)
+    }
 }

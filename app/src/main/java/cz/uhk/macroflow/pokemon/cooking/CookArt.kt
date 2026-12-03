@@ -4,7 +4,7 @@ import cz.uhk.macroflow.pokemon.skills.Resource
 
 // VYGENEROVÁNO: tools/skillart/gen_cook_art.py (kresba cook_art.py) – needitovat ručně.
 
-/** Pixel art Vaření (docs/adr/0145): koření 12 × 12, ikona dovednosti 16 × 16. ARGB, obrys je v obrázku. */
+/** Pixel art Vaření (docs/adr/0145): koření a mouka 12 × 12, ikona dovednosti 16 × 16. ARGB, obrys je v obrázku. */
 object CookArt {
     private class Grid(val w: Int, val h: Int, val pal: LongArray, val rows: List<String>)
 
@@ -256,6 +256,21 @@ object CookArt {
             ".2777227772.",
             "..222..222.."))
 
+    private val FLOUR = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFFAEECC, 0xFFE4CC9C, 0xFFC0A07A, 0xFFD8B87E, 0xFF86685C, 0xFFF0DCAA, 0xFFB08856, 0xFF5E2E24, 0xFF8E4E2E, 0xFF7E5A3C, 0xFF4A302A),
+        listOf(
+            ".....00.....",
+            "...001200...",
+            "..01111120..",
+            "..01122230..",
+            ".0435555540.",
+            ".0644444470.",
+            ".0489898990.",
+            "06444477a870",
+            "07777aaaaaa0",
+            ".0a7a7aaaa0.",
+            "..0a77aba0.2",
+            "...047aa0.12"))
+
     private val SKILL = Grid(16, 16, longArrayOf(0xFFD6DCE8, 0xFF1A101E, 0xFF9C5E38, 0xFFFFFFFF, 0xFFCC8E52, 0xFF6A362A, 0xFFFFF2DC, 0xFFECC080, 0xFF3A1C26, 0xFF9A561C, 0xFFFFD09C, 0xFF5A2A10, 0xFFB8AEA2, 0xFF887C7A, 0xFF86362A, 0xFF564C54, 0xFFEC9C5C, 0xFFC46638, 0xFF2C2430, 0xFF461A26),
         listOf(
             "................",
@@ -294,7 +309,7 @@ object CookArt {
         Spice.INCENSE -> SP_INCENSE
     })
 
-    fun resource(r: Resource): IntArray? = Spice.from(r)?.let { spice(it) }
+    fun resource(r: Resource): IntArray? = if (r == Resource.FLOUR) decode(FLOUR) else Spice.from(r)?.let { spice(it) }
 
     fun skillIcon(): IntArray = decode(SKILL)
 }

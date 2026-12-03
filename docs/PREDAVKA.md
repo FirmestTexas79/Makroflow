@@ -137,8 +137,8 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
 - Každé povolání má vlastní skupinu koření (běžné + vzácné), jinde nepadá. Pepř přešel na Kácení, skořice do sadu.
 - Vylepšení stanic za přebytečné koření: Oheň a Štěstí hotové (`Cooking.Upgrade`, klíče `cook_st{i}_fire|luck`),
   Rychlost až s vařením porcí.
-### Ještě otevřené
-- mouka u hostinského, čísla (časy, ceny, XP) – zatím výchozí z ADR.
+- Fáze 2 hotová s výchozími čísly (ADR 0145, „Fáze 2“) – Samuel je doladí při testování.
+### Další: fáze 3 (stůl s podtácky, bonusy jídel zapojené do hry, ocenění, cloud).
 
 ### Další postup (až Samuel potvrdí)
 - **Fáze 2:**

@@ -255,6 +255,18 @@ def incense():
     for (x, y) in ((6, 7), (4, 9), (8, 9)): ic.px(x, y, R["amber"][4])
     return _spark(ic.finish(), ((6, 3, 1), (7, 2, 2), (6, 1, 1), (7, 0, 2)), "white")
 
+def flour():
+    """Mouka: plátěný pytlík zavázaný provázkem, nahoře rozhrnutý a v něm bílá kopička mouky, kus se sype vedle."""
+    ic = Icon(12, 12)
+    ic.part(ic.ellipse(6.0, 8.0, 4.6, 3.8) | ic.rect(2, 5, 9, 8), "sack", "dome", bias=0.02)          # pytel
+    ic.part(ic.ellipse(6.0, 4.4, 3.8, 1.6), "sack", "flat", bias=0.15)                                # rozhrnutý okraj
+    ic.part(ic.ellipse(6.0, 4.0, 3.3, 2.6) & ic.rect(0, 0, 11, 4), "linen", "dome", bias=0.35)      # kopička mouky
+    ic.px(5, 2, R["linen"][4]); ic.px(4, 3, R["linen"][4])
+    for x in range(3, 9): ic.px(x, 6, R["leather"][1] if x % 2 else R["leather"][2])                 # provázek
+    ic.px(9, 6, R["leather"][2]); ic.px(9, 7, R["leather"][1])
+    for (x, y) in ((4, 9), (7, 10), (5, 8)): ic.shade_px(x, y, -1)                                     # záhyby plátna
+    return _spark(ic.finish(), ((11, 10, 3), (10, 11, 4), (11, 11, 3)), "linen")
+
 
 # ═════════ IKONA DOVEDNOSTI 16 × 16 ═════════
 def skill_icon():
@@ -279,7 +291,7 @@ SPICES = {"SALT": salt, "CUMIN": cumin, "HONEY": honey, "CINNAMON": cinnamon, "P
 
 if __name__ == "__main__":
     from PIL import Image
-    v = list(SPICES.values()); rows = [[f() for f in v[:8]], [f() for f in v[8:]], [skill_icon()]]
+    v = list(SPICES.values()); rows = [[f() for f in v[:8]], [f() for f in v[8:]], [flour(), skill_icon()]]
     for i, r in enumerate(rows): sheet(r, f"/tmp/_crow{i}.png", scale=10, bg=(0x3A, 0x26, 0x1E))
     ims = [Image.open(f"/tmp/_crow{i}.png") for i in range(len(rows))]
     out = Image.new("RGBA", (max(i.width for i in ims), sum(i.height for i in ims)), (0x3A, 0x26, 0x1E, 255))

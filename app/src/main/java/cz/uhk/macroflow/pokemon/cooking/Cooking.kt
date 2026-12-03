@@ -11,23 +11,25 @@ import kotlin.random.Random
  * [chance] je šance za jeden kus suroviny (Archeologie: za každý vykopaný nález, Pěstování: za bobuli).
  * Pořadí je uložené v maskách stanic – nové koření jen na konec.
  */
-enum class Spice(val resource: Resource, val source: Skill, val chance: Double, val rare: Boolean = false) {
-    SALT(Resource.SPICE_SALT, Skill.MINING, 0.04),
-    CUMIN(Resource.SPICE_CUMIN, Skill.HARVESTING, 0.15),     // záhonů je málo a rostou dlouho – za bobuli víc
-    HONEY(Resource.SPICE_HONEY, Skill.BUG_CATCHING, 0.04),
-    CINNAMON(Resource.SPICE_CINNAMON, Skill.ORCHARD, 0.03),
-    PEPPER(Resource.SPICE_PEPPER, Skill.LOGGING, 0.04),
-    DILL(Resource.SPICE_DILL, Skill.FISHING, 0.03),
-    THYME(Resource.SPICE_THYME, Skill.HERBALISM, 0.03),
-    SAFFRON(Resource.SPICE_SAFFRON, Skill.ARCHAEOLOGY, 0.12),
-    EMBER_SALT(Resource.SPICE_EMBER_SALT, Skill.MINING, 0.006, true),
-    MOON_CUMIN(Resource.SPICE_MOON_CUMIN, Skill.HARVESTING, 0.025, true),
-    GLOW_HONEY(Resource.SPICE_GLOW_HONEY, Skill.BUG_CATCHING, 0.006, true),
-    GOLD_CINNAMON(Resource.SPICE_GOLD_CINNAMON, Skill.ORCHARD, 0.005, true),
-    DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.006, true),
-    MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.005, true),
-    WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.005, true),
-    INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, true);
+enum class Spice(val resource: Resource, val source: Skill, val chance: Double,
+                 /** Surovina ze stejného povolání, kterou chce zvýšení ranku jídla s tímhle kořením. */
+                 val ingredient: Resource, val rare: Boolean = false) {
+    SALT(Resource.SPICE_SALT, Skill.MINING, 0.04, Resource.ORE_COPPER),
+    CUMIN(Resource.SPICE_CUMIN, Skill.HARVESTING, 0.15, Resource.BERRY_GREEN),     // záhonů je málo a rostou dlouho – za bobuli víc
+    HONEY(Resource.SPICE_HONEY, Skill.BUG_CATCHING, 0.04, Resource.BUG_SPARK),
+    CINNAMON(Resource.SPICE_CINNAMON, Skill.ORCHARD, 0.03, Resource.FRUIT_APPLE),
+    PEPPER(Resource.SPICE_PEPPER, Skill.LOGGING, 0.04, Resource.LOG_OAK),
+    DILL(Resource.SPICE_DILL, Skill.FISHING, 0.03, Resource.FISH_PERCH),
+    THYME(Resource.SPICE_THYME, Skill.HERBALISM, 0.03, Resource.HERB_PEATMOSS),
+    SAFFRON(Resource.SPICE_SAFFRON, Skill.ARCHAEOLOGY, 0.12, Resource.DIG_SHARD),
+    EMBER_SALT(Resource.SPICE_EMBER_SALT, Skill.MINING, 0.006, Resource.ORE_SILVER, true),
+    MOON_CUMIN(Resource.SPICE_MOON_CUMIN, Skill.HARVESTING, 0.025, Resource.BERRY_BLUE, true),
+    GLOW_HONEY(Resource.SPICE_GLOW_HONEY, Skill.BUG_CATCHING, 0.006, Resource.BUG_CRYSTAL, true),
+    GOLD_CINNAMON(Resource.SPICE_GOLD_CINNAMON, Skill.ORCHARD, 0.005, Resource.FRUIT_PEAR, true),
+    DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.006, Resource.LOG_BIRCH, true),
+    MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.005, Resource.FISH_TROUT, true),
+    WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.005, Resource.HERB_MARIGOLD, true),
+    INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, Resource.DIG_BONE, true);
 
     val bit: Int get() = 1 shl ordinal
     val label: String get() = resource.label
@@ -180,10 +182,11 @@ object Cooking {
 
     const val MAX_UPGRADE = 10
 
-    /** Vylepšení jedné stanice. Rychlost porcí přibude s vařením porcí (fáze 2). */
+    /** Vylepšení jedné stanice. */
     enum class Upgrade(val label: String, val per: Double, val what: String, private val offset: Int) {
         FIRE("Oheň", 0.15, "rychlejší objevování", 0),
-        LUCK("Štěstí", 0.10, "vzácnější recepty", 4);
+        LUCK("Štěstí", 0.10, "vzácnější recepty", 4),
+        SPEED("Rychlost", 0.15, "rychlejší vaření porcí", 2);
 
         /** Cena dalšího levelu (z [level] na [level] + 1): dvě běžná koření dokola přes všech 8, od levelu 5 i jedno vzácné. */
         fun cost(level: Int): Map<Spice, Int> {
@@ -198,6 +201,44 @@ object Cooking {
 
         fun bonus(level: Int): Double = per * level.coerceIn(0, MAX_UPGRADE)
     }
+
+    // ── Vaření porcí, ranky, mouka a stanice (fáze 2) ──
+
+    /** Mouka u hostinského Mazánka (🪙 za kus). Každá porce stojí 1 ks. */
+    const val FLOUR_PRICE = 4
+
+    /** Cena stanice s indexem k (0 je zdarma) v mincích. */
+    val STATION_COINS = intArrayOf(0, 150, 400, 1000, 2500, 6000, 15000, 40000)
+
+    /** Suroviny na stanici k (kamna z polen, rošt z rudy): 2.–4. dub a měď, dál bříza a stříbro. */
+    fun stationCost(k: Int): Map<Resource, Int> =
+        if (k < 4) linkedMapOf(Resource.LOG_OAK to 15 * k, Resource.ORE_COPPER to 10 * k)
+        else linkedMapOf(Resource.LOG_BIRCH to 10 * k, Resource.ORE_SILVER to 8 * k)
+
+    /** Základní doba porce podle počtu koření jídla (s): 2 / 4 / 8 / 15 min. */
+    fun portionBaseSeconds(tier: Int): Long = when (tier.coerceIn(1, MAX_SPICES)) { 1 -> 120L; 2 -> 240L; 3 -> 480L; else -> 900L }
+
+    /** Doba porce: každý rank +4,2 % (rank 30 ≈ 3,3×), zrychlení ze stromu a Rychlosti stanice dělí. */
+    fun portionSeconds(d: Dish, rank: Int, speed: Double = 0.0): Long =
+        (portionBaseSeconds(d.tier) * 1.042.pow((rank - 1).coerceAtLeast(0)) / (1.0 + speed.coerceAtLeast(0.0))).toLong().coerceAtLeast(10)
+
+    /** Kolik porcí je potřeba uvařit z ranku [rank] na další: ⌈10 · rank^1,35⌉ (rank 1 → 10, rank 29 → ~940). */
+    fun portionsToRank(rank: Int): Int = kotlin.math.ceil(10 * rank.coerceAtLeast(1).toDouble().pow(1.35)).toInt()
+
+    /** Suroviny na zvýšení ranku: mouka a od každého koření jídla surovina jeho povolání. */
+    fun rankUpCost(d: Dish, rank: Int): Map<Resource, Int> {
+        val r = rank.coerceAtLeast(1).toDouble()
+        val out = linkedMapOf(Resource.FLOUR to kotlin.math.ceil(5 * r.pow(1.2)).toInt())
+        d.spices.forEach { out[it.ingredient] = (out[it.ingredient] ?: 0) + kotlin.math.ceil(3 * r.pow(1.25)).toInt() }
+        return out
+    }
+
+    /** XP Vaření za jednu porci. */
+    fun portionXp(d: Dish): Int = 3 * d.tier
+
+    /** Kolik porcí je hotových za [elapsed] s, když se počítá nejvýš [capSec] (AFK strop). */
+    fun portionsDone(elapsed: Long, portionSec: Long, capSec: Long): Int =
+        if (portionSec <= 0) 0 else (elapsed.coerceIn(0, capSec) / portionSec).toInt()
 
     /** „1 h 05 min“, „12 min“, „40 s“. */
     fun clock(sec: Long): String {

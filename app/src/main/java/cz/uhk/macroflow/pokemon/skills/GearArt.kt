@@ -526,7 +526,7 @@ object GearArt {
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
         Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
-        else -> if (r.isSpice) cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) else MaterialArt.icon(r)
+        else -> cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) ?: MaterialArt.icon(r)
     }
 
     // ── Místa na mapě ─────────────────────────────────────────────────────────

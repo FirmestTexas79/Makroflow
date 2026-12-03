@@ -92,6 +92,7 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     SPICE_MIST_KELP("spice_mist_kelp", "Mlžná řasa", "Tyrkysové lupeny vytažené z Mlžného jezera. I v kapse z nich stoupá chladná mlha."),
     SPICE_WISP_LEAF("spice_wisp_leaf", "Bludičkový lístek", "Průsvitný list, na který si v bažině sedla bludička. Její světýlko u něj zůstalo."),
     SPICE_INCENSE("spice_incense", "Kadidlo", "Jantarové slzy pryskyřice z královské hrobky. Když se zahřejí, voní jako svátek dávných králů."),
+    FLOUR("flour", "Mouka", "Pytlík jemné mouky od hostinského Mazánka. Žádné povolání ji nedá – bez ní ale žádná porce nebude."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
 
     // Materiály z Makromonů (docs/adr/0040)

@@ -147,7 +147,7 @@ object ArchStore {
         return true
     }
 
-    private fun syncCoins(ctx: Context) {
+    fun syncCoins(ctx: Context) {
         val coins = AppDatabase.getDatabase(ctx).coinDao()
         if (FirebaseRepository.isLoggedIn) coins.getBalance()?.let { b -> scope.launch { runCatching { FirebaseRepository.uploadCoins(b) } } }
     }

@@ -1,6 +1,6 @@
 # 0145 – Vaření: hostinec v Ozvěně, koření, objevování receptů a ranky jídel
 
-Stav: **fáze 1 hotová, zbytek návrh k odsouhlasení** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
+Stav: **fáze 1 a 2 hotové, fáze 3 (stůl, bonusy) čeká** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
 
 ## Kontext
 Druhé nové povolání po Bylinkářství (0144). Samuel ho navrhl takto: vlastní hostinec, stanice na vaření
@@ -55,7 +55,7 @@ První kombinace jsou ze soli, pepře a kmínu – všechny tři jsou z regionu 
 
 ### Vaření a ranky
 - Objevené jídlo má rank 1. Stanice ho vaří po porcích; porce stojí suroviny z povolání (Chléb = mouka).
-- Doba porce: 1 koření 2 min, 2 → 4 min, 3 → 8 min, 4 → 15 min; každý rank +8 % (rank 30 ≈ 3,3×).
+- Doba porce: 1 koření 2 min, 2 → 4 min, 3 → 8 min, 4 → 15 min; každý rank +4,2 % (rank 30 ≈ 3,3×).
 - Na další rank je potřeba uvařit `⌈10 · rank^1,35⌉` porcí (rank 1 → 10, rank 29 → ~940) a zaplatit suroviny.
 - Bonus = hodnota za rank × rank, nejvýš rank 30.
 
@@ -124,6 +124,19 @@ Každé běžné koření má jídlo samo za sebe, vzácné jde jen v kombinaci.
 - Stav v user_items s předponou `cook_` (interní, cloud jako ostatní): `cook_stations`, `cook_st{i}_mode|mask|dish|since|sec`,
   `cook_rank_{kód}`. Čistá pravidla v `pokemon/cooking/Cooking.kt` (CookingTest).
 - Debug: `--es debug_biome TAVERN --es debug_cook seed|station|finish|book|innkeeper`.
+
+## Fáze 2 – jak je hotová (výchozí čísla, doladí se při testování)
+- **Mouka** (`flour`, ikona v `cook_art.py`): jen u Mazánka, 4 🪙 za kus (balení 10 / 50 / 200). Každá porce 1 ks.
+- **Vaření porcí**: na volné stanici „🍲 Vařit porce“ → výběr objeveného jídla, „Vařit“ nebo „Na všech“ (všechny stanice,
+  které zrovna neobjevují). Stanice vaří i bez hráče do AFK stropu Vaření (12 h + strom). Porce se vydají při otevření
+  stanice (`CookStore.settle`): spotřebuje se mouka, porce se přičtou k jídlu (`cook_prog_{kód}`), XP 3 × počet koření
+  za porci. Když dojde mouka, zbytek se nepočítá.
+- **Ranky** v Kuchařce: s `⌈10 · rank^1,35⌉` porcemi tlačítko „Zvýšit na rank …“ za mouku `⌈5 · r^1,2⌉` a od každého
+  koření jídla surovinu jeho povolání `⌈3 · r^1,25⌉` (sůl → měď, kmín → zelená bobule, pepř → dub, med → jiskřivka,
+  skořice → jablko, kopr → okoun, tymián → rašeliník, šafrán → střep; vzácná koření o stupeň lepší surovinu).
+- **Stanice 2–8** u Mazánka: 150 / 400 / 1 000 / 2 500 / 6 000 / 15 000 / 40 000 🪙, k tomu polena a ruda
+  (2.–4. dub a měď, dál bříza a stříbro) a level Vaření 3 / 6 / 10 / 15 / 20 / 25 / 30.
+- **Rychlost** stanice (třetí vylepšení za koření): +15 % rychlosti porcí za level.
 
 ## Postup (každá část dotažená, než začne další)
 1. Hostinec v Ozvěně, koření z povolání, jedna stanice a objevování (Sůl → Chléb).

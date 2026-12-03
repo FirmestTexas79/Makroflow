@@ -10,14 +10,14 @@ from gen_fruit_art import kotlin_grid
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "src", "main", "java", "cz", "uhk", "macroflow",
                    "pokemon", "cooking", "CookArt.kt")
 
-grids = [kotlin_grid("SP_" + k, f()) for k, f in C.SPICES.items()] + [kotlin_grid("SKILL", C.skill_icon())]
+grids = [kotlin_grid("SP_" + k, f()) for k, f in C.SPICES.items()] + [kotlin_grid("FLOUR", C.flour()), kotlin_grid("SKILL", C.skill_icon())]
 src = """package cz.uhk.macroflow.pokemon.cooking
 
 import cz.uhk.macroflow.pokemon.skills.Resource
 
 // VYGENEROVÁNO: tools/skillart/gen_cook_art.py (kresba cook_art.py) – needitovat ručně.
 
-/** Pixel art Vaření (docs/adr/0145): koření 12 × 12, ikona dovednosti 16 × 16. ARGB, obrys je v obrázku. */
+/** Pixel art Vaření (docs/adr/0145): koření a mouka 12 × 12, ikona dovednosti 16 × 16. ARGB, obrys je v obrázku. */
 object CookArt {
     private class Grid(val w: Int, val h: Int, val pal: LongArray, val rows: List<String>)
 
@@ -33,7 +33,7 @@ object CookArt {
     fun spice(s: Spice): IntArray = decode(when (s) {
 """ + "".join(f"        Spice.{k} -> SP_{k}\n" for k in C.SPICES) + """    })
 
-    fun resource(r: Resource): IntArray? = Spice.from(r)?.let { spice(it) }
+    fun resource(r: Resource): IntArray? = if (r == Resource.FLOUR) decode(FLOUR) else Spice.from(r)?.let { spice(it) }
 
     fun skillIcon(): IntArray = decode(SKILL)
 }

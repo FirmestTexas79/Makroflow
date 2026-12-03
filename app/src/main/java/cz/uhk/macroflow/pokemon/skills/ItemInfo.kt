@@ -53,6 +53,10 @@ object ItemInfo {
                         Source("Použití", "pracovní stůl → ${b.ball.label}")
                     )
                 }
+                r == Resource.FLOUR -> listOf(
+                    Source("Hostinský Mazánek v Ozvěně", "${cz.uhk.macroflow.pokemon.cooking.Cooking.FLOUR_PRICE} makro penízků za kus"),
+                    Source("Použití", "1 ks na každou porci jídla na stanici, víc na zvýšení ranku")
+                )
                 r.isSpice -> {
                     val sp = cz.uhk.macroflow.pokemon.cooking.Spice.from(r)!!
                     listOf(

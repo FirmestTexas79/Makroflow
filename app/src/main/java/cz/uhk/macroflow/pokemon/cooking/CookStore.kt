@@ -116,9 +116,127 @@ object CookStore {
         return Found(dish, isNew, xp)
     }
 
-    /** Debug: hotové objevování hned (posune začátek). */
+    // ── Vaření porcí (fáze 2) ──
+
+    val FLOUR: String = cz.uhk.macroflow.pokemon.skills.Resource.FLOUR.itemId
+    fun progId(d: Dish) = "cook_prog_${d.code}"
+    fun progress(ctx: Context, d: Dish): Int = SkillStore.count(ctx, progId(d))
+    fun progresses(ctx: Context): Map<Dish, Int> = Dish.entries.associateWith { progress(ctx, it) }
+
+    /** Rychlost vaření porcí na stanici [i] = strom + Rychlost stanice. */
+    fun cookSpeed(ctx: Context, i: Int, st: cz.uhk.macroflow.pokemon.skills.SkillState = SkillStore.state(ctx)) =
+        st.cookSpeed + Cooking.Upgrade.SPEED.bonus(upgrade(ctx, i, Cooking.Upgrade.SPEED))
+
+    fun capHours(st: cz.uhk.macroflow.pokemon.skills.SkillState) = st.afkCapHours(Skill.COOKING)
+
+    fun portionSeconds(ctx: Context, i: Int, d: Dish, st: cz.uhk.macroflow.pokemon.skills.SkillState = SkillStore.state(ctx)) =
+        Cooking.portionSeconds(d, rank(ctx, d).coerceAtLeast(1), cookSpeed(ctx, i, st))
+
+    /** Začne vařit [d] na stanici [i] (nejdřív vydá, co už se uvařilo). Objevování nepřeruší. */
+    fun startCooking(ctx: Context, i: Int, d: Dish, nowSec: Long): Boolean {
+        if (rank(ctx, d) <= 0) return false
+        val s = station(ctx, i)
+        if (s.mode == Cooking.Mode.DISCOVER) return false
+        if (s.mode == Cooking.Mode.COOK) settle(ctx, i, nowSec)
+        SkillStore.set(ctx, key(i, "dish"), d.code)
+        SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(nowSec))
+        SkillStore.set(ctx, key(i, "sec"), portionSeconds(ctx, i, d).toInt())
+        SkillStore.set(ctx, key(i, "mode"), Cooking.Mode.COOK.ordinal)
+        return true
+    }
+
+    /** „Vařit na všech“: všechny stanice, které zrovna neobjevují, vaří [d]. Vrací počet stanic. */
+    fun startCookingAll(ctx: Context, d: Dish, nowSec: Long): Int =
+        (0 until stations(ctx)).count { startCooking(ctx, it, d, nowSec) }
+
+    data class Served(val dish: Dish, val portions: Int, val xp: XpResult?, val noFlour: Boolean)
+
+    /**
+     * Vydá hotové porce ze stanice: za každou 1 mouka, porce se přičtou k ranku jídla, XP Vaření. Čas se počítá
+     * nejvýš do AFK stropu; když dojde mouka nebo se přešvihne strop, další porce se počítají až od teď.
+     */
+    fun settle(ctx: Context, i: Int, nowSec: Long): Served? {
+        val s = station(ctx, i)
+        if (s.mode != Cooking.Mode.COOK) return null
+        val d = Dish.fromCode(s.dish) ?: return null
+        val st = SkillStore.state(ctx)
+        val sec = portionSeconds(ctx, i, d, st)
+        val elapsed = nowSec - s.since
+        val cap = capHours(st) * 3600L
+        val done = Cooking.portionsDone(elapsed, sec, cap)
+        val n = minOf(done, SkillStore.count(ctx, FLOUR))
+        var xp: XpResult? = null
+        if (n > 0) {
+            SkillStore.consume(ctx, FLOUR, n)
+            SkillStore.add(ctx, progId(d), n)
+            xp = SkillStore.addXp(ctx, Skill.COOKING, st.gain(Skill.COOKING, (Cooking.portionXp(d) * n).toDouble()))
+        }
+        val since = if (n == done && elapsed <= cap) s.since + n * sec else nowSec
+        SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(since))
+        SkillStore.set(ctx, key(i, "sec"), sec.toInt())
+        return Served(d, n, xp, n < done)
+    }
+
+    fun stopCooking(ctx: Context, i: Int, nowSec: Long): Served? {
+        val r = settle(ctx, i, nowSec)
+        if (station(ctx, i).mode == Cooking.Mode.COOK) SkillStore.set(ctx, key(i, "mode"), Cooking.Mode.IDLE.ordinal)
+        return r
+    }
+
+    /** Zvýší rank jídla, když je uvařeno dost porcí a jsou suroviny. Vrací nový rank, nebo null. */
+    fun rankUp(ctx: Context, d: Dish): Int? {
+        val r = rank(ctx, d)
+        if (r <= 0 || r >= Cooking.MAX_RANK) return null
+        val need = Cooking.portionsToRank(r)
+        if (progress(ctx, d) < need) return null
+        val cost = Cooking.rankUpCost(d, r)
+        if (cost.any { (res, n) -> SkillStore.count(ctx, res.itemId) < n }) return null
+        cost.forEach { (res, n) -> SkillStore.consume(ctx, res.itemId, n) }
+        SkillStore.consume(ctx, progId(d), need)
+        SkillStore.set(ctx, rankId(d), r + 1)
+        return r + 1
+    }
+
+    // ── Hostinský: mouka a stanice ──
+
+    fun coins(ctx: Context): Int = cz.uhk.macroflow.data.AppDatabase.getDatabase(ctx).coinDao().getBalance()?.balance ?: 0
+
+    private fun spend(ctx: Context, coins: Int): Boolean {
+        if (coins <= 0) return true
+        if (!cz.uhk.macroflow.data.AppDatabase.getDatabase(ctx).coinDao().spendCoins(coins)) return false
+        cz.uhk.macroflow.pokemon.skills.ArchStore.syncCoins(ctx)
+        return true
+    }
+
+    fun buyFlour(ctx: Context, n: Int): Boolean {
+        if (n <= 0 || !spend(ctx, n * Cooking.FLOUR_PRICE)) return false
+        SkillStore.add(ctx, FLOUR, n)
+        return true
+    }
+
+    sealed class Buy {
+        data class Ok(val stations: Int) : Buy()
+        object Max : Buy()
+        data class Level(val need: Int) : Buy()
+        object Missing : Buy()
+    }
+
+    fun buyStation(ctx: Context): Buy {
+        val k = stations(ctx)
+        if (k >= Cooking.MAX_STATIONS) return Buy.Max
+        if (SkillStore.state(ctx).level(Skill.COOKING) < Cooking.STATION_LEVEL[k]) return Buy.Level(Cooking.STATION_LEVEL[k])
+        val cost = Cooking.stationCost(k)
+        if (cost.any { (r, n) -> SkillStore.count(ctx, r.itemId) < n } || coins(ctx) < Cooking.STATION_COINS[k]) return Buy.Missing
+        if (!spend(ctx, Cooking.STATION_COINS[k])) return Buy.Missing
+        cost.forEach { (r, n) -> SkillStore.consume(ctx, r.itemId, n) }
+        SkillStore.set(ctx, STATIONS, k + 1)
+        return Buy.Ok(k + 1)
+    }
+
+    /** Debug: hotové objevování hned, u vaření o hodinu dřív (posune začátek). */
     fun debugFinish(ctx: Context, i: Int) {
         val s = station(ctx, i)
         if (s.mode == Cooking.Mode.DISCOVER) SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(s.since - s.seconds))
+        if (s.mode == Cooking.Mode.COOK) SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(s.since - 3600))   // hodina vaření
     }
 }
