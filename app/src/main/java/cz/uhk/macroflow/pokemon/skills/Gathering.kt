@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 
 /** Záložky vybavení v okně postavy – každá ukáže jeden sloupec čtyř slotů. */
-enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2"), TOOLS3("TOOLS 3") }
+enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2") }
 
 enum class GearSlot(val id: String, val label: String, val tab: GearTab, val locked: Boolean = false) {
     HELMET("helmet", "Přilba", GearTab.EQUIPS),
@@ -24,15 +24,13 @@ enum class GearSlot(val id: String, val label: String, val tab: GearTab, val loc
     AXE("axe", "Sekera", GearTab.TOOLS),
     PICKAXE("pickaxe", "Krumpáč", GearTab.TOOLS),
     NET("net", "Síťka", GearTab.TOOLS),
-    /** Signální lucerna od Keshe za úkol Cesta zpátky (docs/adr/0115). */
-    LANTERN("lantern", "Lucerna", GearTab.TOOLS),
-    // Nástroje regionu 2 (docs/adr/0119): česák na Sadařství; prut a lopatka se štětcem pro Rybaření a Archeologii
-    PICKER("picker", "Česák", GearTab.TOOLS2),
+    // Nástroje regionu 2 (docs/adr/0119, 0144): česák na Sadařství (místo bývalé signální lucerny), prut, lopatka se štětcem
+    // pro Rybaření a Archeologii, srp na Bylinkářství
+    PICKER("picker", "Česák", GearTab.TOOLS),
     ROD("rod", "Prut", GearTab.TOOLS2),
     TROWEL("trowel", "Lopatka", GearTab.TOOLS2),
     BRUSH("brush", "Štětec", GearTab.TOOLS2),
-    // Nástroje nových povolání regionu 2 (docs/adr/0144): srp na Bylinkářství
-    SICKLE("sickle", "Srp", GearTab.TOOLS3);
+    SICKLE("sickle", "Srp", GearTab.TOOLS2);
 
     /** user_items „equip_<slot>“ = kód nasazeného předmětu (0 = prázdno). */
     val itemId: String get() = "equip_$id"
@@ -168,10 +166,7 @@ enum class Gear(
         xpBonus = mapOf(Skill.MINING to 0.45, Skill.LOGGING to 0.45, Skill.BUG_CATCHING to 0.45),
         efficiencyBonus = mapOf(Skill.MINING to 450, Skill.LOGGING to 450, Skill.BUG_CATCHING to 450), dropRate = 0.30),
 
-    // ── Odměna od signalisty Keshe za úkol Cesta zpátky (docs/adr/0115) ──
-    SIGNAL_LANTERN("tool_lantern_signal", 32, GearSlot.LANTERN, "Signální lucerna",
-        "Kesh ti ji dal, abys vždycky trefil cestu zpátky. +10 % XP za chytání, kořist z Makromonů padá o 10 % častěji a o 10 % menší šance na útěk z ballu.", 0,
-        xpBonus = mapOf(Skill.CATCHING to 0.10), dropRate = 0.10, catchBonus = 0.10),
+    // kód 32 patřil Signální lucerně (zrušená, docs/adr/0115) – nepoužívat znovu
 
     // ── Česáky na ovoce ve Ztichlém sadu (docs/adr/0119): starý + tři kovové stupně jako ostatní nástroje ──
     OLD_PICKER("tool_picker_old", 33, GearSlot.PICKER, "Starý česák",

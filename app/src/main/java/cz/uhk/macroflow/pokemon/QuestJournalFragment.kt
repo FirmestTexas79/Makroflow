@@ -489,10 +489,6 @@ class QuestJournalFragment : Fragment() {
         val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
         viewLifecycleOwner.lifecycleScope.launch {
             val (current, owned) = withContext(Dispatchers.IO) {
-                // Signální lucerna: dostane ji i ten, kdo Cestu zpátky dokončil dřív, než lucerna byla ve hře
-                val lantern = cz.uhk.macroflow.pokemon.skills.Gear.SIGNAL_LANTERN
-                if (slot == lantern.slot && cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(ctx, cz.uhk.macroflow.pokemon.story.Lanterns.FINAL_KEY) &&
-                    SS.count(ctx, lantern.id) <= 0) SS.add(ctx, lantern.id, 1)
                 SS.equipped(ctx, slot) to cz.uhk.macroflow.pokemon.skills.Gear.fitting(slot).filter { SS.count(ctx, it.id) > 0 }
             }
             if (!isAdded) return@launch

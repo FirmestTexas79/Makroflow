@@ -16,3 +16,9 @@ Desáté jméno (nosič lucerny) je rozmazané – nic neprozradí, že Makromon
 **Signální lucerna místo zamčeného slotu.** Čtvrtý slot nástrojů („Přijde později…“) je teď Lucerna. Kesh ji dá
 po dokončení Cesty zpátky (+10 % XP za chytání, +10 % kořist, −10 % útěk z ballu); kdo úkol dokončil dřív, dostane
 ji při otevření slotu v deníku.
+
+## Dodatek (3. 12.): Signální lucerna zrušena
+Slot Lucerna působil jako zástupný a Samuelovi se nelíbil. Lucerna jako vybavení zmizela (`Gear` kód 32 se už nepoužívá),
+Kesh ji na konci úkolu nedává. Na její místo v záložce TOOLS přešel Česák; TOOLS 2 = prut, lopatka, štětec, srp
+(záložka TOOLS 3 zanikla). Příběh luceren (sedm luceren výprav, lucerna výpravy 7) zůstává.
+

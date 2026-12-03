@@ -2305,23 +2305,14 @@ class MakromonMapActivity : AppCompatActivity() {
                     stage == L.FINAL_STAGE && L.ALL.all { StoryFlags.isSet(this, it.key) } && !StoryFlags.isSet(this, L.FINAL_KEY) -> {
                         cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), "Cesta zpátky", L.NAME) { ui, body, _ ->
                             body.addView(ui.text(L.FINAL, 15f))
-                            body.addView(ui.spacer(10f))
-                            body.addView(ui.text(L.LANTERN_GIFT, 14f, ui.inkSoft))
                         }
                         StoryFlags.set(this, L.FINAL_KEY)
-                        lifecycleScope.launch(Dispatchers.IO) { giveSignalLantern() }
                         questManager.recheck()
                     }
                     else -> questManager.checkNpcInteraction()
                 }
             }, 250)
         }, 150)
-    }
-
-    /** Signální lucerna za Cestu zpátky (jednou; dostanou ji i ti, kdo úkol dokončili dřív – viz deník). */
-    private fun giveSignalLantern() {
-        val id = cz.uhk.macroflow.pokemon.skills.Gear.SIGNAL_LANTERN.id
-        if (cz.uhk.macroflow.pokemon.skills.SkillStore.count(this, id) <= 0) cz.uhk.macroflow.pokemon.skills.SkillStore.add(this, id, 1)
     }
 
     /** Signální lampa: ve fázi „Odpověď“ pošle hráč poslední signál a kmen odpoví šesti světly. */

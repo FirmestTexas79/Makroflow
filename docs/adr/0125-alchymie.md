@@ -56,7 +56,7 @@ Mapa zóny 2 má bažinu vpravo od jezera.
 
 ## Důsledky
 Ceny a tempo jsou z hrubé simulace – je potřeba je odzkoušet na telefonu. Ve vývojářských nástrojích je vstup
-do Alchymie a +1 mld. esence pro testování. Otevřené: sprite Prastarého a samotný rituál vzkříšení.
+do Alchymie a +1 mld. esence pro testování. Oživení u lebky Prastarého je hotové (docs/adr/0128 – Axlu).
 
 ## Dodatek: kruhy pasivních bonusů (dvojnásobek Výhně)
 Stejná stavba jako Výheň (docs/adr/0118), ale v každém kruhu **dvakrát víc bonusů a dvakrát silnějších** (39 celkem):
