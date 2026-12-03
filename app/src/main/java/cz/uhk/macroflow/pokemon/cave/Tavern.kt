@@ -63,7 +63,10 @@ object Tavern {
         isCave = false,
         tapAreas = mapOf(
             ENTRY_NODE to Triple(88, 346, 12), INNKEEPER_NODE to Triple(76, 228, 20), TABLE_NODE to Triple(154, 278, 46)
-        ) + STATIONS.mapIndexed { i, (x, y) -> stationNode(i) to Triple(x, y - 14, 15) }
+        ) + STATIONS.mapIndexed { i, (x, y) -> stationNode(i) to Triple(x, y - 14, 15) },
+        // stanice u bočních zdí by jinak zakrýval HUD – kamera smí vyjet kousek za zeď
+        sideMargin = 24,
+        edgeColor = 0xFF140B08.toInt()
     )
 
     val ACTION_NODES: Set<String> = setOf(ENTRY_NODE, INNKEEPER_NODE, TABLE_NODE) + STATIONS.indices.map { stationNode(it) }

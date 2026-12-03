@@ -36,7 +36,13 @@ data class CaveMap(
      * Kam se dá klepnout, aby se spustilo místo (docs/adr/0037): uzel → kruh (x, y, poloměr)
      * v art px kolem objektu (jezírko, keř, balvan). Dřív se muselo trefit těsně k uzlu pod ním.
      */
-    val tapAreas: Map<String, Triple<Int, Int, Int>> = emptyMap()
+    val tapAreas: Map<String, Triple<Int, Int, Int>> = emptyMap(),
+    /**
+     * Kolik art px smí kamera vyjet za levý / pravý okraj (mimo obrázek je tmavé pozadí [edgeColor]), aby se dalo
+     * podívat na místa u zdi, která by jinak zakrýval HUD. 0 = kamera se zastaví na okraji.
+     */
+    val sideMargin: Int = 0,
+    val edgeColor: Int = 0xFF000000.toInt()
 ) {
     /** Uzel, jehož oblast klepnutí obsahuje bod (art px), nejbližší střed vyhrává. */
     fun tapAreaAt(x: Float, y: Float): String? = tapAreas.entries

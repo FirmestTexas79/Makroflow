@@ -28,9 +28,9 @@ object MapCamera {
      * Posun světa (translationX/Y) v jedné ose: [target] (pozice postavy ve světě) má být
      * uprostřed [viewport], posun je ale omezený hranou světa. Menší svět se vycentruje.
      */
-    fun offset(target: Float, viewport: Int, world: Int): Float =
+    fun offset(target: Float, viewport: Int, world: Int, margin: Int = 0): Float =
         if (world <= viewport) (viewport - world) / 2f
-        else -(target - viewport / 2f).coerceIn(0f, (world - viewport).toFloat())
+        else -(target - viewport / 2f).coerceIn(-margin.toFloat(), (world - viewport + margin).toFloat())
 
     /**
      * Vzdálenost klepnutí od uzlu v jednotkách obrazovky (stejně jako na mapách bez kamery,

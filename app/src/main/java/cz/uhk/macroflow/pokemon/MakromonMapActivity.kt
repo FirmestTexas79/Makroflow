@@ -1640,6 +1640,7 @@ class MakromonMapActivity : AppCompatActivity() {
         mapWorld.translationX = 0f
         mapWorld.translationY = 0f
         worldScale = 0
+        viewport.setBackgroundColor(cave?.edgeColor ?: 0)
         if (cave == null) {
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT
             lp.height = ViewGroup.LayoutParams.MATCH_PARENT
@@ -1700,7 +1701,8 @@ class MakromonMapActivity : AppCompatActivity() {
             return
         }
         val viewport = findViewById<View>(R.id.mapMainContent)
-        mapWorld.translationX = MapCamera.offset(ashView.x + ashView.width / 2f, viewport.width, mapWorld.width)
+        val margin = (BiomeRegistry.definition(currentBiome)?.cave?.sideMargin ?: 0) * worldScale
+        mapWorld.translationX = MapCamera.offset(ashView.x + ashView.width / 2f, viewport.width, mapWorld.width, margin)
         mapWorld.translationY = MapCamera.offset(ashView.y + ashView.height / 2f, viewport.height, mapWorld.height)
     }
 

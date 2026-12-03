@@ -26,6 +26,8 @@ class MapCameraTest {
     fun cameraStopsAtMapEdges() {
         assertEquals(0f, MapCamera.offset(100f, 1000, 2000), 0f)          // u levého okraje
         assertEquals(-1000f, MapCamera.offset(1990f, 1000, 2000), 0f)     // u pravého okraje
+        assertEquals(200f, MapCamera.offset(100f, 1000, 2000, margin = 200), 0f)      // s okrajem vyjede za levou zeď
+        assertEquals(-1200f, MapCamera.offset(1990f, 1000, 2000, margin = 200), 0f)
     }
 
     @Test
