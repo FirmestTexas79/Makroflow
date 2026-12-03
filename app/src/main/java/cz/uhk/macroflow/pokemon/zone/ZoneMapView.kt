@@ -86,19 +86,18 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
         }
         add("SWAMP", listOf(cz.uhk.macroflow.pokemon.cave.Swamp.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.alch_elixir) }
         // Zóna 3 (Hlubina): místa příběhu a vedlejších úkolů
-        val A = cz.uhk.macroflow.pokemon.skills.AwardSymbol
         fun sym(a: cz.uhk.macroflow.pokemon.skills.AwardSymbol) = px(cz.uhk.macroflow.pokemon.skills.AwardArt.symbol(a), 12, 12)
-        add("ROOT_CAMP", listOf(cz.uhk.macroflow.pokemon.cave.RootCamp.CAGE_NODE)) { sym(A.CHAIN) }
+        add("ROOT_CAMP", listOf(cz.uhk.macroflow.pokemon.cave.RootCamp.CAGE_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.CHAIN) }
         add("ROOT_SIGNAL", listOf(cz.uhk.macroflow.pokemon.story.Signal.LAMP_NODE)) {
             px(cz.uhk.macroflow.pokemon.skills.GearArt.signalLantern(), cz.uhk.macroflow.pokemon.skills.GearArt.ICON, cz.uhk.macroflow.pokemon.skills.GearArt.ICON)
         }
-        add("ROOT_BRIDGE", listOf(cz.uhk.macroflow.pokemon.story.NightShift.SHRINE_NODE)) { sym(A.MOON) }
-        add("ROOT_NAMELESS", listOf(cz.uhk.macroflow.pokemon.story.SlopeWater.WATER_NODE)) { sym(A.SKULL) }
-        add("ROOT_TEMPLE", listOf(cz.uhk.macroflow.pokemon.cave.RootTemple.ENTRY_NODE)) { sym(A.TOWER) }
-        add("ROOT_FOREST", listOf(cz.uhk.macroflow.pokemon.cave.RootForest.GUDWIN_NODE)) { sym(A.SCROLL) }
-        add("ROOT_THRESHOLD", listOf(cz.uhk.macroflow.pokemon.cave.RootThreshold.DRAKIRRA_NODE)) { sym(A.DRAGON) }
-        add("ROOT_TRUNK", listOf(cz.uhk.macroflow.pokemon.cave.RootTrunk.TRPITEL_NODE)) { sym(A.ROOT) }
-        add("ROOT_HEART", listOf(cz.uhk.macroflow.pokemon.cave.RootHeart.LIGHT_NODE)) { sym(A.HEART) }
+        add("ROOT_BRIDGE", listOf(cz.uhk.macroflow.pokemon.story.NightShift.SHRINE_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.MOON) }
+        add("ROOT_NAMELESS", listOf(cz.uhk.macroflow.pokemon.story.SlopeWater.WATER_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.SKULL) }
+        add("ROOT_TEMPLE", listOf(cz.uhk.macroflow.pokemon.cave.RootTemple.ENTRY_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.TOWER) }
+        add("ROOT_FOREST", listOf(cz.uhk.macroflow.pokemon.cave.RootForest.GUDWIN_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.SCROLL) }
+        add("ROOT_THRESHOLD", listOf(cz.uhk.macroflow.pokemon.cave.RootThreshold.DRAKIRRA_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.DRAGON) }
+        add("ROOT_TRUNK", listOf(cz.uhk.macroflow.pokemon.cave.RootTrunk.TRPITEL_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.ROOT) }
+        add("ROOT_HEART", listOf(cz.uhk.macroflow.pokemon.cave.RootHeart.LIGHT_NODE)) { sym(cz.uhk.macroflow.pokemon.skills.AwardSymbol.HEART) }
         out
     }
     var seen: Set<String> = setOf("TOWN")
