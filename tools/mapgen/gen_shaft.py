@@ -73,10 +73,10 @@ def main():
     # ── tvar ──
     c.blob(0, 75, 354, 66, 40, rough=0.12, k=1)              # nakládka
     c.rect(0, 60, 380, 91, AH)                               # štola ven do kaňonu
-    c.rect(0, 62, 290, 89, 330)                              # rampa k obsidiánovému sálu (dolní půlka)
+    c.rect(0, 62, 270, 89, 330)                              # rampa k obsidiánovému sálu (dolní půlka)
     c.blob(1, 75, 238, 64, 42, rough=0.16, k=2)              # obsidiánový sál
     c.blob(1, 120, 228, 22, 20, rough=0.22, k=3)             # výklenek s obsidiánem
-    c.rect(1, 62, 168, 89, 206)                              # rampa ke kráteru
+    c.rect(1, 62, 150, 89, 206)                              # rampa ke kráteru
     c.blob(2, 75, 110, 62, 48, rough=0.10, k=4)              # kráter
     c.carve_nodes()
 
