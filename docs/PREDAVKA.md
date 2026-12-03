@@ -61,7 +61,7 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
   - `debug_biome SWAMP|SAND_TOMB|OZVENA|TAVERN|…`
   - `debug_journal AWARDS|tree|SKILLS`
   - `debug_dig DIG_*`, `debug_saria FINDS|SELL|CRATES|RESTORE`, `debug_arch_seed 1`
-  - **Vaření:** `debug_cook seed|station|finish|book|innkeeper`. `seed` dá 12× každé koření a otevře stanici 1;
+  - **Vaření:** `debug_cook seed|station|finish|book|innkeeper|table` (`table` dá všem jídlům ranky 1–30 – jen emulátor!). `seed` dá 12× každé koření a otevře stanici 1;
     `finish` dokončí objevování na stanici 1.
 - `MainActivity`: `debug_tester_intro`, `debug_exercise`.
 

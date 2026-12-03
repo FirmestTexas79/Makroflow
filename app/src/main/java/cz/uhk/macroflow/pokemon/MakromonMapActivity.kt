@@ -474,11 +474,15 @@ class MakromonMapActivity : AppCompatActivity() {
                         val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
                         if (what == "seed") { cz.uhk.macroflow.pokemon.cooking.Spice.entries.forEach { SS.add(ctx, it.itemId, 12) }; SS.add(ctx, cz.uhk.macroflow.pokemon.cooking.CookStore.FLOUR, 50) }
                         if (what == "finish") cz.uhk.macroflow.pokemon.cooking.CookStore.debugFinish(ctx, 0)
+                        // všechna jídla na rankech 1–30 (náhled podtácků)
+                        if (what == "table") cz.uhk.macroflow.pokemon.cooking.Dish.entries.forEachIndexed { i, d ->
+                            SS.set(ctx, cz.uhk.macroflow.pokemon.cooking.CookStore.rankId(d), 1 + i % 30) }
                     }
                     mapWorld.postDelayed({
                         if (isFinishing) return@postDelayed
                         when (what) {
                             "book" -> openCookbook()
+                            "table" -> { placeTable(); openTable() }
                             "innkeeper" -> onInnkeeper()
                             "seed", "station", "finish" -> { placeStations(); openStation(0) }
                         }
