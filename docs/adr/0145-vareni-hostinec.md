@@ -1,0 +1,98 @@
+# 0145 – Vaření: hostinec v Ozvěně, koření, objevování receptů a ranky jídel
+
+Stav: **návrh k odsouhlasení** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
+
+## Kontext
+Druhé nové povolání po Bylinkářství (0144). Samuel ho navrhl takto: vlastní hostinec, stanice na vaření
+(1 → 8), koření padá při sběru v ostatních povoláních, z kombinací koření se objevují recepty, jídla se vaří
+i bez hráče a za suroviny se vylepšují až na rank 30. Bonusy fungují jako pasivky v Alchymii a ve Výhni.
+Objevená jídla stojí na dlouhém stole v hostinci, na podtácích podle ranku.
+
+## Rozhodnutí
+
+### Hostinec (Ozvěna)
+- Nová budova v Ozvěně (interiér jako věž Charmirry nebo kovárna): hostinský (Makromon), 8 stanic u ohně
+  (první svítí, ostatní zakryté), dlouhý podélný stůl u zdi.
+- Hostinský prodává další stanice (mince + suroviny) a **mouku** – jediný základ, který žádné povolání nedává.
+
+### Koření (objevování)
+Při každém kusu suroviny z jiného povolání je malá šance na koření (Archeologie: za každý vykopaný nález):
+
+| koření | povolání | šance za kus |
+|---|---|---|
+| Sůl | Těžba | 4 % |
+| Kmín | Pěstování | 4 % |
+| Med | Chytání hmyzu | 4 % |
+| Skořice | Kácení | 4 % |
+| Pepř | Sadařství | 3 % |
+| Kopr | Rybaření | 3 % |
+| Tymián | Bylinkářství | 3 % |
+| Šafrán | Archeologie | 12 % za nález (vzácné) |
+
+### Stanice
+- 1 stanice zdarma, další u hostinského: 2.–8. stanice za rostoucí mince + suroviny a od levelu Vaření
+  3 / 6 / 10 / 15 / 20 / 25 / 30.
+- Každá stanice je buď v režimu **Objevování**, nebo **Vaření**, a běží i bez hráče (strop hodin jako u sběru).
+- „Vařit na všech“ přepne všechny stanice na stejné jídlo – rychlost se násobí počtem stanic.
+- *(Návrh podle Idleonu, k potvrzení)* vylepšení stanice: **Rychlost** (vaření), **Oheň** (objevování),
+  **Štěstí** (vzácnější recepty).
+
+### Objevování
+- Do stanice se dají 1–4 různá koření (stačí jedno). Při startu se spotřebuje koření:
+  1 druh = 1 ks, 2 druhy = 2 ks od každého, 3 = 4 ks, 4 = 8 ks.
+- Doba: 1 koření 10 min, 2 → 30 min, 3 → 1,5 h, 4 → 4 h (Oheň a strom zkracují).
+- **Kandidáti**: jídla, jejichž koření je podmnožinou vloženého a mají aspoň o jedno koření méně
+  (4 koření → trojice + čtveřice = **nejvýš 5 jídel**, 1 koření → právě jedno jídlo).
+  Šance podle vzácnosti: 1 koření 100, 2 → 60, 3 → 35, 4 → 15, přesná shoda ×2; Štěstí zvedá vzácné.
+- Už objevené jídlo může padnout znovu (jako v Idleonu) – dá jen XP. Špatná kombinace (žádný kandidát)
+  koření **nespotřebuje** a řekne „Nic nového“.
+- Ve stole jsou prázdná místa pro neobjevená jídla s počtem koření jako nápovědou.
+- První recept: **Sůl → Chléb**.
+
+### Vaření a ranky
+- Objevené jídlo má rank 1. Stanice ho vaří po porcích; porce stojí suroviny z povolání (Chléb = mouka).
+- Doba porce: 1 koření 2 min, 2 → 4 min, 3 → 8 min, 4 → 15 min; každý rank +8 % (rank 30 ≈ 3,3×).
+- Na další rank je potřeba uvařit `⌈10 · rank^1,35⌉` porcí (rank 1 → 10, rank 29 → ~940) a zaplatit suroviny.
+- Bonus = hodnota za rank × rank, nejvýš rank 30.
+
+### Stůl a podtácky
+- Objevená jídla se objeví na stole u zdi; podtácek podle ranku: **6 barev × 5 stupňů zdobení**
+  (hliněný → měděný → stříbrný → zlatý → nefritový → ametystový; uvnitř barvy čím vyšší rank, tím zdobenější).
+
+### 24 jídel (koření → bonus za rank)
+
+| # | jídlo | koření | bonus |
+|---|---|---|---|
+| 1 | Chléb | Sůl | XP Makromonů |
+| 2 | Medová kaše | Med | rychlost vaření |
+| 3 | Kmínová polévka | Kmín | XP Pěstování |
+| 4 | Pečené jablko | Skořice | XP Sadařství |
+| 5 | Koprová omáčka | Kopr | XP Rybaření |
+| 6 | Tymiánový čaj | Tymián | XP Bylinkářství |
+| 7 | Slaný preclík | Sůl + Kmín | XP Těžby |
+| 8 | Medovník | Med + Skořice | XP Chytání hmyzu |
+| 9 | Pečený pstruh | Sůl + Kopr | dvojitý úlovek (Rybaření) |
+| 10 | Pepřený guláš | Sůl + Pepř | útok Makromonů |
+| 11 | Bylinková omeleta | Tymián + Kmín | XP Kácení |
+| 12 | Rybí polévka | Kopr + Tymián | HP Makromonů |
+| 13 | Okoun na pepři | Kopr + Pepř | obrana Makromonů |
+| 14 | Šafránová rýže | Šafrán + Sůl | XP Archeologie |
+| 15 | Hornický guláš | Sůl + Kmín + Pepř | efektivita všech nástrojů |
+| 16 | Medové pečivo | Med + Skořice + Kmín | mince z bojů |
+| 17 | Rybářský kotlík | Kopr + Tymián + Pepř | AFK hodiny sběru |
+| 18 | Bylinkový chléb | Sůl + Kmín + Tymián | rychlost objevování |
+| 19 | Šafránový koláč | Šafrán + Med + Skořice | štěstí při objevování |
+| 20 | Bažinná polévka | Tymián + Kopr + Kmín | odolnost proti jedu |
+| 21 | Hostina hrdiny | Sůl + Kmín + Pepř + Tymián | XP všech dovedností |
+| 22 | Sladká hostina | Med + Skořice + Šafrán + Pepř | šance na vzácný úlovek |
+| 23 | Rybí hostina | Kopr + Tymián + Pepř + Sůl | HP a obrana Makromonů |
+| 24 | Prastarý pokrm | Šafrán + Tymián + Med + Kopr | všechny staty Makromonů |
+
+### Dovednost Vaření
+- `Skill.COOKING` s levelem: XP za porce a objevy, vlastní strom (rychlost, úspora surovin, Štěstí,
+  AFK hodiny, Mistr kuchař), ocenění. Žádný nástroj – místo něj stanice.
+
+## Postup (každá část dotažená, než začne další)
+1. Hostinec v Ozvěně, koření z povolání, jedna stanice a objevování (Sůl → Chléb).
+2. Vaření porcí, ranky, nákup stanic a „Vařit na všech“.
+3. Stůl s podtácky, bonusy zapojené do hry, strom dovedností, ocenění, cloud.
