@@ -65,6 +65,20 @@ class ForgeTest {
         assertEquals(50_000.0 * 4 * 4, Forge.passiveCoals(Forge.State(passives = mapOf("kaleni" to 2)), Forge.Passive.TEMPER), 1e-6)
     }
 
+    @Test fun `kruhy pasivnich bonusu po prestaveni`() {
+        assertEquals(listOf(9, 6, 6, 3), (0..3).map { r -> Forge.Passive.entries.count { it.ring == r } })
+        assertEquals((12..20).toList() + (24..38).toList(), Forge.Passive.entries.map { it.icon })
+        assertTrue(!Forge.ringOpen(Forge.State(reborns = 1), Forge.Passive.THORNS))
+        assertTrue(Forge.ringOpen(Forge.State(reborns = 2), Forge.Passive.THORNS))
+        val b = Forge.bonuses(Forge.State(reborns = 3, passives = mapOf("magma" to 1, "dilo" to 1, "trny" to 1, "prvni" to 1,
+            "plat" to 1, "nezlomny" to 1, "zbrane" to 1, "zar" to 1, "zbroj" to 5, "pas" to 1, "kaleni" to 5)))
+        assertEquals(0.45, 1 - b.damageMult(MakromonType.FIRE), 1e-9)               // 0,15 × 2 (kovadlina) × 1,5 (dílo)
+        assertEquals(Forge.DEFENSE_CAP, b.defense, 1e-9)
+        assertEquals(0.20, b.thorns, 1e-9); assertEquals(0.75, b.firstHit, 1e-9); assertEquals(0.30, b.superEff, 1e-9)
+        assertEquals(0.20, b.attack, 1e-9); assertEquals(0.50, b.ward(cz.uhk.macroflow.pokemon.status.EffectKind.BURN), 1e-9)
+        assertTrue(b.lastStand)
+    }
+
     @Test fun `odemykani vylepseni podle vydelanych uhliku`() {
         fun earned(v: Double) = Forge.State(coals = 0.0, earned = v)
         assertTrue(Forge.unlocked(earned(0.0), Up.BELLOWS))

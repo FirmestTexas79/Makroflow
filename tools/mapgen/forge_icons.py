@@ -351,6 +351,168 @@ def artifact_hammer():
     return i.done()
 
 
+
+# ── kruhy pasivních bonusů (ikony 24–38, pořadí = Forge.Passive od PLATE) ──
+SKY = ramp(0x142034, 0x22406A, 0x3A6CA0, 0x62A0D0, 0x9CD0F0, 0xE0F6FF)
+SCALE_G = ramp(0x0C2418, 0x164A2C, 0x2A7A3E, 0x4CAA50, 0x86D46A, 0xD0F4A8)
+PINK = ramp(0x3A1430, 0x6A2A5A, 0xA8508A, 0xDC86B8, 0xF6BEDC, 0xFFF0FA)
+
+
+def plate():
+    i = Icon()
+    i.fill(i.mask(poly([(3, 3), (7, 2), (10, 4), (13, 2), (17, 3), (17.5, 10), (15, 17), (10, 19), (5, 17), (2.5, 10)])), IRON)
+    i.fill(i.mask(poly([(7, 2), (10, 4), (13, 2), (12, 6), (8, 6)])), IRON, bias=-0.2)                     # límec
+    i.fill(i.mask(poly([(9.4, 7), (10.6, 7), (10.6, 17.5), (9.4, 17.5)])), IRON, bias=0.25, spec=False)   # hřbet
+    for (x, y) in ((5, 8), (15, 8), (5, 13), (15, 13), (10, 18)):
+        i.px(x, y, 0xF2D26A)
+    return i.done()
+
+
+def lungs():
+    i = Icon()
+    i.fill(i.mask(union(rect(9, 1, 11, 8), poly([(9, 7), (11, 7), (6, 10), (5, 9)]), poly([(9, 7), (11, 7), (15, 9), (14, 10)]))), IRON, bias=0.1)
+    i.fill(i.mask(poly([(8.5, 9), (6, 7), (3, 9), (1.5, 14), (3, 18.5), (8, 17.5), (9, 13)])), RED)
+    i.fill(i.mask(poly([(11.5, 9), (14, 7), (17, 9), (18.5, 14), (17, 18.5), (12, 17.5), (11, 13)])), RED, bias=-0.06)
+    for (x, y) in ((4, 12), (5, 14), (15, 12), (14, 14)):
+        i.px(x, y, 0xA4ACBA)                                                                      # železné nýty
+    return i.done()
+
+
+def em_stone(i):
+    i.fill(i.mask(poly([(5.5, 13), (6.5, 8.5), (10, 6.5), (14, 8), (14.5, 12.5), (11.5, 15.5), (7.5, 15)])), ASHR, bias=0.1)
+    for (x, y) in ((9, 10), (10, 11), (11, 11), (12, 12)):
+        i.px(x, y, 0x4C4A54)
+
+
+def bug_net():
+    i = Icon()
+    for k in range(9):
+        i.px(2 + k // 2 + (k % 2), 18 - k, 0x9A6436 if k % 3 else 0x70442A)
+    ring = i.mask(ell(6, 1.5, 18.5, 12.5)) & ~i.mask(ell(7.4, 2.9, 17.1, 11.1))
+    for y, x in zip(*np.nonzero(i.mask(ell(7.4, 2.9, 17.1, 11.1)))):
+        if (x + y) % 2 == 0:
+            i.px(x, y, 0xE8E2DC)
+    i.fill(ring, SILVER, bias=0.05)
+    i.fill(i.mask(ell(10.5, 5, 14.5, 9)), GREEN, bias=0.15)                                       # chycený brouk
+    i.px(12, 5, 0x0E2418); i.px(11, 4, 0x1E4626); i.px(14, 4, 0x1E4626)
+    return i.done()
+
+
+def em_wind(i):
+    for (y, x0, x1) in ((7, 5, 14), (10, 6, 15), (13, 5, 12)):
+        for x in range(x0, x1):
+            i.px(x, y, 0xF6FBFF if x < x1 - 2 else 0xC8D8E8)
+        i.px(x1, y - 1, 0xE0F0FF)
+
+
+def fireproof():
+    i = Icon()
+    i.fill(i.mask(poly([(2, 18.5), (12.5, 8), (14, 9.5), (3.5, 20)])), IRON, bias=0.15)               # kalená čepel
+    i.fill(i.mask(poly([(11, 6.5), (16, 11.5), (15, 12.5), (10, 7.5)])), BRASS)                      # záštita
+    i.fill(i.mask(poly([(14, 8), (18.5, 3.5), (19.5, 4.5), (15, 9)])), LEATHER)
+    i.fill(i.mask(ell(1.5, 1.5, 9.5, 10.5) | False if False else ell(1.5, 1.5, 9.5, 10.5)), STEEL_BLUE, bias=0.1)   # chladná kapka
+    i.fill(i.mask(poly([(5.5, 0.5), (8.5, 5), (2.5, 5)])), STEEL_BLUE, bias=0.1)
+    for (x, y) in ((3, 6), (4, 5)):
+        i.px(x, y, 0xD0E4FF)
+    return i.done()
+
+
+def em_scales(i):
+    for (cx, cy) in ((7.5, 7), (12.5, 7), (10, 10.5), (6.5, 11), (13.5, 11), (10, 14)):
+        i.fill(i.mask(ell(cx - 2.2, cy - 2, cx + 2.2, cy + 2.2)), SCALE_G, bias=0.05, spec=False)
+
+
+def mirror():
+    i = Icon()
+    i.fill(i.mask(ell(2, 1, 18, 17)), SILVER)
+    i.fill(i.mask(ell(4.5, 3.5, 15.5, 14.5)), PINK, bias=0.15)
+    i.fill(i.mask(rect(8.5, 16, 11.5, 19)), SILVER, bias=-0.1)
+    for (x, y) in ((7, 6), (8, 5), (7, 7), (12, 11)):
+        i.px(x, y, 0xFFF0FA)
+    return i.done()
+
+
+def em_thorns(i):
+    i.fill(i.mask(poly([(10, 4.5), (11.5, 9), (16, 10), (11.5, 11), (10, 16), (8.5, 11), (4, 10), (8.5, 9)])), IRON, bias=0.25)
+
+
+def thorns_shield():
+    i = Icon()
+    for (x, y, dx, dy) in ((1, 1, 1, 1), (18, 1, -1, 1), (0, 9, 1, 0), (19, 9, -1, 0), (4, 16, 1, -1), (15, 16, -1, -1), (10, 19, 0, -1)):
+        i.px(x, y, 0xA4ACBA); i.px(x + dx, y + dy, 0x72788A)
+    shape = poly([(3, 3), (17, 3), (17, 9), (14.5, 14.5), (10, 18), (5.5, 14.5), (3, 9)])
+    i.fill(i.mask(shape), IRON)
+    i.fill(i.mask(poly([(5, 5), (15, 5), (15, 9), (13, 13), (10, 15.5), (7, 13), (5, 9)])), RED, bias=0.05)
+    em_thorns(i)
+    return i.done()
+
+
+def buckler():
+    i = Icon()
+    i.fill(i.mask(ell(1.5, 1.5, 18.5, 18.5)), BRASS)
+    i.fill(i.mask(ell(4, 4, 16, 16)), WOOD, bias=0.05)
+    i.fill(i.mask(ell(7.5, 7.5, 12.5, 12.5)), BRASS, bias=0.15)
+    for k in range(5):                                                                            # římská I na puklici
+        i.px(10, 8 + k, 0x6A4220 if k in (0, 4) else 0xFFF4B8)
+    return i.done()
+
+
+def stiff_plate():
+    i = Icon()
+    i.fill(i.mask(poly([(5, 1.5), (18, 4), (16, 17), (3, 14.5)])), STEEL_BLUE, bias=-0.1)
+    i.fill(i.mask(poly([(2, 5), (15, 7.5), (13.5, 19), (0.5, 16.5)])), IRON, bias=0.05)
+    for (x, y) in ((3, 7), (13, 9), (2, 15), (12, 17), (16, 5), (15, 15)):
+        i.px(x, y, 0xF2D26A)
+    for k in range(3, 13):
+        i.px(k, 11 + (k - 3) // 5, 0x2C2A3A)                                                     # výztuha
+    return i.done()
+
+
+def chain():
+    i = Icon()
+    for k, (cx, cy) in enumerate(((4, 15), (8, 11), (12, 7), (16, 3.5))):
+        outer = i.mask(ell(cx - 3.2, cy - 2.6, cx + 3.2, cy + 2.6))
+        inner = i.mask(ell(cx - 1.4, cy - 0.9, cx + 1.4, cy + 0.9))
+        i.fill(outer & ~inner, GOLD, bias=0.1 if k % 2 else -0.05)
+    return i.done()
+
+
+def unbreakable():
+    i = Icon()
+    m = i.mask(union(ell(2, 3, 11, 12), ell(9, 3, 18, 12), poly([(2.6, 9), (17.4, 9), (10, 18.5)])))
+    i.fill(m, IRON)
+    i.fill(m & i.mask(rect(0, 9, 19, 11)), GOLD, bias=0.1)                                       # zlatá obruč
+    for (x, y) in ((6, 5), (7, 6), (6, 7)):
+        i.px(x, y, 0xE2E8F0)
+    for (x, y) in ((12, 4), (11, 5), (12, 6), (11, 7)):
+        i.px(x, y, 0x161420)                                                                      # prasklina, ale drží
+    return i.done()
+
+
+def swords():
+    i = Icon()
+    for flip in (False, True):
+        f = (lambda x: 20 - x) if flip else (lambda x: x)
+        i.fill(i.mask(poly([(f(2), 2), (f(4), 1.5), (f(14), 12.5), (f(12.5), 14)])), IRON, bias=0.12 if flip else 0.0)
+        i.fill(i.mask(poly([(f(11), 15), (f(15), 11), (f(16), 12), (f(12), 16)])), BRASS)
+        i.fill(i.mask(poly([(f(14), 15), (f(15), 14), (f(18.5), 17.5), (f(17.5), 18.5)])), LEATHER)
+    return i.done()
+
+
+def em_gem(i):
+    i.fill(i.mask(poly([(10, 5), (14, 9), (10, 15), (6, 9)])), RED, bias=0.2)
+    i.px(9, 8, 0xFFFFFF)
+
+
+def masterpiece():
+    i = Icon()
+    shape = poly([(2, 4), (18, 4), (18, 10), (15, 15.5), (10, 19.5), (5, 15.5), (2, 10)])
+    i.fill(i.mask(shape), GOLD)
+    i.fill(i.mask(poly([(4, 6), (16, 6), (16, 10), (13.5, 14.5), (10, 17), (6.5, 14.5), (4, 10)])), STEEL_BLUE, bias=0.05)
+    em_gem(i)
+    i.fill(i.mask(poly([(5, 4), (5, 0.5), (7.5, 2.5), (10, 0), (12.5, 2.5), (15, 0.5), (15, 4)])), GOLD, bias=0.2)   # koruna
+    return i.done()
+
 ICONS = [
     ("up_bellows", bellows), ("up_spark", spark), ("up_discount", tag), ("up_auto", auto_fire),
     ("up_hearth", brazier), ("up_mult", ingot_up), ("up_ash", ash_bucket), ("up_steps", boot), ("up_sleep", moon),
@@ -362,6 +524,14 @@ ICONS = [
     ("p_fire", lambda: shield(ramp(0x2A0E12, 0x4A1A1C, 0x6A2A26, 0x8E3E30, 0xB0603E, 0xD88E5E), em_flame)),
     ("p_master", lambda: net(GOLD)),
     ("art_heart", artifact_heart), ("art_anvil", artifact_anvil), ("art_hammer", artifact_hammer),
+    # kruh I
+    ("p_plate", plate), ("p_lungs", lungs), ("p_normal", lambda: shield(ASHR, em_stone)), ("p_bug", bug_net),
+    ("p_flying", lambda: shield(SKY, em_wind)), ("p_burn", fireproof),
+    # kruh II
+    ("p_dragon", lambda: shield(ramp(0x1A0E10, 0x30161A, 0x4A2226, 0x6A3230, 0x8C4A3E, 0xB46A54), em_scales)), ("p_fairy", mirror),
+    ("p_thorns", thorns_shield), ("p_first", buckler), ("p_super", stiff_plate), ("p_chain", chain),
+    # kruh III
+    ("p_unbreak", unbreakable), ("p_weapons", swords), ("p_masterpiece", masterpiece),
 ]
 
 

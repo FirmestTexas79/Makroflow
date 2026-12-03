@@ -230,7 +230,10 @@ class ForgeActivity : AppCompatActivity() {
             if (!showingPassives) return@launch
             val y = passiveScroll.scrollY
             passiveList.removeAllViews(); passiveUpdaters.clear()
-            Forge.Passive.entries.forEach { p -> passiveList.addView(passiveRow(p, have), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f) }) }
+            Forge.Passive.entries.groupBy { it.ring }.forEach { (ring, ps) ->
+                if (ring > 0) passiveList.addView(ringHeader(ring, Color.parseColor("#FFD27A")))
+                ps.forEach { p -> passiveList.addView(passiveRow(p, have), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f) }) }
+            }
             passiveScroll.post { passiveScroll.scrollTo(0, y) }
             updatePassives()
         }
@@ -239,8 +242,18 @@ class ForgeActivity : AppCompatActivity() {
     /** Souhrn bonusů nahoře a barva cen podle toho, na co zrovna stačí uhlíky (volá se z refresh). */
     private fun updatePassives() {
         val b = Forge.bonuses(st)
-        panelSub.text = "Obrana +${pct(b.defense)} · HP +${pct(b.hp)} · únik z ballu −${pct(b.escape)}" + (if (st.reborns >= 2) " · Kovadlina ×2" else "")
+        panelSub.text = "Obrana +${pct(b.defense)} · HP +${pct(b.hp)} · únik z ballu −${pct(b.escape)}" +
+            (if (b.attack > 0) " · útok +${pct(b.attack)}" else "") + (if (st.reborns >= 2) " · Kovadlina ×2" else "")
         passiveUpdaters.forEach { it() }
+    }
+
+    /** Nadpis kruhu bonusů; zamčený kruh říká, co ho odemkne. */
+    private fun ringHeader(ring: Int, color: Int) = TextView(this).apply {
+        val open = st.reborns >= ring
+        text = "Kruh ${listOf("", "I", "II", "III").getOrElse(ring) { "$ring" }}" + if (open) "" else "  ·  odemkne ${ring}. přetavení"
+        typeface = ResourcesCompat.getFont(this@ForgeActivity, R.font.jersey_15); textSize = 22f; setTextColor(color)
+        alpha = if (open) 1f else 0.7f
+        setPadding(dp(4f), dp(12f), 0, dp(6f))
     }
 
     private fun passiveRow(p: Forge.Passive, have: Map<String, Int>): View {
@@ -274,7 +287,8 @@ class ForgeActivity : AppCompatActivity() {
             passiveUpdaters += { coalTv.setTextColor(if (st.coals >= need) cream else bad) }
         }
         row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (lvl < p.maxLevel) row.addView(woodButton("UKOVAT", 18f) { buyPassive(p) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
+        if (!Forge.ringOpen(st, p)) row.alpha = 0.55f
+        else if (lvl < p.maxLevel) row.addView(woodButton("UKOVAT", 18f) { buyPassive(p) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
         return row
     }
 

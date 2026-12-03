@@ -73,7 +73,7 @@ object ForgeStore {
     fun buyPassive(ctx: Context, st: Forge.State, p: Forge.Passive): Forge.State? {
         val lvl = Forge.passiveLevel(st, p)
         val coals = Forge.passiveCoals(st, p)
-        if (lvl >= p.maxLevel || st.coals < coals || !hasMaterials(ctx, p)) return null
+        if (!Forge.ringOpen(st, p) || lvl >= p.maxLevel || st.coals < coals || !hasMaterials(ctx, p)) return null
         p.materials.forEach { (r, n) -> if (!SkillStore.consume(ctx, r.itemId, n)) return null }
         val next = st.copy(coals = st.coals - coals, passives = st.passives + (p.id to lvl + 1))
         save(ctx, next, st)

@@ -2,6 +2,7 @@ package cz.uhk.macroflow.pokemon.forge
 
 import cz.uhk.macroflow.pokemon.MakromonType
 import cz.uhk.macroflow.pokemon.skills.Resource
+import cz.uhk.macroflow.pokemon.status.EffectKind
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.pow
@@ -16,7 +17,8 @@ import kotlin.math.pow
  *  - Přetavení (reborn): vynuluje uhlíky a vylepšení za uhlíky, nechá pasivní bonusy; cena roste o řády
  *    (10 mil., 1 000 stříbrných, 10 000 stříbrných) a každé dá legendární artefakt.
  *  - Pasivní bonusy pro běžné hraní (obrana, HP, únik z ballu, odolnosti proti elementům) za uhlíky + suroviny
- *    tří povolání regionu 1 (rudy, dřevo, brouci). Přetavení je nesmaže.
+ *    tří povolání regionu 1 (rudy, dřevo, brouci). Přetavení je nesmaže. Ve čtyřech kruzích: kruh N se odemkne
+ *    N-tým přetavením (ascendentem), takže každý ascendent otevře nové, silnější bonusy.
  *  - Kroky a spánek ze skutečného dne zvyšují výdělek (vylepšení 8 a 9).
  */
 object Forge {
@@ -145,11 +147,26 @@ object Forge {
         data class Hp(val add: Double) : Effect
         data class Escape(val add: Double) : Effect
         data class Resist(val type: MakromonType, val add: Double) : Effect
+        data class Attack(val add: Double) : Effect
+        /** Šance, že tým stav [kind] odrazí. */
+        data class Ward(val kind: EffectKind, val add: Double) : Effect
+        /** Podíl poškození, který se vrátí útočníkovi. */
+        data class Thorns(val add: Double) : Effect
+        /** První zásah v souboji je slabší. */
+        data class FirstHit(val add: Double) : Effect
+        /** Super účinné zásahy na tým jsou slabší. */
+        data class SuperEff(val add: Double) : Effect
+        /** Jednou za souboj přežije smrtelný zásah s 1 HP. */
+        data object LastStand : Effect
+        /** Odolnosti z výhně × (1 + add) a vyšší strop. */
+        data class ResistBoost(val add: Double, val cap: Double) : Effect
     }
 
     enum class Passive(
         val id: String, val icon: Int, val label: String, val text: String, val maxLevel: Int,
-        val coals: Double, val coalGrowth: Double, val materials: Map<Resource, Int>, val effect: Effect
+        val coals: Double, val coalGrowth: Double, val materials: Map<Resource, Int>, val effect: Effect,
+        /** Kruh: odemkne se N-tým přetavením (0 = hned). */
+        val ring: Int = 0
     ) {
         BELT("pas", 12, "Kovaný pás", "+5 % obrana týmu", 1, 5_000.0, 1.0, mapOf(Resource.ORE_COPPER to 20), Effect.Defense(0.05)),
         OAK_SHIELD("dub", 13, "Dubový štít", "−10 % poškození od trávy", 1, 10_000.0, 1.0, mapOf(Resource.LOG_OAK to 30), Effect.Resist(MakromonType.GRASS, 0.10)),
@@ -163,29 +180,79 @@ object Forge {
             mapOf(Resource.ORE_GOLD to 25, Resource.LOG_MAPLE to 25), Effect.Hp(0.05)),
         MAGMA_CLOAK("magma", 19, "Magmový plášť", "−15 % poškození od ohně", 1, 5_000_000.0, 1.0,
             mapOf(Resource.BUG_MAGMA to 40, Resource.ORE_GOLD to 10), Effect.Resist(MakromonType.FIRE, 0.15)),
-        MASTER("mistr", 20, "Mistrovská výheň", "−3 % šance na únik z ballu za stupeň", 5, 10_000_000.0, 3.0, emptyMap(), Effect.Escape(0.03));
+        MASTER("mistr", 20, "Mistrovská výheň", "−3 % šance na únik z ballu za stupeň", 5, 10_000_000.0, 3.0, emptyMap(), Effect.Escape(0.03)),
+
+        // ── kruh I: po 1. přetavení ──
+        PLATE("zbroj", 24, "Kovaná zbroj", "+3 % obrana týmu za stupeň", 5, 5e6, 3.0,
+            mapOf(Resource.ORE_COPPER to 80, Resource.ORE_SILVER to 40), Effect.Defense(0.03), 1),
+        LUNGS("plice", 25, "Železné plíce", "+3 % HP týmu za stupeň", 5, 8e6, 3.0,
+            mapOf(Resource.ORE_SILVER to 60, Resource.LOG_BIRCH to 60), Effect.Hp(0.03), 1),
+        STONE_SKIN("kamen", 26, "Kamenná kůže", "−10 % poškození od normálních útoků", 1, 2e7, 1.0,
+            mapOf(Resource.ORE_COPPER to 120, Resource.LOG_OAK to 80), Effect.Resist(MakromonType.NORMAL, 0.10), 1),
+        BUG_NET("muska", 27, "Mušková síť", "−10 % poškození od hmyzu", 1, 3e7, 1.0,
+            mapOf(Resource.BUG_SPARK to 80, Resource.BUG_CRYSTAL to 40), Effect.Resist(MakromonType.BUG, 0.10), 1),
+        WINDBREAK("vetrolam", 28, "Větrolam", "−10 % poškození od létajících", 1, 5e7, 1.0,
+            mapOf(Resource.LOG_MAPLE to 80, Resource.LOG_BIRCH to 60), Effect.Resist(MakromonType.FLYING, 0.10), 1),
+        FIREPROOF("zar", 29, "Žáruvzdorné kalení", "25 % šance odrazit popálení", 1, 8e7, 1.0,
+            mapOf(Resource.BUG_MAGMA to 60, Resource.ORE_GOLD to 40), Effect.Ward(EffectKind.BURN, 0.25), 1),
+
+        // ── kruh II: po 2. přetavení ──
+        DRAGON_SCALES("draci", 30, "Dračí šupiny", "−10 % poškození od draků", 1, 1e9, 1.0,
+            mapOf(Resource.BUG_MAGMA to 120, Resource.ORE_GOLD to 80), Effect.Resist(MakromonType.DRAGON, 0.10), 2),
+        FAIRY_MIRROR("zrcadlo", 31, "Vílí zrcadlo", "−10 % poškození od víl", 1, 1.5e9, 1.0,
+            mapOf(Resource.BUG_CRYSTAL to 120, Resource.ORE_SILVER to 120), Effect.Resist(MakromonType.FAIRY, 0.10), 2),
+        THORNS("trny", 32, "Trnitý pancíř", "10 % poškození se vrátí útočníkovi", 1, 2e9, 1.0,
+            mapOf(Resource.ORE_COPPER to 200, Resource.LOG_OAK to 160), Effect.Thorns(0.10), 2),
+        FIRST_SHIELD("prvni", 33, "Štít první rány", "První zásah v souboji −50 %", 1, 3e9, 1.0,
+            mapOf(Resource.LOG_MAPLE to 160, Resource.ORE_SILVER to 120), Effect.FirstHit(0.50), 2),
+        STIFF_PLATE("plat", 34, "Ztužený plát", "Super účinné zásahy na tvůj tým −15 %", 1, 4e9, 1.0,
+            mapOf(Resource.ORE_GOLD to 120, Resource.BUG_SPARK to 120), Effect.SuperEff(0.15), 2),
+        GOLD_CHAIN("retez", 35, "Zlatý řetěz", "−3 % šance na únik z ballu za stupeň", 5, 1e9, 3.0,
+            mapOf(Resource.ORE_GOLD to 40), Effect.Escape(0.03), 2),
+
+        // ── kruh III: po 3. přetavení ──
+        UNBREAKABLE("nezlomny", 36, "Nezlomný", "Jednou za souboj přežije smrtelný zásah s 1 HP", 1, 2e10, 1.0,
+            mapOf(Resource.ORE_GOLD to 300, Resource.BUG_MAGMA to 200, Resource.LOG_MAPLE to 200), Effect.LastStand, 3),
+        WEAPONS("zbrane", 37, "Vykované zbraně", "+10 % útok týmu", 1, 5e10, 1.0,
+            mapOf(Resource.ORE_SILVER to 300, Resource.ORE_COPPER to 300), Effect.Attack(0.10), 3),
+        MASTERPIECE("dilo", 38, "Mistrovské dílo", "Odolnosti z výhně +50 %, strop 40 → 50 %", 1, 1e11, 1.0,
+            mapOf(Resource.ORE_GOLD to 400, Resource.BUG_CRYSTAL to 300, Resource.LOG_OAK to 300), Effect.ResistBoost(0.5, 0.50), 3);
 
         val itemId: String get() = "forge_p_$id"
     }
+
+    /** Je kruh bonusu odemčený (počet přetavení)? */
+    fun ringOpen(st: State, p: Passive) = st.reborns >= p.ring
 
     fun passiveLevel(st: State, p: Passive) = st.passives[p.id] ?: 0
     fun passiveCoals(st: State, p: Passive) = p.coals * p.coalGrowth.pow(passiveLevel(st, p))
 
     /** Odolnosti a obrana mají strop, aby souboje nepřestaly být těžké. */
     const val RESIST_CAP = 0.40
-    const val DEFENSE_CAP = 0.50
-    const val HP_CAP = 0.30
+    const val DEFENSE_CAP = 0.60
+    const val HP_CAP = 0.40
+    const val FIRST_HIT_CAP = 0.75
+    const val THORNS_CAP = 0.25
+    const val SUPER_CAP = 0.30
+    const val WARD_CAP = 0.50
 
-    data class Bonuses(val defense: Double, val hp: Double, val escape: Double, val resist: Map<MakromonType, Double>) {
+    data class Bonuses(
+        val defense: Double, val hp: Double, val escape: Double, val resist: Map<MakromonType, Double>,
+        val attack: Double = 0.0, val wards: Map<EffectKind, Double> = emptyMap(), val thorns: Double = 0.0,
+        val firstHit: Double = 0.0, val superEff: Double = 0.0, val lastStand: Boolean = false
+    ) {
         val defenseMult get() = 1.0 + defense
         val hpMult get() = 1.0 + hp
         fun damageMult(type: MakromonType) = 1.0 - (resist[type] ?: 0.0)
+        fun ward(kind: EffectKind) = wards[kind] ?: 0.0
     }
 
     fun bonuses(st: State): Bonuses {
         val k = if (st.reborns >= 2) Artifact.ANVIL.factor else 1.0
-        var def = 0.0; var hp = 0.0; var esc = 0.0
+        var def = 0.0; var hp = 0.0; var esc = 0.0; var atk = 0.0; var thorns = 0.0; var first = 0.0; var sup = 0.0
+        var last = false; var boost = 0.0; var cap = RESIST_CAP
         val res = mutableMapOf<MakromonType, Double>()
+        val wards = mutableMapOf<EffectKind, Double>()
         for (p in Passive.entries) {
             val l = passiveLevel(st, p).takeIf { it > 0 } ?: continue
             when (val e = p.effect) {
@@ -193,10 +260,19 @@ object Forge {
                 is Effect.Hp -> hp += e.add * l
                 is Effect.Escape -> esc += e.add * l
                 is Effect.Resist -> res[e.type] = (res[e.type] ?: 0.0) + e.add * l
+                is Effect.Attack -> atk += e.add * l
+                is Effect.Ward -> wards[e.kind] = (wards[e.kind] ?: 0.0) + e.add * l
+                is Effect.Thorns -> thorns += e.add * l
+                is Effect.FirstHit -> first += e.add * l
+                is Effect.SuperEff -> sup += e.add * l
+                Effect.LastStand -> last = true
+                is Effect.ResistBoost -> { boost += e.add; cap = maxOf(cap, e.cap) }
             }
         }
         return Bonuses((def * k).coerceAtMost(DEFENSE_CAP), (hp * k).coerceAtMost(HP_CAP), esc * k,
-            res.mapValues { (it.value * k).coerceAtMost(RESIST_CAP) })
+            res.mapValues { (it.value * k * (1 + boost)).coerceAtMost(cap) },
+            atk * k, wards.mapValues { (it.value * k).coerceAtMost(WARD_CAP) }, (thorns * k).coerceAtMost(THORNS_CAP),
+            (first * k).coerceAtMost(FIRST_HIT_CAP), (sup * k).coerceAtMost(SUPER_CAP), last)
     }
 
     // ── měny: od 100 mil. stříbrné uhlíky (1 = 1 000 000), od 100 mil. stříbrných zlaté ──

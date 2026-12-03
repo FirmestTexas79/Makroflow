@@ -239,8 +239,9 @@ class AlchemyActivity : AppCompatActivity() {
             if (!showingPassives) return@launch
             val y = passiveScroll.scrollY
             passiveList.removeAllViews(); passiveUpdaters.clear()
-            Alchemy.Passive.entries.forEach { p ->
-                passiveList.addView(passiveRow(p, have), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f) })
+            Alchemy.Passive.entries.groupBy { it.ring }.forEach { (ring, ps) ->
+                if (ring > 0) passiveList.addView(ringHeader(ring, theme.text))
+                ps.forEach { p -> passiveList.addView(passiveRow(p, have), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f) }) }
             }
             passiveScroll.post { passiveScroll.scrollTo(0, y) }
             updatePassives()
@@ -250,8 +251,18 @@ class AlchemyActivity : AppCompatActivity() {
     private fun updatePassives() {
         val b = Alchemy.bonuses(st)
         panelSub.text = "XP +${pct(b.xp)} · útok +${pct(b.attack)} · odraz stavu ${pct(b.ward)} · kořist +${pct(b.drop)}" +
+            (if (b.hp > 0) " · HP +${pct(b.hp)}" else "") +
             (if (st.reborns >= 2) " · Alembik ×2" else "")
         passiveUpdaters.forEach { it() }
+    }
+
+    /** Nadpis kruhu bonusů; zamčený kruh říká, co ho odemkne. */
+    private fun ringHeader(ring: Int, color: Int) = TextView(this).apply {
+        val open = st.reborns >= ring
+        text = "Kruh ${listOf("", "I", "II", "III").getOrElse(ring) { "$ring" }}" + if (open) "" else "  ·  odemkne ${ring}. transmutaci"
+        typeface = ResourcesCompat.getFont(this@AlchemyActivity, R.font.jersey_15); textSize = 22f; setTextColor(color)
+        alpha = if (open) 1f else 0.7f
+        setPadding(dp(4f), dp(12f), 0, dp(6f))
     }
 
     private fun passiveRow(p: Alchemy.Passive, have: Map<String, Int>): View {
@@ -287,7 +298,8 @@ class AlchemyActivity : AppCompatActivity() {
             passiveUpdaters += { costTv.setTextColor(if (st.esence >= need) cream else bad) }
         }
         row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (lvl < p.maxLevel) row.addView(button("UVAŘIT", 17f) { buyPassive(p) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
+        if (!Alchemy.ringOpen(st, p)) row.alpha = 0.55f
+        else if (lvl < p.maxLevel) row.addView(button("UVAŘIT", 17f) { buyPassive(p) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
         return row
     }
 

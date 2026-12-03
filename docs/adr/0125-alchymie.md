@@ -57,3 +57,20 @@ Mapa zóny 2 má bažinu vpravo od jezera.
 ## Důsledky
 Ceny a tempo jsou z hrubé simulace – je potřeba je odzkoušet na telefonu. Ve vývojářských nástrojích je vstup
 do Alchymie a +1 mld. esence pro testování. Otevřené: sprite Prastarého a samotný rituál vzkříšení.
+
+## Dodatek: kruhy pasivních bonusů (dvojnásobek Výhně)
+Stejná stavba jako Výheň (docs/adr/0118), ale v každém kruhu **dvakrát víc bonusů a dvakrát silnějších** (39 celkem):
+- **Kruh I** (po 1. transmutaci, 2–50 mld.): Elixír zuřivosti (+6 % útok, 5×), Elixír moudrosti (+6 % XP, 5×),
+  Životabudič (+6 % HP, 5×), Lepkavý sliz (−6 % únik z ballu, 5×), Rtuťový lektvar (+20 % rychlost), Lektvar bdělosti,
+  Hadí olej, Lektvar jasnosti (50 % odraz spánku / paralýzy / zmatení), Jedová čepel (20 % otrávit při zásahu),
+  Mlžný a Korový lektvar (−20 % voda / tráva), Lektvar hojnosti (+20 % kořist).
+- **Kruh II** (po 2., 100 mld.–3 bil.): Krvavý lektvar (20 % poškození jako HP), První doušek (první útok +100 %),
+  Lektvar přesnosti (10 % kritický zásah), Éterický plášť, Jasná mysl, Dračí krev, Vílí prach (−20 % duch / psychika /
+  drak / víla), Žhavá krev (20 % popálit), Zrcadlový lektvar (20 % poškození zpět), Lektvar odolnosti (super účinné −30 %),
+  Lektvar regenerace (+4 % HP na konci kola), Midasův dotek (+20 % mincí).
+- **Kruh III** (po 3., 50–500 bil.): Fénixův elixír (jednou za souboj vstane s 50 % HP), Esence titánů (+20 % útok),
+  Zlatá kapka (+20 % XP), Všelék (+20 % odraz všech stavů), Elixír nesmrtelnosti (+20 % HP),
+  Velmistrovské dílo (odolnosti z alchymie ×2, strop 40 → 60 %).
+Věčný alembik zdvojí i nové bonusy. Stropy jsou vyšší než u Výhně (útok 60 %, XP 100 %, HP 60 %, odraz 70 %, kořist 60 %).
+Ikony 21–50 v `alch_icons.py` (sklo 20 × 20 přes `glass20`, tvary baněk + znaky `stamp`).
+

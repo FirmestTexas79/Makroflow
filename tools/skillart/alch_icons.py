@@ -233,6 +233,296 @@ ICONS = [hourglass, shelf_icon, crystal, book, twin_flasks, mortar, brazier, boo
          amber_eye, clover, master]
 
 
+
+# ── kruhy pasivních bonusů (ikony 21–50, pořadí = Alchemy.Passive od FURY) ──────────────────────────────────────
+def _inner(m):
+    return F.erode(m)
+
+
+def glass20(ic, m, liquid, level, bubbles=()):
+    """Sklo 20 × 20: nitro, tekutina pod hladinou, skleněná stěna a odlesk (jako alch_flasks.glass)."""
+    ic.part(m, "glass_in", "dome", ambient=0.35)
+    inner = _inner(m)
+    yy = np.mgrid[0:ic.h, 0:ic.w][0]
+    liq = inner & (yy >= level)
+    ic.part(liq, liquid, "dome", ambient=0.30)
+    rows = np.nonzero(liq.any(1))[0]
+    if len(rows):
+        for x in np.nonzero(liq[rows.min()])[0]: ic.shade_px(x, rows.min(), +1)
+    for (x, y) in bubbles:
+        if liq[y, x]: ic.shade_px(x, y, +2)
+    ic.part(m & ~inner, "glass", "dome", ambient=0.45)
+    cols = np.nonzero(inner.any(0))[0]; rws = np.nonzero(inner.any(1))[0]
+    x = cols.min() + 1; y0 = rws.min() + (rws.max() - rws.min()) // 4
+    for y in range(y0, y0 + max(2, (rws.max() - rws.min()) // 3)):
+        if inner[y, x]: ic.px(x, y, R["glass"][-1])
+    return liq
+
+
+def b_round(ic):
+    return ic.ellipse(10, 13.2, 5.8, 5.6) | ic.rect(8, 4, 11, 9)
+
+
+def b_cone(ic):
+    return ic.poly([(8, 3), (12, 3), (12, 7), (17, 16.5), (15.5, 18.5), (4.5, 18.5), (3, 16.5), (8, 7)])
+
+
+def b_tall(ic):
+    return ic.rect(6, 5, 13, 17) | ic.ellipse(9.5, 17.2, 3.6, 1.6)
+
+
+def b_heart(ic):
+    yy, xx = np.mgrid[0:ic.h, 0:ic.w].astype(np.float32) + 0.5
+    x = (xx - 10) / 5.8; y = -(yy - 12.6) / 5.6
+    return ((x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0) | ic.rect(8, 4, 11, 8)
+
+
+def b_tear(ic):
+    return ic.ellipse(10, 13.4, 5.8, 5.6) | ic.poly([(8, 4), (12, 4), (15.5, 12), (4.5, 12)])
+
+
+BODIES = {"round": (b_round, 10), "cone": (b_cone, 10), "tall": (b_tall, 9), "heart": (b_heart, 10), "tear": (b_tear, 10)}
+
+
+def stamp(ic, pat, x0, y0, rmp):
+    """Malý znak na skle: # = střední odstín, + = světlo, - = stín (rampa rmp)."""
+    rm = R[rmp]
+    for dy, row in enumerate(pat):
+        for dx, c in enumerate(row):
+            if c == "#": ic.px(x0 + dx, y0 + dy, rm[len(rm) * 3 // 5])
+            elif c == "+": ic.px(x0 + dx, y0 + dy, rm[-1])
+            elif c == "-": ic.px(x0 + dx, y0 + dy, rm[1])
+
+
+def potion(body, liquid, emblem=None, erm="white", at=None, cork_r="cork", collar_r="gold", level=None, sparkles=()):
+    ic = Icon(W, W)
+    fn, lv = BODIES[body]
+    m = fn(ic)
+    glass20(ic, m, liquid, level or lv, bubbles=[(8, 15), (12, 13), (10, 17)])
+    top = 3 if body in ("cone",) else 4
+    if body == "tall": top = 5
+    ic.part(ic.rect(8, top - 3 if body != "cone" else 0, 11, top - 1 if body != "cone" else 2), cork_r, "vtube", ambient=0.35)
+    ic.part(ic.rect(7, top, 12, top), collar_r, "htube")
+    if emblem:
+        ex, ey = at or (10 - len(emblem[0]) // 2, 12 if body != "tall" else 10)
+        stamp(ic, emblem, ex, ey, erm)
+    return ic, m
+
+
+E = {
+    "sword": ["....+", "...#.", "-.#..", ".#...", "#.-.."],
+    "eye": [".+++.", "+#-#+", ".+++."],
+    "star": ["..+..", ".+#+.", "+###-", ".-#-.", "..-.."],
+    "cross": [".+.", "+##", ".#-"],
+    "wave": [".+..+.", "#.##.#"],
+    "leaf": ["..+#", ".##-", "##-.", "-..."],
+    "ghost": [".++.", "+#-#", "####", "#.#."],
+    "flame": ["..+..", ".+#..", ".##+.", "+###-", ".-#-."],
+    "coin": [".##.", "#++#", "#+-#", ".--."],
+    "aim": ["..#..", ".#.#.", "#.+.#", ".#.#.", "..#.."],
+    "spiral": ["####", "#..#", "#.##", "#..."],
+    "shield": ["+###+", "#+++#", "-#+#-", ".-#-."],
+    "ankh": [".#.", "#.#", ".#.", "###", ".#.", ".-."],
+    "drop": ["..+..", ".+#..", "+###-", ".-#-."],
+    "snake": [".##.", "#...", ".##.", "...#", ".##."],
+    "wing": ["+...", "##..", "###.", ".-##"],
+    "claw": ["#.#.#", "#.#.#", "-#-#-"],
+    "bolt": ["..+#", ".##.", "+##.", ".#..", "#..."],
+    "moon": [".##", "#..", "#..", ".##"],
+    "plus": [".+.", "+#+", ".#."],
+    "drip": ["#.#.#", "#.#..", "..#.."],
+    "gem": [".+#.", "+##-", ".#-."],
+}
+
+
+def a_fury():
+    ic, m = potion("round", "l_red", E["sword"], "silver")
+    return done(ic, [(2, 3, (255, 160, 140)), (17, 2, (255, 230, 200))])
+
+
+def a_wisdom():
+    ic, m = potion("round", "l_royal", E["eye"], "white", at=(8, 13), cork_r="bronze")
+    return done(ic, [(3, 3, (200, 210, 255))])
+
+
+def a_vital():
+    ic, m = potion("heart", "l_rose", E["plus"], "white", at=(9, 11))
+    return done(ic, [(2, 4, (255, 200, 220)), (17, 3, (255, 240, 240))])
+
+
+def a_sticky():
+    ic, m = potion("cone", "l_green", None, level=11)
+    for (x, y0, n) in ((6, 18, 2), (10, 18, 3), (14, 18, 1)):        # kapky slizu stékají po baňce
+        for k in range(n): ic.px(x, y0 + k, R["l_green"][2 if k else 3])
+    stamp(ic, E["drip"], 8, 12, "l_green")
+    return done(ic)
+
+
+def a_mercury():
+    ic, m = potion("tall", "l_merc", E["wing"], "white", at=(8, 10), cork_r="silver", collar_r="silver")
+    F.wing(ic, 4, 10, -1, 3.2, "feather"); F.wing(ic, 15, 10, +1, 3.2, "feather")
+    return done(ic)
+
+
+def a_vigil():
+    ic, m = potion("round", "l_sun", E["star"], "white", at=(8, 12))
+    return done(ic, [(2, 2, (255, 250, 200)), (17, 4, (255, 240, 160)), (18, 17, (255, 250, 200))])
+
+
+def a_snake_oil():
+    ic, m = potion("tall", "l_honey", E["snake"], "l_green", at=(8, 10), cork_r="wax")
+    return done(ic)
+
+
+def a_clarity():
+    ic, m = potion("cone", "l_blue", E["gem"], "white", at=(8, 13), collar_r="silver")
+    return done(ic, [(2, 6, (210, 240, 255)), (17, 4, (255, 255, 255))])
+
+
+def a_venom():
+    ic = Icon(W, W)                                                                     # dýka s jedovou kapkou
+    ic.part(ic.poly([(3, 17), (4.5, 18.5), (8, 15), (6.5, 13.5)]), "leather", "flat", ambient=0.4)
+    ic.part(ic.poly([(5, 12.5), (6, 11.5), (10, 15.5), (9, 16.5)]), "gold", "htube")
+    ic.part(ic.poly([(7, 13), (16.5, 2.5), (18, 2), (17.5, 3.5), (8.5, 14.5)]), "silver", "tube", axis=(7.5, 14, 17.5, 2.5))
+    ic.part(ic.line(10, 10, 16, 3.5, 1.0), "l_green", "flat", ambient=0.6)           # jed na ostří
+    ic.part(ic.ellipse(14.5, 14, 2.4, 2.6) | ic.poly([(14.5, 9.5), (16.6, 13), (12.4, 13)]), "l_green", "dome", ambient=0.4)
+    ic.px(13, 13, (240, 255, 220))
+    return done(ic, [(3, 4, (200, 255, 170)), (18, 17, (200, 255, 170))])
+
+
+def a_mist():
+    ic, m = potion("round", "l_ice", E["wave"], "white", at=(7, 13))
+    for (x, y) in ((3, 6), (4, 5), (5, 6), (15, 4), (16, 3), (17, 4)): ic.px(x, y, R["white"][-2])
+    return done(ic)
+
+
+def a_bark():
+    ic, m = potion("tall", "l_emer", E["leaf"], "leaf", at=(8, 10), cork_r="wood", collar_r="bronze")
+    F.leaf(ic, 12, 4, 16, 1.5, 2.0)
+    return done(ic)
+
+
+def a_abundance():
+    ic, m = potion("cone", "l_sun", E["coin"], "gold", at=(8, 13))
+    return done(ic, [(2, 4, (255, 240, 150)), (17, 6, (255, 240, 150)), (16, 1, (255, 255, 220)), (3, 16, (255, 230, 120))])
+
+
+def a_blood():
+    ic, m = potion("heart", "l_ruby", E["drop"], "white", at=(8, 11), cork_r="wax")
+    return done(ic, [(2, 3, (255, 120, 120))])
+
+
+def a_first_sip():
+    ic = Icon(W, W)                                                                     # zlatý pohár
+    ic.part(ic.ellipse(10, 6.5, 6.5, 2.6) | ic.poly([(3.5, 6.5), (16.5, 6.5), (13, 12), (7, 12)]), "gold", "dome", ambient=0.35)
+    ic.part(ic.ellipse(10, 6, 5.2, 1.5), "l_purple", "dome", ambient=0.5)
+    ic.part(ic.rect(9, 12, 11, 15), "gold", "vtube")
+    ic.part(ic.ellipse(10, 17, 4.8, 1.6), "gold", "dome", ambient=0.4)
+    F.gem(ic, 10, 9.5, 1.3, 1.3, "l_ruby")
+    return done(ic, [(2, 2, (255, 240, 170)), (17, 2, (220, 180, 255)), (18, 11, (255, 240, 170))])
+
+
+def a_precision():
+    ic, m = potion("round", "l_purple", E["aim"], "white", at=(8, 11))
+    return done(ic)
+
+
+def a_ether():
+    ic, m = potion("tall", "l_void", E["ghost"], "white", at=(8, 10), cork_r="obsid", collar_r="silver")
+    return done(ic, [(3, 5, (190, 170, 255)), (16, 2, (220, 210, 255))])
+
+
+def a_mind():
+    ic, m = potion("round", "l_pink", E["spiral"], "white", at=(8, 12), collar_r="silver")
+    return done(ic, [(2, 5, (255, 190, 240))])
+
+
+def a_dragon_blood():
+    ic, m = potion("cone", "l_red", E["claw"], "gold", at=(8, 13), cork_r="obsid", collar_r="bronze")
+    for (x, y) in ((6, 16), (8, 17), (12, 17), (14, 16)): ic.shade_px(x, y, -1)
+    return done(ic)
+
+
+def a_fairy_dust():
+    ic, m = potion("tear", "l_fairy", None, cork_r="pearl", collar_r="pearl")
+    F.wing(ic, 4, 12, -1, 3.0, "fpink"); F.wing(ic, 16, 12, +1, 3.0, "fpink")
+    for (x, y) in ((9, 13), (11, 15), (8, 16), (12, 12)): ic.px(x, y, (255, 250, 255))
+    return done(ic, [(2, 3, (255, 210, 240)), (17, 2, (255, 255, 255)), (18, 18, (255, 210, 240))])
+
+
+def a_ember():
+    ic, m = potion("tall", "l_orange", E["flame"], "l_sun", at=(8, 10), cork_r="copper", collar_r="copper")
+    return done(ic, [(3, 4, (255, 200, 120)), (16, 2, (255, 160, 90))])
+
+
+def a_mirror():
+    ic = Icon(W, W)                                                                     # ruční zrcátko
+    ic.part(ic.line(10, 14, 13.5, 19, 2.4), "gold", "tube", axis=(10, 14, 13.5, 19))
+    ic.part(ic.ellipse(9, 8.5, 6.6, 7), "gold", "dome", ambient=0.4)
+    ic.part(ic.ellipse(9, 8.5, 5, 5.4), "l_opal", "dome", ambient=0.45)
+    for (x, y) in ((6, 5), (7, 6), (6, 7)): ic.px(x, y, (255, 255, 255))
+    return done(ic, [(17, 3, (220, 240, 255)), (2, 16, (255, 240, 190))])
+
+
+def a_resilience():
+    ic, m = potion("cone", "l_cosmos", E["shield"], "silver", at=(8, 12), collar_r="silver")
+    return done(ic)
+
+
+def a_regen():
+    ic, m = potion("round", "life", E["plus"], "white", at=(9, 12))
+    F.leaf(ic, 8, 2, 4, 0.5, 2.0)
+    return done(ic, [(16, 4, (210, 255, 170)), (2, 14, (210, 255, 170))])
+
+
+def a_midas():
+    ic, m = potion("round", "l_honey", E["coin"], "gold", at=(8, 12), cork_r="gold")
+    ic.part(ic.ellipse(16, 16.5, 2.4, 2.4), "gold", "dome"); ic.px(15, 15, (255, 255, 230))
+    return done(ic, [(2, 3, (255, 240, 150)), (17, 3, (255, 240, 150))])
+
+
+def a_phoenix():
+    ic, m = potion("tall", "l_phoenix", E["flame"], "l_sun", at=(8, 10), cork_r="gold")
+    F.wing(ic, 4, 11, -1, 3.4, "fire"); F.wing(ic, 15, 11, +1, 3.4, "fire")
+    return done(ic, [(2, 2, (255, 200, 110)), (17, 1, (255, 240, 170))])
+
+
+def a_titans():
+    ic, m = potion("round", "l_ruby", E["bolt"], "l_sun", at=(8, 11), cork_r="iron", collar_r="iron")
+    stamp(ic, E["sword"], 13, 2, "silver"); stamp(ic, [l[::-1] for l in E["sword"]], 2, 2, "silver")
+    return done(ic)
+
+
+def a_gold_drop():
+    ic = Icon(W, W)
+    m = ic.ellipse(10, 13.5, 5.2, 5.2) | ic.poly([(10, 4), (14.4, 11.5), (5.6, 11.5)])
+    ic.part(m, "gold", "dome", ambient=0.35)
+    ic.px(8, 11, (255, 255, 255)); ic.px(8, 12, R["gold"][-2])
+    F.crown(ic, 10, 0, 7)
+    return done(ic, [(2, 6, (255, 240, 170)), (17, 8, (255, 255, 220)), (3, 18, (255, 230, 140))])
+
+
+def a_panacea():
+    ic, m = potion("heart", "l_elixir", E["cross"], "white", at=(9, 11), cork_r="pearl")
+    for k in range(-1, 2): ic.px(10 + k, 12, (200, 40, 40)); ic.px(10, 12 + k, (200, 40, 40))
+    return done(ic, [(2, 3, (255, 255, 220)), (17, 2, (255, 255, 220))])
+
+
+def a_immortal():
+    ic, m = potion("tall", "life", E["ankh"], "gold", at=(8, 9), cork_r="gold", collar_r="gold")
+    return done(ic, [(3, 3, (255, 240, 170)), (16, 2, (210, 255, 170)), (17, 17, (255, 240, 170))])
+
+
+def a_grandmaster():
+    ic, m = potion("round", "l_opal", E["star"], "gold", at=(8, 12), collar_r="gold")
+    F.crown(ic, 10, 0, 8)
+    return done(ic, [(2, 5, (255, 240, 170)), (17, 6, (255, 255, 220)), (2, 17, (220, 240, 255))])
+
+
+ICONS += [a_fury, a_wisdom, a_vital, a_sticky, a_mercury, a_vigil, a_snake_oil, a_clarity, a_venom, a_mist, a_bark,
+          a_abundance, a_blood, a_first_sip, a_precision, a_ether, a_mind, a_dragon_blood, a_fairy_dust, a_ember,
+          a_mirror, a_resilience, a_regen, a_midas, a_phoenix, a_titans, a_gold_drop, a_panacea, a_immortal, a_grandmaster]
+
 # ── relikvie 32 × 32 ──
 def philosopher_stone():
     ic = Icon(32, 32)

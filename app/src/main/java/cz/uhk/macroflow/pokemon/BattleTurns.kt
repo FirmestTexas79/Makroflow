@@ -151,9 +151,9 @@ internal fun PokemonBattleView.handleBeforeMove(isPlayer: Boolean, pre: cz.uhk.m
                 doFlash {
                     val m = monOf(isPlayer)
                     hurt(isPlayer, pre.damage); invalidate()
-                    say("IT HURT ITSELF", "IN CONFUSION!") {
+                    say("IT HURT ITSELF", "IN CONFUSION!") { perkThen {
                         if (m.currentHp <= 0) { if (isPlayer) playerFainted() else enemyFainted() } else skip()
-                    }
+                    } }
                 }
             }
         }
@@ -184,24 +184,25 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
                 val raw = BattleEngine.calcDamage(atk.level, power, atkStat, defStat, mv.type, typeOf(def))
                 // jídla z hostince (docs/adr/0145): Dračí čili posílí ohnivé útoky, Žhavá pečeně dává kritický zásah
                 val fire = if (isPlayer && mv.type == MakromonType.FIRE) 1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.FIRE) else 1.0
-                val crit = isPlayer && raw > 0 && rng.nextDouble() < cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.CRIT)
-                val dmg = if (raw > 0) (raw * resist * fire * (if (crit) 1.5 else 1.0)).toInt().coerceAtLeast(1) else raw
+                val crit = isPlayer && raw > 0 && rng.nextDouble() < cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.CRIT) + (alchemy?.crit ?: 0.0)
+                val dmg = if (raw > 0) (raw * resist * fire * (if (crit) 1.5 else 1.0) * perkMult(isPlayer, mv)).toInt().coerceAtLeast(1) else raw
                 playMoveAnim(isPlayer, mv) {
                     hurt(!isPlayer, dmg); invalidate()
-                    handler.postDelayed({
+                    if (raw > 0) perkAfterHit(isPlayer, dmg)
+                    handler.postDelayed({ perkThen {
                         if (def.currentHp <= 0) { if (isPlayer) enemyFainted() else playerFainted() }
                         else {
                             // účinnost typu (docs/adr/0080): super / málo účinný / bez účinku
                             val eff = BattleEngine.getTypeEffectiveness(mv.type, typeOf(def))
                             when {
                                 eff == 0f -> say("IT DOESNT AFFECT", def.name) { afterAction(isPlayer) }
-                                eff > 1f -> say("SUPER EFFECTIVE!", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
-                                eff < 1f -> say("NOT VERY EFFECTIVE", "$dmg DAMAGE...") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
-                                crit -> say("CRITICAL HIT!", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
-                                else -> say("IT DEALT", "$dmg DAMAGE!") { applyMoveEffect(isPlayer, mv, statusOnly = false) }
+                                eff > 1f -> say("SUPER EFFECTIVE!", "$dmg DAMAGE!") { onHitPerk(isPlayer) { applyMoveEffect(isPlayer, mv, statusOnly = false) } }
+                                eff < 1f -> say("NOT VERY EFFECTIVE", "$dmg DAMAGE...") { onHitPerk(isPlayer) { applyMoveEffect(isPlayer, mv, statusOnly = false) } }
+                                crit -> say("CRITICAL HIT!", "$dmg DAMAGE!") { onHitPerk(isPlayer) { applyMoveEffect(isPlayer, mv, statusOnly = false) } }
+                                else -> say("IT DEALT", "$dmg DAMAGE!") { onHitPerk(isPlayer) { applyMoveEffect(isPlayer, mv, statusOnly = false) } }
                             }
                         }
-                    }, 400)
+                    } }, 400)
                 }
             }
             else -> playMoveAnim(isPlayer, mv) { handler.postDelayed({ applyMoveEffect(isPlayer, mv, statusOnly = true) }, 350) }
@@ -228,7 +229,7 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
     }
     // Ochranný lektvar z Alchymie (docs/adr/0125): šance, že tým stav odrazí
     if (res == cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED && !isPlayer
-        && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.ward ?: 0.0) +
+        && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.wardFor(eff.kind) ?: 0.0) + (forge?.ward(eff.kind) ?: 0.0) +
             (if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.POISON) cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.POISON) else 0.0)) {
         condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
         say("ALCHEMY WARD", "SHRUGGED IT OFF!") { afterAction(isPlayer) }
@@ -238,15 +239,8 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
         cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED -> {
             if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH) { afterAction(isPlayer); return }
             statusFx(!isPlayer, eff.kind)
-            val text = when (eff.kind) {
-                cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP -> "FELL ASLEEP!"
-                cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE -> "IS PARALYZED!"
-                cz.uhk.macroflow.pokemon.status.EffectKind.POISON -> "WAS POISONED!"
-                cz.uhk.macroflow.pokemon.status.EffectKind.BURN -> "WAS BURNED!"
-                else -> "BECAME CONFUSED!"
-            }
             invalidate()
-            say(def.name, text) { afterAction(isPlayer) }
+            say(def.name, statusText(eff.kind)) { afterAction(isPlayer) }
         }
         cz.uhk.macroflow.pokemon.status.InflictResult.IMMUNE ->
             if (statusOnly) say("IT DOESNT AFFECT", def.name) { afterAction(isPlayer) } else afterAction(isPlayer)
@@ -289,7 +283,76 @@ internal fun PokemonBattleView.afterAction(isPlayer: Boolean) { if (isPlayer) en
 /** Konec kola: omráčení vyprší, otrava a popálení zraní (nejdřív hráče, pak soupeře). */
 internal fun PokemonBattleView.endOfRound() {
     playerCond.flinched = false; enemyCond.flinched = false
-    residual(true) { residual(false) { showMain() } }
+    residual(true) { residual(false) { regenPerk { showMain() } } }
+}
+
+internal fun statusText(kind: cz.uhk.macroflow.pokemon.status.EffectKind) = when (kind) {
+    cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP -> "FELL ASLEEP!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE -> "IS PARALYZED!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.POISON -> "WAS POISONED!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.BURN -> "WAS BURNED!"
+    else -> "BECAME CONFUSED!"
+}
+
+// ── bonusy z kruhů Výhně a Alchymie (docs/adr/0118, 0125) ──
+
+/** Násobič poškození: první útok týmu (První doušek), první zásah na tým (Štít první rány), super účinné zásahy (Ztužený plát). */
+internal fun PokemonBattleView.perkMult(isPlayer: Boolean, mv: Move): Double {
+    if (isPlayer) {
+        if (firstStrikeUsed) return 1.0
+        firstStrikeUsed = true
+        return 1.0 + (alchemy?.firstStrike ?: 0.0)
+    }
+    var k = 1.0
+    if (!firstHitTaken) { firstHitTaken = true; k *= 1.0 - (forge?.firstHit ?: 0.0) }
+    if (BattleEngine.getTypeEffectiveness(mv.type, typeOf(gs.player)) > 1f) k *= (1.0 - (forge?.superEff ?: 0.0)) * (1.0 - (alchemy?.superEff ?: 0.0))
+    return k
+}
+
+/** Po zásahu: tým si vezme část poškození jako HP (Krvavý lektvar), útočník na tým dostane část zpět (trny, zrcadlo; nikdy ho nezabije). */
+internal fun PokemonBattleView.perkAfterHit(isPlayer: Boolean, dmg: Int) {
+    if (isPlayer) {
+        val p = gs.player
+        val h = (dmg * (alchemy?.lifesteal ?: 0.0)).toInt()
+        if (h > 0 && p.currentHp > 0) p.currentHp = minOf(p.maxHp, p.currentHp + h)
+    } else {
+        val e = gs.enemy
+        val t = (dmg * ((forge?.thorns ?: 0.0) + (alchemy?.thorns ?: 0.0))).toInt()
+        if (t > 0 && e.currentHp > 1) e.currentHp = maxOf(1, e.currentHp - t)
+    }
+}
+
+/** Ukáže hlášku Nezlomného / Fénixe (nastaví ji [hurt]) a pokračuje. */
+internal fun PokemonBattleView.perkThen(next: () -> Unit) {
+    val p = perkLine ?: return next()
+    perkLine = null; invalidate()
+    say(p.first, p.second, next)
+}
+
+/** Jedová čepel, Žhavá krev: zásah týmu může soupeři způsobit stav. */
+internal fun PokemonBattleView.onHitPerk(isPlayer: Boolean, next: () -> Unit) {
+    val e = gs.enemy
+    if (!isPlayer || e.currentHp <= 0) return next()
+    for ((kind, chance) in alchemy?.onHit.orEmpty()) {
+        if (rng.nextDouble() >= chance) continue
+        val r = cz.uhk.macroflow.pokemon.status.StatusRules.tryInflict(enemyCond, typeOf(e), cz.uhk.macroflow.pokemon.status.MoveEffect(kind), rng)
+        if (r == cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED) {
+            statusFx(false, kind); invalidate()
+            say(e.name, statusText(kind), next)
+            return
+        }
+    }
+    next()
+}
+
+/** Lektvar regenerace: na konci kola doplní část HP. */
+internal fun PokemonBattleView.regenPerk(next: () -> Unit) {
+    val m = gs.player
+    val r = alchemy?.regen ?: 0.0
+    if (r <= 0.0 || m.currentHp <= 0 || m.currentHp >= m.maxHp) return next()
+    val h = maxOf(1, (m.maxHp * r).toInt()).coerceAtMost(m.maxHp - m.currentHp)
+    m.currentHp += h; invalidate()
+    say(m.name, "REGENERATED $h HP!", next)
 }
 
 internal fun PokemonBattleView.residual(isPlayer: Boolean, next: () -> Unit) {
@@ -299,9 +362,9 @@ internal fun PokemonBattleView.residual(isPlayer: Boolean, next: () -> Unit) {
     hurt(isPlayer, d)
     statusFx(isPlayer, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) cz.uhk.macroflow.pokemon.status.EffectKind.POISON else cz.uhk.macroflow.pokemon.status.EffectKind.BURN)
     invalidate()
-    say(m.name, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) "IS HURT BY POISON!" else "IS HURT BY ITS BURN!") {
+    say(m.name, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) "IS HURT BY POISON!" else "IS HURT BY ITS BURN!") { perkThen {
         if (m.currentHp <= 0) { if (isPlayer) playerFainted() else enemyFainted() } else next()
-    }
+    } }
 }
 
 /** Zranění; legenda z vrcholu neklesne pod 1 HP (nedá se porazit). */
@@ -309,6 +372,14 @@ internal fun PokemonBattleView.hurt(isPlayer: Boolean, dmg: Int) {
     val m = monOf(isPlayer)
     m.currentHp = maxOf(0, m.currentHp - dmg)
     if (!isPlayer && special != null) m.currentHp = special.clampEnemyHp(m.currentHp)
+    if (isPlayer && m.currentHp <= 0) {
+        // Nezlomný (Výheň) a Fénixův elixír (Alchymie): jednou za souboj
+        if (forge?.lastStand == true && !lastStandUsed) {
+            lastStandUsed = true; m.currentHp = 1; perkLine = "UNBREAKABLE!" to "${m.name} HELD ON!".take(24)
+        } else if ((alchemy?.revive ?: 0.0) > 0.0 && !reviveUsed) {
+            reviveUsed = true; m.currentHp = maxOf(1, (m.maxHp * alchemy!!.revive).toInt()); perkLine = "PHOENIX ELIXIR!" to "${m.name} ROSE AGAIN!".take(24)
+        }
+    }
 }
 
 internal fun PokemonBattleView.gamePrefs() = context.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE)

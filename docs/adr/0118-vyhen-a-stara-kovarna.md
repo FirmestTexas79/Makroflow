@@ -89,3 +89,18 @@ nad pecí se zvětší v rotujících paprscích své barvy s nápisem „Uková
 (stopa jisker, prstenec při dopadu, otevře se popis bonusu); slot se rozsvítí až po doletu (`FurnaceView.playForge`).
 Ve Staré kovárně relikvie, kterou tam hráč ještě neviděl (`smithy_relics_shown`), přiletí z ústí pece (`Smithy.FURNACE_MOUTH`)
 obloukem na svůj podstavec, při dopadu blikne záře a ukáže se hláška.
+
+## Dodatek: kruhy pasivních bonusů (ascendenti)
+Aby přetavení dávalo smysl, má každé přetavení vlastní kruh nových bonusů (`Forge.Passive.ring`, `Forge.ringOpen`):
+- **Kruh 0** (hned): původních 9 bonusů.
+- **Kruh I** (po 1. přetavení): Kovaná zbroj (+3 % obrana/stupeň, 5×), Železné plíce (+3 % HP/stupeň, 5×),
+  Kamenná kůže (−10 % normální), Mušková síť (−10 % hmyz), Větrolam (−10 % létající), Žáruvzdorné kalení (25 % odraz popálení).
+- **Kruh II** (po 2.): Dračí šupiny (−10 % drak), Vílí zrcadlo (−10 % víla), Trnitý pancíř (10 % poškození zpět útočníkovi,
+  nikdy ho nezabije), Štít první rány (první zásah −50 %), Ztužený plát (super účinné zásahy −15 %), Zlatý řetěz (−3 % únik/stupeň, 5×).
+- **Kruh III** (po 3.): Nezlomný (jednou za souboj přežije smrtelný zásah s 1 HP), Vykované zbraně (+10 % útok),
+  Mistrovské dílo (odolnosti z výhně ×1,5, strop 40 → 50 %).
+Ceny: kruh I 5 mil.–80 mil., II 1–4 mld., III 20–100 mld. uhlíků + větší množství rud, dřeva a brouků. Kovadlina předků
+zdvojí i nové bonusy. Stropy: obrana 60 %, HP 40 %, první rána 75 %, trny 25 %, super účinné 30 %, odraz stavu 50 %.
+Zamčené kruhy jsou v panelu vidět (nadpis „Kruh II · odemkne 2. přetavení“, řádky ztlumené, bez tlačítka).
+Ikony 24–38 v `forge_icons.py`. Souboj: `BattleTurns.perkMult/perkAfterHit/perkThen`, Nezlomný v `hurt()`.
+

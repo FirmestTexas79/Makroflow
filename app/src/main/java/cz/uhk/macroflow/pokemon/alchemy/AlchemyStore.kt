@@ -79,7 +79,7 @@ object AlchemyStore {
     fun buyPassive(ctx: Context, st: Alchemy.State, p: Alchemy.Passive): Alchemy.State? {
         val lvl = Alchemy.passiveLevel(st, p)
         val cost = Alchemy.passiveCost(st, p)
-        if (lvl >= p.maxLevel || st.esence < cost || !hasMaterials(ctx, p)) return null
+        if (!Alchemy.ringOpen(st, p) || lvl >= p.maxLevel || st.esence < cost || !hasMaterials(ctx, p)) return null
         p.materials.forEach { (r, n) -> if (!SkillStore.consume(ctx, r.itemId, n)) return null }
         val next = st.copy(esence = st.esence - cost, passives = st.passives + (p.id to lvl + 1))
         save(ctx, next, st)

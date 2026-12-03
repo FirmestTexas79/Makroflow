@@ -127,7 +127,7 @@ class AlchemyTest {
         assertEquals(0.25, b.ward, 1e-9)
         assertEquals(0.20, b.xp, 1e-9)
         val b2 = Alchemy.bonuses(st.copy(reborns = 2))
-        assertEquals(Alchemy.WARD_CAP, b2.ward, 1e-9)
+        assertEquals(0.50, b2.ward, 1e-9)
         assertEquals(0.40, b2.xp, 1e-9)
         assertEquals(0.8, b2.damageMult(MakromonType.WATER), 1e-9)
         assertEquals(1.0, b2.damageMult(MakromonType.FIRE), 1e-9)
@@ -137,7 +137,31 @@ class AlchemyTest {
     fun passivesUseRegionTwoResources() {
         val region2 = setOf("fruit_", "fish_", "dig_", "herb_")
         Alchemy.Passive.entries.flatMap { it.materials.keys }.forEach { r -> assertTrue(r.itemId, region2.any { r.itemId.startsWith(it) }) }
-        assertEquals(9, Alchemy.Passive.entries.size)
+        assertEquals(39, Alchemy.Passive.entries.size)
+    }
+
+    @Test
+    fun ringsDoubleTheForge() {
+        val forge = cz.uhk.macroflow.pokemon.forge.Forge.Passive.entries.groupingBy { it.ring }.eachCount()
+        val alch = Alchemy.Passive.entries.groupingBy { it.ring }.eachCount()
+        (1..3).forEach { assertEquals(2 * forge[it]!!, alch[it]) }                     // dvakrát víc bonusů v každém kruhu
+        assertEquals(Alchemy.Passive.entries.size, Alchemy.Passive.entries.map { it.id }.toSet().size)
+        assertEquals((12..50).toList(), Alchemy.Passive.entries.map { it.icon })      // ikony jdou za sebou v atlasu
+        val p = Alchemy.Passive.FURY
+        assertFalse(Alchemy.ringOpen(Alchemy.State(), p)); assertTrue(Alchemy.ringOpen(Alchemy.State(reborns = 1), p))
+        assertFalse(Alchemy.ringOpen(Alchemy.State(reborns = 2), Alchemy.Passive.PHOENIX))
+    }
+
+    @Test
+    fun ringBonusesAndCaps() {
+        val st = Alchemy.State(reborns = 3, passives = mapOf("zurivost" to 5, "titani" to 1, "bdelost" to 1, "cepel" to 1, "krev" to 1,
+            "fenix" to 1, "olej" to 1, "mlha" to 1, "dilo" to 1, "regen" to 1))
+        val b = Alchemy.bonuses(st)
+        assertEquals(Alchemy.ATTACK_CAP, b.attack, 1e-9)                                  // (0,30 + 0,20) × 2 → strop
+        assertEquals(0.9, b.wardFor(cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP), 1e-9)
+        assertEquals(0.40, b.onHit[cz.uhk.macroflow.pokemon.status.EffectKind.POISON]!!, 1e-9)
+        assertEquals(0.40, b.lifesteal, 1e-9); assertEquals(0.5, b.revive, 1e-9); assertEquals(0.08, b.regen, 1e-9)
+        assertEquals(1 - 0.60, b.damageMult(MakromonType.WATER), 1e-9)                    // (0,1 + 0,2) × 2 × 2 → strop 60 %
     }
 
     @Test

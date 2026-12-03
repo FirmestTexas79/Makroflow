@@ -127,7 +127,7 @@ internal fun PokemonBattleView.enemyFainted() {
     val enemyType = gs.enemy.speciesType
     // Medové pečivo z hostince (docs/adr/0145): víc mincí z bojů
     val coins = if (special == null) Math.round(cz.uhk.macroflow.pokemon.wild.BattleRewards.coinsForWin() *
-        (1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.BATTLE_COINS))).toInt() else 0
+        (1.0 + cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.BATTLE_COINS) + (alchemy?.coins ?: 0.0))).toInt() else 0
 
     // Informujeme QuestManager o výhře nad konkrétním typem
     (context as? MakromonMapActivity)?.let { map ->

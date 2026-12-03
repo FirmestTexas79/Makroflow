@@ -74,7 +74,7 @@ class HerbalismTest {
         assertTrue(SkillTree.of(Skill.HERBALISM).size >= 10)
         // byliny jdou do kotle u Charmirry
         val inAlchemy = Alchemy.Passive.entries.flatMap { it.materials.keys }.filter { it.isHerb }.toSet()
-        assertEquals(setOf(Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_WISPBLOOM), inAlchemy)
+        assertEquals(setOf(Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_WISPBLOOM, Resource.HERB_GLOWCAP), inAlchemy)
         assertTrue(Awards.ALL.any { it.id == "herbalism_20" })
     }
 

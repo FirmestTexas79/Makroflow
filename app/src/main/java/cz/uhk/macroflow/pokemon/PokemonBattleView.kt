@@ -106,6 +106,12 @@ class PokemonBattleView @JvmOverloads constructor(
     /** Bonusy jídel z hostince (docs/adr/0145). */
     internal var cook: cz.uhk.macroflow.pokemon.cooking.Cooking.Bonuses = cz.uhk.macroflow.pokemon.cooking.Cooking.Bonuses()
     internal var enemyCond = cz.uhk.macroflow.pokemon.status.Condition()
+    /** Jednorázové bonusy z Výhně a Alchymie v tomto souboji (první zásah, první útok, Nezlomný, Fénix) a hláška k nim. */
+    internal var firstHitTaken = false
+    internal var firstStrikeUsed = false
+    internal var lastStandUsed = false
+    internal var reviveUsed = false
+    internal var perkLine: Pair<String, String>? = null
     /** Tým trenéra (Makromon, shiny) a kdo z něj právě bojuje. */
     internal val enemyTeam = mutableListOf<Pair<Makromon, Boolean>>()
     internal var enemyIdx = 0
@@ -151,7 +157,7 @@ class PokemonBattleView @JvmOverloads constructor(
             alchemy = runCatching { cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.bonuses(context) }.getOrNull()
             val skillState = runCatching { cz.uhk.macroflow.pokemon.skills.SkillStore.state(context) }.getOrNull()
             cook = skillState?.cook ?: cz.uhk.macroflow.pokemon.cooking.Cooking.Bonuses()
-            catchingPassive = ((skillState?.catchReduction ?: 0.0) + (forge?.escape ?: 0.0)).coerceAtMost(0.9)
+            catchingPassive = ((skillState?.catchReduction ?: 0.0) + (forge?.escape ?: 0.0) + (alchemy?.escape ?: 0.0)).coerceAtMost(0.9)
             // Ostatní členové týmu (první = aktivní parťák, ten je už načtený výš)
             val teamRest = runCatching { cz.uhk.macroflow.pokemon.skills.SkillStore.team(context) }.getOrDefault(emptyList())
                 .filter { it != caughtEntity?.id }
@@ -168,11 +174,11 @@ class PokemonBattleView @JvmOverloads constructor(
             val ab = alchemy
             val cb = cook
             fun boosted(m: Makromon): Makromon {
-                val hpMult = (fb?.hpMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.HP))
+                val hpMult = (fb?.hpMult ?: 1.0) * (ab?.hpMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.HP))
                 val hp = (m.maxHp * hpMult).toInt()
-                return m.copy(attack = (m.attack * tb.attackMultiplier * (ab?.attackMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.ATTACK))).toInt(),
+                return m.copy(attack = (m.attack * tb.attackMultiplier * (ab?.attackMult ?: 1.0) * (1.0 + (fb?.attack ?: 0.0)) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.ATTACK))).toInt(),
                     defense = (m.defense * (fb?.defenseMult ?: 1.0) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.DEFENSE))).toInt(),
-                    speed = (m.speed * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.SPEED))).toInt(),
+                    speed = (m.speed * (1.0 + (ab?.speed ?: 0.0)) * (1.0 + cb.of(cz.uhk.macroflow.pokemon.cooking.Boost.SPEED))).toInt(),
                     maxHp = hp, currentHp = (m.currentHp * hpMult).toInt().coerceAtMost(hp))
             }
             val playerWithStats = boosted(createPlayerMakromon(mId, playerLevel).copy(
