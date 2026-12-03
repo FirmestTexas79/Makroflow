@@ -37,3 +37,14 @@ nepřegenerovávaly, jen přibyly uzly, hrany a oblasti klepnutí – i v gener�
   Sekera z obsidiánu, kobaltu, jasanu a cypřiše; síťka z kobaltu, cypřiše, můr a vážek.
 - Stromy 24 × 32 a polena v `gather2_art.py`; hejna kreslí `cave/SwarmFxView.kt` (mušky z `MinesArt`, nové druhy
   MOTH, DRAGONFLY, SCARAB). Popelavá pláň teď volá `placeGatherSpots()`.
+
+## Sady oblečení regionu 2
+Horníkův set (kódy 72–75), Dřevorubcův set (76–79) a Set lovce hmyzu (80–83) – stejné bonusy jako ostatní sady
+povolání (klobouk +25 % XP a +60 efektivity, hruď +25 % XP a +8 % dvojitý kus, nohy +25 % XP a +3 h AFK,
+boty +30 % XP a +200 efektivity; celá sada navíc +10 % XP, +5 % dvojitý kus, +2 h AFK). Recepty z nových surovin
+povolání + zbytek regionu 2 (ryby, ovoce, byliny, jantar) + zlato a suché listy z regionu 1.
+Art kreslený po pixelech: `tools/skillart/gather2_sets.py` (přilba s karbidovou lampou, kazajka s kšandami,
+kalhoty s chrániči, okované boty; kostkovaná čepice, flanelová košile, plátěnky, šněrovací boty; tropická helma
+se síťkou, vesta s lahvičkami, pumpky, boty s návleky). Nástroje regionu 2 jsou taky kreslené po pixelech
+(`gather2_art.py`, sekce NÁSTROJE).
+

@@ -42,4 +42,17 @@ class Region2GatherTest {
             assertTrue(tool in GearCrafting.TOOLS)
         }
     }
+
+    @Test fun region2SetsHaveIconsRecipesAndSetBonus() {
+        for ((set, skill) in listOf(GearSet.MINER to Skill.MINING, GearSet.LUMBERJACK to Skill.LOGGING, GearSet.BUG_HUNTER to Skill.BUG_CATCHING)) {
+            assertEquals(listOf(GearSlot.HELMET, GearSlot.CHEST, GearSlot.LEGS, GearSlot.BOOTS), set.pieces.map { it.slot })
+            for (g in set.pieces) {
+                assertEquals(256, GearArt.gearIcon(g).size)
+                assertTrue(GearCrafting.recipe(g)!!.isNotEmpty() && GearCrafting.xp(g) > 0)
+                assertTrue((g.xpBonus[skill] ?: 0.0) >= 0.25)
+            }
+            assertEquals(200, set.pieces.last().efficiencyBonus[skill])
+            assertTrue(set.hasBonus)
+        }
+    }
 }

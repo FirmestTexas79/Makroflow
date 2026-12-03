@@ -287,6 +287,43 @@ enum class Gear(
     COBALT_NET("tool_net_cobalt", 71, GearSlot.NET, "Kobaltová síťka",
         "Kobaltová obruč na cypřišové násadě, síť z vážčích vláken. Síla 280, +30 % XP a +10 % dvojitý úlovek, chytá o 6 h déle bez tebe.", 280,
         xpBonus = mapOf(Skill.BUG_CATCHING to 0.30), multiBonus = mapOf(Skill.BUG_CATCHING to 0.10), afkHours = mapOf(Skill.BUG_CATCHING to 6)),
+    // ── Sady regionu 2 (docs/adr/0146): Horník, Dřevorubec, Lovec hmyzu ──
+    MINER_HAT("gear_miner_hat", 72, GearSlot.HELMET, "Hornická přilba",
+        "Tvrzená kůže s mosaznou obručí, vpředu karbidová lampa, která nezhasne ani v průvanu štoly. +25 % XP za těžbu, +60 k efektivitě krumpáče.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.25), efficiencyBonus = mapOf(Skill.MINING to 60)),
+    MINER_CHEST("gear_miner_chest", 73, GearSlot.CHEST, "Hornická kazajka",
+        "Kožená vesta s kšandami přes tmavou košili, v kapse vždycky kousek kobaltu pro štěstí. +25 % XP za těžbu, +8 % šance na dvojitou rudu.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.25), multiBonus = mapOf(Skill.MINING to 0.08)),
+    MINER_LEGS("gear_miner_legs", 74, GearSlot.LEGS, "Kalhoty s chrániči",
+        "Hrubé modré plátno, kožené chrániče kolen s nýty – klečet u žíly celý den. +25 % XP za těžbu, těží o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.25), afkHours = mapOf(Skill.MINING to 3)),
+    MINER_BOOTS("gear_miner_boots", 75, GearSlot.BOOTS, "Okované boty",
+        "Ocelová špička, podrážka s hřeby a mosazné háčky na šněrování. +200 k efektivitě krumpáče a +30 % XP za těžbu.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.30), efficiencyBonus = mapOf(Skill.MINING to 200)),
+    LUMBER_HAT("gear_lumber_hat", 76, GearSlot.HELMET, "Vlněná čepice",
+        "Kostkovaná čepice s bambulí, pletená z ovčí vlny. +25 % XP za kácení, +60 k efektivitě sekery.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.25), efficiencyBonus = mapOf(Skill.LOGGING to 60)),
+    LUMBER_CHEST("gear_lumber_chest", 77, GearSlot.CHEST, "Flanelová košile",
+        "Červená kostka, kožené kšandy a knoflíky z jasanu. +25 % XP za kácení, +8 % šance na dvojité poleno.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.25), multiBonus = mapOf(Skill.LOGGING to 0.08)),
+    LUMBER_LEGS("gear_lumber_legs", 78, GearSlot.LEGS, "Záplatované plátěnky",
+        "Olivové plátno s koženými záplatami na kolenou, ohrnuté nad botami. +25 % XP za kácení, kácí o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.25), afkHours = mapOf(Skill.LOGGING to 3)),
+    LUMBER_BOOTS("gear_lumber_boots", 79, GearSlot.BOOTS, "Dřevorubecké boty",
+        "Vysoké šněrovací boty s rudými tkaničkami a vlněnými podkolenkami. +200 k efektivitě sekery a +30 % XP za kácení.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.30), efficiencyBonus = mapOf(Skill.LOGGING to 200)),
+    BUG_HAT("gear_bug_hat", 80, GearSlot.HELMET, "Helma se síťkou",
+        "Tropická helma s tyrkysovou páskou a závojem proti komárům, na pásce špendlík s vážkou. +25 % XP za chytání hmyzu, +60 k efektivitě síťky.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.25), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 60)),
+    BUG_CHEST("gear_bug_chest", 81, GearSlot.CHEST, "Vesta s lahvičkami",
+        "Khaki vesta s kapsami na lahvičky – v jedné spí můra, v druhé vážka. +25 % XP za chytání hmyzu, +8 % šance na dvojitý úlovek.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.25), multiBonus = mapOf(Skill.BUG_CATCHING to 0.08)),
+    BUG_LEGS("gear_bug_legs", 82, GearSlot.LEGS, "Turistické pumpky",
+        "Khaki pumpky do kolen a tyrkysové podkolenky – mezi rákosím nic nezachytí. +25 % XP za chytání hmyzu, chytá o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.25), afkHours = mapOf(Skill.BUG_CATCHING to 3)),
+    BUG_BOOTS("gear_bug_boots", 83, GearSlot.BOOTS, "Boty s návleky",
+        "Měkké kotníkové boty s tyrkysovými návleky, našlapují tak tiše, že se ani skarabeus nepoplaší. +200 k efektivitě síťky a +30 % XP za chytání hmyzu.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.30), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 200)),
     HERB_BOOTS("gear_herb_boots", 68, GearSlot.BOOTS, "Rašelinné boty",
         "Vysoké gumáky tmavé jako rašelina, s mechem na lemu – v bažině nezapadneš. +200 k efektivitě srpu a +30 % XP za bylinkářství.", 0,
         xpBonus = mapOf(Skill.HERBALISM to 0.30), efficiencyBonus = mapOf(Skill.HERBALISM to 200));
@@ -565,7 +602,13 @@ enum class GearSet(
     ARCHAEOLOGIST("Archeologův set", listOf(Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS),
         xp = mapOf(Skill.ARCHAEOLOGY to 0.10), multi = mapOf(Skill.ARCHAEOLOGY to 0.05), afkHours = mapOf(Skill.ARCHAEOLOGY to 2)),
     HERBALIST("Bylinkářův set", listOf(Gear.HERB_HAT, Gear.HERB_COAT, Gear.HERB_PANTS, Gear.HERB_BOOTS),
-        xp = mapOf(Skill.HERBALISM to 0.10), multi = mapOf(Skill.HERBALISM to 0.05), afkHours = mapOf(Skill.HERBALISM to 2));
+        xp = mapOf(Skill.HERBALISM to 0.10), multi = mapOf(Skill.HERBALISM to 0.05), afkHours = mapOf(Skill.HERBALISM to 2)),
+    MINER("Horníkův set", listOf(Gear.MINER_HAT, Gear.MINER_CHEST, Gear.MINER_LEGS, Gear.MINER_BOOTS),
+        xp = mapOf(Skill.MINING to 0.10), multi = mapOf(Skill.MINING to 0.05), afkHours = mapOf(Skill.MINING to 2)),
+    LUMBERJACK("Dřevorubcův set", listOf(Gear.LUMBER_HAT, Gear.LUMBER_CHEST, Gear.LUMBER_LEGS, Gear.LUMBER_BOOTS),
+        xp = mapOf(Skill.LOGGING to 0.10), multi = mapOf(Skill.LOGGING to 0.05), afkHours = mapOf(Skill.LOGGING to 2)),
+    BUG_HUNTER("Set lovce hmyzu", listOf(Gear.BUG_HAT, Gear.BUG_CHEST, Gear.BUG_LEGS, Gear.BUG_BOOTS),
+        xp = mapOf(Skill.BUG_CATCHING to 0.10), multi = mapOf(Skill.BUG_CATCHING to 0.05), afkHours = mapOf(Skill.BUG_CATCHING to 2));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -598,6 +641,9 @@ object GearCrafting {
     val FISHER_SET = GearSet.FISHER.pieces
     val ARCH_SET = GearSet.ARCHAEOLOGIST.pieces
     val HERB_SET = GearSet.HERBALIST.pieces
+    val MINER_SET = GearSet.MINER.pieces
+    val LUMBER_SET = GearSet.LUMBERJACK.pieces
+    val BUG_SET = GearSet.BUG_HUNTER.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
@@ -659,6 +705,19 @@ object GearCrafting {
         Gear.HERB_COAT -> linkedMapOf(Resource.HERB_MARIGOLD.itemId to 40, Resource.HERB_PEATMOSS.itemId to 40, Resource.FISH_PERCH.itemId to 20, Resource.BUG_SPARK.itemId to 20)
         Gear.HERB_PANTS -> linkedMapOf(Resource.HERB_GLOWCAP.itemId to 30, Resource.FISH_TROUT.itemId to 20, Resource.ORE_SILVER.itemId to 30)
         Gear.HERB_BOOTS -> linkedMapOf(Resource.HERB_WISPBLOOM.itemId to 20, Resource.DIG_VERTEBRA.itemId to 12, Resource.ORE_GOLD.itemId to 30, Resource.FRUIT_BANANA.itemId to 12)
+        // Sady regionu 2 (docs/adr/0146): suroviny z nových míst daného povolání + ostatní region 2 + region 1
+        Gear.MINER_HAT -> linkedMapOf(Resource.ORE_COBALT.itemId to 60, Resource.BUG_MOTH.itemId to 15, Resource.LEAF_DRY.itemId to 8)
+        Gear.MINER_CHEST -> linkedMapOf(Resource.ORE_COBALT.itemId to 40, Resource.ORE_OBSIDIAN.itemId to 30, Resource.LOG_ASH.itemId to 20, Resource.FISH_PERCH.itemId to 20)
+        Gear.MINER_LEGS -> linkedMapOf(Resource.ORE_OBSIDIAN.itemId to 40, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
+        Gear.MINER_BOOTS -> linkedMapOf(Resource.ORE_STAR.itemId to 25, Resource.ORE_GOLD.itemId to 30, Resource.BUG_DRAGONFLY.itemId to 15, Resource.FRUIT_BANANA.itemId to 12)
+        Gear.LUMBER_HAT -> linkedMapOf(Resource.LOG_ASH.itemId to 60, Resource.FRUIT_APPLE.itemId to 20, Resource.LEAF_DRY.itemId to 8)
+        Gear.LUMBER_CHEST -> linkedMapOf(Resource.LOG_ASH.itemId to 40, Resource.LOG_CYPRESS.itemId to 30, Resource.BUG_MOTH.itemId to 20, Resource.FRUIT_PEAR.itemId to 20)
+        Gear.LUMBER_LEGS -> linkedMapOf(Resource.LOG_CYPRESS.itemId to 40, Resource.ORE_COBALT.itemId to 20, Resource.FISH_TROUT.itemId to 20)
+        Gear.LUMBER_BOOTS -> linkedMapOf(Resource.LOG_DRAGON.itemId to 25, Resource.ORE_GOLD.itemId to 30, Resource.HERB_MARIGOLD.itemId to 20, Resource.FRUIT_BANANA.itemId to 12)
+        Gear.BUG_HAT -> linkedMapOf(Resource.BUG_MOTH.itemId to 60, Resource.HERB_PEATMOSS.itemId to 20, Resource.LEAF_DRY.itemId to 8)
+        Gear.BUG_CHEST -> linkedMapOf(Resource.BUG_MOTH.itemId to 40, Resource.BUG_DRAGONFLY.itemId to 30, Resource.LOG_ASH.itemId to 20, Resource.FISH_PERCH.itemId to 20)
+        Gear.BUG_LEGS -> linkedMapOf(Resource.BUG_DRAGONFLY.itemId to 40, Resource.ORE_COBALT.itemId to 20, Resource.FRUIT_PEAR.itemId to 20)
+        Gear.BUG_BOOTS -> linkedMapOf(Resource.BUG_SCARAB.itemId to 25, Resource.ORE_GOLD.itemId to 30, Resource.DIG_AMBER.itemId to 10, Resource.FRUIT_BANANA.itemId to 12)
         // Archeologův set: suroviny z hrobky + ryby a ovoce z regionu 2 + region 1
         Gear.ARCH_HAT -> linkedMapOf(Resource.DIG_SHARD.itemId to 120, Resource.FRUIT_APPLE.itemId to 20, Resource.LEAF_DRY.itemId to 8)
         Gear.ARCH_SHIRT -> linkedMapOf(Resource.DIG_BONE.itemId to 60, Resource.FISH_PERCH.itemId to 30, Resource.FRUIT_PEAR.itemId to 20, Resource.BUG_SPARK.itemId to 20)
@@ -706,6 +765,8 @@ object GearCrafting {
         Gear.ARCH_HAT -> 280; Gear.ARCH_SHIRT -> 320; Gear.ARCH_PANTS -> 400; Gear.ARCH_BOOTS -> 500
         Gear.COPPER_SICKLE -> 80; Gear.SILVER_SICKLE -> 180; Gear.GOLD_SICKLE -> 360
         Gear.HERB_HAT -> 280; Gear.HERB_COAT -> 320; Gear.HERB_PANTS -> 400; Gear.HERB_BOOTS -> 500
+        Gear.MINER_HAT, Gear.LUMBER_HAT, Gear.BUG_HAT -> 380; Gear.MINER_CHEST, Gear.LUMBER_CHEST, Gear.BUG_CHEST -> 440
+        Gear.MINER_LEGS, Gear.LUMBER_LEGS, Gear.BUG_LEGS -> 520; Gear.MINER_BOOTS, Gear.LUMBER_BOOTS, Gear.BUG_BOOTS -> 640
         else -> 0
     }
 

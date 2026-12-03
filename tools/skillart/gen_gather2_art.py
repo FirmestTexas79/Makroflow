@@ -5,6 +5,7 @@ Spustit: python tools/skillart/gen_gather2_art.py
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gather2_art as G
+import gather2_sets as S
 from gen_fruit_art import kotlin_grid
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "src", "main", "java", "cz", "uhk", "macroflow",
@@ -12,12 +13,12 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app"
 
 grids = []
 for k, f in G.RESOURCES.items(): grids.append(kotlin_grid("RES_" + k, f()))
-for k, f in {**G.VEINS, **G.TREES, **G.TOOLS}.items(): grids.append(kotlin_grid(k, f()))
+for k, f in {**G.VEINS, **G.TREES, **G.TOOLS, **S.SET_ICONS}.items(): grids.append(kotlin_grid(k, f()))
 src = """package cz.uhk.macroflow.pokemon.skills
 
 // VYGENEROVÁNO: tools/skillart/gen_gather2_art.py (kresba gather2_art.py) – needitovat ručně.
 
-/** Pixel art Těžby, Kácení a hmyzu v regionu 2 (docs/adr/0146): rudy a polena 12 × 12, žíly 24 × 20 a stromy 24 × 32 na mapu, nástroje 16 × 16. ARGB, obrys je v obrázku. */
+/** Pixel art Těžby, Kácení a hmyzu v regionu 2 (docs/adr/0146): rudy a polena 12 × 12, žíly 24 × 20 a stromy 24 × 32 na mapu, nástroje a sady oblečení 16 × 16. ARGB, obrys je v obrázku. */
 object Gather2Art {
     private class Grid(val w: Int, val h: Int, val pal: LongArray, val rows: List<String>)
 
@@ -63,6 +64,12 @@ object Gather2Art {
         Gear.OBSIDIAN_PICKAXE -> decode(PICKAXE_OBSIDIAN)
         Gear.OBSIDIAN_AXE -> decode(AXE_OBSIDIAN)
         Gear.COBALT_NET -> decode(NET_COBALT)
+        Gear.MINER_HAT -> decode(MSET_HAT); Gear.MINER_CHEST -> decode(MSET_CHEST)
+        Gear.MINER_LEGS -> decode(MSET_LEGS); Gear.MINER_BOOTS -> decode(MSET_BOOTS)
+        Gear.LUMBER_HAT -> decode(LSET_HAT); Gear.LUMBER_CHEST -> decode(LSET_CHEST)
+        Gear.LUMBER_LEGS -> decode(LSET_LEGS); Gear.LUMBER_BOOTS -> decode(LSET_BOOTS)
+        Gear.BUG_HAT -> decode(BSET_HAT); Gear.BUG_CHEST -> decode(BSET_CHEST)
+        Gear.BUG_LEGS -> decode(BSET_LEGS); Gear.BUG_BOOTS -> decode(BSET_BOOTS)
         else -> null
     }
 }

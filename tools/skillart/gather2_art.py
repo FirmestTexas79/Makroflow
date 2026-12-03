@@ -93,21 +93,6 @@ def vein_star():
 
 
 # ═════════ OBSIDIÁNOVÝ KRUMPÁČ 16 × 16 ═════════
-def obsidian_pickaxe():
-    """Obsidiánový krumpáč: černá skleněná hlava s kobaltovým ostřím, tmavé topůrko s kobaltovými kroužky."""
-    ic = Icon()
-    ic.part(ic.line(3.0, 14.6, 10.0, 5.4, 2.2), "leather", "tube", axis=(3.0, 14.6, 10.0, 5.4))
-    for (x, y) in ((5, 12), (7, 9)): ic.px(x, y, R["cobalt"][3]); ic.px(x + 1, y, R["cobalt"][2])
-    head = ic.poly([(1.0, 5.6), (4.4, 2.4), (8.6, 1.2), (12.6, 2.6), (15.0, 6.4), (13.4, 7.0), (11.0, 4.6), (8.6, 3.8),
-                    (5.6, 4.4), (2.6, 7.0)])
-    ic.part(head, "obsid", "tube", axis=(1.0, 6.0, 15.0, 6.0), ambient=0.18, bias=-0.08)
-    ic.part(ic.poly([(1.0, 5.6), (2.6, 4.0), (3.4, 5.4), (2.6, 7.0)]) | ic.poly([(15.0, 6.4), (13.6, 4.2), (13.0, 5.8), (13.4, 7.0)]),
-            "cobalt", "dome", bias=0.08)                                                                   # kobaltová ostří
-    for (x, y) in ((6, 2), (7, 2), (8, 2)): ic.px(x, y, R["obsid"][5])
-    ic.part(ic.ellipse(9.6, 4.6, 1.5, 1.4), "cobalt", "dome")                                               # objímka
-    return ic.finish()
-
-
 # ═════════ KÁCENÍ: POLENA 12 × 12 ═════════
 R["ashbark"] = [(0x26, 0x22, 0x26), (0x46, 0x40, 0x42), (0x6A, 0x64, 0x62), (0x92, 0x8C, 0x86), (0xBE, 0xB8, 0xAE)]
 R["ashwood"] = [(0x6A, 0x50, 0x3A), (0xA0, 0x82, 0x5E), (0xCC, 0xB2, 0x86), (0xEC, 0xDA, 0xB2), (0xFA, 0xF0, 0xD8)]
@@ -195,32 +180,76 @@ def tree_dragon():
 RESOURCES = {"COBALT": cobalt, "OBSIDIAN": obsidian, "STAR": star_ore, "LOG_ASH": log_ash, "LOG_CYPRESS": log_cypress, "LOG_DRAGON": log_dragon}
 TREES = {"TREE_ASH": tree_ash, "TREE_CYPRESS": tree_cypress, "TREE_DRAGON": tree_dragon}
 VEINS = {"VEIN_COBALT": vein_cobalt, "VEIN_OBSIDIAN": vein_obsidian, "VEIN_STAR": vein_star}
-def obsidian_axe():
-    """Obsidiánová sekera: černé skleněné ostří s kobaltovou hranou na topůrku z dračího dřeva."""
-    ic = Icon()
-    ic.part(ic.line(2.4, 14.6, 10.4, 3.4, 2.2), "drbark", "tube", axis=(2.4, 14.6, 10.4, 3.4))
-    for (x, y) in ((4, 12), (6, 9)): ic.px(x, y, R["drwood"][3]); ic.px(x + 1, y, R["drwood"][2])
-    blade = ic.poly([(9.4, 1.6), (12.6, 0.6), (15.2, 3.0), (15.4, 6.6), (13.0, 8.4), (10.0, 6.6)])
-    ic.part(blade, "obsid", "dome", ambient=0.18, bias=-0.06)
-    ic.part(ic.poly([(14.0, 1.6), (15.4, 3.2), (15.6, 6.4), (14.4, 7.4), (14.6, 4.0)]), "cobalt", "dome", bias=0.1)
-    ic.part(ic.ellipse(9.6, 4.6, 1.5, 1.6), "cobalt", "dome")
-    ic.px(11, 2, R["obsid"][5]); ic.px(12, 2, R["obsid"][4])
-    return ic.finish()
+# ═════════ NÁSTROJE 16 × 16 – kreslené po pixelech (obsidián, kobalt, dračí dřevo, cypřiš) ═════════
+TC = dict(a=(0x06,0x05,0x0C), b=(0x12,0x0F,0x1E), c=(0x20,0x1A,0x32), d=(0x34,0x2C,0x50), e=(0x62,0x56,0x96), f=(0xCC,0xC2,0xF6),
+         g=(0x1A,0x22,0x7A), h=(0x22,0x40,0xC0), i=(0x3C,0x78,0xF0), j=(0x8C,0xC0,0xFF), k=(0xE8,0xF4,0xFF),
+         l=(0x34,0x26,0x2A), m=(0x5A,0x46,0x44), n=(0x84,0x6C,0x62), o=(0xAE,0x96,0x84),
+         p=(0x9E,0x1C,0x24), q=(0xE8,0x50,0x3C),
+         r=(0x40,0x22,0x1A), s=(0x6E,0x3C,0x26), t=(0xA2,0x62,0x3A), u=(0xD4,0xEC,0xF8), v=(0x8C,0xAC,0xC4))
 
+def _handle(ic, x0, y0, x1, y1, light, dark, bands=(), band=('i', 'g'), dark2=None):
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for k in range(n + 1):
+        t = k / n
+        x = round(x0 + (x1 - x0) * t); y = round(y0 + (y1 - y0) * t)
+        if any(abs(t - b) < 0.5 / n + 1e-6 for b in bands):
+            ic.px(x, y, TC[band[0]]); ic.px(x + 1, y, TC[band[1]])
+        else:
+            ic.px(x, y, TC[light]); ic.px(x + 1, y, TC[dark])
+
+def obsidian_pickaxe():
+    ic = Icon()
+    _handle(ic, 2, 14, 8, 7, 'o', 'm', bands=(0.3, 0.7))
+    head = [
+        "................",
+        ".....deeffed....",
+        "...cdeeedddeed..",
+        "..cddcbjihbcdde.",
+        ".jcdb..ih...bcdj",
+        ".ii....gh.....ij",
+        ".i............ii",
+    ]
+    for y, r in enumerate(head):
+        for x, ch in enumerate(r):
+            if ch != '.': ic.px(x, y, TC[ch])
+    return ic.finish(seams=False)
+
+def obsidian_axe():
+    ic = Icon()
+    _handle(ic, 3, 14, 9, 3, 'n', 'l', bands=(0.3, 0.65), band=('q', 'p'))
+    blade = [
+        "..........cdd...",
+        ".........cdeef..",
+        "........bcddeej.",
+        "........bccddeij",
+        "........bccdddij",
+        "........bbccddhj",
+        ".........bbccdh.",
+        "..........bbc...",
+    ]
+    for y, r in enumerate(blade):
+        for x, ch in enumerate(r):
+            if ch != '.': ic.px(x, y + 1, TC[ch])
+    for (x, y, c) in ((8, 3, 'i'), (9, 3, 'h'), (8, 4, 'h'), (9, 4, 'g'), (7, 3, 'd'), (6, 3, 'c'), (6, 4, 'b')): ic.px(x, y, TC[c])   # objímka a týl
+    ic.px(11, 3, TC['f']); ic.px(12, 2, TC['f'])
+    return ic.finish(seams=False)
 
 def cobalt_net():
-    """Kobaltová síťka: kobaltová obruč, jemná síť z vážčích vláken, násada z cypřiše."""
     ic = Icon()
-    ic.part(ic.line(2.0, 14.6, 7.0, 9.4, 2.0), "cybark", "tube", axis=(2.0, 14.6, 7.0, 9.4))
-    ring = ic.ellipse(10.4, 5.6, 5.2, 5.0) & ~ic.ellipse(10.4, 5.6, 3.9, 3.7)
-    inner = ic.ellipse(10.4, 5.6, 3.9, 3.7)
+    _handle(ic, 2, 14, 6, 10, 't', 'r', bands=(0.0,), band=('s', 'r'))
+    cx, cy, rx, ry = 10.0, 5.6, 4.8, 4.6
     for y in range(16):
         for x in range(16):
-            if inner[y, x] and ((x + y) % 4 == 0 or (x - y + 32) % 4 == 0): ic.px(x, y, (0xC0, 0xDC, 0xEE))
-    ic.part(ring, "cobalt", "tube", axis=(5.2, 5.6, 15.6, 5.6))
-    ic.part(ic.ellipse(6.8, 9.2, 1.3, 1.3), "cobalt", "dome")
-    ic.px(8, 2, R["cobalt"][5])
-    return ic.finish()
+            d = math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
+            if 0.80 <= d <= 1.06:
+                a = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+                lit = math.cos(a - math.radians(225))
+                col = 'k' if lit > 0.85 else ('j' if lit > 0.35 else ('i' if lit > -0.35 else ('h' if lit > -0.8 else 'g')))
+                ic.px(x, y, TC[col])
+            elif d < 0.80 and ((x + y) % 4 == 1 or (x - y + 32) % 4 == 1):
+                ic.px(x, y, TC['u'] if x + y < 16 else TC['v'])
+    for (x, y, c) in ((6, 9, 'i'), (7, 9, 'h'), (6, 10, 'h'), (7, 8, 'j')): ic.px(x, y, TC[c])                    # objímka
+    return ic.finish(seams=False)
 
 
 TOOLS = {"PICKAXE_OBSIDIAN": obsidian_pickaxe, "AXE_OBSIDIAN": obsidian_axe, "NET_COBALT": cobalt_net}
