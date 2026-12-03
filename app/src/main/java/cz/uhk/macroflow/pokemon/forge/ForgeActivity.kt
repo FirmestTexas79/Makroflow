@@ -181,7 +181,9 @@ class ForgeActivity : AppCompatActivity() {
 
     private fun buy(up: Forge.Up, max: Boolean) {
         if (!loaded) return
-        if (!Forge.unlocked(st, up)) { Toast.makeText(this, "Zamčeno – vydělej ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_SHORT).show(); return }
+        if (!Forge.unlocked(st, up)) {
+            Toast.makeText(this, "${up.label}: ${describe(up)}. Zamčeno – vydělej ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_LONG).show(); return
+        }
         val (next, n) = if (max) Forge.buyMax(st, up) else (Forge.buy(st, up)?.let { it to 1 } ?: (st to 0))
         if (n == 0) return                                   // málo uhlíků: cena je červená, hláška netřeba
         st = next
@@ -307,7 +309,7 @@ class ForgeActivity : AppCompatActivity() {
             c.costIcon = ForgeArt.icon(this, coin.icon); c.cost = s
             c.affordable = st.coals >= cost
             c.locked = !Forge.unlocked(st, up)
-            c.lockText = if (c.locked) "Odemkne se po vydělání ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}" else ""
+            c.lockText = if (c.locked) "${describe(up)} · odemkne se po vydělání ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}" else ""
             c.invalidate()
         }
         refreshUnlockBar()

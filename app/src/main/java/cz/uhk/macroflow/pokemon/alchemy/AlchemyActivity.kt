@@ -186,7 +186,9 @@ class AlchemyActivity : AppCompatActivity() {
 
     private fun buy(up: Alchemy.Up, max: Boolean) {
         if (!loaded) return
-        if (!Alchemy.unlocked(st, up)) { Toast.makeText(this, "Zamčeno – vydělej ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_SHORT).show(); return }
+        if (!Alchemy.unlocked(st, up)) {
+            Toast.makeText(this, "${up.label}: ${describe(up)}. Zamčeno – vydělej ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_LONG).show(); return
+        }
         if (Alchemy.maxed(st, up)) { Toast.makeText(this, "${up.label}: už na maximu.", Toast.LENGTH_SHORT).show(); return }
         val (next, n) = if (max) Alchemy.buyMax(st, up) else (Alchemy.buy(st, up)?.let { it to 1 } ?: (st to 0))
         if (n == 0) return
@@ -316,7 +318,7 @@ class AlchemyActivity : AppCompatActivity() {
             c.costIcon = if (maxed) null else AlchemyArt.icon(this, coin.icon); c.cost = if (maxed) "MAX" else s
             c.affordable = maxed || st.esence >= cost
             c.locked = !Alchemy.unlocked(st, up)
-            c.lockText = if (c.locked) "Odemkne se po vydělání ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}" else ""
+            c.lockText = if (c.locked) "${describe(up)} · odemkne se po vydělání ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}" else ""
             c.invalidate()
         }
         refreshUnlockBar()
@@ -352,21 +354,27 @@ class AlchemyActivity : AppCompatActivity() {
         unlockBar.invalidate()
     }
 
+    /** Co vylepšení dělá a jak se změní s další úrovní (teď → po nákupu). */
     private fun describe(up: Alchemy.Up): String {
         val l = st.lvl(up)
+        val nx = st.copy(levels = st.levels.toMutableList().also { it[up.ordinal]++ })
         val cs = java.util.Locale.forLanguageTag("cs")
         fun x(v: Double) = "×" + String.format(cs, "%.2f", v)
+        fun s1(v: Double) = String.format(cs, "%.1f", v)
+        val maxed = Alchemy.maxed(st, up)
         return when (up) {
-            Alchemy.Up.SPEED -> "Kotel uvaří lahvičku za ${String.format(cs, "%.1f", Alchemy.brewSeconds(st))} s"
-            Alchemy.Up.SHELF -> "Místa na polici: ${Alchemy.slots(st)} z ${Alchemy.MAX_SLOTS}"
-            Alchemy.Up.CATALYST -> "Veškerá esence ${x(Alchemy.catalystMult(l))} (+10 % za úroveň)"
-            Alchemy.Up.TIER -> "Kotel vaří ${Alchemy.name(Alchemy.brewTier(st))} (tier ${Alchemy.brewTier(st)})"
-            Alchemy.Up.DOUBLE -> "Šance, že slití přeskočí tier: ${String.format(cs, "%.1f", Alchemy.doubleChance(l) * 100)} %"
-            Alchemy.Up.APPRENTICE -> Alchemy.apprenticeSeconds(st)?.let { "Učeň slije nejnižší dvojici co ${String.format(cs, "%.1f", it)} s" }
-                ?: "Najmi učně: sám slévá lahvičky"
-            Alchemy.Up.FLAME -> "Když nehraješ, dává police ${Math.round(Alchemy.offlineFraction(l) * 100)} % (až ${Alchemy.OFFLINE_CAP_H} h)"
-            Alchemy.Up.STEPS -> "Kroky dnes ${life.steps}: ${x(Alchemy.stepsMult(l, life.steps))}"
-            Alchemy.Up.SLEEP -> "Spánek ${String.format(cs, "%.1f", life.sleepHours)} h: ${x(Alchemy.sleepMult(l, life.sleepHours))}"
+            Alchemy.Up.SPEED -> "Lahvička se uvaří o 10 % rychleji: ${s1(Alchemy.brewSeconds(st))} s" +
+                (if (maxed) "" else " → ${s1(Alchemy.brewSeconds(nx))} s")
+            Alchemy.Up.SHELF -> if (maxed) "Police je plná: ${Alchemy.slots(st)} míst" else "+1 místo na polici: ${Alchemy.slots(st)} → ${Alchemy.slots(nx)}"
+            Alchemy.Up.CATALYST -> "+10 % veškeré esence: ${x(Alchemy.catalystMult(l))} → ${x(Alchemy.catalystMult(l + 1))}"
+            Alchemy.Up.TIER -> if (maxed) "Kotel vaří tier ${Alchemy.brewTier(st)} (maximum)"
+                else "Kotel vaří o tier lepší lahvičky: tier ${Alchemy.brewTier(st)} → ${Alchemy.brewTier(nx)}"
+            Alchemy.Up.DOUBLE -> "Šance, že slití přeskočí tier: ${s1(Alchemy.doubleChance(l) * 100)} % → ${s1(Alchemy.doubleChance(l + 1) * 100)} %"
+            Alchemy.Up.APPRENTICE -> Alchemy.apprenticeSeconds(st)?.let { "Učeň slévá dvojice rychleji: co ${s1(it)} s → ${s1(Alchemy.apprenticeSeconds(nx)!!)} s" }
+                ?: "Najme učně, který sám slévá nejnižší dvojice (co ${s1(Alchemy.BASE_APPRENTICE_S)} s)"
+            Alchemy.Up.FLAME -> "Esence, když nehraješ: ${Math.round(Alchemy.offlineFraction(l) * 100)} % → ${Math.round(Alchemy.offlineFraction(l + 1) * 100)} % (až ${Alchemy.OFFLINE_CAP_H} h)"
+            Alchemy.Up.STEPS -> "Dnešní kroky (${life.steps}) násobí esenci: ${x(Alchemy.stepsMult(l, life.steps))} → ${x(Alchemy.stepsMult(l + 1, life.steps))}"
+            Alchemy.Up.SLEEP -> "Spánek (${s1(life.sleepHours)} h) násobí esenci: ${x(Alchemy.sleepMult(l, life.sleepHours))} → ${x(Alchemy.sleepMult(l + 1, life.sleepHours))}"
         }
     }
 
