@@ -22,7 +22,7 @@ class NetsTest {
     }
 
     @Test fun threeBugSpotsInTheMinesNeedANet() {
-        assertEquals(bugs, GatherSpot.entries.filter { it.skill == Skill.BUG_CATCHING })
+        assertEquals(bugs, GatherSpot.entries.filter { it.skill == Skill.BUG_CATCHING && it.code < 29 })   // region 2: Region2GatherTest
         for (s in bugs) {
             assertEquals("MINES", s.biome)
             assertEquals(GearSlot.NET, s.toolSlot)
