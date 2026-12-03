@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 908 testů, 0 chyb.**
+**Naposledy: 913 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -121,6 +121,14 @@ Další drobnosti z 3. 12.:
 - **Debug přeskočení 24 h** (`debugSkipDay`) posune čas všem minihrám i AFK, ale ne den.
 - **Hostinec – kamera:** `CaveMap.sideMargin` / `edgeColor` dovolí kameře vyjet 24 art px za boční zeď (tmavé pozadí),
   takže HUD nezakrývá stanice 1 a 4.
+
+## 5b. Těžba, Kácení a hmyz v regionu 2 (ADR 0146)
+- **Rudná štola** (`ORE_SHAFT`, `cave/OreShaft.kt`, art `tools/mapgen/gen_shaft.py`) za jeskyňkou v Ozvěnovém kaňonu:
+  Kobaltová, Obsidiánová a Hvězdná žíla (efektivita 110 / 170 / 250).
+- Kácení a hmyz ve stávajících lokacích: jasan (Popelavá pláň), cypřiš (Bludná bažina), dračinec (kaňon);
+  můry (pláň), vážky (Mlžné jezero), skarabeové (Písečná hrobka). Hejna kreslí `cave/SwarmFxView.kt`.
+- Nové nástroje síla 280: Obsidiánový krumpáč, Obsidiánová sekera, Kobaltová síťka.
+- Art: `tools/skillart/gather2_art.py` → `gen_gather2_art.py` → `skills/Gather2Art.kt`.
 
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
 - **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):
