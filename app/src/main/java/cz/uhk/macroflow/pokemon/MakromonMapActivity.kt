@@ -1533,6 +1533,7 @@ class MakromonMapActivity : AppCompatActivity() {
             if (newBiome == BiomeType.QUIET_ORCHARD) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.QuietOrchard.VISITED_KEY)
             if (newBiome == BiomeType.ECHO_CANYON) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.EchoCanyon.VISITED_KEY)
             if (newBiome == BiomeType.OZVENA) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VISITED_KEY)
+            if (newBiome == BiomeType.TAVERN) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.Tavern.VISITED_KEY)
             if (newBiome == BiomeType.MISTY_LAKE) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.MistyLake.VISITED_KEY)
             if (newBiome == BiomeType.SAND_TOMB) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.SandTomb.VISITED_KEY)
             if (newBiome == BiomeType.SWAMP) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)

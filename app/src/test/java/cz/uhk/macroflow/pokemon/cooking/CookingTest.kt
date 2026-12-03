@@ -38,9 +38,14 @@ class CookingTest {
             val pool = Spice.forSkill(sk)
             assertEquals(sk.label, 2, pool.size)
             assertEquals(1, pool.count { it.rare })
-            assertTrue(pool.first { it.rare }.chance < pool.first { !it.rare }.chance)
+            val (rare, basic) = pool.first { it.rare } to pool.first { !it.rare }
+            assertEquals(basic.timed, rare.timed)
+            if (basic.timed) assertTrue(rare.perHour < basic.perHour) else assertTrue(rare.chance < basic.chance)
         }
-        assertTrue(Spice.entries.all { it.resource.isSpice && it.chance in 0.004..0.5 })
+        assertTrue(Spice.entries.all { it.resource.isSpice })
+        // Pěstování a Archeologie za kus, ostatní podle času sběru
+        assertTrue(Spice.entries.filter { it.source == Skill.HARVESTING || it.source == Skill.ARCHAEOLOGY }.all { !it.timed && it.chance in 0.01..0.5 })
+        assertTrue(Spice.entries.filter { it.source != Skill.HARVESTING && it.source != Skill.ARCHAEOLOGY }.all { it.timed && it.perHour in 0.1..3.0 })
         assertEquals(listOf(Spice.SALT, Spice.CUMIN, Spice.PEPPER).map { it.source }.toSet(), setOf(Skill.MINING, Skill.HARVESTING, Skill.LOGGING))
         assertEquals(setOf(Spice.SALT, Spice.DILL), Spice.fromMask(Spice.mask(setOf(Spice.SALT, Spice.DILL))))
     }
@@ -127,10 +132,17 @@ class CookingTest {
     }
 
     @Test fun spiceRollsAreRoughlyTheChance() {
-        val n = Cooking.rollSpices(Spice.SALT, 5000, 0.0, Random(7))
-        assertTrue("$n", n in 150..260)                                  // 4 % z 5000 = 200
-        assertTrue(Cooking.rollSpices(Spice.SALT, 5000, 1.0, Random(7)) > n)
-        assertEquals(0, Cooking.rollSpices(Spice.SALT, 0))
+        // sůl podle času: 2 ks za hodinu → 1000 kusů po 6 min (100 h) ≈ 200 soli
+        val n = Cooking.rollSpices(Spice.SALT, 1000, 0.0, Random(7), secPerPiece = 360)
+        assertTrue("$n", n in 160..240)
+        // pomalé místo nedá méně koření za hodinu než rychlé: 100 h po 12 min (500 kusů)
+        val slow = Cooking.rollSpices(Spice.SALT, 500, 0.0, Random(9), secPerPiece = 720)
+        assertTrue("$slow", slow in 160..240)
+        assertTrue(Cooking.rollSpices(Spice.SALT, 1000, 1.0, Random(7), secPerPiece = 360) > n)
+        assertEquals(0, Cooking.rollSpices(Spice.SALT, 0, secPerPiece = 360))
+        // kmín za bobuli 15 %
+        val c = Cooking.rollSpices(Spice.CUMIN, 2000, 0.0, Random(3))
+        assertTrue("$c", c in 250..350)
     }
 
     @Test fun stationLevels() {

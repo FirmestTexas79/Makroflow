@@ -161,13 +161,15 @@ object SkillStore {
         private set
 
     /** Hod na koření za [pieces] kusů z dovednosti [skill] (její skupina; vzácné až od levelu Vaření); padlé rovnou přičte. */
-    fun rollSpice(ctx: Context, skill: Skill, pieces: Int, st: SkillState = state(ctx)): Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> {
+    fun rollSpice(ctx: Context, skill: Skill, pieces: Int, st: SkillState = state(ctx), secPerPiece: Long = 0): Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> {
         if (pieces <= 0) return emptyMap()
+        // dokud hráč neobjeví hostinec v Ozvěně, koření nepadá (ať ho nezahltí od začátku)
+        if (!cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(ctx, cz.uhk.macroflow.pokemon.cave.Tavern.VISITED_KEY)) return emptyMap()
         val rareOk = st.level(Skill.COOKING) >= cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL
         val out = mutableMapOf<cz.uhk.macroflow.pokemon.cooking.Spice, Int>()
         for (sp in cz.uhk.macroflow.pokemon.cooking.Spice.forSkill(skill)) {
             if (sp.rare && !rareOk) continue
-            val n = cz.uhk.macroflow.pokemon.cooking.Cooking.rollSpices(sp, pieces, st.spiceFind)
+            val n = cz.uhk.macroflow.pokemon.cooking.Cooking.rollSpices(sp, pieces, st.spiceFind, secPerPiece = secPerPiece)
             if (n <= 0) continue
             add(ctx, sp.itemId, n)
             add(ctx, AwardStore.gatheredId(sp.itemId), n)
@@ -317,7 +319,8 @@ object SkillStore {
             Archaeology.rollFinds(a.spot, c.units, st.findBonus, st.rarityLuck, st.findSlots - ArchStore.pending(ctx).size).also { ArchStore.addPending(ctx, it) }
         else emptyList()
         // koření pro Vaření (docs/adr/0145): za kus suroviny, v Archeologii za nález
-        val spices = rollSpice(ctx, a.spot.skill, if (a.spot.skill == Skill.ARCHAEOLOGY) finds.size else c.amount, st)
+        val spices = if (a.spot.skill == Skill.ARCHAEOLOGY) rollSpice(ctx, a.spot.skill, finds.size, st)
+            else rollSpice(ctx, a.spot.skill, c.units, st, secPerPiece = sec)           // podle odpracovaného času
         return GatherResult(a.spot, c, xp, got, finds, spices)
     }
 

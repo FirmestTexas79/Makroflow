@@ -14,6 +14,8 @@ object Tavern {
     const val DOOR_NODE = OzvenaCity.TAVERN_NODE
     const val NAME = "Hostinský Mazánek"
     const val MET_KEY = "hostinec_mazanek"
+    /** První vstup do hostince – od té doby padá při sběru koření (příběhový příznak, synchronizuje se). */
+    const val VISITED_KEY = "hostinec_visited"
 
     /** Pata hostinského (gen_tavern.py: INNKEEPER). */
     const val INNKEEPER_X = 76

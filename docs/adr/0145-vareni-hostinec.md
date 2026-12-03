@@ -17,18 +17,21 @@ Objevená jídla stojí na dlouhém stole v hostinci, na podtácích podle ranku
 
 ### Koření (objevování) – skupiny podle povolání (rozhodnuto 3. 12. 2026)
 Každé povolání má **vlastní skupinu** koření a nikde jinde nepadá: jedno běžné a jedno vzácné. Vzácné („spešl“)
-padá až od **levelu 10 Vaření**. Šance je za každý kus suroviny (Archeologie: za nález, Pěstování: za bobuli).
+padá až od **levelu 10 Vaření**. **Koření začne padat až po první návštěvě hostince** (`hostinec_visited`), ať hráče
+nezahltí od začátku. U sběru se počítá **podle odpracovaného času** (kusů za hodinu sběru – dřív šance za kus, a na
+pomalých místech po 12–16 min za kus koření skoro nepadalo); u Pěstování za bobuli a u Archeologie za nález zůstává
+šance za kus.
 První kombinace jsou ze soli, pepře a kmínu – všechny tři jsou z regionu 1 (proto pepř přešel na Kácení a skořice do sadu).
 
 | povolání | běžné | šance | vzácné | šance |
 |---|---|---|---|---|
-| Těžba | Sůl | 4 % | Žhnoucí sůl | 0,6 % |
+| Těžba | Sůl | 2 / h | Žhnoucí sůl | 0,25 / h |
 | Pěstování | Kmín | 15 % za bobuli | Měsíční kmín | 2,5 % za bobuli |
-| Kácení | Pepř | 4 % | Dračí pepř | 0,6 % |
-| Chytání hmyzu | Med | 4 % | Světluščí med | 0,6 % |
-| Sadařství | Skořice | 3 % | Zlatá skořice | 0,5 % |
-| Rybaření | Kopr | 3 % | Mlžná řasa | 0,5 % |
-| Bylinkářství | Tymián | 3 % | Bludičkový lístek | 0,5 % |
+| Kácení | Pepř | 2 / h | Dračí pepř | 0,25 / h |
+| Chytání hmyzu | Med | 2 / h | Světluščí med | 0,25 / h |
+| Sadařství | Skořice | 1,5 / h | Zlatá skořice | 0,2 / h |
+| Rybaření | Kopr | 1,5 / h | Mlžná řasa | 0,2 / h |
+| Bylinkářství | Tymián | 1,5 / h | Bludičkový lístek | 0,2 / h |
 | Archeologie | Šafrán | 12 % za nález | Kadidlo | 2 % za nález |
 
 ### Stanice

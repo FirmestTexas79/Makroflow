@@ -59,12 +59,15 @@ object ItemInfo {
                 )
                 r.isSpice -> {
                     val sp = cz.uhk.macroflow.pokemon.cooking.Spice.from(r)!!
+                    val rate = if (sp.timed) "≈ ${String.format(Locale("cs"), "%.2f", sp.perHour).trimEnd('0').trimEnd(',')} ks za hodinu sběru"
+                        else pct(sp.chance)
                     listOf(
                         Source(when (sp.source) {
                             Skill.ARCHAEOLOGY -> "Archeologie – za každý vykopaný nález"
                             Skill.HARVESTING -> "Pěstování – za každou sklizenou bobuli"
-                            else -> "${sp.source.label} – za každý nasbíraný kus"
-                        }, pct(sp.chance) + (if (sp.rare) " · až od levelu ${cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL} Vaření" else "") + " (víc se stromem Vaření)"),
+                            else -> "${sp.source.label} – při sběru"
+                        }, rate + (if (sp.rare) " · až od levelu ${cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL} Vaření" else "") +
+                            " · až po první návštěvě hostince v Ozvěně (víc se stromem Vaření)"),
                         Source("Použití", "Hostinec v Ozvěně → stanice → Objevování receptů nebo vylepšení stanice")
                     )
                 }

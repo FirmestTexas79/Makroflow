@@ -8,28 +8,33 @@ import kotlin.random.Random
 /**
  * Koření pro Vaření (docs/adr/0145). Každé povolání má vlastní skupinu dvou koření a jinde nepadají:
  * běžné (první řádek) a vzácné ([rare], padá až od levelu [Cooking.RARE_LEVEL] Vaření).
- * [chance] je šance za jeden kus suroviny (Archeologie: za každý vykopaný nález, Pěstování: za bobuli).
+ * Kolik koření padá: u Pěstování za bobuli a u Archeologie za nález šance [chance]; u ostatních povolání podle
+ * odpracovaného času [perHour] (kusů za hodinu sběru) – pomalá místa tak nedávají méně koření než rychlá.
+ * Padá až od první návštěvy hostince v Ozvěně (Tavern.VISITED_KEY), ať hráče nezahltí od začátku.
  * Pořadí je uložené v maskách stanic – nové koření jen na konec.
  */
 enum class Spice(val resource: Resource, val source: Skill, val chance: Double,
                  /** Surovina ze stejného povolání, kterou chce zvýšení ranku jídla s tímhle kořením. */
-                 val ingredient: Resource, val rare: Boolean = false) {
-    SALT(Resource.SPICE_SALT, Skill.MINING, 0.04, Resource.ORE_COPPER),
+                 val ingredient: Resource, val rare: Boolean = false, val perHour: Double = 0.0) {
+    SALT(Resource.SPICE_SALT, Skill.MINING, 0.0, Resource.ORE_COPPER, perHour = 2.0),
     CUMIN(Resource.SPICE_CUMIN, Skill.HARVESTING, 0.15, Resource.BERRY_GREEN),     // záhonů je málo a rostou dlouho – za bobuli víc
-    HONEY(Resource.SPICE_HONEY, Skill.BUG_CATCHING, 0.04, Resource.BUG_SPARK),
-    CINNAMON(Resource.SPICE_CINNAMON, Skill.ORCHARD, 0.03, Resource.FRUIT_APPLE),
-    PEPPER(Resource.SPICE_PEPPER, Skill.LOGGING, 0.04, Resource.LOG_OAK),
-    DILL(Resource.SPICE_DILL, Skill.FISHING, 0.03, Resource.FISH_PERCH),
-    THYME(Resource.SPICE_THYME, Skill.HERBALISM, 0.03, Resource.HERB_PEATMOSS),
+    HONEY(Resource.SPICE_HONEY, Skill.BUG_CATCHING, 0.0, Resource.BUG_SPARK, perHour = 2.0),
+    CINNAMON(Resource.SPICE_CINNAMON, Skill.ORCHARD, 0.0, Resource.FRUIT_APPLE, perHour = 1.5),
+    PEPPER(Resource.SPICE_PEPPER, Skill.LOGGING, 0.0, Resource.LOG_OAK, perHour = 2.0),
+    DILL(Resource.SPICE_DILL, Skill.FISHING, 0.0, Resource.FISH_PERCH, perHour = 1.5),
+    THYME(Resource.SPICE_THYME, Skill.HERBALISM, 0.0, Resource.HERB_PEATMOSS, perHour = 1.5),
     SAFFRON(Resource.SPICE_SAFFRON, Skill.ARCHAEOLOGY, 0.12, Resource.DIG_SHARD),
-    EMBER_SALT(Resource.SPICE_EMBER_SALT, Skill.MINING, 0.006, Resource.ORE_SILVER, true),
+    EMBER_SALT(Resource.SPICE_EMBER_SALT, Skill.MINING, 0.0, Resource.ORE_SILVER, true, perHour = 0.25),
     MOON_CUMIN(Resource.SPICE_MOON_CUMIN, Skill.HARVESTING, 0.025, Resource.BERRY_BLUE, true),
-    GLOW_HONEY(Resource.SPICE_GLOW_HONEY, Skill.BUG_CATCHING, 0.006, Resource.BUG_CRYSTAL, true),
-    GOLD_CINNAMON(Resource.SPICE_GOLD_CINNAMON, Skill.ORCHARD, 0.005, Resource.FRUIT_PEAR, true),
-    DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.006, Resource.LOG_BIRCH, true),
-    MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.005, Resource.FISH_TROUT, true),
-    WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.005, Resource.HERB_MARIGOLD, true),
+    GLOW_HONEY(Resource.SPICE_GLOW_HONEY, Skill.BUG_CATCHING, 0.0, Resource.BUG_CRYSTAL, true, perHour = 0.25),
+    GOLD_CINNAMON(Resource.SPICE_GOLD_CINNAMON, Skill.ORCHARD, 0.0, Resource.FRUIT_PEAR, true, perHour = 0.2),
+    DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.0, Resource.LOG_BIRCH, true, perHour = 0.25),
+    MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.0, Resource.FISH_TROUT, true, perHour = 0.2),
+    WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.0, Resource.HERB_MARIGOLD, true, perHour = 0.2),
     INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, Resource.DIG_BONE, true);
+
+    /** Padá podle času sběru (ne za kus). */
+    val timed: Boolean get() = perHour > 0.0
 
     val bit: Int get() = 1 shl ordinal
     val label: String get() = resource.label
@@ -337,9 +342,14 @@ object Cooking {
         }
     }
 
-    /** Kolik kusů koření padne z [pieces] kusů suroviny (binomicky, se zvýšením ze stromu). */
-    fun rollSpices(spice: Spice, pieces: Int, bonus: Double = 0.0, rng: Random = Random.Default): Int {
-        val p = (spice.chance * (1.0 + bonus.coerceAtLeast(0.0))).coerceAtMost(1.0)
+    /**
+     * Kolik kusů koření padne z [pieces] kusů suroviny (binomicky, se zvýšením ze stromu). U koření podle času
+     * je šance na kus `perHour · secPerPiece / 3600` – průměrně [Spice.perHour] kusů za hodinu sběru.
+     */
+    fun rollSpices(spice: Spice, pieces: Int, bonus: Double = 0.0, rng: Random = Random.Default, secPerPiece: Long = 0): Int {
+        val base = if (spice.timed) spice.perHour * secPerPiece / 3600.0 else spice.chance
+        val p = (base * (1.0 + bonus.coerceAtLeast(0.0))).coerceIn(0.0, 1.0)
+        if (p <= 0.0) return 0
         var n = 0
         repeat(pieces.coerceAtMost(5000)) { if (rng.nextDouble() < p) n++ }
         return n
