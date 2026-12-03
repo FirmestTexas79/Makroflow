@@ -1777,6 +1777,14 @@ object CookArt {
         return out
     }
 
+    /** Neobjevené jídlo na hliněném podtácku jako tmavý stín (obrys zůstane, výplň tmavá). */
+    fun shadowServed(d: Dish): IntArray {
+        val sil = dish(d).map { c -> if (c ushr 24 == 0) 0 else if (c == OUTLINE) c else SHADOW }.toIntArray()
+        return IntArray(SERVED_W * SERVED_H).also { blit(it, SERVED_W, plate(1), PLATE_W, PLATE_H, 0, 6); blit(it, SERVED_W, sil, 12, 12, 4, 0) }
+    }
+    private val OUTLINE = 0xFF1A101E.toInt()
+    private val SHADOW = 0xFF3A2C34.toInt()
+
     /** Prázdný podtácek (neobjevené jídlo). */
     fun emptyPlate(): IntArray = IntArray(SERVED_W * SERVED_H).also { blit(it, SERVED_W, plate(1), PLATE_W, PLATE_H, 0, 6) }
 

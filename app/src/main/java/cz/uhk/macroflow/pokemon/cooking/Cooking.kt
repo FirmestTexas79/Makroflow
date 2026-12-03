@@ -320,6 +320,13 @@ object Cooking {
     fun portionsDone(elapsed: Long, portionSec: Long, capSec: Long): Int =
         if (portionSec <= 0) 0 else (elapsed.coerceIn(0, capSec) / portionSec).toInt()
 
+    /** Odpočet po sekundách: „1:05:09“, „9:41“, „0:07“. */
+    fun timer(sec: Long): String {
+        val s = sec.coerceAtLeast(0)
+        return if (s >= 3600) "${s / 3600}:${String.format("%02d", (s % 3600) / 60)}:${String.format("%02d", s % 60)}"
+        else "${s / 60}:${String.format("%02d", s % 60)}"
+    }
+
     /** „1 h 05 min“, „12 min“, „40 s“. */
     fun clock(sec: Long): String {
         val s = sec.coerceAtLeast(0)

@@ -149,7 +149,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="2dp"
             android:textColor="#FEFAE0"
-            android:textSize="15sp"
+            android:textSize="19sp"
             android:visibility="gone" />
 
         <ImageButton android:contentDescription="Zamknout"

@@ -4547,6 +4547,13 @@ class MakromonMapActivity : AppCompatActivity() {
                 if (st.mode != cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.IDLE) {
                     add(artImage(listOf(R.drawable.tavern_pot_0, R.drawable.tavern_pot_1), 420, T.POT_W, T.POT_H,
                         sx + T.HOLE_X - T.POT_W / 2, sy + T.HOLE_Y + 3 - T.POT_H, 1.7f))
+                    if (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && !st.done(now)) {
+                        // odpočet a pruh nad kamny, dokud se objevuje
+                        add(cz.uhk.macroflow.pokemon.cooking.StationTimerView(this@MakromonMapActivity, st.since, st.seconds).apply {
+                            layoutParams = FrameLayout.LayoutParams(30 * s.toInt(), 13 * s.toInt())
+                            this.x = (x - 15) * s; this.y = (sy - 15) * s; elevation = 3f
+                        })
+                    }
                     if (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && st.done(now)) {
                         val d = resources.displayMetrics.density
                         val bubble = TextView(this@MakromonMapActivity).apply {

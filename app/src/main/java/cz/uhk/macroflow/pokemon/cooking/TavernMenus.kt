@@ -112,7 +112,7 @@ object TavernMenus {
 
             render = {
                 body.removeAllViews()
-                body.addView(ui.text("Vlož do hrnce 1–4 druhy koření. Z jakých jídel se dá objevit, prozradí až poklička.", 15f, ui.inkSoft)
+                body.addView(ui.text("Vlož do hrnce 1–4 druhy koření. Na stole pod tím uvidíš obrysy jídel, která z nich můžou vzniknout.", 15f, ui.inkSoft)
                     .apply { setPadding(0, 0, 0, ui.px(8f)) })
                 Spice.entries.chunked(4).forEach { row ->
                     val r = ui.row()
@@ -135,20 +135,21 @@ object TavernMenus {
                         cand.isEmpty() -> "Z téhle kombinace nic nejde. Zkus jinou – koření ti zůstane."
                         else -> {
                             val p = Cooking.newChance(chosen, info.known, info.luck)
-                            if (p <= 0.0) "Všechno, co se z toho dá uvařit, už znáš – dostaneš jen XP."
+                            if (p <= 0.0) "Z tohohle koření už máš všechno objevené – dostaneš jen XP."
                             else "Šance na nový recept: ${(p * 100).roundToInt().coerceAtLeast(1)} %"
                         }
                     }
                     card.addView(ui.text(line, 15f, if (cand.isEmpty()) ui.rust else ui.olive).apply { setPadding(0, ui.px(4f), 0, 0) })
                     if (missing.isNotEmpty()) card.addView(ui.text("Chybí: " + missing.joinToString { "${it.label} (máš ${info.spices[it] ?: 0}/$each)" }, 14f, ui.rust))
                     body.addView(card)
+                    body.addView(discoveryTable(ui, chosen, info))
                     val ok = cand.isNotEmpty() && missing.isEmpty()
                     body.addView(ui.button("Začít objevovat", ok) { lastChosen = chosen; close(); onStart(chosen) }.apply {
                         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     })
                     body.addView(ui.spacer(6f))
                 }
-                if (chosen.isEmpty()) body.addView(card)
+                if (chosen.isEmpty()) { body.addView(card); body.addView(discoveryTable(ui, chosen, info)) }
                 body.addView(ui.text("📖 Kuchařka: ${info.known.size} / ${Dish.entries.size} receptů", 16f, ui.rust, Gravity.CENTER).apply {
                     setPadding(0, ui.px(8f), 0, ui.px(2f)); setOnClickListener { close(); onBook() }
                 })
@@ -160,6 +161,46 @@ object TavernMenus {
             }
             render()
         }
+    }
+
+    /**
+     * Stůl pod výběrem koření: neobjevená jídla, která z vloženého koření můžou vzniknout, jako tmavé obrysy na
+     * podtácku se šancí (od nejvyšší), už objevená v barvě. Prázdný, dokud není nic vybráno.
+     */
+    private fun discoveryTable(ui: WoodUi, chosen: Set<Spice>, info: StationInfo): View {
+        val box = ui.column().apply {
+            background = WoodPanelDrawable(1.2f * ui.dp, parchment = false)
+            setPadding(ui.px(8f), ui.px(8f), ui.px(8f), ui.px(8f))
+            minimumHeight = ui.px(96f)
+            gravity = Gravity.CENTER
+        }
+        val odds = Cooking.odds(chosen, info.luck).sortedByDescending { it.second }
+        val line: String? = when {
+            chosen.isEmpty() -> "Stůl je zatím prázdný – vyber koření."
+            odds.isEmpty() -> "Z tohohle koření se nic uvařit nedá."
+            odds.all { it.first in info.known } -> "Z tohohle koření už máš všechno objevené."
+            else -> null
+        }
+        if (line != null) box.addView(ui.text(line, 15f, ui.cream, Gravity.CENTER))
+        if (chosen.isNotEmpty() && odds.isNotEmpty()) {
+            val r = ui.row().apply { gravity = Gravity.CENTER }
+            odds.forEach { (d, p) ->
+                val knownDish = d in info.known
+                val cell = ui.column().apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    contentDescription = (if (knownDish) d.label else "Neznámé jídlo") + ", šance ${(p * 100).roundToInt()} %"
+                }
+                val px = if (knownDish) CookArt.served(d, (info.ranks[d] ?: 1).coerceAtLeast(1)) else CookArt.shadowServed(d)
+                cell.addView(ui.icon(px, CookArt.SERVED_W, CookArt.SERVED_H, 54f).apply { alpha = if (knownDish) 0.7f else 1f })
+                cell.addView(ui.text("${(p * 100).roundToInt().coerceAtLeast(1)} %", 15f, if (knownDish) ui.cream else 0xFFFFD27A.toInt(), Gravity.CENTER))
+                r.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            box.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        box.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = ui.px(6f); bottomMargin = ui.px(8f)
+        }
+        return box
     }
 
     private fun upgradeLink(ui: WoodUi, info: StationInfo, go: () -> Unit): View {

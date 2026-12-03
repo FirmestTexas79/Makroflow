@@ -45,7 +45,7 @@
             android:paddingBottom="6dp"
             android:text="Mapa"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <!-- Sbírky (docs/adr/0060): chycení Makromoni, předměty, Makrodex -->
         <TextView
             android:id="@+id/tabPocket"
@@ -60,7 +60,7 @@
             android:paddingBottom="6dp"
             android:text="Kapsa"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabBag"
             android:layout_width="wrap_content"
@@ -74,7 +74,7 @@
             android:paddingBottom="6dp"
             android:text="Batoh"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabDex"
             android:layout_width="wrap_content"
@@ -88,7 +88,7 @@
             android:paddingBottom="6dp"
             android:text="Makrodex"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <!-- Spisy (docs/adr/0057): roztržené listy a hlášení o snech – záložka se ukáže až s prvním nálezem -->
         <TextView
             android:id="@+id/tabFiles"
@@ -103,7 +103,7 @@
             android:paddingBottom="6dp"
             android:text="Spisy"
             android:textColor="#FEFAE0"
-            android:textSize="17sp"
+            android:textSize="20sp"
             android:visibility="gone" />
     </LinearLayout>
     <LinearLayout
@@ -127,7 +127,7 @@
             android:paddingBottom="6dp"
             android:text="Postava"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabStory"
             android:layout_width="wrap_content"
@@ -141,7 +141,7 @@
             android:paddingBottom="6dp"
             android:text="Příběh"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabDaily"
             android:layout_width="wrap_content"
@@ -155,7 +155,7 @@
             android:paddingBottom="6dp"
             android:text="Denní"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabResources"
             android:layout_width="wrap_content"
@@ -169,7 +169,7 @@
             android:paddingBottom="6dp"
             android:text="Suroviny"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
         <TextView
             android:id="@+id/tabAwards"
             android:layout_width="wrap_content"
@@ -183,7 +183,7 @@
             android:paddingBottom="6dp"
             android:text="Ocenění"
             android:textColor="#FEFAE0"
-            android:textSize="17sp" />
+            android:textSize="20sp" />
     </LinearLayout>
 
     <FrameLayout
@@ -252,7 +252,7 @@
                     android:paddingEnd="6dp"
                     android:paddingBottom="4dp"
                     android:textColor="#9A5518"
-                    android:textSize="16sp" />
+                    android:textSize="20sp" />
 
                 <ScrollView
                     android:id="@+id/storyScroll"
@@ -269,7 +269,7 @@
                         android:fontFamily="@font/jersey_15"
                         android:lineSpacingExtra="2dp"
                         android:textColor="@color/journal_ink"
-                        android:textSize="18sp" />
+                        android:textSize="21sp" />
                 </ScrollView>
             </LinearLayout>
 
@@ -304,7 +304,7 @@
                     android:fontFamily="@font/jersey_15"
                     android:letterSpacing="0.1"
                     android:textColor="@color/journal_chapter_title_ink"
-                    android:textSize="17sp" />
+                    android:textSize="20sp" />
 
                 <TextView
                     android:id="@+id/dateText"
@@ -314,7 +314,7 @@
                     android:alpha="0.75"
                     android:fontFamily="@font/jersey_15"
                     android:textColor="@color/journal_ink"
-                    android:textSize="15sp" />
+                    android:textSize="19sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -323,7 +323,7 @@
                     android:fontFamily="@font/jersey_15"
                     android:text="Postup úkolu"
                     android:textColor="@color/journal_chapter_title_ink"
-                    android:textSize="19sp" />
+                    android:textSize="22sp" />
 
                 <LinearLayout
                     android:id="@+id/journalQuestProgressLine"
@@ -340,7 +340,7 @@
                     android:fontFamily="@font/jersey_15"
                     android:text="Deník fází"
                     android:textColor="@color/journal_chapter_title_ink"
-                    android:textSize="19sp" />
+                    android:textSize="22sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -350,7 +350,7 @@
                     android:fontFamily="@font/jersey_15"
                     android:text="klepni na fázi a přečti si ji"
                     android:textColor="@color/journal_ink"
-                    android:textSize="13sp" />
+                    android:textSize="18sp" />
 
                 <ScrollView
                     android:id="@+id/stagesScroll"

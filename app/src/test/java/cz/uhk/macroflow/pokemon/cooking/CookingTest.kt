@@ -183,4 +183,11 @@ class CookingTest {
         assertEquals(6, st.afkCapHours(Skill.FISHING) - base.afkCapHours(Skill.FISHING))
         assertEquals(0, st.afkCapHours(Skill.COOKING) - base.afkCapHours(Skill.COOKING))
     }
+
+    @Test fun timerText() {
+        assertEquals("9:41", Cooking.timer(581))
+        assertEquals("0:07", Cooking.timer(7))
+        assertEquals("1:05:09", Cooking.timer(3909))
+        assertEquals("0:00", Cooking.timer(-3))
+    }
 }

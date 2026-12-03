@@ -76,9 +76,15 @@ class WoodUi(val ctx: Context) {
     fun px(v: Float) = (v * dp).toInt()
 
     fun text(s: CharSequence, size: Float, color: Int = ink, gravity: Int = Gravity.START) = TextView(ctx).apply {
-        text = s; textSize = size; setTextColor(color); typeface = font; this.gravity = gravity
+        text = s; textSize = readable(size); setTextColor(color); typeface = font; this.gravity = gravity
         includeFontPadding = false
     }
+
+    /**
+     * Pixelové písmo Jersey má malé písmenka – drobný text (popisy, návody) se na telefonu špatně čte. Malé velikosti se
+     * zvětší o ~4 sp (15 → 19), velké skoro vůbec (26 zůstane), pořadí velikostí se zachová.
+     */
+    fun readable(size: Float): Float = if (size >= 26f) size else size + 4f * (26f - size) / 11f
 
     /** Pixelová ikona zvětšená bez vyhlazení. */
     fun icon(pixels: IntArray, w: Int, h: Int, sizeDp: Float): ImageView = ImageView(ctx).apply {
