@@ -25,7 +25,7 @@ enum class ArenaTheme {
             "WATER", "LAKE", "TOWER_WATER" -> WATER
             "ASH_PLAIN", "TOWER_FIRE" -> ASH_PLAIN
             "QUIET_ORCHARD" -> ORCHARD
-            "ECHO_CANYON", "SAND_TOMB" -> CANYON
+            "ECHO_CANYON", "SAND_TOMB", "ORE_SHAFT" -> CANYON
             "MISTY_LAKE" -> MISTY_LAKE
             "SWAMP", "ALCH_TOWER", "TOWER_POISON" -> SWAMP
             "MINES", "TOWER_ABYSS" -> MINES

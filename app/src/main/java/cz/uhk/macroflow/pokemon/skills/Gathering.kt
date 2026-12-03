@@ -277,6 +277,10 @@ enum class Gear(
     HERB_PANTS("gear_herb_pants", 67, GearSlot.LEGS, "Kalhoty z kopřivového plátna",
         "Šedozelené kalhoty s koleny od rašeliny a provázkem místo opasku. +25 % XP za bylinkářství, sbírá o 3 h déle bez tebe.", 0,
         xpBonus = mapOf(Skill.HERBALISM to 0.25), afkHours = mapOf(Skill.HERBALISM to 3)),
+    // ── Rudná štola (docs/adr/0146): krumpáč z obsidiánu a kobaltu ──
+    OBSIDIAN_PICKAXE("tool_pickaxe_obsidian", 69, GearSlot.PICKAXE, "Obsidiánový krumpáč",
+        "Černá skleněná hlava s kobaltovým ostřím na tmavém topůrku. Síla 280, +30 % XP a +10 % dvojitá ruda, těží o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.MINING to 0.30), multiBonus = mapOf(Skill.MINING to 0.10), afkHours = mapOf(Skill.MINING to 6)),
     HERB_BOOTS("gear_herb_boots", 68, GearSlot.BOOTS, "Rašelinné boty",
         "Vysoké gumáky tmavé jako rašelina, s mechem na lemu – v bažině nezapadneš. +200 k efektivitě srpu a +30 % XP za bylinkářství.", 0,
         xpBonus = mapOf(Skill.HERBALISM to 0.30), efficiencyBonus = mapOf(Skill.HERBALISM to 200));
@@ -339,7 +343,11 @@ enum class GatherSpot(
     PEAT_BOG(25, "byl_raseliniste", Skill.HERBALISM, "Rašeliniště", Resource.HERB_PEATMOSS, 10, 240, 12, "SWAMP"),
     MARIGOLD_BANK(26, "byl_blatouchy", Skill.HERBALISM, "Blatouchy u tůně", Resource.HERB_MARIGOLD, 35, 420, 30, "SWAMP"),
     GLOWCAP_RING(27, "byl_svitivky", Skill.HERBALISM, "Svítivky u věže", Resource.HERB_GLOWCAP, 70, 660, 55, "SWAMP"),
-    WISP_GLADE(28, "byl_bludicky", Skill.HERBALISM, "Bludičkový palouk", Resource.HERB_WISPBLOOM, 120, 960, 95, "SWAMP");
+    WISP_GLADE(28, "byl_bludicky", Skill.HERBALISM, "Bludičkový palouk", Resource.HERB_WISPBLOOM, 120, 960, 95, "SWAMP"),
+    // Rudná štola za jeskyňkou v Ozvěnovém kaňonu (docs/adr/0146): navazuje na zlato z regionu 1
+    COBALT(29, "zila_kobalt", Skill.MINING, "Kobaltová žíla", Resource.ORE_COBALT, 110, 900, 85, "ORE_SHAFT"),
+    OBSIDIAN(30, "zila_obsidian", Skill.MINING, "Obsidiánová žíla", Resource.ORE_OBSIDIAN, 170, 1080, 120, "ORE_SHAFT"),
+    STAR(31, "zila_hvezdna", Skill.MINING, "Hvězdná žíla", Resource.ORE_STAR, 250, 1260, 160, "ORE_SHAFT");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -395,6 +403,7 @@ enum class GatherSpot(
         "MISTY_LAKE" -> "Mlžné jezero – konec mola (schody od výtahu v Ozvěně)"
         "SAND_TOMB" -> "Písečná hrobka (štěrbinou ve skále u kostí v Ozvěnovém kaňonu)"
         "SWAMP" -> "Bludná bažina (Merrinovou loďkou z Mlžného jezera)"
+        "ORE_SHAFT" -> "Rudná štola (jeskyňkou v pravé stěně Ozvěnového kaňonu)"
         else -> biome
     }
 
@@ -570,7 +579,7 @@ object GearCrafting {
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
         Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD,
         Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH, Gear.GOLD_BRUSH,
-        Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE)
+        Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE, Gear.OBSIDIAN_PICKAXE)
 
     fun recipe(g: Gear): Map<String, Int>? = when (g) {
         Gear.ADV_CAP -> linkedMapOf(Resource.ENERGY.itemId to 5, Resource.BERRY_BLUE.itemId to 3)
@@ -589,6 +598,9 @@ object GearCrafting {
         Gear.SILVER_PICKAXE -> linkedMapOf(Resource.ORE_SILVER.itemId to 25, Resource.LOG_BIRCH.itemId to 15, Resource.LOG_OAK.itemId to 10, Resource.BERRY_BLUE.itemId to 5)
         Gear.GOLD_AXE -> linkedMapOf(Resource.ORE_GOLD.itemId to 20, Resource.LOG_MAPLE.itemId to 30, Resource.ORE_SILVER.itemId to 10, Resource.BERRY_BLACK.itemId to 3)
         Gear.GOLD_PICKAXE -> linkedMapOf(Resource.ORE_GOLD.itemId to 30, Resource.LOG_MAPLE.itemId to 20, Resource.LOG_BIRCH.itemId to 10, Resource.BERRY_BLACK.itemId to 3)
+        // Obsidiánový krumpáč (docs/adr/0146): hlava z obsidiánu, ostří z kobaltu, javorové topůrko a zlato na kování
+        Gear.OBSIDIAN_PICKAXE -> linkedMapOf(Resource.ORE_OBSIDIAN.itemId to 25, Resource.ORE_COBALT.itemId to 40, Resource.LOG_MAPLE.itemId to 25,
+            Resource.ORE_GOLD.itemId to 20, Resource.BERRY_BLACK.itemId to 4)
         // Síťky (docs/adr/0049): kovová obruč, dřevěná násada a hmyz na návnadu – vždy ten,
         // který jde chytit síťkou o stupeň horší (měděnou uděláš z jiskřivek ze staré síťky)
         Gear.COPPER_NET -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 15, Resource.BUG_SPARK.itemId to 8, Resource.BERRY_GREEN.itemId to 5)
@@ -655,6 +667,7 @@ object GearCrafting {
         Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET -> 80
         Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET -> 180
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET -> 360
+        Gear.OBSIDIAN_PICKAXE -> 600
         Gear.SPARK_HELM, Gear.SPARK_GREAVES -> 220; Gear.SPARK_CUIRASS -> 260; Gear.SPARK_BOOTS -> 300
         Gear.PRISM_HELM, Gear.PRISM_GREAVES -> 420; Gear.PRISM_CUIRASS -> 480; Gear.MAGMA_BOOTS -> 560
         Gear.COPPER_PICKER -> 80; Gear.SILVER_PICKER -> 180; Gear.GOLD_PICKER -> 360

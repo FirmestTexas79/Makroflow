@@ -44,8 +44,14 @@ object GatherLayout {
         GatherSpot.PEAT_BOG to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_PEAT_NODE),
         GatherSpot.MARIGOLD_BANK to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_MARIGOLD_NODE),
         GatherSpot.GLOWCAP_RING to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_GLOW_NODE),
-        GatherSpot.WISP_GLADE to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_WISP_NODE)
+        GatherSpot.WISP_GLADE to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_WISP_NODE),
+        // Rudná štola (docs/adr/0146): pata žíly – OreShaft.VEINS / gen_shaft.py
+        GatherSpot.COBALT to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.COBALT_NODE),
+        GatherSpot.OBSIDIAN to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.OBSIDIAN_NODE),
+        GatherSpot.STAR to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.STAR_NODE)
     )
+
+    private fun shaft(node: String): Place = cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
     private fun herb(node: String): Place = cz.uhk.macroflow.pokemon.cave.Swamp.PATCHES.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
@@ -61,6 +67,7 @@ object GatherLayout {
         "MISTY_LAKE" -> cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artW to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artH
         "SAND_TOMB" -> cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artW to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artH
         "SWAMP" -> cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artH
+        "ORE_SHAFT" -> cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artW to cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artH
         else -> 688 to 1536
     }
 }

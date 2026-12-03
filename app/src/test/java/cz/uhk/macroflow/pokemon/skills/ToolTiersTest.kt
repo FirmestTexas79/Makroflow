@@ -7,7 +7,7 @@ import org.junit.Test
 
 class ToolTiersTest {
     private val axes = listOf(Gear.OLD_AXE, Gear.COPPER_AXE, Gear.SILVER_AXE, Gear.GOLD_AXE, Gear.MAKRO_AXE)
-    private val picks = listOf(Gear.OLD_PICKAXE, Gear.COPPER_PICKAXE, Gear.SILVER_PICKAXE, Gear.GOLD_PICKAXE, Gear.MAKRO_PICKAXE)
+    private val picks = listOf(Gear.OLD_PICKAXE, Gear.COPPER_PICKAXE, Gear.SILVER_PICKAXE, Gear.GOLD_PICKAXE, Gear.OBSIDIAN_PICKAXE, Gear.MAKRO_PICKAXE)
 
     @Test fun everyTierIsBetterThanThePrevious() {
         for ((line, skill) in listOf(axes to Skill.LOGGING, picks to Skill.MINING)) {

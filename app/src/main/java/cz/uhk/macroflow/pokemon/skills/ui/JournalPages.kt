@@ -362,7 +362,7 @@ object JournalPages {
             Section("Z Makromonů", "#8E3B2E", res(Resource.ENERGY), listOf(res(Resource.ENERGY)) + Resource.entries.filter { it.isMonsterMaterial }.map { res(it) }),
             Section("Ze záhonů", "#4E6B2A", res(Resource.BERRY_GREEN), listOf(res(Resource.BERRY_GREEN), res(Resource.BERRY_BLUE), res(Resource.BERRY_BLACK))),
             Section("Semínka", "#6B7A2A", res(Resource.SEED_GREEN), listOf(res(Resource.SEED_GREEN), res(Resource.SEED_BLUE), res(Resource.SEED_BLACK))),
-            Section("Z dolů", "#5A5F6B", res(Resource.ORE_SILVER), listOf(res(Resource.ORE_COPPER), res(Resource.ORE_SILVER), res(Resource.ORE_GOLD))),
+            Section("Z dolů", "#5A5F6B", res(Resource.ORE_SILVER), listOf(res(Resource.ORE_COPPER), res(Resource.ORE_SILVER), res(Resource.ORE_GOLD), res(Resource.ORE_COBALT), res(Resource.ORE_OBSIDIAN), res(Resource.ORE_STAR))),
             Section("Ze stromů", "#7A5428", res(Resource.LOG_OAK), listOf(res(Resource.LOG_OAK), res(Resource.LOG_BIRCH), res(Resource.LOG_MAPLE))),
             Section("Hmyz z Dolů", "#2E5A8A", res(Resource.BUG_CRYSTAL), listOf(res(Resource.BUG_SPARK), res(Resource.BUG_CRYSTAL), res(Resource.BUG_MAGMA))),
             Section("Z vody", "#2A5A8A", res(Resource.FISH_GRAYLING), listOf(res(Resource.FISH_PERCH), res(Resource.FISH_TROUT), res(Resource.FISH_GRAYLING))),

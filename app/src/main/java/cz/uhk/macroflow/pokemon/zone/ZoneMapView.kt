@@ -78,6 +78,8 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
         add("MEADOW", listOf("vyrobna")) { skill(cz.uhk.macroflow.pokemon.skills.Skill.CRAFTING) }
         add("MOUNTAINS", listOf(cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.forge_furnace_icon) }
         add("OZVENA", listOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.TAVERN_NODE)) { skill(cz.uhk.macroflow.pokemon.skills.Skill.COOKING) }
+        // Rudná štola je v kaňonu za jeskyňkou (na mapě zóny není) – ikona Těžby u jeskyňky
+        add("ECHO_CANYON", listOf(cz.uhk.macroflow.pokemon.cave.EchoCanyon.SHAFT_NODE)) { skill(cz.uhk.macroflow.pokemon.skills.Skill.MINING) }
         add("SWAMP", listOf(cz.uhk.macroflow.pokemon.cave.Swamp.DOOR_NODE)) { res(cz.uhk.macroflow.R.drawable.alch_elixir) }
         // konec příběhu: Poslední světlo ve Středu kořenů
         add("ROOT_HEART", listOf(cz.uhk.macroflow.pokemon.cave.RootHeart.LIGHT_NODE)) {

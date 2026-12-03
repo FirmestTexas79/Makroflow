@@ -529,7 +529,7 @@ object SpeciesRegistry {
             ) },
             type = MakromonType.FIRE,
             evolves = Evolve("037", 8),
-            spawns = listOf(Spawn(COMMON, listOf(ECHO_CANYON)))
+            spawns = listOf(Spawn(COMMON, listOf(ECHO_CANYON, ORE_SHAFT)))
         ),
 
         Species("037", "TYNAFIOR", "Tynafior", "OHEŇ / SÍLA",
@@ -574,7 +574,7 @@ object SpeciesRegistry {
                 attackLeer()
             ) },
             type = MakromonType.ELECTRIC,
-            spawns = listOf(Spawn(RARE, listOf(ECHO_CANYON))),
+            spawns = listOf(Spawn(RARE, listOf(ECHO_CANYON, ORE_SHAFT))),
             catchRate = 0.6f,
             battleHeight = 40f
         ),
@@ -655,7 +655,7 @@ object SpeciesRegistry {
             ) },
             type = MakromonType.GROUND,
             evolves = Evolve("045", 10),
-            spawns = listOf(Spawn(COMMON, listOf(MINES))),
+            spawns = listOf(Spawn(COMMON, listOf(MINES, ORE_SHAFT))),
             family = DropFamily.NORMAL,
             catchRate = 0.8f
         ),
@@ -672,7 +672,7 @@ object SpeciesRegistry {
                 Move("BOULDER GUARD", MakromonType.GROUND, 0, 100, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_DEF))
             ) },
             type = MakromonType.GROUND,
-            spawns = listOf(Spawn(RARE, listOf(MINES), listOf(Conditions.MinCheckInCount(10)))),
+            spawns = listOf(Spawn(RARE, listOf(MINES, ORE_SHAFT), listOf(Conditions.MinCheckInCount(10)))),
             family = DropFamily.NORMAL,
             catchRate = 0.6f,
             battleHeight = 38f

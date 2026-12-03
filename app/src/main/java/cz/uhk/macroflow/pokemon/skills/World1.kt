@@ -49,6 +49,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     ORE_COPPER("ore_copper", "Měděná ruda", "Vytěžíš ji krumpáčem z měděné žíly v horách."),
     ORE_SILVER("ore_silver", "Stříbrná ruda", "Stříbrná žíla ve Starém dole chce lepší efektivitu krumpáče."),
     ORE_GOLD("ore_gold", "Zlatá ruda", "Nejvzácnější ruda – v Mechové jeskyni, jen pro zkušené horníky."),
+    // Rudná štola v Ozvěnovém kaňonu (docs/adr/0146)
+    ORE_COBALT("ore_cobalt", "Kobaltová ruda", "Sytě modré krystaly zarostlé do šedého kamene. Nakládka Rudné štoly jich má plnou stěnu."),
+    ORE_OBSIDIAN("ore_obsidian", "Obsidián", "Láva, která ztuhla dřív, než stačila vychladnout. Láme se do hran ostřejších než nůž."),
+    ORE_STAR("ore_star", "Hvězdná ruda", "Úlomek meteoritu z kráteru na konci štoly. Hvězdná zrna v něm svítí i v zavřené kapse."),
     LOG_OAK("log_oak", "Dubové poleno", "Pokácíš ho sekerou z dubu na louce."),
     LOG_BIRCH("log_birch", "Březové poleno", "Bříza v Hvozdu chce ostřejší sekeru."),
     LOG_MAPLE("log_maple", "Javorové poleno", "Tvrdé dřevo javoru – jen pro zkušené dřevorubce."),

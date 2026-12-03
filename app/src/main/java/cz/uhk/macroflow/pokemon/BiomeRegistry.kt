@@ -83,7 +83,9 @@ enum class BiomeType {
     /** Zóna 2: přízemí Charmirřiny věže v Bludné bažině – meziprostor Alchymie (docs/adr/0129). */
     ALCH_TOWER,
     /** Zóna 2: hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). */
-    TAVERN
+    TAVERN,
+    /** Rudná štola za jeskyňkou v Ozvěnovém kaňonu – Těžba v regionu 2 (docs/adr/0146). */
+    ORE_SHAFT
 }
 
 object BiomeRegistry {
@@ -236,7 +238,8 @@ object BiomeRegistry {
         BiomeDefinition(BiomeType.ROOT_TRUNK, R.drawable.root_trunk, graphOf(cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP),
         BiomeDefinition(BiomeType.ROOT_HEART, R.drawable.root_heart, graphOf(cz.uhk.macroflow.pokemon.cave.RootHeart.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootHeart.MAP),
         BiomeDefinition(BiomeType.ALCH_TOWER, R.drawable.alch_tower, graphOf(cz.uhk.macroflow.pokemon.cave.AlchTower.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.AlchTower.MAP),
-        BiomeDefinition(BiomeType.TAVERN, R.drawable.tavern, graphOf(cz.uhk.macroflow.pokemon.cave.Tavern.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Tavern.MAP)
+        BiomeDefinition(BiomeType.TAVERN, R.drawable.tavern, graphOf(cz.uhk.macroflow.pokemon.cave.Tavern.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Tavern.MAP),
+        BiomeDefinition(BiomeType.ORE_SHAFT, R.drawable.ore_shaft, graphOf(cz.uhk.macroflow.pokemon.cave.OreShaft.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OreShaft.MAP)
         ).associateBy { it.type }
     }
 

@@ -17,6 +17,8 @@ object EchoCanyon {
     const val FISH_NODE = "ryby_melcina"
     /** Štěrbina ve skále dole – vede do Písečné hrobky (Archeologie, docs/adr/0123). */
     const val TOMB_NODE = "ke_hrobce"
+    /** Jeskyňka v pravé stěně – vede do Rudné štoly (Těžba v regionu 2, docs/adr/0146). */
+    const val SHAFT_NODE = "jeskynka"
 
     val MAP = CaveMap(
         artW = 160, artH = 384,
@@ -38,7 +40,7 @@ object EchoCanyon {
         mountainNode = PLAIN_NODE,
         crystalNode = null,
         crystal = null,
-        encounterNodes = setOf("hnizdo", "jeskynka", "rimsa", "koryto"),
+        encounterNodes = setOf("hnizdo", "rimsa", "koryto"),
         parentBiome = "ASH_PLAIN",
         isCave = false,
         tapAreas = mapOf(
@@ -55,7 +57,7 @@ object EchoCanyon {
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, FISH_NODE, TOMB_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, FISH_NODE, TOMB_NODE, SHAFT_NODE)
 
     const val BRIDGE_TEXT = "🌉 Visutý most se zhoupne. Z průrvy pod ním stoupá teplý vzduch a ozvěna tvých kroků přichází o krok dřív než ty."
     const val BONES_TEXT = "🦴 Obří kosti napůl zavátá pískem. Na žebru je vypálené razítko Kustodiátu a číslo 019."
@@ -74,7 +76,6 @@ object EchoCanyon {
 
     fun emptyEncounterText(node: String): String? = when (node) {
         "hnizdo" -> "V hnízdě se pohnula vejce… ale nic se nevylíhlo. Zkus to znovu."
-        "jeskynka" -> "Z jeskyňky zafoukal vítr a vrátil ti tvůj dech. Zkus to znovu."
         "rimsa" -> "Z římsy se sesypalo pár kamínků. Zkus to znovu."
         "koryto" -> "Na břehu řeky zachrastily oblázky. Zkus to znovu."
         else -> null
