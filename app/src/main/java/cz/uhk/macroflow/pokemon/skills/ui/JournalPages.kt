@@ -272,6 +272,11 @@ object JournalPages {
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita srpu", "+" + pct(state.efficiencyBonus(s)))
                 stat("AFK nejvýš", "${state.afkCapHours(s)} h")
             }
+            Skill.ROOTCRAFT -> {
+                stat("Dvojitý kořen", pct(state.multiChance(s)))
+                if (state.efficiencyBonus(s) > 0) stat("Efektivita rýče", "+" + pct(state.efficiencyBonus(s)))
+                stat("AFK nejvýš", "${state.afkCapHours(s)} h")
+            }
             Skill.ORCHARD -> {
                 stat("Dvojitý kus ovoce", pct(state.multiChance(s)))
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita česáku", "+" + pct(state.efficiencyBonus(s)))
@@ -369,6 +374,7 @@ object JournalPages {
             Section("Ze sadu", "#8A3A2A", res(Resource.FRUIT_APPLE), listOf(res(Resource.FRUIT_APPLE), res(Resource.FRUIT_PEAR), res(Resource.FRUIT_ORANGE), res(Resource.FRUIT_BANANA))),
             Section("Z hrobky", "#8A6A3A", res(Resource.DIG_SHARD), listOf(res(Resource.DIG_SHARD), res(Resource.DIG_BONE), res(Resource.DIG_VERTEBRA), res(Resource.DIG_AMBER), res(Resource.DIG_COIN))),
             Section("Z bažiny", "#3E6A3A", res(Resource.HERB_MARIGOLD), listOf(res(Resource.HERB_PEATMOSS), res(Resource.HERB_MARIGOLD), res(Resource.HERB_GLOWCAP), res(Resource.HERB_WISPBLOOM))),
+            Section("Z Hlubiny", "#3A5A50", res(Resource.ROOT_GLOWTUBER), listOf(res(Resource.ROOT_HAIR), res(Resource.ROOT_GLOWTUBER), res(Resource.ROOT_SLEEPER), res(Resource.ROOT_HEARTSHOOT))),
             Section("Koření", "#9A5A2A", res(Resource.SPICE_SALT), Resource.entries.filter { it.isSpice }.map { res(it) } + res(Resource.FLOUR)),
             Section("Vyrobené", "#6B4A8A", Makroball.entries.first().let { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) },
                 Makroball.entries.map { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) })

@@ -43,10 +43,13 @@ NODES = {
     "kn_vstup": (CX + 8, 950), "kn_vetev": (CX - 8, 830), "kn_lavka": (CX, DECK_B - 2), "kn_sonda": (CX - 104, TB + 92),
     "kn_kotva": (CX - 128, TB + 22), "kn_trpitel": (CX, TB + 24), "kn_popel": (CX + 34, TB + 40), "kn_hadice": (CX + 72, TB + 92),
     "kn_stred": (CX + 124, TB + 20),
+    # Kořenářství (docs/adr/0147) – výhonek kreslí aplikace (RootPatchView ×2, pata 250,648)
+    "kor_vyhonek": (284, 642),
 }
 EDGES = [("kn_vstup", "kn_vetev"), ("kn_vetev", "kn_lavka"), ("kn_lavka", "kn_sonda"), ("kn_lavka", "kn_hadice"),
          ("kn_lavka", "kn_trpitel"), ("kn_sonda", "kn_kotva"), ("kn_kotva", "kn_trpitel"), ("kn_trpitel", "kn_popel"),
-         ("kn_popel", "kn_hadice"), ("kn_hadice", "kn_stred"), ("kn_popel", "kn_stred")]
+         ("kn_popel", "kn_hadice"), ("kn_hadice", "kn_stred"), ("kn_popel", "kn_stred"),
+         ("kn_lavka", "kor_vyhonek"), ("kn_hadice", "kor_vyhonek")]
 sc = Scene(AW, AH, 0, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(8)

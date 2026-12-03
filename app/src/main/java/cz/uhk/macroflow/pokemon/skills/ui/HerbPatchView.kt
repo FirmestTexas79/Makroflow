@@ -10,11 +10,12 @@ import android.view.View
 import cz.uhk.macroflow.pokemon.skills.Gathering
 import cz.uhk.macroflow.pokemon.skills.HerbArt
 import cz.uhk.macroflow.pokemon.skills.Resource
+import cz.uhk.macroflow.pokemon.skills.RootArt
 
 /**
- * Trs bylin v Bludné bažině (Bylinkářství, docs/adr/0144), 24 × 20 art px, pata uprostřed dole.
- * Bez sběru stojí zralý trs; když se tu sbírá, trs se s každým kusem poseče a znovu doroste
- * (posečeno → roste → zralé podle postupu rozpracovaného kusu).
+ * Trs bylin v Bludné bažině (Bylinkářství, docs/adr/0144) nebo záhon kořenů v Hlubině (Kořenářství, docs/adr/0147),
+ * 24 × 20 art px, pata uprostřed dole. Bez sběru stojí zralý trs; když se tu sbírá, trs se s každým kusem poseče
+ * (kořeny vykopou) a znovu doroste (prázdné → roste → zralé podle postupu rozpracovaného kusu).
  *
  * @param k velikost art pixelu ve světě mapy (px)
  */
@@ -24,7 +25,7 @@ class HerbPatchView(ctx: Context, private val k: Float, resource: Resource) : Vi
     var secPerUnit: Long = 0
 
     private val sprites: List<Bitmap> = (0..2).map { st ->
-        Bitmap.createBitmap(HerbArt.patch(resource, st), HerbArt.PATCH_W, HerbArt.PATCH_H, Bitmap.Config.ARGB_8888)
+        Bitmap.createBitmap(RootArt.patch(resource, st) ?: HerbArt.patch(resource, st), HerbArt.PATCH_W, HerbArt.PATCH_H, Bitmap.Config.ARGB_8888)
     }
     private val paint = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
     private val src = Rect(0, 0, HerbArt.PATCH_W, HerbArt.PATCH_H)

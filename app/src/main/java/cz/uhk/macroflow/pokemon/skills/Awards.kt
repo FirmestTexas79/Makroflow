@@ -14,7 +14,9 @@ enum class AwardCategory(val label: String) {
     /** docs/adr/0144 */
     HERBALISM("Bylinkářství"), JOURNEY("Výprava"),
     /** docs/adr/0145 */
-    COOKING("Vaření")
+    COOKING("Vaření"),
+    /** docs/adr/0147 */
+    ROOTCRAFT("Kořenářství")
 }
 
 /** Obtížnost = barva medaile. */
@@ -94,7 +96,9 @@ enum class AwardSymbol { BALL, SHINY, CROWN, DEX, TEAM, SCROLL, TROPHY, FOREST, 
     // Bylinkářství (docs/adr/0144)
     HERB_PEATMOSS, HERB_MARIGOLD, HERB_GLOWCAP, HERB_WISPBLOOM,
     // Vaření (docs/adr/0145)
-    DISH_BREAD, DISH_FEAST, DISH_KING }
+    DISH_BREAD, DISH_FEAST, DISH_KING,
+    // Kořenářství (docs/adr/0147)
+    ROOT_HAIR, ROOT_GLOWTUBER, ROOT_HEARTSHOOT }
 
 data class Award(
     val id: String,
@@ -127,6 +131,7 @@ object Awards {
     private val HB = AwardCategory.HERBALISM
     private val J = AwardCategory.JOURNEY
     private val CK = AwardCategory.COOKING
+    private val RC = AwardCategory.ROOTCRAFT
     private val B = AwardTier.BRONZE
     private val S = AwardTier.SILVER
     private val Gd = AwardTier.GOLD
@@ -209,6 +214,12 @@ object Awards {
         a("glowcap_25", HB, Gd, "Svítí i v kapse", "Nasbírej 25 svítivek.", 25, AwardSymbol.HERB_GLOWCAP) { it.got(Resource.HERB_GLOWCAP) },
         a("herbalism_20", HB, P, "Mistr bylinkář", "Dosáhni levelu 20 v Bylinkářství.", 20, AwardSymbol.STAR) { it.level(Skill.HERBALISM) },
 
+        // ── Kořenářství (docs/adr/0147) ──
+        a("roothair_100", RC, B, "Kořínkář", "Vykopej na Stanici 8 100 vláskových kořenů.", 100, AwardSymbol.ROOT_HAIR) { it.got(Resource.ROOT_HAIR) },
+        a("glowtuber_50", RC, S, "Lucerna z hlízy", "Vykopej 50 světélkujících hlíz.", 50, AwardSymbol.ROOT_GLOWTUBER) { it.got(Resource.ROOT_GLOWTUBER) },
+        a("heartshoot_10", RC, Gd, "Tep pod mříží", "Vykopej u Kmene 10 srdečních výhonků.", 10, AwardSymbol.ROOT_HEARTSHOOT) { it.got(Resource.ROOT_HEARTSHOOT) },
+        a("rootcraft_20", RC, P, "Mistr kořenář", "Dosáhni levelu 20 v Kořenářství.", 20, AwardSymbol.STAR) { it.level(Skill.ROOTCRAFT) },
+
         // ── Vaření (docs/adr/0145) ──
         a("recipe_1", CK, B, "Sůl a chleba", "Objev v hostinci svůj první recept.", 1, AwardSymbol.DISH_BREAD) { f -> f.dishRanks.count { it > 0 } },
         a("recipes_15", CK, S, "Kuchařka", "Objev 15 receptů.", 15, AwardSymbol.SCROLL) { f -> f.dishRanks.count { it > 0 } },
@@ -263,6 +274,7 @@ object AwardArt {
         AwardCategory.HERBALISM -> intArrayOf(c(0xFF1E3A22), c(0xFF3E7A3A), c(0xFF8CC86A))
         AwardCategory.JOURNEY -> intArrayOf(c(0xFF3A1E5A), c(0xFF7A44A8), c(0xFFB07CE0))
         AwardCategory.COOKING -> intArrayOf(c(0xFF5A1E12), c(0xFFA8461E), c(0xFFE8945A))
+        AwardCategory.ROOTCRAFT -> intArrayOf(c(0xFF26302A), c(0xFF4A6A58), c(0xFF8AC8B0))
     }
 
     /** Symbol 12 × 12. */
@@ -295,6 +307,9 @@ object AwardArt {
         AwardSymbol.HERB_MARIGOLD -> HerbArt.resource(Resource.HERB_MARIGOLD)!!
         AwardSymbol.HERB_GLOWCAP -> HerbArt.resource(Resource.HERB_GLOWCAP)!!
         AwardSymbol.HERB_WISPBLOOM -> HerbArt.resource(Resource.HERB_WISPBLOOM)!!
+        AwardSymbol.ROOT_HAIR -> RootArt.resource(Resource.ROOT_HAIR)!!
+        AwardSymbol.ROOT_GLOWTUBER -> RootArt.resource(Resource.ROOT_GLOWTUBER)!!
+        AwardSymbol.ROOT_HEARTSHOOT -> RootArt.resource(Resource.ROOT_HEARTSHOOT)!!
         else -> AwardMedal.glyph(s.name) ?: IntArray(AwardMedal.GLYPH * AwardMedal.GLYPH)
     }
 

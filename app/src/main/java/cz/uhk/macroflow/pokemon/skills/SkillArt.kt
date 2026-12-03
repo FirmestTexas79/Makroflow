@@ -64,7 +64,7 @@ object SkillArt {
         Skill.CATCHING -> catchingIcon()
         Skill.CRAFTING -> craftingIcon()
         Skill.HARVESTING -> harvestingIcon()
-        Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.COOKING -> GearArt.skillIcon(skill)!!
+        Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.COOKING, Skill.ROOTCRAFT -> GearArt.skillIcon(skill)!!
     }
 
     /** Makroball v letu: čáry pohybu a jiskra. */

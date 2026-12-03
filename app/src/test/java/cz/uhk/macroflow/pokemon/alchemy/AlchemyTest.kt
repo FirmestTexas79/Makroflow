@@ -135,7 +135,8 @@ class AlchemyTest {
 
     @Test
     fun passivesUseRegionTwoResources() {
-        val region2 = setOf("fruit_", "fish_", "dig_", "herb_")
+        // region 2 + kořeny z Hlubiny (docs/adr/0147) v kruzích II a III
+        val region2 = setOf("fruit_", "fish_", "dig_", "herb_", "root_")
         Alchemy.Passive.entries.flatMap { it.materials.keys }.forEach { r -> assertTrue(r.itemId, region2.any { r.itemId.startsWith(it) }) }
         assertEquals(39, Alchemy.Passive.entries.size)
     }

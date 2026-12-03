@@ -15,8 +15,8 @@
 3. **Pixel art vždy objemový a detailní** (světlo zleva shora, rampy s posunem odstínu, odlesky, tmavý obrys).
    Plochý art odmítá. Napoprvé má být dobrý.
 4. **Měřítko pixelů jednotné**: interiéry 176 × 352 jako kovárna a Věž, ikony předmětů 12 × 12, ikony dovedností 16 × 16.
-5. **Žádná nová povolání ani funkce bez jeho výslovného souhlasu.** Odsouhlasil Bylinkářství a Vaření. O dalších
-   (např. Kořenářství) se jen mluvilo, **není schválené**. Nejdřív návrh a diskuse, pak práce.
+5. **Žádná nová povolání ani funkce bez jeho výslovného souhlasu.** Odsouhlasil Bylinkářství, Vaření a Kořenářství.
+   O dalších se jen mluvilo, **nejsou schválená**. Nejdřív návrh a diskuse, pak práce.
 6. Hotové věci vyzkoušet (testy + emulátor) a **nahrát do telefonu**, když je připojený.
 
 ## 3. Pracovní postup
@@ -130,12 +130,18 @@ Další drobnosti z 3. 12.:
 - Nové nástroje síla 280: Obsidiánový krumpáč, Obsidiánová sekera, Kobaltová síťka.
 - Art: `tools/skillart/gather2_art.py` → `gen_gather2_art.py` → `skills/Gather2Art.kt`.
 
+## 5c. Kořenářství v Hlubině (ADR 0147)
+- `Skill.ROOTCRAFT`, rýč v záložce TOOLS 3 (`GearSlot.SPADE`), 4 záhony ve stávajících mapách zóny 3: Stanice 8,
+  Pozorovatelna B, Kořenový most, Kmen (`ROOT_NODE` / `ROOT_PATCH` v `cave/Root*.kt`, `GatherSpot.ROOT_NODES`).
+- Kořenářův set, koření Křen a Světlý zázvor, 3 jídla, kořeny v Alchymii (kruh II a III), ocenění.
+- Art: `tools/skillart/root_art.py` → `gen_root_art.py` → `skills/RootArt.kt`; záhony kreslí `HerbPatchView`.
+
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
 - **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):
   8 kuchařských stolů s animacemi (hrnec s naběračkou a bublinkami, plotna, nůž), hostinský Mazánek, dlouhý stůl s jídly.
-- **Koření:** 8 běžných + 8 vzácných (od Vaření lv 10), každé povolání má vlastní skupinu. U časových povolání padá
+- **Koření:** 9 běžných + 9 vzácných (od Vaření lv 10; křen a zázvor z ADR 0147), každé povolání má vlastní skupinu. U časových povolání padá
   za hodinu (`Spice.perHour`), u sklizně a archeologie za kus. Padá až po první návštěvě hostince (`SkillStore.tavernKnown`).
-- **Pravidla** `pokemon/cooking/Cooking.kt`: 34 jídel (kombinace 1–4 koření), objevování se šancemi, porce, ranky 1–30,
+- **Pravidla** `pokemon/cooking/Cooking.kt`: 37 jídel (kombinace 1–4 koření), objevování se šancemi, porce, ranky 1–30,
   mouka, stanice 2–8 u Mazánka, vylepšení stanic Oheň / Štěstí / Rychlost, bonusy jídel do soubojů i povolání.
 - **UI** `pokemon/cooking/TavernMenus.kt` (stanice, objevovací stůl se siluetami, kuchařka s ranky, Mazánek, stůl),
   `StationTimerView` (odpočet a bar nad stanicí).
@@ -155,7 +161,7 @@ Další drobnosti z 3. 12.:
 ## 6c. Otevřené
 - Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
 - Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
-- Další povolání (např. Kořenářství) **nejsou schválená**.
+- Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.

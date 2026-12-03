@@ -1120,7 +1120,8 @@ class MakromonMapActivity : AppCompatActivity() {
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
                 "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo",
-                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES, in cz.uhk.macroflow.pokemon.skills.GatherSpot.REGION2_NODES ->
+                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES, in cz.uhk.macroflow.pokemon.skills.GatherSpot.REGION2_NODES,
+                in cz.uhk.macroflow.pokemon.skills.GatherSpot.ROOT_NODES ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
@@ -1835,14 +1836,14 @@ class MakromonMapActivity : AppCompatActivity() {
                 currentBiome == BiomeType.TOWER_POISON -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.POISON)
                 currentBiome == BiomeType.TOWER_HIDEOUT -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.HIDEOUT)
                 currentBiome == BiomeType.TOWER_ABYSS -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ABYSS)
-                currentBiome == BiomeType.ROOT_CAMP -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_CAMP)
-                currentBiome == BiomeType.ROOT_WATCH -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_WATCH)
+                currentBiome == BiomeType.ROOT_CAMP -> if (worldScale > 0) { addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_CAMP); placeGatherSpots() }
+                currentBiome == BiomeType.ROOT_WATCH -> if (worldScale > 0) { addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_WATCH); placeGatherSpots() }
                 currentBiome == BiomeType.ROOT_SLOPECAMP -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_SLOPECAMP)
                 currentBiome == BiomeType.ROOT_SIGNAL -> if (worldScale > 0) {
                     addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_SIGNAL)
                     placeMakromonNpc(R.drawable.makromon_11_lumex, cz.uhk.macroflow.pokemon.story.Signal.X, cz.uhk.macroflow.pokemon.story.Signal.Y, cz.uhk.macroflow.pokemon.story.Signal.NAME)
                 }
-                currentBiome == BiomeType.ROOT_BRIDGE -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_BRIDGE)
+                currentBiome == BiomeType.ROOT_BRIDGE -> if (worldScale > 0) { addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_BRIDGE); placeGatherSpots() }
                 currentBiome == BiomeType.ROOT_NAMELESS -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_NAMELESS)
                 currentBiome == BiomeType.ROOT_TEMPLE -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_TEMPLE)
                 currentBiome == BiomeType.ROOT_FOREST -> if (worldScale > 0) {
@@ -1878,6 +1879,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 currentBiome == BiomeType.ROOT_TRUNK -> if (worldScale > 0) {
                     addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_TRUNK)
+                    placeGatherSpots()                                  // výhonek v lávce (Kořenářství, docs/adr/0147)
                     if (trpitelEnding() != cz.uhk.macroflow.pokemon.story.Trpitel.Ending.BLOOM) placeTrpitel()
                 }
                 currentBiome == BiomeType.OZVENA -> if (worldScale > 0) { placeTownsfolk(); placeGatherSpots() }
@@ -4101,8 +4103,9 @@ class MakromonMapActivity : AppCompatActivity() {
                 digSites[spot] = dv
                 vh = (14 * k).toInt()
             }
-            // trs bylin (Bylinkářství, docs/adr/0144): zralý trs; při sběru se poseče a doroste s každým kusem
-            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.HERBALISM) {
+            // trs bylin (Bylinkářství, docs/adr/0144) / záhon kořenů (Kořenářství, docs/adr/0147): zralý; při sběru se
+            // poseče (vykope) a doroste s každým kusem
+            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.HERBALISM || spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ROOTCRAFT) {
                 val k = place.artScale * geo.scale
                 val hv = cz.uhk.macroflow.pokemon.skills.ui.HerbPatchView(this, k, spot.resource).apply {
                     layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
@@ -4238,6 +4241,13 @@ class MakromonMapActivity : AppCompatActivity() {
             val sickleFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.HERBALISM && kotlinx.coroutines.withContext(Dispatchers.IO) {
                 SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_SICKLE.id)
             }
+            // první záhon kořenů: o pytle s pískem u ohňové hlídky na Stanici 8 se opírá starý rýč (docs/adr/0147)
+            val spadeFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ROOTCRAFT && kotlinx.coroutines.withContext(Dispatchers.IO) {
+                SS.grantItemOnce(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_SPADE.id)
+            }
+            if (spadeFound) showMapToast(if (spot == cz.uhk.macroflow.pokemon.skills.GatherSpot.HAIR_ROOTS)
+                "🌱 O pytle s pískem u ohňové hlídky se opírá rýč Řádu. Násada je ulomená a na listu je vyražené S-8 – kořínky z betonu vyrýpne. Bereš si ho."
+                else "🌱 U kořene leží zapomenutý rýč Řádu s ulomenou násadou a vyraženým S-8. Kořeny vyrýpne – bereš si ho.")
             if (sickleFound) showMapToast("🌿 V mokré trávě u trsu se něco zalesklo – rezavý srp s rukojetí omotanou provázkem. Mech pořeže pořád, bereš si ho.")
             if (pickerFound) showMapToast("🧺 Na žebříku u jabloní visí starý česák. Drátěný koš je pokroucený, ale jablko utrhne – bereš si ho.")
             val info = kotlinx.coroutines.withContext(Dispatchers.IO) {

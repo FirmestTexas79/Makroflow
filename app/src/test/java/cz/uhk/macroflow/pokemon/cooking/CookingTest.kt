@@ -21,7 +21,7 @@ class CookingTest {
     }
 
     @Test fun dishesHaveUniqueSpiceSets() {
-        assertEquals(34, Dish.entries.size)
+        assertEquals(37, Dish.entries.size)
         assertEquals(Dish.entries.size, Dish.entries.map { it.spices }.toSet().size)
         assertEquals(1, Dish.BREAD.code)                                      // kódy jsou uložené – staré jídla drží místo
         assertTrue(Dish.entries.all { it.tier in 1..4 })
@@ -32,7 +32,7 @@ class CookingTest {
     /** Každé povolání má vlastní skupinu: jedno běžné a jedno vzácné koření, jinde nepadají. */
     @Test fun everySkillHasItsOwnSpicePool() {
         val skills = Spice.entries.map { it.source }.toSet()
-        assertEquals(8, skills.size)
+        assertEquals(9, skills.size)
         assertTrue(Skill.COOKING !in skills)
         for (sk in skills) {
             val pool = Spice.forSkill(sk)

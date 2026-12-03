@@ -256,6 +256,36 @@ object CookArt {
             ".2777227772.",
             "..222..222.."))
 
+    private val SP_HORSERADISH = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFC0EC7E, 0xFF7CC24A, 0xFF449236, 0xFF24622C, 0xFFFFFAEC, 0xFF143A22, 0xFFECE0C4, 0xFFC8B692, 0xFF968266, 0xFF5A4A38),
+        listOf(
+            "......012030",
+            ".......02340",
+            "......05460.",
+            "......07890.",
+            ".....078990.",
+            "....079990..",
+            "...0789a0...",
+            "..079990....",
+            ".0789a00000.",
+            "078990555580",
+            "089900888880",
+            ".000..00000."))
+
+    private val SP_GLOW_GINGER = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFE6BE72, 0xFFFFE6AA, 0xFFC08E44, 0xFF865A28, 0xFF4A2E16, 0xFFFFFFFF, 0xFF74E0E4, 0xFFC8FFFA, 0xFF36A8B8),
+        listOf(
+            "............",
+            "............",
+            "..0.....00..",
+            ".010...0230.",
+            "023400033340",
+            "04453211550.",
+            ".0511114440.",
+            "021345546670",
+            "044444406890",
+            ".00440007908",
+            "...00...007.",
+            "............"))
+
     private val FLOUR = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFFAEECC, 0xFFE4CC9C, 0xFFC0A07A, 0xFFD8B87E, 0xFF86685C, 0xFFF0DCAA, 0xFFB08856, 0xFF5E2E24, 0xFF8E4E2E, 0xFF7E5A3C, 0xFF4A302A),
         listOf(
             ".....00.....",
@@ -800,6 +830,51 @@ object CookArt {
             "2bbbeeeebbb2",
             ".222bbbb222."))
 
+    private val DI_HORSERADISH_SAUCE = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFF0F6FF, 0xFF525C84, 0xFFC8D4E8, 0xFF262848, 0xFFFFE0B8, 0xFFECE0C4, 0xFFFFFAEC, 0xFF968266, 0xFFF2E8C2, 0xFFD8C694, 0xFFF4B47A, 0xFFB0522E, 0xFF7A2E22, 0xFFD88048),
+        listOf(
+            "............",
+            "..........0.",
+            ".........010",
+            ".........020",
+            "........030.",
+            "..000000140.",
+            ".0556789250.",
+            "05a998999a50",
+            "0bbaaaaaabb0",
+            "0ccccccdddd0",
+            ".0dddcdddd0.",
+            "..000ed000.."))
+
+    private val DI_SMOKED_HORSERADISH = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFEAA26A, 0xFF9C4422, 0xFFC86E3A, 0xFFFFFFFF, 0xFF341210, 0xFF9AA0B4, 0xFFCED4DE, 0xFFECE0C4, 0xFF662616, 0xFF968266, 0xFFC8B692, 0xFFEEF4FA),
+        listOf(
+            "............",
+            "............",
+            "............",
+            "............",
+            ".....00.....",
+            "..0001200...",
+            ".0131211200.",
+            "045155321540",
+            "446557899544",
+            "044768abac40",
+            ".0444444440.",
+            "..00000000.."))
+
+    private val DI_GINGER_TEA = Grid(12, 12, longArrayOf(0xFFD6DCE8, 0xFF1A101E, 0xFF9CA4BC, 0xFF627A50, 0xFF222E2A, 0xFFE8C25A, 0xFFFFFFFF, 0xFF74E0E4, 0xFF3E523C, 0xFFC4902C, 0xFF36A8B8, 0xFF748274, 0xFF525E58, 0xFF343C3C, 0xFF1C2024),
+        listOf(
+            "........0...",
+            "....0...1...",
+            "....2..131..",
+            "..11111141..",
+            ".155675851..",
+            ".199aa99911.",
+            ".1bbccddecd1",
+            ".1bbccddd1c1",
+            ".1bbccddd1d1",
+            ".1bbccddec1.",
+            ".1bbccddd1..",
+            "..1111111..."))
+
     private val DM_BREAD = Grid(8, 8, longArrayOf(0xFF1A101E, 0xFFFFD692, 0xFFE4A656, 0xFFE7BC79, 0xFFD3A366, 0xFFBC7430, 0xFFD08D43, 0xFF82441A),
         listOf(
             "........",
@@ -1173,6 +1248,39 @@ object CookArt {
             "09deefg0",
             "099hh990",
             ".000000."))
+
+    private val DM_HORSERADISH_SAUCE = Grid(8, 8, longArrayOf(0xFF1A101E, 0xFFA1A9C1, 0xFFC8D4E8, 0xFFFFE0B8, 0xFFF8E0B8, 0xFFEFE4C3, 0xFFF2E8C2, 0xFFE5D3A6, 0xFFD28354, 0xFFC48354, 0xFFC48C61, 0xFFA9714E, 0xFFB7714E, 0xFF7A2E22, 0xFFB0522E),
+        listOf(
+            "........",
+            ".....00.",
+            "..000010",
+            ".0000200",
+            "03456730",
+            "089aabc0",
+            ".0dedd0.",
+            "..0000.."))
+
+    private val DM_SMOKED_HORSERADISH = Grid(8, 8, longArrayOf(0xFF1A101E, 0xFFEAA26A, 0xFF9C4422, 0xFFFFFFFF, 0xFFD98852, 0xFF682B19, 0xFFB4BAC9, 0xFFB4BABC, 0xFFAF9C7C, 0xFF7E543E),
+        listOf(
+            "........",
+            "........",
+            "..000...",
+            ".001200.",
+            "03454230",
+            "03678930",
+            ".033330.",
+            "..0000.."))
+
+    private val DM_GINGER_TEA = Grid(8, 8, longArrayOf(0xFF1A101E, 0xFFD6DCE8, 0xFF9CA4BC, 0xFF42543D, 0xFFD6A943, 0xFF55C4CE, 0xFFC49034, 0xFF748274, 0xFF525E58, 0xFF343C3C, 0xFF434D4A),
+        listOf(
+            ".....0..",
+            "..00010.",
+            ".002030.",
+            "0045640.",
+            "007899a0",
+            "00789990",
+            ".078990.",
+            "..0000.."))
 
     private val PL_0_0 = Grid(20, 12, longArrayOf(0xFF1A101E, 0xFFE8D0A4, 0xFFC8A476, 0xFF6A4A38, 0xFF9C7652),
         listOf(
@@ -1683,6 +1791,8 @@ object CookArt {
         Spice.MIST_KELP -> SP_MIST_KELP
         Spice.WISP_LEAF -> SP_WISP_LEAF
         Spice.INCENSE -> SP_INCENSE
+        Spice.HORSERADISH -> SP_HORSERADISH
+        Spice.GLOW_GINGER -> SP_GLOW_GINGER
     })
 
     fun dish(d: Dish): IntArray = decode(when (d) {
@@ -1720,6 +1830,9 @@ object CookArt {
         Dish.MIST_ROLLS -> DI_MIST_ROLLS
         Dish.WISP_BROTH -> DI_WISP_BROTH
         Dish.KINGS_FEAST -> DI_KINGS_FEAST
+        Dish.HORSERADISH_SAUCE -> DI_HORSERADISH_SAUCE
+        Dish.SMOKED_HORSERADISH -> DI_SMOKED_HORSERADISH
+        Dish.GINGER_TEA -> DI_GINGER_TEA
     })
 
     private fun dishMiniGrid(d: Dish): Grid = when (d) {
@@ -1757,6 +1870,9 @@ object CookArt {
         Dish.MIST_ROLLS -> DM_MIST_ROLLS
         Dish.WISP_BROTH -> DM_WISP_BROTH
         Dish.KINGS_FEAST -> DM_KINGS_FEAST
+        Dish.HORSERADISH_SAUCE -> DM_HORSERADISH_SAUCE
+        Dish.SMOKED_HORSERADISH -> DM_SMOKED_HORSERADISH
+        Dish.GINGER_TEA -> DM_GINGER_TEA
     }
 
     private val PLATES = listOf(PL_0_0, PL_0_1, PL_0_2, PL_0_3, PL_0_4, PL_1_0, PL_1_1, PL_1_2, PL_1_3, PL_1_4, PL_2_0, PL_2_1, PL_2_2, PL_2_3, PL_2_4, PL_3_0, PL_3_1, PL_3_2, PL_3_3, PL_3_4, PL_4_0, PL_4_1, PL_4_2, PL_4_3, PL_4_4, PL_5_0, PL_5_1, PL_5_2, PL_5_3, PL_5_4)

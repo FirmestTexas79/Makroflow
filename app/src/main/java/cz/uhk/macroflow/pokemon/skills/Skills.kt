@@ -30,7 +30,9 @@ enum class Skill(val id: String, val label: String, val verb: String) {
     /** Region 2 (docs/adr/0144) – srpem v Bludné bažině (AFK): rašeliník, blatouch, svítivka a bludičkový květ. */
     HERBALISM("herbalism", "Bylinkářství", "sběrem bylin srpem v Bludné bažině"),
     /** Region 2 (docs/adr/0145) – v hostinci v Ozvěně: z koření se objevují recepty, stanice vaří i bez hráče. */
-    COOKING("cooking", "Vaření", "objevováním receptů a vařením v hostinci v Ozvěně");
+    COOKING("cooking", "Vaření", "objevováním receptů a vařením v hostinci v Ozvěně"),
+    /** Hlubina (docs/adr/0147) – rýčem na Stanici 8, u Pozorovatelny B, na Kořenovém mostě a u Kmene (AFK). */
+    ROOTCRAFT("rootcraft", "Kořenářství", "vykopáváním kořenů rýčem v Hlubině");
 
     /** Předmět v user_items, jehož množství = celkové nasbírané XP (synchronizuje se s Firebase). */
     val xpItemId: String get() = "skill_xp_$id"
@@ -311,6 +313,12 @@ object SkillTree {
             "Ostrý srp" to "Srp z měsíčního kovu", "Plná brašna" to "Trs za trsem", "Mlha do rána" to "Bažina nespí",
             Node("herbal_brew", Skill.HERBALISM, "Byliny do kotle", "Sušené byliny pro dílnu – XP za výrobu.", 1, "herbal_xp", Effect.XpFor(Skill.CRAFTING, 0.05), maxRank = 3, minLevel = 12, needs = 3),
             "Mistr bylinkář") +
+        // Kořenářství v Hlubině (docs/adr/0147)
+        gathering(Skill.ROOTCRAFT, "rootc", "rýče", "kořenářství",
+            Triple("Kořenář I", "Kořenář II", "Kořenář III"),
+            "Nabroušený list" to "Rýč z kůry", "Plný pytel" to "Kořen za kořenem", "Kopat do rána" to "Hlubina nespí",
+            Node("rootc_tea", Skill.ROOTCRAFT, "Odvar z kořínků", "Kořínky na záhony – XP za sklizeň.", 1, "rootc_xp", Effect.XpFor(Skill.HARVESTING, 0.05), maxRank = 3, minLevel = 12, needs = 3),
+            "Mistr kořenář") +
         // Archeologie v Písečné hrobce (docs/adr/0123) – vlastní strom: lopatka, nálezy, štětec, prospektor
         listOf(
             Node("arch_eff", Skill.ARCHAEOLOGY, "Ostrá lopatka", "Efektivita lopatky.", 1, effect = Effect.Efficiency(0.10), maxRank = 5),
@@ -411,6 +419,8 @@ object SkillTree {
             listOf("Česák z jabloně", "Sadař IV", "Větve se lámou", "Sad za úplňku", "Moudrost štěpů", "Sadař V", "Česák prastarých", "Pán sadů")) +
         gathering2(Skill.HERBALISM, "herbal", "srpu", "bylinkářství",
             listOf("Srp z bažinného železa", "Bylinkář IV", "Dva trsy naráz", "Sběr za úplňku", "Herbář pro všechny", "Bylinkář V", "Srp z bludičkového svitu", "Pán bažin")) +
+        gathering2(Skill.ROOTCRAFT, "rootc", "rýče", "kořenářství",
+            listOf("List z hvězdné rudy", "Kořenář IV", "Dva kořeny naráz", "Noční směna u kmene", "Herbář Hlubiny", "Kořenář V", "Rýč z Srdečního dřeva", "Pán kořenů")) +
         gathering2(Skill.FISHING, "fishg", "prutu", "rybaření",
             listOf("Rákosový prut", "Rybář IV", "Dvě na háčku", "Noční tůně", "Vyprávění u ohně", "Rybář V", "Vlasec z měsíčního svitu", "Pán vod")) +
         listOf(
@@ -641,6 +651,6 @@ data class SkillState(
     fun withNode(id: String): SkillState = copy(ranks = ranks + (id to rank(id) + 1))
 
     private companion object {
-        val GATHERING = setOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM)
+        val GATHERING = setOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.ROOTCRAFT)
     }
 }

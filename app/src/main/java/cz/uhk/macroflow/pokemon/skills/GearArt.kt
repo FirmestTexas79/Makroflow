@@ -121,6 +121,8 @@ object GearArt {
         Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET,
         Gear.MINER_HAT, Gear.MINER_CHEST, Gear.MINER_LEGS, Gear.MINER_BOOTS, Gear.LUMBER_HAT, Gear.LUMBER_CHEST, Gear.LUMBER_LEGS,
         Gear.LUMBER_BOOTS, Gear.BUG_HAT, Gear.BUG_CHEST, Gear.BUG_LEGS, Gear.BUG_BOOTS -> Gather2Art.tool(g)!!
+        Gear.OLD_SPADE, Gear.COPPER_SPADE, Gear.SILVER_SPADE, Gear.GOLD_SPADE,
+        Gear.ROOT_HOOD, Gear.ROOT_APRON, Gear.ROOT_PANTS, Gear.ROOT_BOOTS -> RootArt.gear(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */
@@ -382,6 +384,7 @@ object GearArt {
         Skill.FISHING -> FishArt.skillIcon()
         Skill.ARCHAEOLOGY -> DigArt.skillIcon()
         Skill.HERBALISM -> HerbArt.skillIcon()
+        Skill.ROOTCRAFT -> RootArt.skillIcon()
         Skill.COOKING -> cz.uhk.macroflow.pokemon.cooking.CookArt.skillIcon()
         else -> null
     }
@@ -424,6 +427,7 @@ object GearArt {
             GearSlot.TROWEL -> silhouette(DigArt.oldTrowel(), tint)
             GearSlot.BRUSH -> silhouette(DigArt.oldBrush(), tint)
             GearSlot.SICKLE -> silhouette(HerbArt.oldSickle(), tint)
+            GearSlot.SPADE -> silhouette(RootArt.gear(Gear.OLD_SPADE)!!, tint)
             else -> {
                 val rows = GHOSTS[if (slot == GearSlot.RING_2) GearSlot.RING_1 else slot].orEmpty()
                 val p = px(ICON, ICON)
@@ -515,6 +519,7 @@ object GearArt {
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
         Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
+        Resource.ROOT_HAIR, Resource.ROOT_GLOWTUBER, Resource.ROOT_SLEEPER, Resource.ROOT_HEARTSHOOT -> RootArt.resource(r)
         else -> cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) ?: MaterialArt.icon(r)
     }
 
@@ -573,7 +578,7 @@ object GearArt {
     /** Obrázek místa na mapě; mušky (Chytání) žádný nemají – poletují živě (MinesFxView). */
     fun spot(spot: GatherSpot): Triple<IntArray, Int, Int>? = when (spot.skill) {
         Skill.MINING -> Gather2Art.vein(spot)?.let { Triple(it, Gather2Art.VEIN_W, Gather2Art.VEIN_H) } ?: Triple(rock(spot), ROCK_W, ROCK_H)
-        Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
+        Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.ROOTCRAFT -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
         else -> Gather2Art.tree(spot)?.let { Triple(it, Gather2Art.TREE_W, Gather2Art.TREE_H) } ?: Triple(tree(spot), TREE_W, TREE_H)
     }
 }

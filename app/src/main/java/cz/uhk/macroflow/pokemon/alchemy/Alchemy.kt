@@ -332,7 +332,7 @@ object Alchemy {
         BLOOD("krev", 33, "Krvavý lektvar", "20 % způsobeného poškození se vrátí jako HP", 1, 1e11, 1.0,
             mapOf(Resource.FRUIT_PEAR to 200, Resource.DIG_VERTEBRA to 60), Effect.Lifesteal(0.20), 2),
         FIRST_SIP("dousek", 34, "První doušek", "První útok týmu v souboji +100 %", 1, 2e11, 1.0,
-            mapOf(Resource.FRUIT_ORANGE to 200, Resource.HERB_GLOWCAP to 100), Effect.FirstStrike(1.0), 2),
+            mapOf(Resource.FRUIT_ORANGE to 200, Resource.HERB_GLOWCAP to 100, Resource.ROOT_GLOWTUBER to 60), Effect.FirstStrike(1.0), 2),
         PRECISION("presnost", 35, "Lektvar přesnosti", "10 % šance na kritický zásah (×1,5)", 1, 3e11, 1.0,
             mapOf(Resource.FISH_TROUT to 200, Resource.DIG_SHARD to 150), Effect.Crit(0.10), 2),
         ETHER("eter", 36, "Éterický plášť", "−20 % poškození od duchů", 1, 4e11, 1.0,
@@ -350,13 +350,13 @@ object Alchemy {
         RESILIENCE("odolnost", 42, "Lektvar odolnosti", "Super účinné zásahy na tvůj tým −30 %", 1, 2e12, 1.0,
             mapOf(Resource.HERB_MARIGOLD to 200, Resource.DIG_VERTEBRA to 100), Effect.SuperEff(0.30), 2),
         REGEN("regen", 43, "Lektvar regenerace", "Na konci kola +4 % HP", 1, 3e12, 1.0,
-            mapOf(Resource.HERB_PEATMOSS to 250, Resource.FRUIT_APPLE to 250), Effect.Regen(0.04), 2),
+            mapOf(Resource.HERB_PEATMOSS to 250, Resource.FRUIT_APPLE to 250, Resource.ROOT_HAIR to 150), Effect.Regen(0.04), 2),
         MIDAS("midas", 44, "Midasův dotek", "+20 % mincí ze soubojů", 1, 1e12, 1.0,
             mapOf(Resource.DIG_COIN to 200), Effect.Coins(0.20), 2),
 
         // ── kruh III: po 3. transmutaci ──
         PHOENIX("fenix", 45, "Fénixův elixír", "Jednou za souboj vstane z mdlob s 50 % HP", 1, 5e13, 1.0,
-            mapOf(Resource.FRUIT_ORANGE to 400, Resource.HERB_GLOWCAP to 300, Resource.DIG_AMBER to 200), Effect.Revive(0.50), 3),
+            mapOf(Resource.FRUIT_ORANGE to 400, Resource.HERB_GLOWCAP to 300, Resource.DIG_AMBER to 200, Resource.ROOT_HEARTSHOOT to 40), Effect.Revive(0.50), 3),
         TITANS("titani", 46, "Esence titánů", "+20 % útok týmu", 1, 1e14, 1.0,
             mapOf(Resource.FISH_TROUT to 400, Resource.DIG_VERTEBRA to 200), Effect.Attack(0.20), 3),
         GOLD_DROP("kapka", 47, "Zlatá kapka", "+20 % XP Makromonů", 1, 1e14, 1.0,
@@ -364,7 +364,7 @@ object Alchemy {
         PANACEA("vselek", 48, "Všelék", "+20 % šance odrazit jakýkoli stav", 1, 2e14, 1.0,
             mapOf(Resource.HERB_MARIGOLD to 400, Resource.HERB_WISPBLOOM to 200), Effect.Ward(0.20), 3),
         IMMORTAL("nesmrtelnost", 49, "Elixír nesmrtelnosti", "+20 % HP týmu", 1, 3e14, 1.0,
-            mapOf(Resource.FRUIT_APPLE to 500, Resource.FISH_GRAYLING to 300), Effect.Hp(0.20), 3),
+            mapOf(Resource.FRUIT_APPLE to 500, Resource.FISH_GRAYLING to 300, Resource.ROOT_SLEEPER to 120), Effect.Hp(0.20), 3),
         GRANDMASTER("dilo", 50, "Velmistrovské dílo", "Odolnosti z alchymie +100 %, strop 40 → 60 %", 1, 5e14, 1.0,
             mapOf(Resource.DIG_AMBER to 400, Resource.FISH_PERCH to 400, Resource.HERB_PEATMOSS to 400), Effect.ResistBoost(1.0, 0.60), 3);
 

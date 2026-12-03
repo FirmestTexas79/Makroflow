@@ -27,10 +27,13 @@ NODES = {
     "kt_klec": (88, 124), "kt_stred": (88, 180), "kt_ruina": (34, 124), "kt_radio": (28, 212), "kt_tabule": (62, 150),
     "kt_vez": (140, 246), "kt_hlidka": (104, 256), "kt_dole": (74, 290), "kt_lanovka": (130, 300),
     "kt_krida": (80, 296), "kt_sestup": (36, 338),
+    # Kořenářství (docs/adr/0147) – záhon kořínků kreslí aplikace (RootPatchView, pata 52,264), tady jen kde hráč stojí
+    "kor_vlasky": (70, 268),
 }
 EDGES = [("kt_klec", "kt_stred"), ("kt_stred", "kt_ruina"), ("kt_stred", "kt_radio"), ("kt_stred", "kt_tabule"),
          ("kt_radio", "kt_tabule"), ("kt_stred", "kt_vez"), ("kt_vez", "kt_hlidka"), ("kt_stred", "kt_hlidka"),
-         ("kt_hlidka", "kt_dole"), ("kt_dole", "kt_lanovka"), ("kt_dole", "kt_krida"), ("kt_krida", "kt_sestup")]
+         ("kt_hlidka", "kt_dole"), ("kt_dole", "kt_lanovka"), ("kt_dole", "kt_krida"), ("kt_krida", "kt_sestup"),
+         ("kt_dole", "kor_vlasky")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(8)

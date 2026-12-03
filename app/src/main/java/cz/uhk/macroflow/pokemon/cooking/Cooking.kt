@@ -31,7 +31,10 @@ enum class Spice(val resource: Resource, val source: Skill, val chance: Double,
     DRAGON_PEPPER(Resource.SPICE_DRAGON_PEPPER, Skill.LOGGING, 0.0, Resource.LOG_BIRCH, true, perHour = 0.25),
     MIST_KELP(Resource.SPICE_MIST_KELP, Skill.FISHING, 0.0, Resource.FISH_TROUT, true, perHour = 0.2),
     WISP_LEAF(Resource.SPICE_WISP_LEAF, Skill.HERBALISM, 0.0, Resource.HERB_MARIGOLD, true, perHour = 0.2),
-    INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, Resource.DIG_BONE, true);
+    INCENSE(Resource.SPICE_INCENSE, Skill.ARCHAEOLOGY, 0.02, Resource.DIG_BONE, true),
+    // Kořenářství v Hlubině (docs/adr/0147)
+    HORSERADISH(Resource.SPICE_HORSERADISH, Skill.ROOTCRAFT, 0.0, Resource.ROOT_HAIR, perHour = 1.5),
+    GLOW_GINGER(Resource.SPICE_GLOW_GINGER, Skill.ROOTCRAFT, 0.0, Resource.ROOT_GLOWTUBER, true, perHour = 0.2);
 
     /** Padá podle času sběru (ne za kus). */
     val timed: Boolean get() = perHour > 0.0
@@ -88,7 +91,11 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
     DRAGON_CHILI("Dračí čili", setOf(Spice.DRAGON_PEPPER, Spice.CUMIN, Spice.SALT), "síla ohnivých útoků"),
     MIST_ROLLS("Mlžné závitky", setOf(Spice.MIST_KELP, Spice.DILL, Spice.SALT), "efektivita prutu"),
     WISP_BROTH("Bludičkový vývar", setOf(Spice.WISP_LEAF, Spice.THYME), "dvojitá sklizeň bylin"),
-    KINGS_FEAST("Královská hostina", setOf(Spice.INCENSE, Spice.SAFFRON, Spice.HONEY, Spice.CINNAMON), "všechny bonusy jídel");
+    KINGS_FEAST("Královská hostina", setOf(Spice.INCENSE, Spice.SAFFRON, Spice.HONEY, Spice.CINNAMON), "všechny bonusy jídel"),
+    // ── z Hlubiny (docs/adr/0147) ──
+    HORSERADISH_SAUCE("Křenová omáčka", setOf(Spice.HORSERADISH), "XP Kořenářství"),
+    SMOKED_HORSERADISH("Uzené s křenem", setOf(Spice.HORSERADISH, Spice.SALT), "efektivita rýče"),
+    GINGER_TEA("Zázvorový čaj z Hlubiny", setOf(Spice.GLOW_GINGER, Spice.THYME), "dvojitý kořen");
 
     /** Kód v user_items (0 = nic). */
     val code: Int get() = ordinal + 1
@@ -129,6 +136,9 @@ enum class Dish(val label: String, val spices: Set<Spice>, val bonus: String) {
         MIST_ROLLS -> listOf(DishBoost(Boost.EFF, 0.01, Skill.FISHING))
         WISP_BROTH -> listOf(DishBoost(Boost.MULTI, 0.003, Skill.HERBALISM))
         KINGS_FEAST -> listOf(DishBoost(Boost.ALL_DISHES, 0.005))
+        HORSERADISH_SAUCE -> xp(Skill.ROOTCRAFT)
+        SMOKED_HORSERADISH -> listOf(DishBoost(Boost.EFF, 0.01, Skill.ROOTCRAFT))
+        GINGER_TEA -> listOf(DishBoost(Boost.MULTI, 0.003, Skill.ROOTCRAFT))
     }
 
     private fun xp(s: Skill) = listOf(DishBoost(Boost.XP, 0.01, s))

@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 
 /** Záložky vybavení v okně postavy – každá ukáže jeden sloupec čtyř slotů. */
-enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2") }
+enum class GearTab(val label: String) { EQUIPS("EQUIPS"), ACCESS("ACCESS"), TOOLS("TOOLS"), TOOLS2("TOOLS 2"), TOOLS3("TOOLS 3") }
 
 enum class GearSlot(val id: String, val label: String, val tab: GearTab, val locked: Boolean = false) {
     HELMET("helmet", "Přilba", GearTab.EQUIPS),
@@ -30,7 +30,9 @@ enum class GearSlot(val id: String, val label: String, val tab: GearTab, val loc
     ROD("rod", "Prut", GearTab.TOOLS2),
     TROWEL("trowel", "Lopatka", GearTab.TOOLS2),
     BRUSH("brush", "Štětec", GearTab.TOOLS2),
-    SICKLE("sickle", "Srp", GearTab.TOOLS2);
+    SICKLE("sickle", "Srp", GearTab.TOOLS2),
+    // Hlubina (docs/adr/0147): rýč na Kořenářství
+    SPADE("spade", "Rýč", GearTab.TOOLS3);
 
     /** user_items „equip_<slot>“ = kód nasazeného předmětu (0 = prázdno). */
     val itemId: String get() = "equip_$id"
@@ -326,7 +328,33 @@ enum class Gear(
         xpBonus = mapOf(Skill.BUG_CATCHING to 0.30), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 200)),
     HERB_BOOTS("gear_herb_boots", 68, GearSlot.BOOTS, "Rašelinné boty",
         "Vysoké gumáky tmavé jako rašelina, s mechem na lemu – v bažině nezapadneš. +200 k efektivitě srpu a +30 % XP za bylinkářství.", 0,
-        xpBonus = mapOf(Skill.HERBALISM to 0.30), efficiencyBonus = mapOf(Skill.HERBALISM to 200));
+        xpBonus = mapOf(Skill.HERBALISM to 0.30), efficiencyBonus = mapOf(Skill.HERBALISM to 200)),
+
+    // ── Rýče (docs/adr/0147): starý stojí u ohňové hlídky na Stanici 8 + tři kovové stupně ──
+    OLD_SPADE("tool_spade_old", 84, GearSlot.SPADE, "Starý rýč",
+        "Rýč Řádu s ulomenou násadou a vyraženým S-8 na listu. Beton nerozbije, kořínky ano. Síla 10.", 10),
+    COPPER_SPADE("tool_spade_copper", 85, GearSlot.SPADE, "Měděný rýč",
+        "Měděný list na dubové násadě s příčkou na nohu. Síla 25, +5 % XP za kořenářství.", 25, xpBonus = mapOf(Skill.ROOTCRAFT to 0.05)),
+    SILVER_SPADE("tool_spade_silver", 86, GearSlot.SPADE, "Stříbrný rýč",
+        "Úzký stříbrný list, který se mezi kořeny vsune jako nůž a hlízu nenaťukne. Síla 60, +10 % XP, +5 % šance na dvojitý kořen.", 60,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.10), multiBonus = mapOf(Skill.ROOTCRAFT to 0.05)),
+    GOLD_SPADE("tool_spade_gold", 87, GearSlot.SPADE, "Zlatý rýč",
+        "Zlatý list s vyrytými kořeny, ve tmě Hlubiny se leskne jako svíčka. Síla 150, +20 % XP a +8 % dvojitý kořen, kope o 4 h déle bez tebe.", 150,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.20), multiBonus = mapOf(Skill.ROOTCRAFT to 0.08), afkHours = mapOf(Skill.ROOTCRAFT to 4)),
+
+    // ── Kořenářův set (docs/adr/0147): kořeny z Hlubiny + suroviny z regionu 2 a 1 ──
+    ROOT_HOOD("gear_root_hood", 88, GearSlot.HELMET, "Kořenářská kápě",
+        "Kápě z tmavé plsti, nad čelem v drátěné klícce světélkující hlíza – svítí tam, kam se kope. +25 % XP za kořenářství, +60 k efektivitě rýče.", 0,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.25), efficiencyBonus = mapOf(Skill.ROOTCRAFT to 60)),
+    ROOT_APRON("gear_root_apron", 89, GearSlot.CHEST, "Voskovaná zástěra",
+        "Hnědá voskovaná zástěra přes šedou košili, v náprsní kapse svazek vláskových kořínků. +25 % XP za kořenářství, +8 % šance na dvojitý kořen.", 0,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.25), multiBonus = mapOf(Skill.ROOTCRAFT to 0.08)),
+    ROOT_PANTS("gear_root_pants", 90, GearSlot.LEGS, "Kalhoty s kůrovými chrániči",
+        "Tmavé pracovní kalhoty, na kolenou pláty z kůry – kleká se v nich na betonu i na kořeni. +25 % XP za kořenářství, kope o 3 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.25), afkHours = mapOf(Skill.ROOTCRAFT to 3)),
+    ROOT_BOOTS("gear_root_boots", 91, GearSlot.BOOTS, "Ovinuté boty",
+        "Pevné boty s kovanou špičkou, holeně ovinuté lýkem z kořenů, aby se dovnitř nedostala hlína. +200 k efektivitě rýče a +30 % XP za kořenářství.", 0,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), efficiencyBonus = mapOf(Skill.ROOTCRAFT to 200));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -397,7 +425,12 @@ enum class GatherSpot(
     DRAGON_TREE(34, "strom_dracinec", Skill.LOGGING, "Dračinec", Resource.LOG_DRAGON, 250, 1260, 160, "ECHO_CANYON"),
     MOTHS(35, "hmyz_mury", Skill.BUG_CATCHING, "Můry u lampy", Resource.BUG_MOTH, 110, 900, 85, "ASH_PLAIN"),
     DRAGONFLIES(36, "hmyz_vazky", Skill.BUG_CATCHING, "Vážky nad jezerem", Resource.BUG_DRAGONFLY, 170, 1080, 120, "MISTY_LAKE"),
-    SCARABS(37, "hmyz_skarabeove", Skill.BUG_CATCHING, "Hvězdní skarabeové", Resource.BUG_SCARAB, 250, 1260, 160, "SAND_TOMB");
+    SCARABS(37, "hmyz_skarabeove", Skill.BUG_CATCHING, "Hvězdní skarabeové", Resource.BUG_SCARAB, 250, 1260, 160, "SAND_TOMB"),
+    // Kořenářství v Hlubině (docs/adr/0147): čím hlouběji ke kmeni, tím vzácnější kořen; úlovky podle [catchTable]
+    HAIR_ROOTS(38, "kor_vlasky", Skill.ROOTCRAFT, "Kořínky v betonu", Resource.ROOT_HAIR, 10, 270, 14, "ROOT_CAMP"),
+    TUBER_BED(39, "kor_hlizy", Skill.ROOTCRAFT, "Hlízy u zábradlí", Resource.ROOT_GLOWTUBER, 40, 480, 34, "ROOT_WATCH"),
+    SLEEPER_ROOT(40, "kor_spici", Skill.ROOTCRAFT, "Bok Kořenového mostu", Resource.ROOT_SLEEPER, 80, 720, 62, "ROOT_BRIDGE"),
+    HEART_SHOOT(41, "kor_vyhonek", Skill.ROOTCRAFT, "Výhonek v lávce", Resource.ROOT_HEARTSHOOT, 140, 1020, 110, "ROOT_TRUNK");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -421,6 +454,11 @@ enum class GatherSpot(
         MARIGOLD_BANK -> listOf(Resource.HERB_PEATMOSS to 30, Resource.HERB_MARIGOLD to 60, Resource.HERB_GLOWCAP to 10)
         GLOWCAP_RING -> listOf(Resource.HERB_MARIGOLD to 25, Resource.HERB_GLOWCAP to 60, Resource.HERB_WISPBLOOM to 15)
         WISP_GLADE -> listOf(Resource.HERB_PEATMOSS to 10, Resource.HERB_GLOWCAP to 40, Resource.HERB_WISPBLOOM to 50)
+        // kořeny v Hlubině (docs/adr/0147): Srdeční výhonek jen u kmene a výjimečně na mostě
+        HAIR_ROOTS -> listOf(Resource.ROOT_HAIR to 85, Resource.ROOT_GLOWTUBER to 15)
+        TUBER_BED -> listOf(Resource.ROOT_HAIR to 30, Resource.ROOT_GLOWTUBER to 60, Resource.ROOT_SLEEPER to 10)
+        SLEEPER_ROOT -> listOf(Resource.ROOT_GLOWTUBER to 30, Resource.ROOT_SLEEPER to 62, Resource.ROOT_HEARTSHOOT to 8)
+        HEART_SHOOT -> listOf(Resource.ROOT_HAIR to 10, Resource.ROOT_SLEEPER to 40, Resource.ROOT_HEARTSHOOT to 50)
         else -> listOf(resource to 100)
     }
 
@@ -432,12 +470,13 @@ enum class GatherSpot(
         Skill.FISHING -> GearSlot.ROD
         Skill.ARCHAEOLOGY -> GearSlot.TROWEL
         Skill.HERBALISM -> GearSlot.SICKLE
+        Skill.ROOTCRAFT -> GearSlot.SPADE
         else -> GearSlot.AXE
     }
-    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; Skill.FISHING -> "Rybařit"; Skill.ARCHAEOLOGY -> "Kopat"; Skill.HERBALISM -> "Sbírat"; else -> "Kácet" }
+    val verb: String get() = when (skill) { Skill.MINING -> "Těžit"; Skill.BUG_CATCHING -> "Chytat"; Skill.ORCHARD -> "Česat"; Skill.FISHING -> "Rybařit"; Skill.ARCHAEOLOGY -> "Kopat"; Skill.HERBALISM -> "Sbírat"; Skill.ROOTCRAFT -> "Kopat"; else -> "Kácet" }
     /** „Právě tu …“ */
-    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; Skill.FISHING -> "rybaříš"; Skill.ARCHAEOLOGY -> "kopeš"; Skill.HERBALISM -> "sbíráš byliny"; else -> "kácíš" }
-    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; Skill.FISHING -> "🎣"; Skill.ARCHAEOLOGY -> "🦴"; Skill.HERBALISM -> "🌿"; else -> "🪓" }
+    val doing: String get() = when (skill) { Skill.MINING -> "těžíš"; Skill.BUG_CATCHING -> "chytáš"; Skill.ORCHARD -> "češeš"; Skill.FISHING -> "rybaříš"; Skill.ARCHAEOLOGY -> "kopeš"; Skill.HERBALISM -> "sbíráš byliny"; Skill.ROOTCRAFT -> "vykopáváš kořeny"; else -> "kácíš" }
+    val emoji: String get() = when (skill) { Skill.MINING -> "⛏️"; Skill.BUG_CATCHING -> "🪰"; Skill.ORCHARD -> "🍎"; Skill.FISHING -> "🎣"; Skill.ARCHAEOLOGY -> "🦴"; Skill.HERBALISM -> "🌿"; Skill.ROOTCRAFT -> "🌱"; else -> "🪓" }
 
     /** Kde to na mapě je (pro cedule a deník). */
     val placeLabel: String get() = when (this) {
@@ -447,6 +486,10 @@ enum class GatherSpot(
         DRAGON_TREE -> "Ozvěnový kaňon – skalní římsa vpravo dole"
         DRAGONFLIES -> "Mlžné jezero – břeh u rákosí"
         SCARABS -> "Písečná hrobka – u sloupu vpravo"
+        HAIR_ROOTS -> "Stanice 8 – zvednutý beton vlevo od přistávacího kruhu"
+        TUBER_BED -> "Pozorovatelna B – terasa u kořene vpravo"
+        SLEEPER_ROOT -> "Kořenový most – pravý bok kořene nad kotvou"
+        HEART_SHOOT -> "Kmen – mříž lávky vpravo od rány"
         else -> biomeLabel
     }
     private val biomeLabel: String get() = when (biome) {
@@ -471,6 +514,8 @@ enum class GatherSpot(
         fun fromCode(code: Int) = entries.firstOrNull { it.code == code }
         /** Místa Těžby, Kácení a hmyzu z regionu 2 (docs/adr/0146) – klepnutí otevře tabuli. */
         val REGION2_NODES: Set<String> by lazy { entries.filter { it.code in 29..37 }.map { it.node }.toSet() }
+        /** Kořenářství v Hlubině (docs/adr/0147) – klepnutí na záhon kořenů otevře tabuli. */
+        val ROOT_NODES: Set<String> by lazy { entries.filter { it.skill == Skill.ROOTCRAFT }.map { it.node }.toSet() }
     }
 }
 
@@ -608,7 +653,9 @@ enum class GearSet(
     LUMBERJACK("Dřevorubcův set", listOf(Gear.LUMBER_HAT, Gear.LUMBER_CHEST, Gear.LUMBER_LEGS, Gear.LUMBER_BOOTS),
         xp = mapOf(Skill.LOGGING to 0.10), multi = mapOf(Skill.LOGGING to 0.05), afkHours = mapOf(Skill.LOGGING to 2)),
     BUG_HUNTER("Set lovce hmyzu", listOf(Gear.BUG_HAT, Gear.BUG_CHEST, Gear.BUG_LEGS, Gear.BUG_BOOTS),
-        xp = mapOf(Skill.BUG_CATCHING to 0.10), multi = mapOf(Skill.BUG_CATCHING to 0.05), afkHours = mapOf(Skill.BUG_CATCHING to 2));
+        xp = mapOf(Skill.BUG_CATCHING to 0.10), multi = mapOf(Skill.BUG_CATCHING to 0.05), afkHours = mapOf(Skill.BUG_CATCHING to 2)),
+    ROOTCRAFTER("Kořenářův set", listOf(Gear.ROOT_HOOD, Gear.ROOT_APRON, Gear.ROOT_PANTS, Gear.ROOT_BOOTS),
+        xp = mapOf(Skill.ROOTCRAFT to 0.10), multi = mapOf(Skill.ROOTCRAFT to 0.05), afkHours = mapOf(Skill.ROOTCRAFT to 2));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -619,6 +666,7 @@ enum class GearSet(
             Skill.FISHING in xp -> "rybaření"
             Skill.ARCHAEOLOGY in xp -> "archeologii"
             Skill.HERBALISM in xp -> "bylinkářství"
+            Skill.ROOTCRAFT in xp -> "kořenářství"
             else -> "těžbu, kácení i chytání hmyzu"
         }) }
         multi.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % dvojitý kus") }
@@ -644,12 +692,14 @@ object GearCrafting {
     val MINER_SET = GearSet.MINER.pieces
     val LUMBER_SET = GearSet.LUMBERJACK.pieces
     val BUG_SET = GearSet.BUG_HUNTER.pieces
+    val ROOT_SET = GearSet.ROOTCRAFTER.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
         Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD,
         Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH, Gear.GOLD_BRUSH,
-        Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE, Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET)
+        Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE, Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET,
+        Gear.COPPER_SPADE, Gear.SILVER_SPADE, Gear.GOLD_SPADE)
 
     fun recipe(g: Gear): Map<String, Int>? = when (g) {
         Gear.ADV_CAP -> linkedMapOf(Resource.ENERGY.itemId to 5, Resource.BERRY_BLUE.itemId to 3)
@@ -700,6 +750,15 @@ object GearCrafting {
         Gear.COPPER_SICKLE -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 12, Resource.HERB_PEATMOSS.itemId to 15, Resource.BERRY_GREEN.itemId to 4)
         Gear.SILVER_SICKLE -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 16, Resource.HERB_MARIGOLD.itemId to 14, Resource.FISH_TROUT.itemId to 6, Resource.BERRY_BLUE.itemId to 4)
         Gear.GOLD_SICKLE -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 20, Resource.HERB_GLOWCAP.itemId to 14, Resource.DIG_AMBER.itemId to 6, Resource.BERRY_BLACK.itemId to 2)
+        // Rýče (docs/adr/0147): kovový list, dřevěná násada a kořeny, které jde vykopat rýčem o stupeň horším
+        Gear.COPPER_SPADE -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 14, Resource.ROOT_HAIR.itemId to 15, Resource.BERRY_GREEN.itemId to 4)
+        Gear.SILVER_SPADE -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 16, Resource.ROOT_GLOWTUBER.itemId to 14, Resource.HERB_GLOWCAP.itemId to 6, Resource.BERRY_BLUE.itemId to 4)
+        Gear.GOLD_SPADE -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 20, Resource.ROOT_SLEEPER.itemId to 14, Resource.ORE_COBALT.itemId to 10, Resource.BERRY_BLACK.itemId to 2)
+        // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
+        Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
+        Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
+        Gear.ROOT_PANTS -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 30, Resource.LOG_ASH.itemId to 20, Resource.ORE_SILVER.itemId to 30)
+        Gear.ROOT_BOOTS -> linkedMapOf(Resource.ROOT_HEARTSHOOT.itemId to 20, Resource.ORE_OBSIDIAN.itemId to 20, Resource.ORE_GOLD.itemId to 30, Resource.FRUIT_BANANA.itemId to 12)
         // Bylinkářův set: byliny z bažiny + ryby, ovoce a nálezy z regionu 2 + region 1
         Gear.HERB_HAT -> linkedMapOf(Resource.HERB_PEATMOSS.itemId to 60, Resource.FRUIT_APPLE.itemId to 20, Resource.LEAF_DRY.itemId to 8)
         Gear.HERB_COAT -> linkedMapOf(Resource.HERB_MARIGOLD.itemId to 40, Resource.HERB_PEATMOSS.itemId to 40, Resource.FISH_PERCH.itemId to 20, Resource.BUG_SPARK.itemId to 20)
@@ -767,6 +826,8 @@ object GearCrafting {
         Gear.HERB_HAT -> 280; Gear.HERB_COAT -> 320; Gear.HERB_PANTS -> 400; Gear.HERB_BOOTS -> 500
         Gear.MINER_HAT, Gear.LUMBER_HAT, Gear.BUG_HAT -> 380; Gear.MINER_CHEST, Gear.LUMBER_CHEST, Gear.BUG_CHEST -> 440
         Gear.MINER_LEGS, Gear.LUMBER_LEGS, Gear.BUG_LEGS -> 520; Gear.MINER_BOOTS, Gear.LUMBER_BOOTS, Gear.BUG_BOOTS -> 640
+        Gear.COPPER_SPADE -> 80; Gear.SILVER_SPADE -> 180; Gear.GOLD_SPADE -> 360
+        Gear.ROOT_HOOD -> 400; Gear.ROOT_APRON -> 460; Gear.ROOT_PANTS -> 540; Gear.ROOT_BOOTS -> 660
         else -> 0
     }
 

@@ -55,8 +55,15 @@ object GatherLayout {
         GatherSpot.DRAGON_TREE to Place(cz.uhk.macroflow.pokemon.cave.EchoCanyon.DRAGON_TREE_X, cz.uhk.macroflow.pokemon.cave.EchoCanyon.DRAGON_TREE_Y, 1f),
         GatherSpot.MOTHS to Place(cz.uhk.macroflow.pokemon.cave.AshPlain.MOTH_X, cz.uhk.macroflow.pokemon.cave.AshPlain.MOTH_Y, 1f),
         GatherSpot.DRAGONFLIES to Place(cz.uhk.macroflow.pokemon.cave.MistyLake.DRAGONFLY_X, cz.uhk.macroflow.pokemon.cave.MistyLake.DRAGONFLY_Y, 1f),
-        GatherSpot.SCARABS to Place(cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_X, cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_Y, 1f)
+        GatherSpot.SCARABS to Place(cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_X, cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_Y, 1f),
+        // Kořenářství v Hlubině (docs/adr/0147): pata záhonu kořenů – ROOT_PATCH v mapě lokace
+        GatherSpot.HAIR_ROOTS to root(cz.uhk.macroflow.pokemon.cave.RootCamp.ROOT_PATCH),
+        GatherSpot.TUBER_BED to root(cz.uhk.macroflow.pokemon.cave.RootWatch.ROOT_PATCH),
+        GatherSpot.SLEEPER_ROOT to root(cz.uhk.macroflow.pokemon.cave.RootBridge.ROOT_PATCH),
+        GatherSpot.HEART_SHOOT to root(cz.uhk.macroflow.pokemon.cave.RootTrunk.ROOT_PATCH, cz.uhk.macroflow.pokemon.cave.RootTrunk.ROOT_SCALE)
     )
+
+    private fun root(p: Pair<Int, Int>, scale: Float = 1f) = Place(p.first, p.second, scale)
 
     private fun shaft(node: String): Place = cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
@@ -76,6 +83,10 @@ object GatherLayout {
         "SAND_TOMB" -> cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artW to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artH
         "SWAMP" -> cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artH
         "ORE_SHAFT" -> cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artW to cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artH
+        "ROOT_CAMP" -> cz.uhk.macroflow.pokemon.cave.RootCamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootCamp.MAP.artH
+        "ROOT_WATCH" -> cz.uhk.macroflow.pokemon.cave.RootWatch.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootWatch.MAP.artH
+        "ROOT_BRIDGE" -> cz.uhk.macroflow.pokemon.cave.RootBridge.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootBridge.MAP.artH
+        "ROOT_TRUNK" -> cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootTrunk.MAP.artH
         else -> 688 to 1536
     }
 }

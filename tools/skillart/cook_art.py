@@ -285,9 +285,36 @@ def skill_icon():
     return out
 
 
+
+# ── Kořenářství (docs/adr/0147) ──
+R["horseradish"] = [(0x5A, 0x4A, 0x38), (0x96, 0x82, 0x66), (0xC8, 0xB6, 0x92), (0xEC, 0xE0, 0xC4), (0xFF, 0xFA, 0xEC)]
+R["ginger"] = [(0x4A, 0x2E, 0x16), (0x86, 0x5A, 0x28), (0xC0, 0x8E, 0x44), (0xE6, 0xBE, 0x72), (0xFF, 0xE6, 0xAA)]
+R["rootglow"] = [(0x12, 0x38, 0x48), (0x1E, 0x6E, 0x80), (0x36, 0xA8, 0xB8), (0x74, 0xE0, 0xE4), (0xC8, 0xFF, 0xFA), (0xFF, 0xFF, 0xFF)]
+
+
+def horseradish():
+    """Křen: dlouhý bělavý kořen šikmo přes ikonu, vršek s tmavými listy, kroužky a nastrouhaná hromádka."""
+    ic = Icon(12, 12)
+    ic.part(ic.line(2.6, 9.6, 8.4, 3.8, 2.6) | ic.ellipse(8.6, 3.6, 1.6, 1.6), "horseradish", "tube", axis=(2.6, 9.6, 8.4, 3.8))
+    ic.part(ic.line(2.6, 9.6, 1.0, 11.2, 1.0), "horseradish", "tube", axis=(2.6, 9.6, 1.0, 11.2))
+    for (x, y) in ((4, 7), (6, 5)): ic.shade_px(x, y, -1); ic.shade_px(x + 1, y + 1, -1)                      # kroužky
+    ic.part(ic.line(9.0, 3.0, 10.6, 0.8, 1.0) | ic.line(8.4, 2.6, 8.0, 0.6, 1.0), "dill", "tube", axis=(8.6, 3.0, 10.0, 0.6))
+    ic.part(ic.ellipse(8.6, 10.0, 2.4, 1.2), "horseradish", "dome", bias=0.15)                                    # nastrouhaný
+    return ic.finish()
+
+
+def glow_ginger():
+    """Světlý zázvor: hrbolatý oddenek, v ulomeném konci bledě svítí dužina."""
+    ic = Icon(12, 12)
+    for (x, y, rx, ry) in ((4.0, 7.6, 2.8, 2.2), (7.4, 6.4, 2.4, 2.0), (9.0, 4.2, 1.6, 1.6), (2.4, 5.0, 1.4, 1.6)):
+        ic.part(ic.ellipse(x, y, rx, ry), "ginger", "dome")
+    ic.part(ic.ellipse(9.4, 8.4, 1.6, 1.4), "rootglow", "dome", bias=0.2)                                          # ulomený konec
+    return _spark(ic.finish(), ((10, 10, 3), (11, 9, 4), (9, 10, 2)), "rootglow")
+
 SPICES = {"SALT": salt, "CUMIN": cumin, "HONEY": honey, "CINNAMON": cinnamon, "PEPPER": pepper, "DILL": dill, "THYME": thyme, "SAFFRON": saffron,
           "EMBER_SALT": ember_salt, "MOON_CUMIN": moon_cumin, "DRAGON_PEPPER": dragon_pepper, "GLOW_HONEY": glow_honey,
-          "GOLD_CINNAMON": gold_cinnamon, "MIST_KELP": mist_kelp, "WISP_LEAF": wisp_leaf, "INCENSE": incense}
+          "GOLD_CINNAMON": gold_cinnamon, "MIST_KELP": mist_kelp, "WISP_LEAF": wisp_leaf, "INCENSE": incense,
+          "HORSERADISH": horseradish, "GLOW_GINGER": glow_ginger}
 
 if __name__ == "__main__":
     from PIL import Image

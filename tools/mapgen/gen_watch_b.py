@@ -29,10 +29,13 @@ NODES = {
     "pb_vstup": (30, 128), "pb_dvere": (100, 132), "pb_telefon": (128, 134), "pb_tabule": (66, 132),
     "pb_stred": (100, 196), "pb_generator": (40, 182), "pb_svetlomet": (74, 222), "pb_hlidka": (136, 156),
     "pb_dalkomer": (100, 290), "pb_k_rokli": (168, 300), "pb_dolu": (24, 340),
+    # Kořenářství (docs/adr/0147) – hlízy kreslí aplikace (RootPatchView, pata 126,252)
+    "kor_hlizy": (110, 262),
 }
 EDGES = [("pb_vstup", "pb_tabule"), ("pb_tabule", "pb_dvere"), ("pb_dvere", "pb_telefon"), ("pb_telefon", "pb_hlidka"),
          ("pb_tabule", "pb_stred"), ("pb_vstup", "pb_generator"), ("pb_generator", "pb_stred"), ("pb_stred", "pb_svetlomet"),
-         ("pb_stred", "pb_dalkomer"), ("pb_svetlomet", "pb_k_rokli"), ("pb_dalkomer", "pb_dolu")]
+         ("pb_stred", "pb_dalkomer"), ("pb_svetlomet", "pb_k_rokli"), ("pb_dalkomer", "pb_dolu"),
+         ("pb_dalkomer", "kor_hlizy")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(22)

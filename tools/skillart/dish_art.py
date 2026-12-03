@@ -424,6 +424,39 @@ def kings_feast():
     return _spark(ic.finish(), ((6, 3, 1), (7, 2, 2), (6, 1, 1), (7, 0, 2)), "white")
 
 
+
+# ── z Hlubiny (docs/adr/0147) ──
+def horseradish_sauce():
+    """Křenová omáčka: hliněná miska bílé křenové omáčky, nahoře kopeček nastrouhaného křenu a lžička."""
+    ic = Icon(12, 12)
+    bowl(ic, "cream", "terracotta", cy=7.6, soup_bias=0.1)
+    ic.part(ic.ellipse(5.4, 6.6, 1.8, 1.0), "horseradish", "dome", bias=0.2)
+    ic.part(ic.line(8.0, 7.0, 10.8, 2.6, 1.0), "silver", "tube", axis=(8.0, 7.0, 10.8, 2.6))
+    return ic.finish()
+
+
+def smoked_horseradish():
+    """Uzené s křenem: plátky uzeného na talíři, vedle hromádka nastrouhaného křenu a krystalky soli."""
+    ic = Icon(12, 12)
+    plate(ic, cy=8.6)
+    for (x, y) in ((3.8, 7.4), (6.0, 6.6), (8.2, 7.6)):
+        ic.part(ic.ellipse(x, y, 2.0, 1.4), "meat", "dome")
+        ic.px(int(x), int(y), R["meat"][4])
+    ic.part(ic.ellipse(6.6, 9.4, 2.0, 1.0), "horseradish", "dome", bias=0.2)
+    specks(ic, ((3, 9), (9, 9)), R["salt"][3])
+    return ic.finish()
+
+
+def ginger_tea():
+    """Zázvorový čaj z Hlubiny: tmavý hrnek, jantarový čaj se svítícím plátkem zázvoru, tymián a pára."""
+    ic = Icon(12, 12)
+    ic.part(ic.ellipse(9.4, 7.6, 1.9, 2.0) & ~ic.ellipse(9.4, 7.6, 0.9, 1.0), "slate", "dome", bias=-0.05)
+    ic.part(ic.rect(2, 5, 8, 10) | ic.ellipse(5.5, 10.0, 3.5, 1.2), "slate", "vtube")
+    ic.part(ic.ellipse(5.5, 5.0, 3.5, 1.2), "broth", "flat", bias=0.05)
+    ic.part(ic.ellipse(5.0, 5.0, 1.4, 0.7), "rootglow", "dome", bias=0.3)
+    ic.part(ic.line(7.2, 5.0, 9.0, 1.8, 0.9), "thyme", "tube", axis=(7.2, 5.0, 9.0, 1.8))
+    return steam(ic.finish(), 3, 1)
+
 DISHES = {
     "BREAD": bread, "HONEY_PORRIDGE": honey_porridge, "CUMIN_SOUP": cumin_soup, "BAKED_APPLE": baked_apple,
     "DILL_SAUCE": dill_sauce, "THYME_TEA": thyme_tea, "PRETZEL": pretzel, "HONEY_CAKE": honey_cake,
@@ -434,6 +467,7 @@ DISHES = {
     "PEPPER_TOAST": pepper_toast, "FARM_SAUSAGE": farm_sausage, "EMBER_ROAST": ember_roast, "MOON_LOAF": moon_loaf,
     "GLOW_PUDDING": glow_pudding, "GOLD_STRUDEL": gold_strudel, "DRAGON_CHILI": dragon_chili, "MIST_ROLLS": mist_rolls,
     "WISP_BROTH": wisp_broth, "KINGS_FEAST": kings_feast,
+    "HORSERADISH_SAUCE": horseradish_sauce, "SMOKED_HORSERADISH": smoked_horseradish, "GINGER_TEA": ginger_tea,
 }
 
 if __name__ == "__main__":

@@ -87,6 +87,14 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     HERB_MARIGOLD("herb_marigold", "Blatouch", "Žluté kalíšky z břehu tůně, lesklé jako lakované. Prý zahánějí jed."),
     HERB_GLOWCAP("herb_glowcap", "Svítivka", "Tyrkysová houba, která svítí i v kapse. V noci podle ní najdeš cestu z bažiny."),
     HERB_WISPBLOOM("herb_wispbloom", "Bludičkový květ", "Bledé zvonky, nad kterými se vznáší jiskra. Rostou jen tam, kde bludičky tančí."),
+    // Kořenářství v Hlubině (docs/adr/0147)
+    ROOT_HAIR("root_hair", "Vláskový kořen", "Svazek tenkých kořínků, které prorůstají betonem Stanice 8. Jsou teplé a v dlani se pomalu stáčejí."),
+    ROOT_GLOWTUBER("root_glowtuber", "Světélkující hlíza", "Hlíza velká jako pěst, pod slupkou jí bledě modře prosvítá dužina. Hlídky Řádu si s ní svítily na cestu."),
+    ROOT_SLEEPER("root_sleeper", "Kořen Spící", "Kus kořene z boku mostu – tmavý, hladký a těžký jako kámen. Když ho přiložíš k uchu, slyšíš pomalý dech."),
+    ROOT_HEARTSHOOT("root_heartshoot", "Srdeční výhonek", "Mladý výhonek, který se prodral mříží lávky u kmene. Je rudý jako žilka a v dlani tiše tepe."),
+    // Koření z Kořenářství (docs/adr/0147)
+    SPICE_HORSERADISH("spice_horseradish", "Křen", "Bílý kořen, který roste mezi kořeny Spící. Když ho nastrouháš, slzí celá kuchyně."),
+    SPICE_GLOW_GINGER("spice_glow_ginger", "Světlý zázvor", "Zázvor z nejhlubších kořenů, uvnitř bledě svítí. V hrnci hřeje a v temné kuchyni posvítí."),
     // Koření pro Vaření (docs/adr/0145) – padá občas při sběru v jiných povoláních
     SPICE_SALT("spice_salt", "Sůl", "Bílé krystalky vylomené spolu s rudou. Z jediné špetky se v hostinci upeče chléb."),
     SPICE_CUMIN("spice_cumin", "Kmín", "Srpkovitá semínka, která se zachytí mezi bobulemi na záhonu. Voní po chlebu a polévce."),
