@@ -33,9 +33,9 @@ COLS = (22, 56, 120, 154)
 BACK_Y, FRONT_ROW_Y = 112, 190
 # stanice 1–8: (střed x, pata y) – 1–4 u zadní zdi, 5–8 volně stojící
 STATIONS = [(x, BACK_Y) for x in COLS] + [(x, FRONT_ROW_Y) for x in COLS]
-INNKEEPER = (30, 229)                       # pata hostinského (Makromon) za výčepem
+INNKEEPER = (76, 246)                       # pata hostinského (Makromon) u konce výčepu
 NODES = {"ho_vstup": (88, 342), "ho_stred": (88, 212), "ho_ulicka": (88, 136),
-         "ho_hostinsky": (40, 262), "ho_stul": (118, 278)}
+         "ho_hostinsky": (60, 266), "ho_stul": (118, 278)}
 for i, (x, y) in enumerate(STATIONS):
     NODES[f"ho_st{i + 1}"] = (x, y + 12)
 EDGES = [("ho_vstup", "ho_stred"), ("ho_stred", "ho_ulicka"), ("ho_stred", "ho_hostinsky"), ("ho_stred", "ho_stul")] + \

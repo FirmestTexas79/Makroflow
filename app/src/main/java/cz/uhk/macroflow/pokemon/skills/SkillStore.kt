@@ -280,7 +280,7 @@ object SkillStore {
                             /** Koření pro Vaření, které při tom padlo (docs/adr/0145). */
                             val spices: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap()) {
         val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) }) +
-            spices.entries.joinToString("") { (s, n) -> ", ${n}× ${s.label} 🧂" }
+            spices.entries.joinToString("") { (s, n) -> ", ${n}× ${s.label}" }
     }
 
     /**

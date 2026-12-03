@@ -173,7 +173,7 @@ object TavernMenus {
             body.addView(ui.text(f.dish.label, 30f, ui.ink, Gravity.CENTER))
             body.addView(ui.text(stars(f.dish.tier) + "   " + f.dish.spices.joinToString(" + ") { it.label }, 15f, ui.inkSoft, Gravity.CENTER)
                 .apply { setPadding(0, ui.px(2f), 0, ui.px(10f)) })
-            body.addView(ui.text(if (f.isNew) "Recept se zapsal do Kuchařky a jídlo dostalo místo na dlouhém stole. Bude dávat: ${f.dish.bonus}."
+            body.addView(ui.text(if (f.isNew) "Recept se zapsal do Kuchařky. Až ho budeš umět vařit, bude dávat: ${f.dish.bonus}."
                 else "Tohle jídlo už znáš. Mazánek ho stejně ochutná a pochválí.", 15f))
             body.addView(ui.text("+${f.xp.gained} XP Vaření$levelText", 16f, ui.olive, Gravity.CENTER).apply { setPadding(0, ui.px(10f), 0, ui.px(10f)) })
             body.addView(ui.button("Dobrou chuť") { close() }.apply {
