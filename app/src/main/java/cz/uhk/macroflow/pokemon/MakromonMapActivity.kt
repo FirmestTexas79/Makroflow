@@ -493,6 +493,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.skills.SariaTrade.Tab.entries.firstOrNull { it.name == tab }?.let { cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.sariaTab = it }
                 mapWorld.postDelayed({ if (!isFinishing) showSariaShop() }, 1200)
             }
+            // Debug: rovnou minihra (adb … --es debug_open alchemy | forge)
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_open")?.let { what ->
+                mapWorld.postDelayed({ if (!isFinishing) when (what) { "alchemy" -> openAlchemy(); "forge" -> openForge() } }, 800)
+            }
             // Debug: deník na záložce / strom dovedností (adb … --es debug_journal AWARDS | tree)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_journal")?.let { page ->
                 replaceMapContent(QuestJournalFragment().apply { debugOpen = page }, TAG_JOURNAL)
