@@ -6,7 +6,7 @@ import org.junit.Test
 
 /** Chytání hmyzu síťkou v Dolech (docs/adr/0049). */
 class NetsTest {
-    private val nets = listOf(Gear.OLD_NET, Gear.COPPER_NET, Gear.SILVER_NET, Gear.GOLD_NET)
+    private val nets = listOf(Gear.OLD_NET, Gear.COPPER_NET, Gear.SILVER_NET, Gear.GOLD_NET, Gear.COBALT_NET)
     private val bugs = listOf(GatherSpot.SPARK_FLIES, GatherSpot.CRYSTAL_FLIES, GatherSpot.MAGMA_FLIES)
 
     @Test fun netsClimbLikeOtherTools() {

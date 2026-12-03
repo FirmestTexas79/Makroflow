@@ -12,6 +12,9 @@ object SandTomb {
     const val SARIA_NODE = "saria"
     const val TABLE_NODE = "expozice"
     const val SKULL_NODE = "lebka"
+    /** Chytání hmyzu v regionu 2 (docs/adr/0146): hvězdní skarabeové u sloupu a suchého stromu vpravo. */
+    const val SCARAB_NODE = "hmyz_skarabeove"
+    const val SCARAB_X = 270; const val SCARAB_Y = 322
 
     /** Pata archeoložky Sarii (Mysnor, č. 33) v art px – stojí u stolu s nálezy. */
     const val SARIA_X = 126
@@ -28,12 +31,12 @@ object SandTomb {
             CaveNode("t2", 176, 232), CaveNode("t3", 120, 350), CaveNode("t4", 170, 520), CaveNode("t5", 220, 372),
             CaveNode("dig_1", 150, 200), CaveNode("dig_2", 262, 156), CaveNode("dig_3", 64, 306), CaveNode("dig_4", 236, 318),
             CaveNode("dig_5", 72, 372), CaveNode("dig_6", 160, 452), CaveNode("dig_7", 250, 582), CaveNode("dig_8", 156, 596),
-            CaveNode(SKULL_NODE, 104, 604)
+            CaveNode(SKULL_NODE, 104, 604), CaveNode(SCARAB_NODE, 258, 344)
         ),
         edges = listOf(
             ENTRY_NODE to "t1", "t1" to SARIA_NODE, "t1" to TABLE_NODE, "t1" to "dig_1", "t1" to "dig_2",
             "dig_1" to "t2", "t2" to "dig_3", "t2" to "dig_4", "t2" to "t3", "t3" to "dig_5", "t3" to "dig_6",
-            "t3" to "t5", "dig_6" to "t4", "t4" to "dig_7", "t4" to "dig_8", "dig_8" to SKULL_NODE, "dig_4" to "t5"
+            "t3" to "t5", "dig_6" to "t4", "t4" to "dig_7", "t4" to "dig_8", "dig_8" to SKULL_NODE, "dig_4" to "t5", "t5" to SCARAB_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = EchoCanyon.TOMB_NODE,
@@ -47,7 +50,8 @@ object SandTomb {
             ENTRY_NODE to Triple(160, 20, 16),
             SARIA_NODE to Triple(126, 118, 12),
             TABLE_NODE to Triple(104, 112, 16),
-            SKULL_NODE to Triple(86, 580, 26)
+            SKULL_NODE to Triple(86, 580, 26),
+            SCARAB_NODE to Triple(SCARAB_X, SCARAB_Y + 4, 12)
         ) + (1..8).associate { i ->
             val n = "dig_$i"
             val p = DIG_POS.getValue(n)
@@ -63,7 +67,7 @@ object SandTomb {
     /** Uzly nalezišť – pořadí odpovídá [cz.uhk.macroflow.pokemon.skills.DigSites.ALL]. */
     val DIG_NODES: Set<String> = (1..8).map { "dig_$it" }.toSet()
 
-    val ACTION_NODES = setOf(ENTRY_NODE, SARIA_NODE, TABLE_NODE, SKULL_NODE) + DIG_NODES
+    val ACTION_NODES = setOf(ENTRY_NODE, SARIA_NODE, TABLE_NODE, SKULL_NODE, SCARAB_NODE) + DIG_NODES
 
     const val SKULL_TEXT = "💀 Lebka Prastarého. Očnice je větší než ty celý a v písku pod ní je cítit slabé teplo, jako by tu pořád něco dýchalo.\n" +
         "Saria říká, že kdo složí jeho kostru, vrátí Světu první jméno, které zapomněl."

@@ -17,6 +17,9 @@ object MistyLake {
     const val FISH_NODE = "ryby_molo"
     /** Merrinova loďka u mola – převeze do Bludné bažiny (docs/adr/0125). */
     const val BOAT_NODE = "lodka"
+    /** Chytání hmyzu v regionu 2 (docs/adr/0146): vážky nad vodou u rákosí, hráč stojí na břehu. */
+    const val DRAGONFLY_NODE = "hmyz_vazky"
+    const val DRAGONFLY_X = 126; const val DRAGONFLY_Y = 168
 
     /** Pata rybáře Merrina (Aqulind, č. 5) v art px – stojí u chatrče. */
     const val FISHER_X = 64
@@ -28,11 +31,11 @@ object MistyLake {
         nodes = listOf(
             CaveNode(ENTRY_NODE, 80, 40), CaveNode("j1", 82, 80), CaveNode(FISHER_NODE, 76, 116), CaveNode("j2", 104, 136),
             CaveNode(LILY_NODE, 20, 146), CaveNode(WRECK_NODE, 50, 148), CaveNode(REEDS_NODE, 138, 140),
-            CaveNode(FISH_NODE, 104, 244), CaveNode(BOAT_NODE, 105, 206)
+            CaveNode(FISH_NODE, 104, 244), CaveNode(BOAT_NODE, 105, 206), CaveNode(DRAGONFLY_NODE, 124, 148)
         ),
         edges = listOf(
             ENTRY_NODE to "j1", "j1" to FISHER_NODE, "j1" to "j2", FISHER_NODE to "j2", FISHER_NODE to WRECK_NODE,
-            WRECK_NODE to LILY_NODE, "j2" to REEDS_NODE, "j2" to BOAT_NODE, BOAT_NODE to FISH_NODE
+            WRECK_NODE to LILY_NODE, "j2" to REEDS_NODE, "j2" to BOAT_NODE, BOAT_NODE to FISH_NODE, "j2" to DRAGONFLY_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = OzvenaCity.LAKE_NODE,
@@ -48,11 +51,12 @@ object MistyLake {
             LILY_NODE to Triple(30, 180, 18),
             REEDS_NODE to Triple(142, 170, 16),
             FISH_NODE to Triple(124, 262, 10),
-            BOAT_NODE to Triple(128, 204, 12)
+            BOAT_NODE to Triple(128, 204, 12),
+            DRAGONFLY_NODE to Triple(DRAGONFLY_X, DRAGONFLY_Y, 10)
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, FISHER_NODE, WRECK_NODE, FISH_NODE, BOAT_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, FISHER_NODE, WRECK_NODE, FISH_NODE, BOAT_NODE, DRAGONFLY_NODE)
 
     const val WRECK_TEXT = "🛶 Napůl potopená loďka. Jméno na boku někdo seškrábal nožem, zbylo jen první písmeno. " +
         "Pod hladinou je v ní něco zaklíněného – bez nářadí na to nedosáhneš."

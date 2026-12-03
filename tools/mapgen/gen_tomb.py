@@ -80,11 +80,12 @@ NODES = {
     "dig_1": (150, 200), "dig_2": (262, 156), "dig_3": (64, 306), "dig_4": (236, 318),
     "dig_5": (72, 372), "dig_6": (160, 452), "dig_7": (250, 582), "dig_8": (156, 596),
     "lebka": (104, 604),
+    "hmyz_skarabeove": (258, 344),             # Chytání hmyzu v regionu 2 (docs/adr/0146)
 }
 EDGES = [
     ("vstup_ze_sterbiny", "t1"), ("t1", "saria"), ("t1", "expozice"), ("t1", "dig_1"), ("t1", "dig_2"),
     ("dig_1", "t2"), ("t2", "dig_3"), ("t2", "dig_4"), ("t2", "t3"), ("t3", "dig_5"), ("t3", "dig_6"),
-    ("t3", "t5"), ("dig_6", "t4"), ("t4", "dig_7"), ("t4", "dig_8"), ("dig_8", "lebka"), ("dig_4", "t5"),
+    ("t3", "t5"), ("dig_6", "t4"), ("t4", "dig_7"), ("t4", "dig_8"), ("dig_8", "lebka"), ("dig_4", "t5"), ("t5", "hmyz_skarabeove"),
 ]
 # kde se kope: střed sondy (kolíky) – sonda je kousek nad místem, kde hráč stojí
 PIT_DY = 16

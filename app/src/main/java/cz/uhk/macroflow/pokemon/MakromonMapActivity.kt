@@ -1120,7 +1120,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 "strom_dub", "strom_briza", "strom_javor", "zila_med", "zila_stribro", "zila_zlato",
                 MinesMap.SPARK_NODE, MinesMap.CRYSTAL_NODE, MinesMap.MAGMA_NODE,
                 "sad_jablon", "sad_hrusen", "sad_pomerancovnik", "sad_bananovnik", "ryby_melcina", "ryby_rybnik", "ryby_molo",
-                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES, in cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.keys ->
+                in cz.uhk.macroflow.pokemon.cave.Swamp.HERB_NODES, in cz.uhk.macroflow.pokemon.skills.GatherSpot.REGION2_NODES ->
                     cz.uhk.macroflow.pokemon.skills.GatherSpot.fromNode(nodeName)?.let { openGatherSpot(it) }
                 "zahon_1", "zahon_2", "zahon_3", "zahon_4" ->
                     cz.uhk.macroflow.pokemon.skills.MeadowLayout.plotIndex(nodeName)?.let { onPlot(it) }
@@ -1797,7 +1797,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 currentBiome == BiomeType.FOREST -> { placeGatherSpots(); placeForestStory(progress.legendFaced) }
                 currentBiome == BiomeType.HIDDEN_GROVE -> placeGroveDecor()
                 // místa setkání = vysoká tráva v mapě; přes ni padá popel a z ohniště jiskří
-                currentBiome == BiomeType.ASH_PLAIN -> if (worldScale > 0) placeAshGateVeil().also { addGroundDecor(cz.uhk.macroflow.pokemon.cave.AshFxView(this@MakromonMapActivity, worldScale).apply {
+                currentBiome == BiomeType.ASH_PLAIN -> if (worldScale > 0) placeAshGateVeil().also { placeGatherSpots(); addGroundDecor(cz.uhk.macroflow.pokemon.cave.AshFxView(this@MakromonMapActivity, worldScale).apply {
                     layoutParams = FrameLayout.LayoutParams(cz.uhk.macroflow.pokemon.cave.AshPlain.MAP.artW * worldScale, cz.uhk.macroflow.pokemon.cave.AshPlain.MAP.artH * worldScale)
                 }) }
                 currentBiome == BiomeType.QUIET_ORCHARD -> if (worldScale > 0) placeFenn().also { placeGatherSpots(); addGroundDecor(cz.uhk.macroflow.pokemon.cave.OrchardFxView(this@MakromonMapActivity, worldScale,
@@ -4131,6 +4131,20 @@ class MakromonMapActivity : AppCompatActivity() {
                 addGroundDecor(fv)
                 fishingSpots[spot] = fv
                 vh = (8 * k).toInt()
+            }
+            // hejno hmyzu mimo Doly (docs/adr/0146): mušky kreslí SwarmFxView kolem středu hejna
+            if (spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.BUG_CATCHING && currentBiome != BiomeType.MINES) {
+                val bug = when (spot) {
+                    cz.uhk.macroflow.pokemon.skills.GatherSpot.DRAGONFLIES -> cz.uhk.macroflow.pokemon.cave.MinesArt.Bug.DRAGONFLY
+                    cz.uhk.macroflow.pokemon.skills.GatherSpot.SCARABS -> cz.uhk.macroflow.pokemon.cave.MinesArt.Bug.SCARAB
+                    else -> cz.uhk.macroflow.pokemon.cave.MinesArt.Bug.MOTH
+                }
+                addDecor(cz.uhk.macroflow.pokemon.cave.SwarmFxView(this, place.artScale * geo.scale, bug).apply {
+                    layoutParams = FrameLayout.LayoutParams(wantedWidth, wantedHeight)
+                    x = base.x - wantedWidth / 2f; y = base.y - wantedHeight / 2f
+                    elevation = 2.4f
+                    contentDescription = spot.label
+                })
             }
             if (art != null) {
                 val (px, w, h) = art

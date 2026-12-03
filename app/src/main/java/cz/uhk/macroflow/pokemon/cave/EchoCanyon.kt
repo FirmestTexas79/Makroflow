@@ -19,6 +19,9 @@ object EchoCanyon {
     const val TOMB_NODE = "ke_hrobce"
     /** Jeskyňka v pravé stěně – vede do Rudné štoly (Těžba v regionu 2, docs/adr/0146). */
     const val SHAFT_NODE = "jeskynka"
+    /** Kácení v regionu 2 (docs/adr/0146): dračinec na skalní římse vpravo dole. */
+    const val DRAGON_TREE_NODE = "strom_dracinec"
+    const val DRAGON_TREE_X = 148; const val DRAGON_TREE_Y = 306
 
     val MAP = CaveMap(
         artW = 160, artH = 384,
@@ -28,13 +31,13 @@ object EchoCanyon {
             CaveNode("koryto", 40, 250), CaveNode("k4", 40, 264), CaveNode("k5", 120, 264), CaveNode(WALL_NODE, 80, 328),
             CaveNode(BONES_NODE, 44, 344), CaveNode(TOMB_NODE, 104, 378),
             // Rybaření (docs/adr/0120): stojí se na břehu mělčiny (další místa: rybník v Ozvěně, molo u Mlžného jezera)
-            CaveNode(FISH_NODE, 46, 214)
+            CaveNode(FISH_NODE, 46, 214), CaveNode(DRAGON_TREE_NODE, 136, 314)
         ),
         edges = listOf(
             ENTRY_NODE to "k1", "k1" to "hnizdo", "k1" to "k2", "k2" to "jeskynka", "k2" to "rimsa", "k2" to BRIDGE_NODE,
             BRIDGE_NODE to "k3", "k3" to "koryto", "k3" to "k4", "k3" to "k5", "k4" to WALL_NODE, "k5" to WALL_NODE,
             WALL_NODE to BONES_NODE, WALL_NODE to TOMB_NODE,
-            BRIDGE_NODE to FISH_NODE, "k3" to FISH_NODE
+            BRIDGE_NODE to FISH_NODE, "k3" to FISH_NODE, "k5" to DRAGON_TREE_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = PLAIN_NODE,
@@ -53,11 +56,12 @@ object EchoCanyon {
             "koryto" to Triple(40, 256, 9),
             WALL_NODE to Triple(88, 300, 22),
             BONES_NODE to Triple(46, 358, 18),
-            TOMB_NODE to Triple(104, 374, 10)
+            TOMB_NODE to Triple(104, 374, 10),
+            DRAGON_TREE_NODE to Triple(DRAGON_TREE_X, DRAGON_TREE_Y - 14, 12)
         )
     )
 
-    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, FISH_NODE, TOMB_NODE, SHAFT_NODE)
+    val ACTION_NODES = setOf(ENTRY_NODE, BRIDGE_NODE, WALL_NODE, BONES_NODE, FISH_NODE, TOMB_NODE, SHAFT_NODE, DRAGON_TREE_NODE)
 
     const val BRIDGE_TEXT = "🌉 Visutý most se zhoupne. Z průrvy pod ním stoupá teplý vzduch a ozvěna tvých kroků přichází o krok dřív než ty."
     const val BONES_TEXT = "🦴 Obří kosti napůl zavátá pískem. Na žebru je vypálené razítko Kustodiátu a číslo 019."

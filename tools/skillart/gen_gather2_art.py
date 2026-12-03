@@ -12,12 +12,12 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app"
 
 grids = []
 for k, f in G.RESOURCES.items(): grids.append(kotlin_grid("RES_" + k, f()))
-for k, f in {**G.VEINS, **G.TOOLS}.items(): grids.append(kotlin_grid(k, f()))
+for k, f in {**G.VEINS, **G.TREES, **G.TOOLS}.items(): grids.append(kotlin_grid(k, f()))
 src = """package cz.uhk.macroflow.pokemon.skills
 
 // VYGENEROVÁNO: tools/skillart/gen_gather2_art.py (kresba gather2_art.py) – needitovat ručně.
 
-/** Pixel art Těžby v Rudné štole (docs/adr/0146): rudy 12 × 12, žíly na mapu 24 × 20, krumpáč 16 × 16. ARGB, obrys je v obrázku. */
+/** Pixel art Těžby, Kácení a hmyzu v regionu 2 (docs/adr/0146): rudy a polena 12 × 12, žíly 24 × 20 a stromy 24 × 32 na mapu, nástroje 16 × 16. ARGB, obrys je v obrázku. */
 object Gather2Art {
     private class Grid(val w: Int, val h: Int, val pal: LongArray, val rows: List<String>)
 
@@ -32,11 +32,16 @@ object Gather2Art {
 """ + "\n".join(grids) + """
     const val VEIN_W = 24
     const val VEIN_H = 20
+    const val TREE_W = 24
+    const val TREE_H = 32
 
     fun resource(r: Resource): IntArray? = when (r) {
         Resource.ORE_COBALT -> decode(RES_COBALT)
         Resource.ORE_OBSIDIAN -> decode(RES_OBSIDIAN)
         Resource.ORE_STAR -> decode(RES_STAR)
+        Resource.LOG_ASH -> decode(RES_LOG_ASH)
+        Resource.LOG_CYPRESS -> decode(RES_LOG_CYPRESS)
+        Resource.LOG_DRAGON -> decode(RES_LOG_DRAGON)
         else -> null
     }
 
@@ -47,8 +52,17 @@ object Gather2Art {
         else -> null
     }
 
+    fun tree(spot: GatherSpot): IntArray? = when (spot) {
+        GatherSpot.ASH_TREE -> decode(TREE_ASH)
+        GatherSpot.CYPRESS -> decode(TREE_CYPRESS)
+        GatherSpot.DRAGON_TREE -> decode(TREE_DRAGON)
+        else -> null
+    }
+
     fun tool(g: Gear): IntArray? = when (g) {
         Gear.OBSIDIAN_PICKAXE -> decode(PICKAXE_OBSIDIAN)
+        Gear.OBSIDIAN_AXE -> decode(AXE_OBSIDIAN)
+        Gear.COBALT_NET -> decode(NET_COBALT)
         else -> null
     }
 }

@@ -120,7 +120,14 @@ object MinesArt {
         /** Krystalová muška: fialové tělo, křídla lámou světlo do tyrkysova a růžova. */
         CRYSTAL(0xFF4A2A7A.toInt(), 0xFFB8F4FF.toInt(), 0xCC9AF0FF.toInt(), 0xFF9AB8FF.toInt()),
         /** Magmová muška: černý krunýř s rudými puklinami, kouřová křídla. */
-        MAGMA(0xFF141010.toInt(), 0xFFFF5A1E.toInt(), 0xAA8A8078.toInt(), 0xFFFF6A2A.toInt());
+        MAGMA(0xFF141010.toInt(), 0xFFFF5A1E.toInt(), 0xAA8A8078.toInt(), 0xFFFF6A2A.toInt()),
+        // region 2 (docs/adr/0146) – hejna kreslí SwarmFxView
+        /** Popelová můra: šedé tělíčko, velká prašná křídla, slabá záře od lampy. */
+        MOTH(0xFF5A524C.toInt(), 0xFFE6DED2.toInt(), 0xDDC8BCAC.toInt(), 0xFFFFE0A0.toInt()),
+        /** Mlžná vážka: tyrkysové tělo, průsvitná křídla. */
+        DRAGONFLY(0xFF1E6E8A.toInt(), 0xFF8CF0FF.toInt(), 0x99DCF6FF.toInt(), 0xFF8CF0FF.toInt()),
+        /** Hvězdný skarabeus: krunýř jako noční nebe s hvězdnými tečkami. */
+        SCARAB(0xFF1A2050.toInt(), 0xFF8CE8FF.toInt(), 0xAA3C4AA0.toInt(), 0xFF8CE8FF.toInt());
     }
 
     /** Každé místo má tři mušky. */
@@ -151,7 +158,7 @@ object MinesArt {
      * vlastní ležaté osmičce jinou rychlostí, občas trochu popoletí – nikdy nestojí na místě.
      */
     fun flyOffset(bug: Bug, i: Int, t: Long): Pair<Float, Float> {
-        val speed = when (bug) { Bug.SPARK -> 1f; Bug.CRYSTAL -> 0.75f; Bug.MAGMA -> 1.35f }
+        val speed = when (bug) { Bug.SPARK -> 1f; Bug.CRYSTAL -> 0.75f; Bug.MAGMA -> 1.35f; Bug.MOTH -> 0.9f; Bug.DRAGONFLY -> 1.6f; Bug.SCARAB -> 0.6f }
         val ph = i * 2.1f + bug.ordinal * 0.7f
         val s = t / 1000f * speed * (0.8f + i * 0.17f)
         val rx = 7f + i * 1.5f; val ry = 4f + (i % 2) * 1.5f
@@ -169,7 +176,8 @@ object MinesArt {
     fun lit(bug: Bug, i: Int, t: Long): Boolean = when (bug) {
         Bug.SPARK -> sin(t / 380f + i * 2f) > -0.2f
         Bug.CRYSTAL -> sin(t / 520f + i * 1.3f) > -0.6f
-        Bug.MAGMA -> true
+        Bug.MAGMA, Bug.DRAGONFLY, Bug.SCARAB -> true
+        Bug.MOTH -> sin(t / 450f + i * 2f) > 0f
     }
 
     /** Síla záře kolem mušky 0..1. */
@@ -177,5 +185,8 @@ object MinesArt {
         Bug.SPARK -> ((sin(t / 380f + i * 2f) + 1f) / 2f).coerceIn(0f, 1f)
         Bug.CRYSTAL -> 0.5f + 0.3f * sin(t / 700f + i)
         Bug.MAGMA -> 0.7f + 0.3f * sin(t / 160f + i * 3f)
+        Bug.MOTH -> 0.25f + 0.15f * sin(t / 600f + i)
+        Bug.DRAGONFLY -> 0.35f + 0.2f * sin(t / 300f + i * 2f)
+        Bug.SCARAB -> 0.45f + 0.35f * sin(t / 800f + i * 1.7f)
     }
 }

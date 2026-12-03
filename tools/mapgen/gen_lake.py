@@ -40,10 +40,12 @@ NODES = {
     "ryby_molo": (104, 244),
     # Merrinova loďka u mola převáží do Bludné bažiny (docs/adr/0125)
     "lodka": (105, 206),
+    # Chytání hmyzu v regionu 2 (docs/adr/0146): vážky nad vodou u rákosí
+    "hmyz_vazky": (124, 148),
 }
 EDGES = [
     ("vstup_ze_schodu", "j1"), ("j1", "rybar"), ("j1", "j2"), ("rybar", "j2"), ("rybar", "vrak"), ("vrak", "lekniny"),
-    ("j2", "rakos"), ("j2", "lodka"), ("lodka", "ryby_molo"),
+    ("j2", "rakos"), ("j2", "lodka"), ("j2", "hmyz_vazky"), ("lodka", "ryby_molo"),
 ]
 PIER = (98, 111)                 # molo (x od–do)
 PIER_END = (236, 254)            # příčná plošina na konci mola (y od–do)

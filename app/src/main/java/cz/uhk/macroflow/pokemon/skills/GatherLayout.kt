@@ -48,7 +48,14 @@ object GatherLayout {
         // Rudná štola (docs/adr/0146): pata žíly – OreShaft.VEINS / gen_shaft.py
         GatherSpot.COBALT to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.COBALT_NODE),
         GatherSpot.OBSIDIAN to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.OBSIDIAN_NODE),
-        GatherSpot.STAR to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.STAR_NODE)
+        GatherSpot.STAR to shaft(cz.uhk.macroflow.pokemon.cave.OreShaft.STAR_NODE),
+        // Kácení a hmyz v regionu 2 (docs/adr/0146): pata stromu / střed hejna ve stávajících mapách
+        GatherSpot.ASH_TREE to Place(cz.uhk.macroflow.pokemon.cave.AshPlain.ASH_TREE_X, cz.uhk.macroflow.pokemon.cave.AshPlain.ASH_TREE_Y, 1f),
+        GatherSpot.CYPRESS to Place(cz.uhk.macroflow.pokemon.cave.Swamp.CYPRESS_X, cz.uhk.macroflow.pokemon.cave.Swamp.CYPRESS_Y, 1f),
+        GatherSpot.DRAGON_TREE to Place(cz.uhk.macroflow.pokemon.cave.EchoCanyon.DRAGON_TREE_X, cz.uhk.macroflow.pokemon.cave.EchoCanyon.DRAGON_TREE_Y, 1f),
+        GatherSpot.MOTHS to Place(cz.uhk.macroflow.pokemon.cave.AshPlain.MOTH_X, cz.uhk.macroflow.pokemon.cave.AshPlain.MOTH_Y, 1f),
+        GatherSpot.DRAGONFLIES to Place(cz.uhk.macroflow.pokemon.cave.MistyLake.DRAGONFLY_X, cz.uhk.macroflow.pokemon.cave.MistyLake.DRAGONFLY_Y, 1f),
+        GatherSpot.SCARABS to Place(cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_X, cz.uhk.macroflow.pokemon.cave.SandTomb.SCARAB_Y, 1f)
     )
 
     private fun shaft(node: String): Place = cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.getValue(node).let { (x, y) -> Place(x, y, 1f) }
@@ -61,6 +68,7 @@ object GatherLayout {
         "CAVE_OPEN" -> 150 to 440
         "FOREST" -> ForestSpots.W to ForestSpots.H
         "MINES" -> cz.uhk.macroflow.pokemon.cave.MinesMap.W to cz.uhk.macroflow.pokemon.cave.MinesMap.H
+        "ASH_PLAIN" -> cz.uhk.macroflow.pokemon.cave.AshPlain.MAP.artW to cz.uhk.macroflow.pokemon.cave.AshPlain.MAP.artH
         "QUIET_ORCHARD" -> cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artW to cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artH
         "ECHO_CANYON" -> cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artW to cz.uhk.macroflow.pokemon.cave.EchoCanyon.MAP.artH
         "OZVENA" -> cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artW to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artH

@@ -19,5 +19,21 @@ ke každému povolání tři nové druhy; nové lokace jen tam, kde to dává sm
   krumpáč 16 × 16). Žíly kreslí aplikace na `GatherLayout.PLACES` (`OreShaft.VEINS`).
 - Koření Těžby (sůl, žhnoucí sůl) padá i tady – bere se podle povolání.
 
-## Další kroky
-Kácení a Chytání hmyzu – tři druhy do stávajících lokací regionu 2 (dopíše se sem).
+## Rozhodnutí – Kácení a hmyz: do lokací, které už jsou
+Samuel: „Nemusí každé dostat novou lokaci.“ Stromy a hejna jsou překryvy nad stávajícími mapami (mapy se
+nepřegenerovávaly, jen přibyly uzly, hrany a oblasti klepnutí – i v generátorech `gen_*.py`).
+
+| povolání | druh | efektivita | kde |
+|---|---|---|---|
+| Kácení | Popelavý jasan → Jasanové poleno | 110 | Popelavá pláň, trávník u lampy (`strom_jasan`) |
+| Kácení | Bahenní cypřiš → Cypřišové poleno | 170 | Bludná bažina, vpravo od věže (`strom_cypris`) |
+| Kácení | Dračinec → Dračí dřevo | 250 | Ozvěnový kaňon, římsa vpravo dole (`strom_dracinec`) |
+| Hmyz | Popelová můra | 110 | Popelavá pláň, levá lampa (`hmyz_mury`) |
+| Hmyz | Mlžná vážka | 170 | Mlžné jezero, nad vodou u rákosí (`hmyz_vazky`) |
+| Hmyz | Hvězdný skarabeus | 250 | Písečná hrobka, u sloupu vpravo (`hmyz_skarabeove`) |
+
+Časy a XP jako u rud (900 / 1080 / 1260 s, 85 / 120 / 160 XP), kódy míst 32–37.
+- **Obsidiánová sekera** (kód 70) a **Kobaltová síťka** (kód 71): síla 280, +30 % XP, +10 % dvojitý kus, +6 h AFK.
+  Sekera z obsidiánu, kobaltu, jasanu a cypřiše; síťka z kobaltu, cypřiše, můr a vážek.
+- Stromy 24 × 32 a polena v `gather2_art.py`; hejna kreslí `cave/SwarmFxView.kt` (mušky z `MinesArt`, nové druhy
+  MOTH, DRAGONFLY, SCARAB). Popelavá pláň teď volá `placeGatherSpots()`.

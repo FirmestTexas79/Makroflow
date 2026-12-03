@@ -118,7 +118,7 @@ object GearArt {
         Gear.GOLD_BRUSH, Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS -> DigArt.gear(g)!!
         Gear.OLD_SICKLE, Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE,
         Gear.HERB_HAT, Gear.HERB_COAT, Gear.HERB_PANTS, Gear.HERB_BOOTS -> HerbArt.gear(g)!!
-        Gear.OBSIDIAN_PICKAXE -> Gather2Art.tool(g)!!
+        Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET -> Gather2Art.tool(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */
@@ -488,11 +488,16 @@ object GearArt {
         val (body, light, wing) = when (r) {
             Resource.BUG_CRYSTAL -> Triple(c(0xFF4A2A7A), c(0xFFB8F4FF), c(0xFF9AF0FF))
             Resource.BUG_MAGMA -> Triple(c(0xFF141010), c(0xFFFF5A1E), c(0xFF8A8078))
+            Resource.BUG_MOTH -> Triple(c(0xFF5A524C), c(0xFFC8BCAC), c(0xFFE6DED2))
+            Resource.BUG_DRAGONFLY -> Triple(c(0xFF1E6E8A), c(0xFF8CF0FF), c(0xFFDCF6FF))
+            Resource.BUG_SCARAB -> Triple(c(0xFF1A2050), c(0xFF8CE8FF), c(0xFF3C4AA0))
             else -> Triple(c(0xFF3A2414), c(0xFFFFD050), c(0xFFF4ECDC))
         }
         p[5, 5] = wing; p[7, 5] = wing; p[4, 6] = wing; p[8, 6] = wing
         p[6, 5] = body; p[6, 6] = body; p[6, 7] = light; p[6, 8] = light
-        if (r == Resource.BUG_SPARK || r == Resource.BUG_MAGMA) { p[5, 8] = light; p[7, 8] = light }
+        if (r == Resource.BUG_SPARK || r == Resource.BUG_MAGMA || r == Resource.BUG_SCARAB) { p[5, 8] = light; p[7, 8] = light }
+        if (r == Resource.BUG_DRAGONFLY) { p[6, 9] = body; p[3, 6] = wing; p[9, 6] = wing }
+        if (r == Resource.BUG_MOTH) { p[4, 7] = wing; p[8, 7] = wing; p[5, 6] = light; p[7, 6] = light }
         p.outline(K)
         return p.data
     }
@@ -500,7 +505,9 @@ object GearArt {
     fun resourceIcon(r: Resource): IntArray? = when (r) {
         Resource.BUG_SPARK, Resource.BUG_CRYSTAL, Resource.BUG_MAGMA -> bug(r)
         Resource.ORE_COPPER, Resource.ORE_SILVER, Resource.ORE_GOLD -> ore(r)
-        Resource.ORE_COBALT, Resource.ORE_OBSIDIAN, Resource.ORE_STAR -> Gather2Art.resource(r)
+        Resource.ORE_COBALT, Resource.ORE_OBSIDIAN, Resource.ORE_STAR,
+        Resource.LOG_ASH, Resource.LOG_CYPRESS, Resource.LOG_DRAGON -> Gather2Art.resource(r)
+        Resource.BUG_MOTH, Resource.BUG_DRAGONFLY, Resource.BUG_SCARAB -> bug(r)
         Resource.LOG_OAK, Resource.LOG_BIRCH, Resource.LOG_MAPLE -> log(r)
         Resource.FRUIT_APPLE, Resource.FRUIT_PEAR, Resource.FRUIT_ORANGE, Resource.FRUIT_BANANA -> FruitArt.fruit(r)
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
@@ -565,6 +572,6 @@ object GearArt {
     fun spot(spot: GatherSpot): Triple<IntArray, Int, Int>? = when (spot.skill) {
         Skill.MINING -> Gather2Art.vein(spot)?.let { Triple(it, Gather2Art.VEIN_W, Gather2Art.VEIN_H) } ?: Triple(rock(spot), ROCK_W, ROCK_H)
         Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
-        else -> Triple(tree(spot), TREE_W, TREE_H)
+        else -> Gather2Art.tree(spot)?.let { Triple(it, Gather2Art.TREE_W, Gather2Art.TREE_H) } ?: Triple(tree(spot), TREE_W, TREE_H)
     }
 }

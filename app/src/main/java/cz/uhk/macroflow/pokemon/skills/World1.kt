@@ -56,10 +56,18 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     LOG_OAK("log_oak", "Dubové poleno", "Pokácíš ho sekerou z dubu na louce."),
     LOG_BIRCH("log_birch", "Březové poleno", "Bříza v Hvozdu chce ostřejší sekeru."),
     LOG_MAPLE("log_maple", "Javorové poleno", "Tvrdé dřevo javoru – jen pro zkušené dřevorubce."),
+    // Kácení v regionu 2 (docs/adr/0146)
+    LOG_ASH("log_ash", "Jasanové poleno", "Šedé dřevo popelavého jasanu z Popelavé pláně. V puklinách kůry pořád doutná žhavý uhlík."),
+    LOG_CYPRESS("log_cypress", "Cypřišové poleno", "Nasáklé dřevo bahenního cypřiše z Bludné bažiny. Neshnije, i když leží rok ve vodě."),
+    LOG_DRAGON("log_dragon", "Dračí dřevo", "Kůra je šedá jako skála, ale řez dračince je krvavě rudý – roní pryskyřici, která tuhne jako sklo."),
     // Hmyz z Dolů – chytá se síťkou (docs/adr/0049)
     BUG_SPARK("bug_spark", "Jiskřivka", "Drobná muška se žhnoucím zadečkem. Žije ze světla starých luceren v Dolech."),
     BUG_CRYSTAL("bug_crystal", "Krystalová muška", "Průsvitná křídla lámou světlo krystalů do duhy. Chce jemnější síťku."),
     BUG_MAGMA("bug_magma", "Magmová muška", "Tančí v žáru nad lávovým vodopádem. Pod černým krunýřem jí prosvítá oheň."),
+    // Chytání hmyzu v regionu 2 (docs/adr/0146)
+    BUG_MOTH("bug_moth", "Popelová můra", "Šedá můra z Popelavé pláně. Večer krouží kolem lampy a z křídel jí sype popel."),
+    BUG_DRAGONFLY("bug_dragonfly", "Mlžná vážka", "Průsvitná vážka z Mlžného jezera. Létá tak rychle, že za ní zůstává proužek mlhy."),
+    BUG_SCARAB("bug_scarab", "Hvězdný skarabeus", "Brouk z Písečné hrobky s krunýřem jako noční nebe. Staří králové ho prý nosili místo pečeti."),
     // Ovoce ze Ztichlého sadu – česá se česákem (docs/adr/0119)
     FRUIT_APPLE("fruit_apple", "Jablko", "Červené a křupavé, se žíhanou slupkou. Roste na staré jabloni u vchodu do sadu."),
     FRUIT_PEAR("fruit_pear", "Hruška", "Šťavnatá hruška s rezavými tečkami a červeným líčkem. Hrušeň chce lepší česák."),
