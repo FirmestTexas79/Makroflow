@@ -12,6 +12,12 @@ import java.time.LocalDate
  */
 object ForgeStore {
     private const val REBORN_ITEM = "forge_reborn"
+    /** Debug „Přeskočit 24 h“: poslední uložení o [sec] dřív – při dalším otevření se připíše výdělek offline. */
+    fun debugSkip(ctx: Context, sec: Long) {
+        val seen = prefs(ctx).getLong("seen", 0L)
+        if (seen > 0) prefs(ctx).edit().putLong("seen", seen - sec * 1000).apply()
+    }
+
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("Forge", Context.MODE_PRIVATE)
 
     fun load(ctx: Context): Forge.State {

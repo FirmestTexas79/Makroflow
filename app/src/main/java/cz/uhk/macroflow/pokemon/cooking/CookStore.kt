@@ -233,6 +233,14 @@ object CookStore {
         return Buy.Ok(k + 1)
     }
 
+    /** Debug „Přeskočit 24 h“: všem běžícím stanicím (objevování i vaření) posune začátek o [sec] zpátky. */
+    fun debugSkip(ctx: Context, sec: Long) {
+        for (i in 0 until stations(ctx)) {
+            val s = station(ctx, i)
+            if (s.mode != Cooking.Mode.IDLE) SkillStore.set(ctx, key(i, "since"), Gathering.encodeSince(s.since - sec))
+        }
+    }
+
     /** Debug: hotové objevování hned, u vaření o hodinu dřív (posune začátek). */
     fun debugFinish(ctx: Context, i: Int) {
         val s = station(ctx, i)

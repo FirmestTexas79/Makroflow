@@ -5077,8 +5077,9 @@ class MakromonMapActivity : AppCompatActivity() {
             },
             // ── Čas ──
             act(DevTab.TIME, "AFK dovednosti", "⏩", "Přeskočit 24 h",
-                "Všechny AFK hodiny o den zpět (činnost, záhony, zalití). Kusy, XP i nálezy v Archeologii padnou běžnými hody, " +
-                    "strop AFK platí (základ 12 h).", button = "Přeskočit") { debugSkipDay() },
+                "Jako by uběhlo 24 h, ale datum zůstane (denní úkoly, kroky, energie se nemění): AFK činnost, záhony, zalití, " +
+                    "stanice v hostinci, Výheň a Alchymie offline. Kusy, XP, koření i nálezy padnou běžnými hody, strop AFK platí.",
+                button = "Přeskočit") { debugSkipDay() },
             // ── Odemčení ──
             act(DevTab.UNLOCK, "Cestování", "👢", "Sedmimílové boty", "Hory bez dnešních kroků.", on = boots) {
                 gamePrefs.edit().putBoolean(DEBUG_BOOTS_KEY, !boots).apply()
@@ -5161,11 +5162,18 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun debugSkipDay() {
         val day = 24 * 3600L
         lifecycleScope.launch {
-            val running = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.debugSkip(applicationContext, day) }
+            val running = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                val ctx = applicationContext
+                cz.uhk.macroflow.pokemon.cooking.CookStore.debugSkip(ctx, day)
+                cz.uhk.macroflow.pokemon.forge.ForgeStore.debugSkip(ctx, day)
+                cz.uhk.macroflow.pokemon.alchemy.AlchemyStore.debugSkip(ctx, day)
+                cz.uhk.macroflow.pokemon.skills.SkillStore.debugSkip(ctx, day)
+            }
             val last = gamePrefs.getLong("map_last_seen", 0L).takeIf { it > 0 } ?: (System.currentTimeMillis() / 1000)
             gamePrefs.edit().putLong("map_last_seen", last - day).apply()
             if (isFinishing) return@launch
-            if (!running) showMapToast("⏩ Debug: den uběhl. Žádná AFK činnost neběží – posunuly se jen záhony.")
+            if (!running) showMapToast("⏩ Debug: den uběhl (záhony, hostinec, Výheň, Alchymie). Žádná AFK činnost neběží.")
+            if (currentBiome == BiomeType.TAVERN) placeStations()
             reportAfk()
         }
     }

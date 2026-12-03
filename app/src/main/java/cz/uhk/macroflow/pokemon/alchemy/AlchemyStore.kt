@@ -15,6 +15,12 @@ object AlchemyStore {
     const val ELIXIR_ITEM = "alch_elixir"
     /** Elixír už jednou vznikl (i když se pak spotřeboval) – druhý se uvařit nedá. */
     const val ELIXIR_MADE_ITEM = "alch_elixir_made"
+    /** Debug „Přeskočit 24 h“: poslední uložení o [sec] dřív – při dalším otevření se připíše výdělek offline. */
+    fun debugSkip(ctx: Context, sec: Long) {
+        val seen = prefs(ctx).getLong("seen", 0L)
+        if (seen > 0) prefs(ctx).edit().putLong("seen", seen - sec * 1000).apply()
+    }
+
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("Alchemy", Context.MODE_PRIVATE)
 
     fun load(ctx: Context): Alchemy.State {
