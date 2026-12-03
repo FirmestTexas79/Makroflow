@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 object SkillStore {
 
     /** ID předmětů, které nejsou vidět v inventáři (interní stav). */
-    fun isInternal(itemId: String) = listOf("skill_", "garden_", "equip_", "gather_", "starter_", "stat_", "award_", "story_", "quest_afk_", "forge_", "arch_", "alch_").any { itemId.startsWith(it) }
+    fun isInternal(itemId: String) = listOf("skill_", "garden_", "equip_", "gather_", "starter_", "stat_", "award_", "story_", "quest_afk_", "forge_", "arch_", "alch_", "cook_").any { itemId.startsWith(it) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -150,7 +150,23 @@ object SkillStore {
         add(ctx, AwardStore.HARVESTED, n)
         if (berry == Berry.BLACK) add(ctx, AwardStore.HARVESTED_BLACK, n)
         val xp = addXp(ctx, Skill.HARVESTING, st.gain(Skill.HARVESTING, berry.harvestXp.toDouble()))
+        lastHarvestSpice = rollSpice(ctx, Skill.HARVESTING, n, st).values.sum()
         return n to xp
+    }
+
+    /** Kolik kmínu padlo při poslední sklizni (docs/adr/0145) – čte ho toast po sklizni. */
+    @Volatile var lastHarvestSpice: Int = 0
+        private set
+
+    /** Hod na koření za [pieces] kusů z dovednosti [skill]; padlé koření rovnou přičte. */
+    fun rollSpice(ctx: Context, skill: Skill, pieces: Int, st: SkillState = state(ctx)): Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> {
+        val sp = cz.uhk.macroflow.pokemon.cooking.Spice.forSkill(skill) ?: return emptyMap()
+        if (pieces <= 0) return emptyMap()
+        val n = cz.uhk.macroflow.pokemon.cooking.Cooking.rollSpices(sp, pieces, st.spiceFind)
+        if (n <= 0) return emptyMap()
+        add(ctx, sp.itemId, n)
+        add(ctx, AwardStore.gatheredId(sp.itemId), n)
+        return mapOf(sp to n)
     }
 
     // ── Výroba ──
@@ -260,8 +276,11 @@ object SkillStore {
                             /** Co přesně padlo (u rybaření víc druhů ryb). */
                             val got: Map<Resource, Int> = emptyMap(),
                             /** Nové nálezy čekající na vykopání (Archeologie, docs/adr/0123). */
-                            val finds: List<Artifact> = emptyList()) {
-        val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) })
+                            val finds: List<Artifact> = emptyList(),
+                            /** Koření pro Vaření, které při tom padlo (docs/adr/0145). */
+                            val spices: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap()) {
+        val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) }) +
+            spices.entries.joinToString("") { (s, n) -> ", ${n}× ${s.label} 🧂" }
     }
 
     /**
@@ -290,7 +309,9 @@ object SkillStore {
         val finds = if (a.spot.skill == Skill.ARCHAEOLOGY)
             Archaeology.rollFinds(a.spot, c.units, st.findBonus, st.rarityLuck, st.findSlots - ArchStore.pending(ctx).size).also { ArchStore.addPending(ctx, it) }
         else emptyList()
-        return GatherResult(a.spot, c, xp, got, finds)
+        // koření pro Vaření (docs/adr/0145): za kus suroviny, v Archeologii za nález
+        val spices = rollSpice(ctx, a.spot.skill, if (a.spot.skill == Skill.ARCHAEOLOGY) finds.size else c.amount, st)
+        return GatherResult(a.spot, c, xp, got, finds, spices)
     }
 
     /**

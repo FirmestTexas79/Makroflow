@@ -16,6 +16,8 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import cz.uhk.macroflow.pokemon.cooking.CookStore
+import cz.uhk.macroflow.pokemon.cooking.TavernMenus
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -160,7 +162,7 @@ class MakromonMapActivity : AppCompatActivity() {
             cz.uhk.macroflow.pokemon.cave.MinesMap.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MinesMap.MAZE_NODE +
             cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MistyLake.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.SandTomb.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Swamp.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
-            cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AlchTower.ACTION_NODES
+            cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AlchTower.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Tavern.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
         private const val DEBUG_BOOTS_KEY = "DEBUG_SEVEN_LEAGUE_BOOTS"
         /** Debug: výtah ve Věži jezdí do všech hotových pater bez kalibrace. */
@@ -462,6 +464,25 @@ class MakromonMapActivity : AppCompatActivity() {
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_dig")?.let { site ->
                 cz.uhk.macroflow.pokemon.skills.Artifact.entries.firstOrNull { it.site.name == site }?.let {
                     startActivity(cz.uhk.macroflow.pokemon.dig.ExcavationActivity.intent(this, it))
+                }
+            }
+            // Debug Vaření (docs/adr/0145): adb … --es debug_biome TAVERN --es debug_cook seed|station|finish|book
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_cook")?.let { what ->
+                val ctx = applicationContext
+                lifecycleScope.launch {
+                    kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+                        if (what == "seed") cz.uhk.macroflow.pokemon.cooking.Spice.entries.forEach { SS.add(ctx, it.itemId, 12) }
+                        if (what == "finish") cz.uhk.macroflow.pokemon.cooking.CookStore.debugFinish(ctx, 0)
+                    }
+                    mapWorld.postDelayed({
+                        if (isFinishing) return@postDelayed
+                        when (what) {
+                            "book" -> openCookbook()
+                            "innkeeper" -> onInnkeeper()
+                            "seed", "station", "finish" -> { placeStations(); openStation(0) }
+                        }
+                    }, 1200)
                 }
             }
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_saria")?.let { tab ->
@@ -1112,6 +1133,12 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.AshPlain.CITY_GATE_NODE -> walkInto(BiomeType.OZVENA, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, MapTransition.FADE)
                 // Město Ozvěna a hala Arény (docs/adr/0092)
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.ARENA_NODE -> walkInto(BiomeType.ARENA_HALL, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, MapTransition.FADE)
+                // Hostinec U Plného kotle – Vaření (docs/adr/0145)
+                cz.uhk.macroflow.pokemon.cave.OzvenaCity.TAVERN_NODE -> walkInto(BiomeType.TAVERN, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE, MapTransition.FADE)
+                cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_NODE -> onInnkeeper()
+                in cz.uhk.macroflow.pokemon.cave.Tavern.STATIONS.indices.map { cz.uhk.macroflow.pokemon.cave.Tavern.stationNode(it) } ->
+                    cz.uhk.macroflow.pokemon.cave.Tavern.stationOf(nodeName)?.let { openStation(it) }
+                cz.uhk.macroflow.pokemon.cave.Tavern.TABLE_NODE -> openCookbook()
                 // Kapitola V · OZVĚNA (docs/adr/0095): Brann ji začíná, Vessa dává Pamětní knihu
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.BAKERY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.VENKA_NODE -> {
                     questManager.loadQuest(cz.uhk.macroflow.pokemon.story.Ozvena.QUEST_ID)
@@ -1763,6 +1790,12 @@ class MakromonMapActivity : AppCompatActivity() {
                     layoutParams = FrameLayout.LayoutParams(cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artW * worldScale, cz.uhk.macroflow.pokemon.cave.QuietOrchard.MAP.artH * worldScale)
                 }) }
                 currentBiome == BiomeType.ARENA_HALL -> if (worldScale > 0) { placeHallPortraits(); addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.HALL) }
+                // Hostinec (docs/adr/0145): hostinský Mazánek (Gudwin) za výčepem, kamna podle stavu stanic
+                currentBiome == BiomeType.TAVERN -> if (worldScale > 0) {
+                    placeMakromonNpc(R.drawable.makromon_30_gudwin, cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_X,
+                        cz.uhk.macroflow.pokemon.cave.Tavern.INNKEEPER_Y, cz.uhk.macroflow.pokemon.cave.Tavern.NAME)
+                    placeStations()
+                }
                 // živé interiéry Věže: lampy, hvězdy v oknech, kyvadlo, myš, potrubní pošta
                 currentBiome == BiomeType.TOWER_LOBBY -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.LOBBY)
                 currentBiome == BiomeType.TOWER_ARCHIVE -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ARCHIVE)
@@ -2788,6 +2821,7 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.TOWER_ABYSS to cz.uhk.macroflow.pokemon.cave.TowerAbyss.TEXTS,
             BiomeType.TOWER_DORM to cz.uhk.macroflow.pokemon.cave.TowerDorm.TEXTS,
             BiomeType.SMITHY to cz.uhk.macroflow.pokemon.cave.Smithy.TEXTS,
+            BiomeType.TAVERN to cz.uhk.macroflow.pokemon.cave.Tavern.TEXTS,
             BiomeType.ALCH_TOWER to cz.uhk.macroflow.pokemon.cave.AlchTower.TEXTS,
             BiomeType.TOWER_ICE to cz.uhk.macroflow.pokemon.cave.TowerIce.TEXTS,
             BiomeType.TOWER_FIRE to cz.uhk.macroflow.pokemon.cave.TowerFire.TEXTS,
@@ -3947,7 +3981,9 @@ class MakromonMapActivity : AppCompatActivity() {
                     if (res != null) {
                         val (n, xp) = res
                         val berry = plot.berry!!
+                        val cumin = SS.lastHarvestSpice
                         showMapToast("🧺 Sklizeno: ${n}× ${berry.label}" + (if (n > 1) " (dvojitá sklizeň!)" else "") +
+                            (if (cumin > 0) "\n🧂 Mezi bobulemi: ${cumin}× Kmín" else "") +
                             "\n+${xp.gained} XP Pěstování" + skillLevelText(xp))
                     }
                     refreshGarden()
@@ -4422,6 +4458,170 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
+    // ── Hostinec U Plného kotle – Vaření (docs/adr/0145) ──
+
+    private val stationViews = mutableListOf<View>()
+    private var stationRefresh: Runnable? = null
+
+    private fun pixelBitmap(res: Int): android.graphics.Bitmap =
+        android.graphics.BitmapFactory.decodeResource(resources, res, android.graphics.BitmapFactory.Options().apply { inScaled = false })
+
+    /** Pixelový obrázek ve světě mapy: [ax], [ay] levý horní roh v art px, rozměr [w] × [h] art px. */
+    private fun artImage(frames: List<Int>, frameMs: Int, w: Int, h: Int, ax: Int, ay: Int, elev: Float): ImageView {
+        val s = worldScale
+        return ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(w * s, h * s)
+            scaleType = ImageView.ScaleType.FIT_XY
+            if (frames.size == 1) setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, pixelBitmap(frames[0])).apply { isFilterBitmap = false })
+            else setImageDrawable(android.graphics.drawable.AnimationDrawable().apply {
+                frames.forEach { addFrame(android.graphics.drawable.BitmapDrawable(resources, pixelBitmap(it)).apply { isFilterBitmap = false }, frameMs) }
+                isOneShot = false
+            }.also { post { it.start() } })
+            x = ax * s.toFloat(); y = ay * s.toFloat(); elevation = elev
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+    }
+
+    /** Kamna podle stavu stanic: vlastní hoří (při objevování s hrncem, hotové s bublinou), zamčené pod plachtou. */
+    private fun placeStations() {
+        val ctx = applicationContext
+        val T = cz.uhk.macroflow.pokemon.cave.Tavern
+        val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
+        lifecycleScope.launch {
+            val (owned, stations) = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.stations(ctx) to T.STATIONS.indices.map { CS.station(ctx, it) } }
+            if (isFinishing || currentBiome != BiomeType.TAVERN || worldScale <= 0) return@launch
+            stationViews.forEach { v -> (v.parent as? ViewGroup)?.removeView(v); decorViews -= v }
+            stationViews.clear()
+            stationRefresh?.let { mapWorld.removeCallbacks(it) }
+            val s = worldScale.toFloat()
+            val now = System.currentTimeMillis() / 1000
+            fun add(v: View) { addDecor(v); stationViews += v }
+            T.STATIONS.forEachIndexed { i, (x, y) ->
+                val sx = x - T.STOVE_W / 2; val sy = y - T.STOVE_H
+                if (i >= owned) {
+                    add(artImage(listOf(R.drawable.tavern_cover), 0, T.COVER_W, T.COVER_H, x - T.COVER_W / 2, y + 1 - T.COVER_H, 1.6f))
+                    return@forEachIndexed
+                }
+                val fx = sx + T.FIRE_BOX[0]; val fy = sy + T.FIRE_BOX[3] - T.FIRE_H + 1
+                val glow = glowView((22 * s).toInt(), 0xFFFF9A3A.toInt(), 0x88).apply {
+                    this.x = (fx + T.FIRE_W / 2f - 11f) * s; this.y = (fy + T.FIRE_H / 2f - 11f) * s; elevation = 1.55f
+                }
+                add(glow)
+                crystalAnimators += android.animation.ObjectAnimator.ofFloat(glow, "alpha", 0.55f, 1f, 0.7f, 0.95f, 0.55f).apply {
+                    duration = 1700L + i * 130L; repeatCount = android.animation.ValueAnimator.INFINITE; start()
+                }
+                add(artImage(listOf(R.drawable.tavern_fire_0, R.drawable.tavern_fire_1, R.drawable.tavern_fire_2, R.drawable.tavern_fire_3), 130,
+                    T.FIRE_W, T.FIRE_H, fx, fy, 1.6f))
+                val st = stations[i]
+                if (st.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER) {
+                    add(artImage(listOf(R.drawable.tavern_pot_0, R.drawable.tavern_pot_1), 420, T.POT_W, T.POT_H,
+                        sx + T.HOLE_X - T.POT_W / 2, sy + T.HOLE_Y + 3 - T.POT_H, 1.7f))
+                    if (st.done(now)) {
+                        val d = resources.displayMetrics.density
+                        val bubble = TextView(this@MakromonMapActivity).apply {
+                            text = "!"; textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = android.view.Gravity.CENTER
+                            setTextColor(Color.parseColor("#3B2A1A"))
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#FFF6D8"))
+                                setStroke((2 * d).toInt(), Color.parseColor("#BC6C25"))
+                            }
+                            val size = (22 * d).toInt()
+                            layoutParams = FrameLayout.LayoutParams(size, size)
+                            this.x = x * s - size / 2f; this.y = (sy - 6) * s - size; elevation = 3f
+                            contentDescription = "Stanice ${i + 1}: objevování je hotové"
+                        }
+                        add(bubble); bob(bubble, 3 * d, 1100L)
+                    }
+                }
+            }
+            // až se doobjevuje další stanice, kamna se překreslí (bublina „hotovo“)
+            stations.filter { it.mode == cz.uhk.macroflow.pokemon.cooking.Cooking.Mode.DISCOVER && !it.done(now) }
+                .minOfOrNull { it.remaining(now) }?.let { sec ->
+                    stationRefresh = Runnable { if (!isFinishing && currentBiome == BiomeType.TAVERN) placeStations() }.also {
+                        mapWorld.postDelayed(it, (sec + 1) * 1000L)
+                    }
+                }
+        }
+    }
+
+    /** Hostinský Mazánek: poprvé přivítání po stránkách, potom krátká replika a Kuchařka. */
+    private fun onInnkeeper(page: Int = 0) {
+        val T = cz.uhk.macroflow.pokemon.cave.Tavern
+        val first = !gamePrefs.getBoolean(T.MET_KEY, false)
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        if (first) {
+            cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, T.NAME, if (page == 0) "Hostinec U Plného kotle" else null) { ui, body, close ->
+                body.addView(ui.text(T.GREETING[page], 15f))
+                body.addView(ui.spacer(14f))
+                val last = page == T.GREETING.lastIndex
+                body.addView(ui.button(if (last) "Jdu vařit" else "Dál") {
+                    close()
+                    if (last) gamePrefs.edit().putBoolean(T.MET_KEY, true).apply() else onInnkeeper(page + 1)
+                })
+            }
+            return
+        }
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, T.NAME, null) { ui, body, close ->
+            body.addView(ui.text(T.LINES[java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) % T.LINES.size], 15f))
+            body.addView(ui.spacer(14f))
+            body.addView(ui.button("📖 Kuchařka") { close(); openCookbook() })
+        }
+    }
+
+    private fun openCookbook() {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val ranks = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cooking.CookStore.ranks(ctx) }
+            cz.uhk.macroflow.pokemon.cooking.TavernMenus.cookbook(findViewById(R.id.mapRootContainer), ranks)
+        }
+    }
+
+    /** Stanice v hostinci: objevování receptu (výběr koření), průběh, odkrytí pokličky; zamčená jen poví, kdy se odkryje. */
+    private fun openStation(i: Int) {
+        val ctx = applicationContext
+        val CS = cz.uhk.macroflow.pokemon.cooking.CookStore
+        val TM = cz.uhk.macroflow.pokemon.cooking.TavernMenus
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        lifecycleScope.launch {
+            val info = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                val st = cz.uhk.macroflow.pokemon.skills.SkillStore.state(ctx)
+                TavernMenus.StationInfo(CS.station(ctx, i), CS.stations(ctx), CS.spiceCounts(ctx), CS.known(ctx), st.recipeLuck, st.discoverSpeed,
+                    st.level(cz.uhk.macroflow.pokemon.skills.Skill.COOKING))
+            }
+            val now = System.currentTimeMillis() / 1000
+            TM.station(root, info, now,
+                onStart = { chosen ->
+                    lifecycleScope.launch {
+                        val r = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.startDiscovery(ctx, i, chosen, System.currentTimeMillis() / 1000) }
+                        showMapToast(when (r) {
+                            is CookStore.Start.Ok -> "🍲 Koření je v hrnci: ${chosen.joinToString(" + ") { it.label }}. Hotovo za ${cz.uhk.macroflow.pokemon.cooking.Cooking.clock(r.station.seconds)}."
+                            is CookStore.Start.Missing -> "Chybí ${r.spice.label.lowercase()} – potřebuješ ${r.need}, máš ${r.have}."
+                            CookStore.Start.Nothing -> "Z téhle kombinace nic nejde. Koření ti zůstává."
+                            CookStore.Start.Busy -> "Na téhle stanici už se vaří."
+                            CookStore.Start.NoSpices -> "Nejdřív vlož koření."
+                        })
+                        placeStations()
+                    }
+                },
+                onClaim = {
+                    lifecycleScope.launch {
+                        val f = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.claim(ctx, i, System.currentTimeMillis() / 1000) }
+                        if (f != null) TM.reveal(root, f, skillLevelText(f.xp))
+                        placeStations()
+                        checkAwards()
+                    }
+                },
+                onCancel = {
+                    lifecycleScope.launch {
+                        val ok = kotlinx.coroutines.withContext(Dispatchers.IO) { CS.cancel(ctx, i) }
+                        if (ok) showMapToast("Koření je zpátky v brašně.")
+                        placeStations()
+                    }
+                },
+                onBook = { openCookbook() })
+        }
+    }
+
     private fun openArchCollection() {
         val ctx = applicationContext
         lifecycleScope.launch {
@@ -4532,7 +4732,7 @@ class MakromonMapActivity : AppCompatActivity() {
             gamePrefs.edit().putBoolean("epilog_welcome", true).apply()
             mapWorld.postDelayed({ if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Epilogue.welcome(end)) }, 1200)
         }
-        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER,
+        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TAVERN,
             BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE, BiomeType.MINES)
         if (indoor) return
         val mode = when (end) {

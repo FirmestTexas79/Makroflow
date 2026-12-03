@@ -20,6 +20,8 @@ object OzvenaCity {
     const val LAKE_NODE = "k_jezeru"
     /** Lávka do rybníku v parku – 2. rybářské místo (docs/adr/0120). */
     const val POND_FISH_NODE = "ryby_rybnik"
+    /** Hostinec U Plného kotle – Vaření (docs/adr/0145). */
+    const val TAVERN_NODE = "hostinec"
     const val LIDA_NODE = "lida"
     const val JARDA_NODE = "jarda"
     const val KORINEK_NODE = "korinek"
@@ -62,7 +64,7 @@ object OzvenaCity {
             CaveNode(LIDA_NODE, 164, 310), CaveNode(JARDA_NODE, 220, 208), CaveNode(KORINEK_NODE, 252, 398),
             CaveNode(CORRA_NODE, 76, 336), CaveNode(OSWIN_NODE, 321, 349), CaveNode(PELL_NODE, 184, 406),
             CaveNode(PIP_NODE, 200, 406), CaveNode(LIO_NODE, 164, 180), CaveNode(SABETH_NODE, 296, 286),
-            CaveNode(POND_FISH_NODE, 68, 548), CaveNode(LAKE_NODE, 226, 602)
+            CaveNode(POND_FISH_NODE, 68, 548), CaveNode(LAKE_NODE, 226, 602), CaveNode(TAVERN_NODE, 246, 172)
         ),
         edges = listOf(
             ENTRY_NODE to "c_sever", "c_sever" to VENKA_NODE, "c_sever" to BAKERY_NODE, "c_sever" to "namesti",
@@ -71,7 +73,7 @@ object OzvenaCity {
             "namesti" to LIDA_NODE, "c_sever" to JARDA_NODE, "c_jih" to KORINEK_NODE,
             "namesti" to CORRA_NODE, "c_jih" to OSWIN_NODE, "c_jih" to PELL_NODE, "c_jih" to PIP_NODE,
             "c_sever" to LIO_NODE, BAKERY_NODE to SABETH_NODE,
-            TOWER_NODE to POND_FISH_NODE, TOWER_NODE to LAKE_NODE
+            TOWER_NODE to POND_FISH_NODE, TOWER_NODE to LAKE_NODE, "c_sever" to TAVERN_NODE
         ),
         exitNode = ENTRY_NODE,
         mountainNode = AshPlain.CITY_GATE_NODE,
@@ -90,12 +92,13 @@ object OzvenaCity {
             LIDA_NODE to Triple(150, 296, 12), JARDA_NODE to Triple(206, 196, 12), KORINEK_NODE to Triple(234, 380, 12),
             CORRA_NODE to Triple(62, 320, 12), OSWIN_NODE to Triple(335, 333, 12), PELL_NODE to Triple(172, 392, 10),
             PIP_NODE to Triple(212, 392, 10), LIO_NODE to Triple(150, 166, 12), SABETH_NODE to Triple(310, 270, 12),
-            POND_FISH_NODE to Triple(46, 556, 12), LAKE_NODE to Triple(226, 612, 12)
+            POND_FISH_NODE to Triple(46, 556, 12), LAKE_NODE to Triple(226, 612, 12),
+            TAVERN_NODE to Triple(244, 140, 22)
         )
     )
 
     val ACTION_NODES = setOf(ENTRY_NODE, ARENA_NODE, BAKERY_NODE, VENKA_NODE, BOARD_NODE, FOUNTAIN_NODE, TOWER_NODE, LIFT_NODE, SHED_NODE,
-        LIDA_NODE, JARDA_NODE, KORINEK_NODE, LAKE_NODE, POND_FISH_NODE) + RESIDENT_NODES_NEW
+        LIDA_NODE, JARDA_NODE, KORINEK_NODE, LAKE_NODE, POND_FISH_NODE, TAVERN_NODE) + RESIDENT_NODES_NEW
 
     const val BAKERY_TEXT = "🥖 Pekař Brann: „Dobré ráno, dobré ráno! Čerstvý chléb, jako každé ráno!“\n" +
         "Plamínek na ocase mu drží pec rozpálenou. Za ním na pultu leží bochníky – všechny stejný tvar, stejná kůrka, stejná prasklinka."

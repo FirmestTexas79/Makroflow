@@ -163,6 +163,41 @@ def bakery():
     return s
 
 
+def tavern():
+    """Hostinec U Plného kotle (Vaření, docs/adr/0145): dvoupatrový okrový dům, okna svítí teplem z kuchyně."""
+    return house(48, 34, roof_pal=ROOF_OCHRE, wall="plaster", shut="ochre", seed=24, storeys=2, lit=True)
+
+
+def tavern_sign():
+    """Vývěsní štít hostince 16 × 20: kovaná konzola od zdi vpravo, dva řetízky, prkno s kouřícím hrncem."""
+    s = Spr(16, 20)
+    IRON = [c(0x1C1A20), c(0x34323C), c(0x56545E), c(0x7C7A86)]
+    s.hline(2, 15, 1, IRON[2]); s.hline(2, 15, 2, IRON[1]); s.px(15, 0, IRON[2]); s.px(15, 3, IRON[1])   # konzola
+    s.px(1, 1, IRON[3]); s.px(1, 2, IRON[2]); s.px(0, 2, IRON[1])                                           # stočený konec
+    s.line(12, 3, 15, 1, IRON[1])                                                                           # vzpěra
+    for cx in (4, 11):                                                                                      # řetízky
+        for yy in (3, 4, 5): s.px(cx, yy, IRON[3] if yy % 2 else IRON[1])
+    s.rect(1, 6, 14, 17, WD[2])
+    for yy in range(7, 17):                                                                                  # prkna s letokruhy
+        for xx in range(2, 14):
+            col = WD[3] if (yy - 7) // 3 % 2 == 0 else WD[2]
+            if yy in (9, 12, 15): col = WD[1]
+            if xx == 2 or yy == 7: col = WD[4]
+            s.px(xx, yy, col)
+    s.rect(1, 6, 14, 6, K); s.rect(1, 17, 14, 17, K); s.vline(0, 7, 16, K); s.vline(15, 7, 16, K)
+    s.hline(1, 14, 16, WD[0])
+    # hrnec: měděné tělo se světlem vlevo, tmavý okraj, ucha, pára
+    COP = [c(0x5A2418), c(0x9A4628), c(0xD07A40), c(0xF4B070)]
+    for yy in range(11, 15):
+        for xx in range(4, 12):
+            if (yy == 14 and xx in (4, 11)): continue
+            s.px(xx, yy, COP[3] if xx < 6 else COP[2] if xx < 9 else COP[1])
+    s.hline(3, 12, 10, COP[0]); s.hline(4, 11, 10, c(0x6A3A1C)); s.px(3, 11, K); s.px(12, 11, K)
+    s.hline(4, 11, 15, K)
+    for (xx, yy) in ((6, 9), (7, 8), (6, 7), (9, 9), (10, 8), (9, 7)): s.px(xx, yy, PL[3])
+    return s
+
+
 def venka_house():
     """Dům písařky Vessy: bílá omítka hustě popsaná jmény (řádky drobných čárek), břidlicová střecha."""
     s = house(44, 26, rows=6, roof_pal=ROOF_SLATE, wall="plaster", shut="blue", windows=1, chimney=False, seed=7)

@@ -53,6 +53,17 @@ object ItemInfo {
                         Source("Použití", "pracovní stůl → ${b.ball.label}")
                     )
                 }
+                r.isSpice -> {
+                    val sp = cz.uhk.macroflow.pokemon.cooking.Spice.from(r)!!
+                    listOf(
+                        Source(when (sp.source) {
+                            Skill.ARCHAEOLOGY -> "Archeologie – za každý vykopaný nález"
+                            Skill.HARVESTING -> "Pěstování – za každou sklizenou bobuli"
+                            else -> "${sp.source.label} – za každý nasbíraný kus"
+                        }, pct(sp.chance) + " (víc se stromem Vaření)"),
+                        Source("Použití", "Hostinec v Ozvěně → stanice → Objevování receptů")
+                    )
+                }
                 else -> GatherSpot.entries.filter { s -> s.catchTable.any { it.first == r } }.map { s ->
                     val chance = s.catchTable.first { it.first == r }.second
                     Source("${s.placeLabel} – ${s.label} (${s.toolSlot.label.lowercase()})",

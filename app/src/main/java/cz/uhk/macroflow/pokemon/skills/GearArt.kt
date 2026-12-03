@@ -400,6 +400,7 @@ object GearArt {
         Skill.FISHING -> FishArt.skillIcon()
         Skill.ARCHAEOLOGY -> DigArt.skillIcon()
         Skill.HERBALISM -> HerbArt.skillIcon()
+        Skill.COOKING -> cz.uhk.macroflow.pokemon.cooking.CookArt.skillIcon()
         else -> null
     }
 
@@ -525,7 +526,7 @@ object GearArt {
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
         Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
-        else -> MaterialArt.icon(r)
+        else -> if (r.isSpice) cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) else MaterialArt.icon(r)
     }
 
     // ── Místa na mapě ─────────────────────────────────────────────────────────

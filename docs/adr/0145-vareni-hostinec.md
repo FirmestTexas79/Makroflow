@@ -1,6 +1,6 @@
 # 0145 – Vaření: hostinec v Ozvěně, koření, objevování receptů a ranky jídel
 
-Stav: **návrh k odsouhlasení** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
+Stav: **fáze 1 hotová, zbytek návrh k odsouhlasení** · prosinec 2026 · inspirace: Legends of Idleon – Cooking
 
 ## Kontext
 Druhé nové povolání po Bylinkářství (0144). Samuel ho navrhl takto: vlastní hostinec, stanice na vaření
@@ -21,7 +21,7 @@ Při každém kusu suroviny z jiného povolání je malá šance na koření (Ar
 | koření | povolání | šance za kus |
 |---|---|---|
 | Sůl | Těžba | 4 % |
-| Kmín | Pěstování | 4 % |
+| Kmín | Pěstování | 15 % za bobuli (záhonů je málo a rostou dlouho – 4 % by kmín skoro nepadal) |
 | Med | Chytání hmyzu | 4 % |
 | Skořice | Kácení | 4 % |
 | Pepř | Sadařství | 3 % |
@@ -91,6 +91,24 @@ Při každém kusu suroviny z jiného povolání je malá šance na koření (Ar
 ### Dovednost Vaření
 - `Skill.COOKING` s levelem: XP za porce a objevy, vlastní strom (rychlost, úspora surovin, Štěstí,
   AFK hodiny, Mistr kuchař), ocenění. Žádný nástroj – místo něj stanice.
+
+## Fáze 1 – jak je hotová
+- **Hostinec U Plného kotle**: velký okrový dům vedle brány (dřív bez funkce) dostal svítící okna a vývěsní štít
+  s hrncem (`city_parts.tavern`, `tavern_sign`), uzel `hostinec` na ulici. Interiér `tools/mapgen/gen_tavern.py`
+  (176 × 352 jako kovárna): 8 cihlových kamen ve dvou řadách (zadní pod měděnými digestořemi), regál s kořením,
+  výčep s hostinským **Mazánkem** (Makromon Gudwin), sudy a pytle mouky, dlouhý stůl s běhounem u pravé zdi.
+  Oheň (4 snímky), hrnec (2 snímky) a plachtu přes zamčenou stanici kreslí aplikace podle stavu (`placeStations`).
+- **Koření** jsou suroviny `spice_*` (sekce Koření v Surovinách, ikony 12 × 12 v `tools/skillart/cook_art.py`),
+  padají v `SkillStore.claimActivity` (za kus, v Archeologii za nález) a při sklizni (kmín).
+- **Objevování**: stanice → výběr 1–4 koření, ukazuje spotřebu, dobu a šanci na nový recept; jídlo se vylosuje při
+  startu a ukáže se po „Zvednout pokličku“. Zrušení vrátí koření celé. Kuchařka (stůl / hostinský) ukazuje objevená
+  jídla s kořením a neobjevená jako „? ? ?“ s počtem koření.
+- **Dovednost Vaření** (`Skill.COOKING`): XP za objev (nové 25 / 75 / 225 / 675 podle počtu koření, známé ¼),
+  strom I (Rozdmýchaný oheň, Nos na koření, Šťastná vařečka, Rychlé ruce, Pomalý hrnec, Mistr kuchař + XP) a
+  strom II; nové efekty `DiscoverSpeed`, `CookSpeed`, `SpiceFind`, `RecipeLuck`.
+- Stav v user_items s předponou `cook_` (interní, cloud jako ostatní): `cook_stations`, `cook_st{i}_mode|mask|dish|since|sec`,
+  `cook_rank_{kód}`. Čistá pravidla v `pokemon/cooking/Cooking.kt` (CookingTest).
+- Debug: `--es debug_biome TAVERN --es debug_cook seed|station|finish|book|innkeeper`.
 
 ## Postup (každá část dotažená, než začne další)
 1. Hostinec v Ozvěně, koření z povolání, jedna stanice a objevování (Sůl → Chléb).

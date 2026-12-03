@@ -49,8 +49,9 @@ object ExitMarkers {
         "MISTY_LAKE" to listOf(Exit(MistyLake.ENTRY_NODE, "Ozvěna", U), Exit(MistyLake.BOAT_NODE, "Bludná bažina", R)),
         "OZVENA" to listOf(Exit(OzvenaCity.ENTRY_NODE, "Popelavá pláň", U), Exit(OzvenaCity.ARENA_NODE, "Aréna", U),
             Exit(OzvenaCity.TOWER_NODE, "Věž Řádu Váhy", U), Exit(OzvenaCity.LIFT_NODE, "Výtah nad propastí", D),
-            Exit(OzvenaCity.LAKE_NODE, "Mlžné jezero", D)),
+            Exit(OzvenaCity.LAKE_NODE, "Mlžné jezero", D), Exit(OzvenaCity.TAVERN_NODE, "Hostinec", U)),
         "ARENA_HALL" to listOf(Exit(ArenaHall.ENTRY_NODE, "Ozvěna", D)),
+        "TAVERN" to listOf(Exit(Tavern.ENTRY_NODE, "Ozvěna", D)),
         "TOWER_LOBBY" to listOf(Exit(TowerLobby.ENTRY_NODE, "Ozvěna", D), Exit(TowerLobby.ELEVATOR_NODE, "Výtah", U)),
         // Věž −2 a zóna 3
         "TOWER_ABYSS" to listOf(Exit(TowerAbyss.ELEVATOR_NODE, "Výtah", U), Exit(TowerAbyss.CAGE_NODE, "Stanice 8", D),

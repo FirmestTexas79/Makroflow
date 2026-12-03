@@ -201,10 +201,12 @@ for tx in (16, 368):
 for (x, kw) in ((48, dict(w=44, wall_h=24, roof_pal=C.ROOF_TEAL, wall="timber", shut="blue", seed=21)),
                 (96, dict(w=40, wall_h=22, rows=5, roof_pal=C.ROOF_RED, wall="plaster", shut="green", windows=1, seed=22)),
                 (140, dict(w=44, wall_h=34, roof_pal=C.ROOF_SLATE, wall="stone", shut="red", seed=23, storeys=2)),
-                (246, dict(w=48, wall_h=34, roof_pal=C.ROOF_OCHRE, wall="plaster", shut="ochre", seed=24, storeys=2)),
                 (296, dict(w=40, wall_h=22, rows=5, roof_pal=C.ROOF_TEAL, wall="plaster", shut="blue", windows=1, seed=25)),
                 (342, dict(w=44, wall_h=24, roof_pal=C.ROOF_RED, wall="timber", shut="green", seed=26))):
     house(x, 164, **kw)
+# hostinec U Plného kotle (Vaření, docs/adr/0145) – svítící okna a vývěsní štít s hrncem nad uličkou k bráně
+place(C.shade_building(C.tavern()), 246, 164); DOORS.append((246, 164))
+place(C.tavern_sign(), 216, 146, cast=False, foot=None)
 place(C.shade_building(C.venka_house()), 100, 246); DOORS.append((106, 246))
 house(52, 246, w=44, wall_h=24, roof_pal=C.ROOF_RED, wall="plaster", shut="green", seed=27)
 place(C.shade_building(C.bakery()), 280, 246); DOORS.append((282, 246))
@@ -319,13 +321,14 @@ NODES = {
     "lida": (164, 310), "jarda": (220, 208), "korinek": (252, 398),    # obyvatelé – Makromoni (OzvenaCity.TOWNSFOLK)
     "corra": (76, 336), "oswin": (321, 349), "pell": (184, 406), "pip": (200, 406), "lio": (164, 180), "sabeth": (296, 286),   # ADR 0101
     "ryby_rybnik": (68, 548), "k_jezeru": (226, 602),                    # Rybaření (ADR 0120) a schody k Mlžnému jezeru (ADR 0122)
+    "hostinec": (246, 172),                                              # Vaření (ADR 0145)
 }
 EDGES = [("vstup_z_plane", "c_sever"), ("c_sever", "venka"), ("c_sever", "pekarna"), ("c_sever", "namesti"),
          ("namesti", "vyveska"), ("namesti", "kasna"), ("namesti", "c_jih"), ("c_jih", "arena"), ("c_jih", "vez"),
          ("vez", "vytah"), ("vez", "sklad"),
          ("namesti", "lida"), ("c_sever", "jarda"), ("c_jih", "korinek"),
          ("namesti", "corra"), ("c_jih", "oswin"), ("c_jih", "pell"), ("c_jih", "pip"), ("c_sever", "lio"), ("pekarna", "sabeth"),
-         ("vez", "ryby_rybnik"), ("vez", "k_jezeru")]
+         ("vez", "ryby_rybnik"), ("vez", "k_jezeru"), ("c_sever", "hostinec")]
 # obyvatelé (Makromoni v OzvenaCity.TOWNSFOLK – pata x, y): nejde se skrz ně
 for (x, y) in ((298, 256), (78, 256), (150, 308), (206, 208), (234, 392),
                (62, 332), (335, 345), (172, 404), (212, 404), (150, 178), (310, 282)):   # + ADR 0101

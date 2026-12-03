@@ -260,6 +260,13 @@ object JournalPages {
                 stat("Čekající nálezy", "nejvýš ${state.findSlots}")
                 stat("AFK nejvýš", "${state.afkCapHours(s)} h")
             }
+            Skill.COOKING -> {
+                if (state.discoverSpeed > 0) stat("Rychlejší objevování", pct(state.discoverSpeed))
+                if (state.cookSpeed > 0) stat("Rychlejší vaření", pct(state.cookSpeed))
+                if (state.spiceFind > 0) stat("Koření padá častěji", "+" + pct(state.spiceFind))
+                if (state.recipeLuck > 0) stat("Štěstí na recepty", "+" + pct(state.recipeLuck))
+                stat("AFK nejvýš", "${state.afkCapHours(s)} h")
+            }
             Skill.HERBALISM -> {
                 stat("Dvojitý trs", pct(state.multiChance(s)))
                 if (state.efficiencyBonus(s) > 0) stat("Efektivita srpu", "+" + pct(state.efficiencyBonus(s)))
@@ -362,6 +369,7 @@ object JournalPages {
             Section("Ze sadu", "#8A3A2A", res(Resource.FRUIT_APPLE), listOf(res(Resource.FRUIT_APPLE), res(Resource.FRUIT_PEAR), res(Resource.FRUIT_ORANGE), res(Resource.FRUIT_BANANA))),
             Section("Z hrobky", "#8A6A3A", res(Resource.DIG_SHARD), listOf(res(Resource.DIG_SHARD), res(Resource.DIG_BONE), res(Resource.DIG_VERTEBRA), res(Resource.DIG_AMBER), res(Resource.DIG_COIN))),
             Section("Z bažiny", "#3E6A3A", res(Resource.HERB_MARIGOLD), listOf(res(Resource.HERB_PEATMOSS), res(Resource.HERB_MARIGOLD), res(Resource.HERB_GLOWCAP), res(Resource.HERB_WISPBLOOM))),
+            Section("Koření", "#9A5A2A", res(Resource.SPICE_SALT), Resource.entries.filter { it.isSpice }.map { res(it) }),
             Section("Vyrobené", "#6B4A8A", Makroball.entries.first().let { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) },
                 Makroball.entries.map { Entry(it.id, it.label, it.description, it.pixels, Makroball.SIZE) })
         )

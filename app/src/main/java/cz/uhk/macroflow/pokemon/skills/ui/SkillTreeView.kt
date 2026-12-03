@@ -423,6 +423,11 @@ class SkillTreeView(ctx: Context) : View(ctx) {
         is SkillTree.Effect.FindSlot -> icon("find_skull", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.SMALL_SKULL) }
         is SkillTree.Effect.ExtraProbe -> icon("trowel", SkillArt.ICON, SkillArt.ICON) { cz.uhk.macroflow.pokemon.skills.DigArt.oldTrowel() }
         is SkillTree.Effect.Outline -> icon("find_glyph", 24, 24) { cz.uhk.macroflow.pokemon.skills.DigArt.find(cz.uhk.macroflow.pokemon.skills.Artifact.BLUE_GLYPH) }
+        // Vaření (docs/adr/0145): koření a hrnec
+        is SkillTree.Effect.CookSpeed -> icon("skill_${Skill.COOKING.id}", SkillArt.ICON, SkillArt.ICON) { SkillArt.skillIcon(Skill.COOKING) }
+        is SkillTree.Effect.DiscoverSpeed -> icon("spice_salt", SkillArt.ITEM, SkillArt.ITEM) { cz.uhk.macroflow.pokemon.cooking.CookArt.spice(cz.uhk.macroflow.pokemon.cooking.Spice.SALT) }
+        is SkillTree.Effect.SpiceFind -> icon("spice_pepper", SkillArt.ITEM, SkillArt.ITEM) { cz.uhk.macroflow.pokemon.cooking.CookArt.spice(cz.uhk.macroflow.pokemon.cooking.Spice.PEPPER) }
+        is SkillTree.Effect.RecipeLuck -> icon("spice_saffron", SkillArt.ITEM, SkillArt.ITEM) { cz.uhk.macroflow.pokemon.cooking.CookArt.spice(cz.uhk.macroflow.pokemon.cooking.Spice.SAFFRON) }
         is SkillTree.Effect.Many -> icon(n, e.list.first())
     }
 

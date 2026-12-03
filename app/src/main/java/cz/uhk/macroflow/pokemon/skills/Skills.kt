@@ -25,7 +25,9 @@ enum class Skill(val id: String, val label: String, val verb: String) {
     /** Region 2 (docs/adr/0123) – lopatkou v Písečné hrobce (AFK), nálezy se vykopávají štětcem (aktivně). */
     ARCHAEOLOGY("archaeology", "Archeologie", "vykopávkami v Písečné hrobce"),
     /** Region 2 (docs/adr/0144) – srpem v Bludné bažině (AFK): rašeliník, blatouch, svítivka a bludičkový květ. */
-    HERBALISM("herbalism", "Bylinkářství", "sběrem bylin srpem v Bludné bažině");
+    HERBALISM("herbalism", "Bylinkářství", "sběrem bylin srpem v Bludné bažině"),
+    /** Region 2 (docs/adr/0145) – v hostinci v Ozvěně: z koření se objevují recepty, stanice vaří i bez hráče. */
+    COOKING("cooking", "Vaření", "objevováním receptů a vařením v hostinci v Ozvěně");
 
     /** Předmět v user_items, jehož množství = celkové nasbírané XP (synchronizuje se s Firebase). */
     val xpItemId: String get() = "skill_xp_$id"
@@ -166,6 +168,14 @@ object SkillTree {
         data class FindChance(val add: Double) : Effect()
         /** Archeologie: štěstí na vzácné nálezy. */
         data class RarityLuck(val add: Double) : Effect()
+        /** Vaření (docs/adr/0145): rychlejší vaření porcí (0,1 = o 10 % rychleji). */
+        data class CookSpeed(val add: Double) : Effect()
+        /** Vaření: rychlejší objevování receptů. */
+        data class DiscoverSpeed(val add: Double) : Effect()
+        /** Vaření: koření padá při sběru častěji (0,1 = ×1,1). */
+        data class SpiceFind(val add: Double) : Effect()
+        /** Vaření: štěstí na vzácnější recepty při objevování. */
+        data class RecipeLuck(val add: Double) : Effect()
         /** Archeologie: širší pásmo tempa štětce. */
         data class BrushBand(val add: Double) : Effect()
         /** Archeologie: místo navíc pro čekající nález. */
@@ -313,6 +323,18 @@ object SkillTree {
             Node("arch_master", Skill.ARCHAEOLOGY, "Mistr archeolog", "Vrchol stromu: efektivita +50 %, XP +25 % a šance na nález +20 %.", 5, "arch_eff2",
                 Effect.Many(listOf(Effect.Efficiency(0.50), Effect.XpBonus(0.25), Effect.FindChance(0.20))), minLevel = 50, needs = 1)
         ) + xpLine(Skill.ARCHAEOLOGY, "arch_xp", Triple("Archeolog I", "Archeolog II", "Archeolog III"), "archeologii") +
+        // Vaření v hostinci (docs/adr/0145) – oheň (objevování), nos na koření, rychlé ruce (vaření), pomalý hrnec
+        listOf(
+            Node("cook_fire", Skill.COOKING, "Rozdmýchaný oheň", "Recepty se objevují rychleji.", 1, effect = Effect.DiscoverSpeed(0.06), maxRank = 5),
+            Node("cook_fire2", Skill.COOKING, "Výheň v krbu", "Recepty se objevují rychleji.", 2, "cook_fire", Effect.DiscoverSpeed(0.08), maxRank = 5, minLevel = 20),
+            Node("cook_nose", Skill.COOKING, "Nos na koření", "Při sběru v ostatních povoláních padá koření častěji.", 1, "cook_fire", Effect.SpiceFind(0.06), maxRank = 5, minLevel = 5, needs = 2),
+            Node("cook_luck", Skill.COOKING, "Šťastná vařečka", "Při objevování častěji padne vzácnější recept.", 2, "cook_nose", Effect.RecipeLuck(0.10), maxRank = 3, minLevel = 15, needs = 3),
+            Node("cook_speed", Skill.COOKING, "Rychlé ruce", "Porce se vaří rychleji.", 1, effect = Effect.CookSpeed(0.06), maxRank = 5, minLevel = 3),
+            Node("cook_speed2", Skill.COOKING, "Pekařská pec", "Porce se vaří rychleji.", 2, "cook_speed", Effect.CookSpeed(0.08), maxRank = 5, minLevel = 25),
+            Node("cook_afk", Skill.COOKING, "Pomalý hrnec", "Když jsi pryč, stanice vaří déle.", 1, "cook_speed", Effect.AfkHours(3), maxRank = 4, minLevel = 8, needs = 2),
+            Node("cook_master", Skill.COOKING, "Mistr kuchař", "Vrchol stromu: objevování i vaření +25 % rychleji a XP +25 %.", 5, "cook_fire2",
+                Effect.Many(listOf(Effect.DiscoverSpeed(0.25), Effect.CookSpeed(0.25), Effect.XpBonus(0.25))), minLevel = 50, needs = 1)
+        ) + xpLine(Skill.COOKING, "cook_xp", Triple("Kuchtík", "Kuchař", "Šéfkuchař"), "vaření") +
         tierTwo()
 
     // ── Strom II (docs/adr/0133): od Lv 51 za mistrovské body, otevře ho vrchol prvního stromu ──
@@ -399,7 +421,18 @@ object SkillTree {
             n2("arch_ii_xp2", Skill.ARCHAEOLOGY, "Archeolog V", "XP za archeologii.", 3, "arch_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
             n2("arch_ii_eff2", Skill.ARCHAEOLOGY, "Hrana z hvězdného skla", "Efektivita lopatky.", 3, "arch_ii_eff", Effect.Efficiency(0.25), minLevel = 80),
             n2("arch_ii_master", Skill.ARCHAEOLOGY, "Strážce hrobky", "Velmistr: efektivita +100 %, šance na nález +20 %, vzácnost +15 % a XP +50 %.", 10, "arch_ii_eff2",
-                Effect.Many(listOf(Effect.Efficiency(1.0), Effect.FindChance(0.20), Effect.RarityLuck(0.15), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1)
+                Effect.Many(listOf(Effect.Efficiency(1.0), Effect.FindChance(0.20), Effect.RarityLuck(0.15), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1),
+
+            // ── Vaření II (docs/adr/0145): dračí oheň, kuchařská kniha, hostinský ──
+            n2("cook_ii_fire", Skill.COOKING, "Dračí oheň", "Recepty se objevují ještě rychleji.", 2, "cook_master", Effect.DiscoverSpeed(0.08), needs = 1),
+            n2("cook_ii_xp", Skill.COOKING, "Šéfkuchař IV", "XP za vaření.", 2, "cook_ii_fire", Effect.XpBonus(0.30), minLevel = 55, needs = 2),
+            n2("cook_ii_luck", Skill.COOKING, "Kuchařská kniha", "Při objevování častěji padne vzácnější recept.", 3, "cook_ii_fire", Effect.RecipeLuck(0.08), minLevel = 60, needs = 3),
+            n2("cook_ii_afk", Skill.COOKING, "Hrnec přes noc", "Když jsi pryč, stanice vaří ještě déle.", 3, "cook_ii_fire", Effect.AfkHours(4), maxRank = 3, minLevel = 65, needs = 1),
+            n2("cook_ii_share", Skill.COOKING, "Hostinský", "Kdo dobře jí, dobře pracuje – XP všech ostatních dovedností.", 2, "cook_ii_xp", Effect.XpOthers(0.03), minLevel = 70, needs = 3),
+            n2("cook_ii_xp2", Skill.COOKING, "Šéfkuchař V", "XP za vaření.", 3, "cook_ii_xp", Effect.XpBonus(0.50), minLevel = 85),
+            n2("cook_ii_speed", Skill.COOKING, "Sedm pánví", "Porce se vaří rychleji.", 3, "cook_ii_fire", Effect.CookSpeed(0.12), minLevel = 80),
+            n2("cook_ii_master", Skill.COOKING, "Královský kuchař", "Velmistr: objevování a vaření +50 % rychleji, vzácné recepty +15 % a XP +50 %.", 10, "cook_ii_speed",
+                Effect.Many(listOf(Effect.DiscoverSpeed(0.50), Effect.CookSpeed(0.50), Effect.RecipeLuck(0.15), Effect.XpBonus(0.50))), maxRank = 1, minLevel = 100, needs = 1)
         )
 
     fun node(id: String): Node? = NODES.firstOrNull { it.id == id }
@@ -434,6 +467,10 @@ object SkillTree {
             is Effect.FindSlot -> "+$rank místo pro nález"
             is Effect.ExtraProbe -> "+$rank pokus sondou"
             is Effect.Outline -> "obrys nálezu pod pískem"
+            is Effect.CookSpeed -> "vaření o ${pct(e.add)} rychleji"
+            is Effect.DiscoverSpeed -> "objevování o ${pct(e.add)} rychleji"
+            is Effect.SpiceFind -> "+${pct(e.add)} šance na koření"
+            is Effect.RecipeLuck -> "+${pct(e.add)} štěstí na vzácné recepty"
             is Effect.Many -> e.list.joinToString(", ") { effectText(it, rank, own) }
         }
     }
@@ -541,6 +578,16 @@ data class SkillState(
     val probes: Int get() = Archaeology.BASE_PROBES + sum<SkillTree.Effect.ExtraProbe> { 1.0 }.toInt()
     /** Obrys nálezu pod hlínou při vykopávce. */
     val outline: Boolean get() = active.any { it.second is SkillTree.Effect.Outline }
+
+    // ── Vaření (docs/adr/0145) ──
+    /** Zrychlení vaření porcí ze stromu. */
+    val cookSpeed: Double get() = sum<SkillTree.Effect.CookSpeed> { it.add }
+    /** Zrychlení objevování receptů ze stromu. */
+    val discoverSpeed: Double get() = sum<SkillTree.Effect.DiscoverSpeed> { it.add }
+    /** O kolik častěji padá koření při sběru. */
+    val spiceFind: Double get() = sum<SkillTree.Effect.SpiceFind> { it.add }
+    /** Štěstí na vzácnější recepty. */
+    val recipeLuck: Double get() = sum<SkillTree.Effect.RecipeLuck> { it.add }
 
     /** Násobitel šance na kořist z Makromonů: vybavení + strom Chytání. */
     val dropRate: Double get() = 1.0 + gear.sumOf { it.dropRate } + sum<SkillTree.Effect.DropRate> { it.add } + Archaeology.sum<ArtBonus.Drop>(finds) { it.add }

@@ -75,6 +75,15 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     HERB_MARIGOLD("herb_marigold", "Blatouch", "Žluté kalíšky z břehu tůně, lesklé jako lakované. Prý zahánějí jed."),
     HERB_GLOWCAP("herb_glowcap", "Svítivka", "Tyrkysová houba, která svítí i v kapse. V noci podle ní najdeš cestu z bažiny."),
     HERB_WISPBLOOM("herb_wispbloom", "Bludičkový květ", "Bledé zvonky, nad kterými se vznáší jiskra. Rostou jen tam, kde bludičky tančí."),
+    // Koření pro Vaření (docs/adr/0145) – padá občas při sběru v jiných povoláních
+    SPICE_SALT("spice_salt", "Sůl", "Bílé krystalky vylomené spolu s rudou. Z jediné špetky se v hostinci upeče chléb."),
+    SPICE_CUMIN("spice_cumin", "Kmín", "Srpkovitá semínka, která se zachytí mezi bobulemi na záhonu. Voní po chlebu a polévce."),
+    SPICE_HONEY("spice_honey", "Med", "Hrudka plástve, kterou v síťce nechal hmyz z Dolů. Lepí, ale sladí všechno."),
+    SPICE_CINNAMON("spice_cinnamon", "Skořice", "Svinutá kůra, která občas odpadne od pokáceného kmene. Hřeje už jen vůní."),
+    SPICE_PEPPER("spice_pepper", "Pepř", "Černá kulatá zrnka z keříků mezi stromy sadu. Pálí na jazyku i v guláši."),
+    SPICE_DILL("spice_dill", "Kopr", "Jemné zelené chmýří zachycené na vlasci. Bez něj by rybí polévka nebyla polévka."),
+    SPICE_THYME("spice_thyme", "Tymián", "Drobné šedozelené lístky, které rostou mezi bylinami v bažině. Do čaje i na pečeni."),
+    SPICE_SAFFRON("spice_saffron", "Šafrán", "Rudé nitky v hliněné nádobce z hrobky. Vzácnější než zlato – a stejně se třpytí v rýži."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
 
     // Materiály z Makromonů (docs/adr/0040)
@@ -107,6 +116,8 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     val isDig: Boolean get() = itemId.startsWith("dig_")
     /** Bylina z Bludné bažiny (Bylinkářství). */
     val isHerb: Boolean get() = itemId.startsWith("herb_")
+    /** Koření pro Vaření (docs/adr/0145). */
+    val isSpice: Boolean get() = itemId.startsWith("spice_")
 
     companion object {
         fun from(itemId: String?): Resource? = entries.firstOrNull { it.itemId == itemId }

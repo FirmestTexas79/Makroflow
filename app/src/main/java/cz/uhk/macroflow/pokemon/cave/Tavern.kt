@@ -1,0 +1,86 @@
+package cz.uhk.macroflow.pokemon.cave
+
+/**
+ * Hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). Osm stanic (cihlová kamna) ve dvou řadách: 1–4 u zadní
+ * zdi pod měděnými digestořemi, 5–8 volně stojící. Oheň, hrnec a plachtu přes zamčenou stanici kreslí aplikace podle stavu.
+ * Hostinský Mazánek (Makromon Gudwin) stojí za výčepem, vpravo dlouhý stůl u zdi (fáze 3: objevená jídla na podtácích).
+ * Uzly kopírují tools/mapgen/gen_tavern.py – ZDROJ PRAVDY je v obou místech.
+ */
+object Tavern {
+    const val ENTRY_NODE = "ho_vstup"
+    const val INNKEEPER_NODE = "ho_hostinsky"
+    const val TABLE_NODE = "ho_stul"
+    /** Uzel dveří na mapě Ozvěny. */
+    const val DOOR_NODE = OzvenaCity.TAVERN_NODE
+    const val NAME = "Hostinský Mazánek"
+    const val MET_KEY = "hostinec_mazanek"
+
+    /** Pata hostinského (gen_tavern.py: INNKEEPER). */
+    const val INNKEEPER_X = 30
+    const val INNKEEPER_Y = 229
+
+    /** Stanice 1–8: střed kamen a pata (gen_tavern.py: STATIONS). */
+    val STATIONS = listOf(22 to 112, 56 to 112, 120 to 112, 154 to 112, 22 to 190, 56 to 190, 120 to 190, 154 to 190)
+    fun stationNode(i: Int) = "ho_st${i + 1}"
+    fun stationOf(node: String?): Int? {
+        if (node == null || !node.startsWith("ho_st")) return null
+        return node.removePrefix("ho_st").toIntOrNull()?.minus(1)?.takeIf { it in STATIONS.indices }
+    }
+
+    // geometrie kamen a překryvů (tavern_parts.py)
+    const val STOVE_W = 28
+    const val STOVE_H = 30
+    /** Topeniště v kamnech (x0, y0, x1, y1 od levého horního rohu kamen). */
+    val FIRE_BOX = intArrayOf(9, 14, 18, 23)
+    const val FIRE_W = 10
+    const val FIRE_H = 9
+    /** Střed kruhu na plotně (sem stojí hrnec). */
+    const val HOLE_X = 14
+    const val HOLE_Y = 4
+    const val POT_W = 20
+    const val POT_H = 16
+    const val COVER_W = 32
+    const val COVER_H = 32
+
+    val MAP = CaveMap(
+        artW = 176, artH = 352,
+        nodes = listOf(
+            CaveNode(ENTRY_NODE, 88, 342), CaveNode("ho_stred", 88, 212), CaveNode("ho_ulicka", 88, 136),
+            CaveNode(INNKEEPER_NODE, 40, 262), CaveNode(TABLE_NODE, 118, 278)
+        ) + STATIONS.mapIndexed { i, (x, y) -> CaveNode(stationNode(i), x, y + 12) },
+        edges = listOf(ENTRY_NODE to "ho_stred", "ho_stred" to "ho_ulicka", "ho_stred" to INNKEEPER_NODE, "ho_stred" to TABLE_NODE) +
+            (0 until 4).map { "ho_ulicka" to stationNode(it) } + (4 until 8).map { "ho_stred" to stationNode(it) },
+        exitNode = ENTRY_NODE,
+        mountainNode = DOOR_NODE,
+        crystalNode = null,
+        crystal = null,
+        encounterNodes = emptySet(),
+        parentBiome = "OZVENA",
+        isCave = false,
+        tapAreas = mapOf(
+            ENTRY_NODE to Triple(88, 346, 12), INNKEEPER_NODE to Triple(34, 226, 22), TABLE_NODE to Triple(152, 278, 26)
+        ) + STATIONS.mapIndexed { i, (x, y) -> stationNode(i) to Triple(x, y - 14, 15) }
+    )
+
+    val ACTION_NODES: Set<String> = setOf(ENTRY_NODE, INNKEEPER_NODE, TABLE_NODE) + STATIONS.indices.map { stationNode(it) }
+
+    val TEXTS = mapOf(
+        TABLE_NODE to "🍽️ Dlouhý stůl u zdi s lněným běhounem. Mazánek říká, že sem jednou postaví všechno, co v hostinci uvaříš – " +
+            "každé jídlo na podtácku, který si zaslouží."
+    )
+
+    /** Mazánkovo přivítání (poprvé) a krátké repliky (potom). */
+    val GREETING = listOf(
+        "🍲 $NAME si otře tlapy do zástěry: „Host do domu! U Plného kotle se vaří, i když tu zrovna nikdo není. " +
+            "Kamna jsou tvoje – první ti půjčím hned, ostatní jsou zatím pod plachtou.“",
+        "„Recepty se tu nekupují, ty se objevují. Hodíš do hrnce koření, co najdeš venku – sůl z hor, kmín ze záhonů, " +
+            "med od hmyzu – a uvidíš, co z toho vyleze. Ze samotné soli bývá chleba. Vždycky.“",
+        "„Čím víc druhů koření dáš dohromady, tím déle to trvá a tím víc ho spotřebuješ. Zato můžeš objevit něco vzácného. " +
+            "A když z koření nic nejde, nic ti nevezmu – jen řeknu, že tudy cesta nevede.“"
+    )
+    val LINES = listOf(
+        "🍲 $NAME: „Koření padá všude, kde se pracuje. Kdo pracuje, ten jí. Tak to u nás chodí.“",
+        "🍲 $NAME: „Šafrán? Ten se najde jen v hrobce, a i tam málokdy. Šetři ho na něco pořádného.“",
+        "🍲 $NAME: „Další kamna? Až budeš umět víc. Plachtu z nich sundám, až na to přijde čas.“"
+    )
+}
