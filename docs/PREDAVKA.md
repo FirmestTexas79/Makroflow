@@ -1,7 +1,7 @@
 # Předávka pro další chat (stav k 3. 12. 2026)
 
 > **Pro nový chat:** přečti tenhle soubor celý a pak `docs/adr/0145-vareni-hostinec.md`. Samuelovi odpovídej
-> česky, texty v aplikaci a ADR piš česky. Poslední commit při psaní: `b961653`.
+> česky, texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
 ## 1. Projekt
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
@@ -26,10 +26,15 @@
 - **Samuelovo PC (Windows)**, přes propojení s počítačem (nástroj PowerShell na zařízení): složka
   `C:\Users\matas\AndroidStudioProjects\Makroflow1`. Tady build, testy, emulátor a telefon.
 
-### Commit a push (kontejner)
+### Commit a push (kontejner → PC)
+Push z kontejneru končí 403, proto se změny posílají jako patch přes PC:
 ```bash
-cd /home/claude/makroflow && git add -A && git commit -m "zpráva" && git push origin HEAD:master
+cd <repo v kontejneru> && git add -A && git commit -m "zpráva" && git format-patch -1 --stdout > /mnt/user-data/outputs/<NOVÉ_JMÉNO>.patch
 ```
+- Patch přenést na PC (zápis souboru přes propojení) do `build\<NOVÉ_JMÉNO>.patch` – **jméno vždy nové**, jinak se může
+  použít starý patch se stejným jménem (pak `git am --abort`).
+- Na PC: `git am build\<jméno>.patch`, build + testy, a když projde: `git push origin HEAD:master`.
+- Kontejner pak srovnat s originem (`git fetch` + reset jen v kontejneru, nikdy na PC).
 
 ### Build a testy (PC, PowerShell)
 ```powershell
@@ -41,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 899 testů, 0 chyb.**
+**Naposledy: 908 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -97,63 +102,52 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
   - Generátory `gen_*_art.py` zapisují Kotlin mřížky (`gen_fruit_art.kotlin_grid`), např. `HerbArt.kt`, `CookArt.kt`.
   - Mapové díly v `tools/mapgen/<místo>/*_parts.py` (`Spr`, `selout`, `light`).
 
-## 5. Co je hotové (posledních pár dní, vše v telefonu)
+## 5. Co je hotové (vše v telefonu)
 | ADR | obsah |
 |---|---|
-| 0141 | šablony B se střídáním cviků; MACHINE_BOTH ukládá celkovou váhu (migrace DB 43→44); rychlejší historie |
-| 0142 | archeologie: rarita „? ? ?“ až do vykopání, 8 scén vykopávek podle naleziště, Saria má záložky a platbu Střepy/🪙 |
-| — | kompas Zóny 3 posunut na [980,1000] |
-| 0143 | stránka Plán přepracovaná (PowerWeekView + DayPlanSheet) |
-| 0144 | Bylinkářství v Bludné bažině (srp, 4 trsy bylin, Bylinkářův set, strom, ocenění, byliny v Alchymii) |
-| 0145 | **Vaření – fáze 1** (níže) |
+| 0141–0144 | šablony B, archeologie (rarita, scény), stránka Plán, Bylinkářství |
+| 0145 | **Vaření – celé** (fáze 1–3, viz níže) |
+| 0118 / 0125 | **Kruhy pasivních bonusů** ve Výhni (+15) a Alchymii (+30, dvakrát silnější), viz dodatky ADR |
+| 0115 | Signální lucerna zrušena, v TOOLS je místo ní česák, srp v TOOLS 2 (záložka TOOLS 3 zanikla) |
+| 0128 | oživení Axlu u lebky Prastarého (hotové už dřív) |
 
-## 6. Vaření (ADR 0145) – aktuální práce
-### Hotovo: fáze 1 (commity `e75bba9`, `b961653`)
-- **Hostinec U Plného kotle v Ozvěně:** okrový dům vedle brány, uzel `hostinec`.
-  - Exteriér: `tools/mapgen/city/city_parts.py` → `tavern()`, `tavern_sign()`.
-  - Interiér: `tools/mapgen/gen_tavern.py` + `tavern/tavern_parts.py` → `tavern.png` a překryvy
-    `tavern_fire_0..3`, `tavern_pot_0..1`, `tavern_cover`.
-  - Kotlin: `pokemon/cave/Tavern.kt`.
-  - Obsah: 8 kamen ve 2 řadách, hostinský **Mazánek** (Makromon Gudwin), dlouhý stůl u pravé zdi.
-- **Koření** = `Resource.SPICE_*` (`spice_*`), ikony v `tools/skillart/cook_art.py` → `gen_cook_art.py` → `CookArt.kt`.
-  Padá v `SkillStore.claimActivity` (za kus, v Archeologii za nález) a při sklizni (kmín; `rollSpice`).
-- **Pravidla:** `pokemon/cooking/Cooking.kt` (enum `Spice`, enum `Dish` – 24 jídel, kandidáti, váhy, ceny, časy).
-  Test: `CookingTest`.
-- **Stav:** `pokemon/cooking/CookStore.kt`, klíče:
-  - `cook_stations`
-  - `cook_st{i}_mode|mask|dish|since|sec`
-  - `cook_rank_{kód}` (0 = neobjeveno)
-- **UI:** `pokemon/cooking/TavernMenus.kt`:
-  - stanice (výběr 1–4 koření, šance na nový recept, průběh, „Zvednout pokličku“, zrušení vrátí koření)
-  - odkrytí receptu
-  - Kuchařka
-- **V aktivitě:** `placeStations()`, `openStation()`, `onInnkeeper()`, `openCookbook()`.
-- **Dovednost:** `Skill.COOKING` se stromem I i II; efekty `DiscoverSpeed`, `CookSpeed`, `SpiceFind`, `RecipeLuck`.
-- **Ověřeno na emulátoru:** Sůl → Chléb, +25 XP Vaření.
+Další drobnosti z 3. 12.:
+- **Větší texty** po celé hře: `WoodUi.readable(size)` zvětší malé písmo, layouty mapy, deníku a kapsy mají větší sp.
+- **Ikony na mapách zón** (`zone/ZoneMapView.kt`): jen dovednosti/povolání (seskupené podle biomu), hostinec, výheň,
+  alchymie a srdce konce; v zóně 2 a 3 se odznaky, ikony, kompas i popisky škálují podle velikosti mapy
+  (`zone3.json` labelSize 56).
+- **Výheň a Alchymie:** karty vylepšení říkají „teď → další úroveň“ i zamčené; celé vysvětlení v bublině.
+  `debug_open alchemy|forge` otevře minihru rovnou.
+- **Debug přeskočení 24 h** (`debugSkipDay`) posune čas všem minihrám i AFK, ale ne den.
+- **Hostinec – kamera:** `CaveMap.sideMargin` / `edgeColor` dovolí kameře vyjet 24 art px za boční zeď (tmavé pozadí),
+  takže HUD nezakrývá stanice 1 a 4.
 
-### Rozhodnuto 3. 12. (Samuel)
-- Kombinace koření nechal na nás; první jsou ze soli, pepře a kmínu, později „spešl“ koření → 8 vzácných koření
-  (od levelu 10 Vaření) a 10 nových jídel (34 celkem), tabulky v ADR 0145.
-- Každé povolání má vlastní skupinu koření (běžné + vzácné), jinde nepadá. Pepř přešel na Kácení, skořice do sadu.
-- Vylepšení stanic za přebytečné koření: Oheň a Štěstí hotové (`Cooking.Upgrade`, klíče `cook_st{i}_fire|luck`),
-  Rychlost až s vařením porcí.
-- Fáze 2 hotová s výchozími čísly (ADR 0145, „Fáze 2“) – Samuel je doladí při testování.
-- Fáze 3 hotová: ikony jídel, podtácky, stůl na mapě i zblízka, bonusy zapojené do hry, ocenění (ADR 0145, „Fáze 3“).
-- Vaření je tím celé; další povolání / funkce jen po Samuelově souhlasu.
+## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
+- **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):
+  8 kuchařských stolů s animacemi (hrnec s naběračkou a bublinkami, plotna, nůž), hostinský Mazánek, dlouhý stůl s jídly.
+- **Koření:** 8 běžných + 8 vzácných (od Vaření lv 10), každé povolání má vlastní skupinu. U časových povolání padá
+  za hodinu (`Spice.perHour`), u sklizně a archeologie za kus. Padá až po první návštěvě hostince (`SkillStore.tavernKnown`).
+- **Pravidla** `pokemon/cooking/Cooking.kt`: 34 jídel (kombinace 1–4 koření), objevování se šancemi, porce, ranky 1–30,
+  mouka, stanice 2–8 u Mazánka, vylepšení stanic Oheň / Štěstí / Rychlost, bonusy jídel do soubojů i povolání.
+- **UI** `pokemon/cooking/TavernMenus.kt` (stanice, objevovací stůl se siluetami, kuchařka s ranky, Mazánek, stůl),
+  `StationTimerView` (odpočet a bar nad stanicí).
+- **Debug:** `debug_cook seed|station|finish|book|innkeeper|table` (`table` jen na emulátoru – přepíše ranky).
+- Čísla jsou výchozí, Samuel je doladí při hraní (šance koření, recepty, ceny ranků a stanic).
 
-### Další postup (až Samuel potvrdí)
-- **Fáze 2:**
-  - vaření porcí na stanici (`Mode.COOK`, AFK se stropem hodin)
-  - ranky 1–30 (porce na rank `⌈10·rank^1.35⌉` + suroviny)
-  - nákup stanic 2–8 u Mazánka (mince + suroviny + level 3/6/10/15/20/25/30)
-  - „Vařit na všech“
-  - mouka
-- **Fáze 3:**
-  - dlouhý stůl s jídly na podtáccích (6 barev × 5 stupňů zdobení: hliněný → měděný → stříbrný → zlatý →
-    nefritový → ametystový), ikony 24 jídel
-  - bonusy jídel zapojené do hry
-  - ocenění, kontrola cloudu
-- Jeden detail: v hostinci překrývá levý HUD stanici 1 (kamera). Zatím se to neřešilo.
+## 6b. Kruhy pasivních bonusů (ADR 0118 a 0125, dodatky)
+- `Forge.Passive.ring` / `Alchemy.Passive.ring`: kruh N se odemkne N-tým přetavením / transmutací (`ringOpen`, kontroluje
+  i `buyPassive` ve Store). Panel bonusů ukazuje zamčené kruhy s nadpisem „Kruh II · odemkne 2. přetavení“.
+- Nové efekty v souboji (`BattleTurns.kt`): `perkMult` (první útok, první zásah, super účinné), `perkAfterHit`
+  (krádež života, trny – nikdy nezabijí), `onHitPerk` (jed / popálení při zásahu), `regenPerk`, Nezlomný a Fénix
+  v `hurt()` (hláška přes `perkThen`). Odraz stavu: `Alchemy.Bonuses.wardFor(kind)` + `Forge.Bonuses.ward(kind)`.
+- Ikony: Výheň 24–38 (`tools/mapgen/forge_icons.py`), Alchymie 21–50 (`tools/skillart/alch_icons.py`, `glass20` + `stamp`).
+  Atlasy: `forge_icons.atlas()` a smyčka z `gen_alchemy.py` (stačí přegenerovat jen ikony, staré zůstávají stejné).
+- Ceny jsou odhad – doladit podle hraní.
+
+## 6c. Otevřené
+- Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
+- Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
+- Další povolání (např. Kořenářství) **nejsou schválená**.
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
