@@ -160,11 +160,19 @@ object SkillStore {
     @Volatile var lastHarvestSpice: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap()
         private set
 
+    /** Hráč už hostinec zná: vešel do něj, mluvil s Mazánkem nebo má objevený recept (i z doby před příznakem návštěvy). */
+    private fun tavernKnown(ctx: Context): Boolean {
+        val T = cz.uhk.macroflow.pokemon.cave.Tavern
+        val SF = cz.uhk.macroflow.pokemon.story.StoryFlags
+        return SF.isSet(ctx, T.VISITED_KEY) || SF.isSet(ctx, T.MET_KEY) ||
+            cz.uhk.macroflow.pokemon.cooking.Dish.entries.any { count(ctx, cz.uhk.macroflow.pokemon.cooking.CookStore.rankId(it)) > 0 }
+    }
+
     /** Hod na koření za [pieces] kusů z dovednosti [skill] (její skupina; vzácné až od levelu Vaření); padlé rovnou přičte. */
     fun rollSpice(ctx: Context, skill: Skill, pieces: Int, st: SkillState = state(ctx), secPerPiece: Long = 0): Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> {
         if (pieces <= 0) return emptyMap()
         // dokud hráč neobjeví hostinec v Ozvěně, koření nepadá (ať ho nezahltí od začátku)
-        if (!cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(ctx, cz.uhk.macroflow.pokemon.cave.Tavern.VISITED_KEY)) return emptyMap()
+        if (!tavernKnown(ctx)) return emptyMap()
         val rareOk = st.level(Skill.COOKING) >= cz.uhk.macroflow.pokemon.cooking.Cooking.RARE_LEVEL
         val out = mutableMapOf<cz.uhk.macroflow.pokemon.cooking.Spice, Int>()
         for (sp in cz.uhk.macroflow.pokemon.cooking.Spice.forSkill(skill)) {
