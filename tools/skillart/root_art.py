@@ -276,11 +276,27 @@ R["heart"] = [RP['1'], RP['2'], RP['3'], RP['4'], RP['5'], RP['6']]
 R["grate"] = [(0x10, 0x12, 0x1A), (0x22, 0x26, 0x32), (0x36, 0x3C, 0x4A), (0x52, 0x5A, 0x6A), (0x7A, 0x84, 0x96)]
 
 
-def _curl(ic, x, y0, h, lean, ramp="rootpale"):
-    """Kořínek z praskliny: stonek nahoru, nahoře zahnutý konec do strany."""
-    top = y0 - h
-    ic.part(ic.line(x, y0, x + lean * 0.4, top + 1, 1.4), ramp, "tube", axis=(x, y0, x + lean * 0.4, top + 1))
-    ic.part(ic.line(x + lean * 0.4, top + 1, x + lean * 1.6, top + 0.2, 1.0), ramp, "tube", axis=(x, top + 1, x + lean * 1.6, top))
+def _curl(ic, x, y0, h, lean):
+    """Kořínek z praskliny: u paty dva pixely, nahoru se vlní a tenčí na jeden, špička se stočí do háčku na stranu
+    [lean]. Stínování po pixelech: levá hrana světlá, pravá tmavá, pata u praskliny nejtmavší, špička nejsvětlejší."""
+    import math
+    cells = {}
+    steps = int(h * 6) + 1
+    for k in range(steps + 1):
+        t = k / steps
+        cx = x + lean * (0.8 * math.sin(t * math.pi * 1.5) + 0.5 * t)
+        cy = y0 - h * t
+        cells[(int(cx), int(cy))] = t
+        if t < 0.35: cells.setdefault((int(cx) + 1, int(cy)), t)
+    tx, ty = int(cx), int(cy)
+    for (dx, dy) in ((lean, -1), (2 * lean, -1), (2 * lean, 0)):           # háček
+        cells[(tx + dx, ty + dy)] = 1.0
+    for (px, py), t in cells.items():
+        if not (0 <= px < ic.w and 0 <= py < ic.h): continue
+        left, right = (px - 1, py) in cells, (px + 1, py) in cells
+        k = 'J' if t >= 0.95 else ('j' if not left else ('h' if not right else 'i'))
+        if t < 0.12: k = 'g' if left else 'h'
+        ic.px(px, py, RP[k])
 
 
 def patch_hair(st):
@@ -294,9 +310,9 @@ def patch_hair(st):
         ic.part(ic.ellipse(12.0, 15.2, 4.6, 1.6), "soil3", "dome", bias=-0.1)
         for x in (9, 12, 15): ic.px(x, 14, C('h')); ic.px(x, 13, C('i'))
     else:
-        roots = ((6, 15, 5, -1), (9, 13, 7, 1), (12, 13, 9, -1), (15, 14, 7, 1), (18, 15, 5, 1))
+        roots = ((6.5, 15.4, 5, -1), (9.5, 13.6, 8, 1), (12.5, 13.2, 10, -1), (15.5, 14.0, 7, 1), (18.0, 15.0, 5, 1))
         for (x, y, h, lean) in roots:
-            _curl(ic, x, y, h if st == 2 else max(2, h // 3), lean)
+            _curl(ic, x, y, h if st == 2 else max(2.0, h / 3), lean)
         if st == 2:
             ic.px(12, 3, C('n')); ic.px(19, 9, C('m'))
     return ic.finish()

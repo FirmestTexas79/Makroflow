@@ -37,8 +37,8 @@ object HeroAnims {
         "orchard" -> "casting"                       // zvednutý česák ke koruně stromu
         "fishing" -> "reeling"                       // nahozený prut, naviják
         "archaeology" -> "mining"                    // kopání lopatkou v sondě
-        "herbalism" -> "doing"
-        "rootcraft" -> "mining"                      // kopání rýčem u záhonu kořenů (docs/adr/0147)                       // v podřepu u trsu se srpem (docs/adr/0144)
+        "herbalism" -> "doing"                       // v podřepu u trsu se srpem (docs/adr/0144)
+        "rootcraft" -> "dig"                         // rýč do hlíny a hlína přes rameno (docs/adr/0147)
         else -> "doing"
     }
 
