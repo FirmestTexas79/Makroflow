@@ -14,8 +14,8 @@ class DeepToolsTest {
         assertEquals((92..100).toList(), deep.map { it.code })
         assertEquals(deep.size, deep.map { it.slot }.toSet().size)
         for (g in deep) {
-            val others = Gear.fitting(g.slot) - g
-            assertTrue(g.name, others.filter { it != Gear.MAKRO_AXE && it != Gear.MAKRO_PICKAXE }.all { it.power < g.power })
+            val others = Gear.fitting(g.slot) - g - Gear.MAKRO_AXE - Gear.MAKRO_PICKAXE      // Makro nástroje jsou zvláštní odměna
+            assertTrue(g.name, others.all { it.power < g.power })
             assertTrue(g.name, g in GearCrafting.TOOLS)
             assertTrue(g.name, GearCrafting.recipe(g)!!.keys.any { it in roots })
             assertTrue(g.name, GearCrafting.xp(g) > 0)
