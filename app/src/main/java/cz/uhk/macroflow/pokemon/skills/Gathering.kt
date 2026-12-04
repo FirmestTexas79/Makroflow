@@ -382,7 +382,45 @@ enum class Gear(
         xpBonus = mapOf(Skill.HERBALISM to 0.30), multiBonus = mapOf(Skill.HERBALISM to 0.10), afkHours = mapOf(Skill.HERBALISM to 6)),
     DEEP_SPADE("tool_spade_deep", 100, GearSlot.SPADE, "Hlubinný rýč",
         "List z Kořene Spící a násada z kořene, kterou proráží rudý Srdeční výhonek – v ruce tiše tepe. Síla 280, +30 % XP, +10 % dvojitý kořen, kope o 6 h déle bez tebe.", 280,
-        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), multiBonus = mapOf(Skill.ROOTCRAFT to 0.10), afkHours = mapOf(Skill.ROOTCRAFT to 6));
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), multiBonus = mapOf(Skill.ROOTCRAFT to 0.10), afkHours = mapOf(Skill.ROOTCRAFT to 6)),
+
+    // ── Sady Hlubiny (docs/adr/0150): Razič, Mlžný dřevař, Světluškář – suroviny z Ražby, stromů a hejn Hlubiny ──
+    DMINER_HAT("gear_dminer_hat", 101, GearSlot.HELMET, "Razičská přilba",
+        "Ocelová přilba Řádu s vyraženým RAŽBA 2, místo lampy na čele výbrus z lumenitu – svítí sám, bez petroleje. +35 % XP za těžbu, +100 k efektivitě krumpáče.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.35), efficiencyBonus = mapOf(Skill.MINING to 100)),
+    DMINER_COAT("gear_dminer_coat", 102, GearSlot.CHEST, "Razičský kabátec",
+        "Těžký šedomodrý kabátec podšitý tichou rudou – když o něco zavadíš, nezazvoní. +35 % XP za těžbu, +12 % šance na dvojitou rudu.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.35), multiBonus = mapOf(Skill.MINING to 0.12)),
+    DMINER_PANTS("gear_dminer_pants", 103, GearSlot.LEGS, "Kalhoty s lumenitovými chrániči",
+        "Plátěné kalhoty Řádu, na kolenou destičky z lumenitu, které ve tmě slabě fialově svítí. +35 % XP za těžbu, těží o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.35), afkHours = mapOf(Skill.MINING to 5)),
+    DMINER_BOOTS("gear_dminer_boots", 104, GearSlot.BOOTS, "Boty s mízovou podrážkou",
+        "Okované boty, v podpatku zalitý úlomek mízového krystalu, který tepe do kroku. +300 k efektivitě krumpáče a +40 % XP za těžbu.", 0,
+        xpBonus = mapOf(Skill.MINING to 0.40), efficiencyBonus = mapOf(Skill.MINING to 300)),
+    FOGLOG_HAT("gear_foglog_hat", 105, GearSlot.HELMET, "Kapuce z bledé plsti",
+        "Bílá plstěná kapuce z lýka bledé břízy, za páskou jehlice mlžné jedle. +35 % XP za kácení, +100 k efektivitě sekery.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.35), efficiencyBonus = mapOf(Skill.LOGGING to 100)),
+    FOGLOG_COAT("gear_foglog_coat", 106, GearSlot.CHEST, "Kabát z břízové kůry",
+        "Kabát pošitý šupinami bílé kůry – v mlze Signálního útesu splyneš s kmenem. +35 % XP za kácení, +12 % šance na dvojité poleno.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.35), multiBonus = mapOf(Skill.LOGGING to 0.12)),
+    FOGLOG_PANTS("gear_foglog_pants", 107, GearSlot.LEGS, "Kalhoty z jedlové plsti",
+        "Tmavě zelené kalhoty napuštěné pryskyřicí mlžné jedle – voní deštěm a nepropustí ani kapku. +35 % XP za kácení, kácí o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.35), afkHours = mapOf(Skill.LOGGING to 5)),
+    FOGLOG_BOOTS("gear_foglog_boots", 108, GearSlot.BOOTS, "Boty z větve koruny",
+        "Podrážky vyřezané z větve koruny – lehké jako kost, v řezu se třpytí hvězdný prach. +300 k efektivitě sekery a +40 % XP za kácení.", 0,
+        xpBonus = mapOf(Skill.LOGGING to 0.40), efficiencyBonus = mapOf(Skill.LOGGING to 300)),
+    GLOWBUG_HAT("gear_glowbug_hat", 109, GearSlot.HELMET, "Kukla s lucernou",
+        "Šedá kukla, nad čelem skleněná lucerna, ve které spí mlžné světlušky – rozsvítí se, když se nadechneš. +35 % XP za chytání hmyzu, +100 k efektivitě síťky.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.35), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 100)),
+    GLOWBUG_COAT("gear_glowbug_coat", 110, GearSlot.CHEST, "Plášť s cvrččí kapsou",
+        "Betonově šedý plášť s koženým popruhem, na hrudi lahvička se světluškou a v kapse cvrká cvrček. +35 % XP za chytání hmyzu, +12 % šance na dvojitý úlovek.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.35), multiBonus = mapOf(Skill.BUG_CATCHING to 0.12)),
+    GLOWBUG_PANTS("gear_glowbug_pants", 111, GearSlot.LEGS, "Kalhoty se světelnou stopou",
+        "Tmavé kalhoty s nášivkami z mlžných světlušek – za každým krokem chvíli zůstane bledá stopa. +35 % XP za chytání hmyzu, chytá o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.35), afkHours = mapOf(Skill.BUG_CATCHING to 5)),
+    GLOWBUG_BOOTS("gear_glowbug_boots", 112, GearSlot.BOOTS, "Tiché boty",
+        "Měkké boty podšité krovkami slepých brouků – brouci po hlase poznají, že jsi jeden z nich. +300 k efektivitě síťky a +40 % XP za chytání hmyzu.", 0,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.40), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 300));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -705,7 +743,14 @@ enum class GearSet(
     BUG_HUNTER("Set lovce hmyzu", listOf(Gear.BUG_HAT, Gear.BUG_CHEST, Gear.BUG_LEGS, Gear.BUG_BOOTS),
         xp = mapOf(Skill.BUG_CATCHING to 0.10), multi = mapOf(Skill.BUG_CATCHING to 0.05), afkHours = mapOf(Skill.BUG_CATCHING to 2)),
     ROOTCRAFTER("Kořenářův set", listOf(Gear.ROOT_HOOD, Gear.ROOT_APRON, Gear.ROOT_PANTS, Gear.ROOT_BOOTS),
-        xp = mapOf(Skill.ROOTCRAFT to 0.10), multi = mapOf(Skill.ROOTCRAFT to 0.05), afkHours = mapOf(Skill.ROOTCRAFT to 2));
+        xp = mapOf(Skill.ROOTCRAFT to 0.10), multi = mapOf(Skill.ROOTCRAFT to 0.05), afkHours = mapOf(Skill.ROOTCRAFT to 2)),
+    // Sady Hlubiny (docs/adr/0150): silnější než sady regionu 2
+    DEEP_MINER("Razičův set", listOf(Gear.DMINER_HAT, Gear.DMINER_COAT, Gear.DMINER_PANTS, Gear.DMINER_BOOTS),
+        xp = mapOf(Skill.MINING to 0.15), multi = mapOf(Skill.MINING to 0.08), afkHours = mapOf(Skill.MINING to 3)),
+    FOG_LOGGER("Set mlžného dřevaře", listOf(Gear.FOGLOG_HAT, Gear.FOGLOG_COAT, Gear.FOGLOG_PANTS, Gear.FOGLOG_BOOTS),
+        xp = mapOf(Skill.LOGGING to 0.15), multi = mapOf(Skill.LOGGING to 0.08), afkHours = mapOf(Skill.LOGGING to 3)),
+    GLOWBUG("Set světluškáře", listOf(Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS),
+        xp = mapOf(Skill.BUG_CATCHING to 0.15), multi = mapOf(Skill.BUG_CATCHING to 0.08), afkHours = mapOf(Skill.BUG_CATCHING to 3));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -717,6 +762,9 @@ enum class GearSet(
             Skill.ARCHAEOLOGY in xp -> "archeologii"
             Skill.HERBALISM in xp -> "bylinkářství"
             Skill.ROOTCRAFT in xp -> "kořenářství"
+            xp.size == 1 && Skill.MINING in xp -> "těžbu"
+            xp.size == 1 && Skill.LOGGING in xp -> "kácení"
+            xp.size == 1 && Skill.BUG_CATCHING in xp -> "chytání hmyzu"
             else -> "těžbu, kácení i chytání hmyzu"
         }) }
         multi.values.firstOrNull()?.let { add("+${Math.round(it * 100)} % dvojitý kus") }
@@ -743,6 +791,9 @@ object GearCrafting {
     val LUMBER_SET = GearSet.LUMBERJACK.pieces
     val BUG_SET = GearSet.BUG_HUNTER.pieces
     val ROOT_SET = GearSet.ROOTCRAFTER.pieces
+    val DEEP_MINER_SET = GearSet.DEEP_MINER.pieces
+    val FOG_LOGGER_SET = GearSet.FOG_LOGGER.pieces
+    val GLOWBUG_SET = GearSet.GLOWBUG.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
@@ -816,6 +867,19 @@ object GearCrafting {
         Gear.DEEP_BRUSH -> linkedMapOf(Resource.ROOT_HAIR.itemId to 70, Resource.ROOT_SLEEPER.itemId to 10, Resource.DIG_BONE.itemId to 20, Resource.LOG_ASH.itemId to 15, Resource.BERRY_BLACK.itemId to 3)
         Gear.DEEP_SICKLE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 20, Resource.ROOT_HEARTSHOOT.itemId to 8, Resource.HERB_WISPBLOOM.itemId to 20, Resource.ORE_COBALT.itemId to 20, Resource.BERRY_BLACK.itemId to 3)
         Gear.DEEP_SPADE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 25, Resource.ROOT_HEARTSHOOT.itemId to 12, Resource.ORE_STAR.itemId to 20, Resource.LOG_DRAGON.itemId to 15, Resource.BERRY_BLACK.itemId to 3)
+        // Sady Hlubiny (docs/adr/0150): suroviny z nových míst daného povolání + ostatní Hlubina + kořeny + region 2
+        Gear.DMINER_HAT -> linkedMapOf(Resource.ORE_SILENT.itemId to 60, Resource.BUG_CRICKET.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.DMINER_COAT -> linkedMapOf(Resource.ORE_SILENT.itemId to 40, Resource.ORE_LUMENITE.itemId to 30, Resource.LOG_PALEBIRCH.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
+        Gear.DMINER_PANTS -> linkedMapOf(Resource.ORE_LUMENITE.itemId to 40, Resource.LOG_FOGFIR.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.DMINER_BOOTS -> linkedMapOf(Resource.ORE_SAPCRYSTAL.itemId to 25, Resource.ORE_STAR.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
+        Gear.FOGLOG_HAT -> linkedMapOf(Resource.LOG_PALEBIRCH.itemId to 60, Resource.ORE_SILENT.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.FOGLOG_COAT -> linkedMapOf(Resource.LOG_PALEBIRCH.itemId to 40, Resource.LOG_FOGFIR.itemId to 30, Resource.BUG_CRICKET.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
+        Gear.FOGLOG_PANTS -> linkedMapOf(Resource.LOG_FOGFIR.itemId to 40, Resource.ORE_LUMENITE.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.FOGLOG_BOOTS -> linkedMapOf(Resource.LOG_CROWN.itemId to 25, Resource.LOG_DRAGON.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
+        Gear.GLOWBUG_HAT -> linkedMapOf(Resource.BUG_CRICKET.itemId to 60, Resource.LOG_PALEBIRCH.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.GLOWBUG_COAT -> linkedMapOf(Resource.BUG_CRICKET.itemId to 40, Resource.BUG_GLOWFLY.itemId to 30, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
+        Gear.GLOWBUG_PANTS -> linkedMapOf(Resource.BUG_GLOWFLY.itemId to 40, Resource.LOG_FOGFIR.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.GLOWBUG_BOOTS -> linkedMapOf(Resource.BUG_BLINDBEETLE.itemId to 25, Resource.BUG_SCARAB.itemId to 30, Resource.ORE_LUMENITE.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
         // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
         Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
         Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
@@ -892,6 +956,8 @@ object GearCrafting {
         Gear.DEEP_PICKAXE, Gear.DEEP_AXE, Gear.DEEP_NET -> 900
         Gear.DEEP_PICKER, Gear.DEEP_ROD, Gear.DEEP_TROWEL, Gear.DEEP_BRUSH, Gear.DEEP_SICKLE, Gear.DEEP_SPADE -> 700
         Gear.ROOT_HOOD -> 400; Gear.ROOT_APRON -> 460; Gear.ROOT_PANTS -> 540; Gear.ROOT_BOOTS -> 660
+        Gear.DMINER_HAT, Gear.FOGLOG_HAT, Gear.GLOWBUG_HAT -> 520; Gear.DMINER_COAT, Gear.FOGLOG_COAT, Gear.GLOWBUG_COAT -> 600
+        Gear.DMINER_PANTS, Gear.FOGLOG_PANTS, Gear.GLOWBUG_PANTS -> 700; Gear.DMINER_BOOTS, Gear.FOGLOG_BOOTS, Gear.GLOWBUG_BOOTS -> 860
         else -> 0
     }
 

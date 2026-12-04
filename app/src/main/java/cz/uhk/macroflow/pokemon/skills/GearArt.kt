@@ -125,6 +125,8 @@ object GearArt {
         Gear.ROOT_HOOD, Gear.ROOT_APRON, Gear.ROOT_PANTS, Gear.ROOT_BOOTS,
         Gear.DEEP_PICKAXE, Gear.DEEP_AXE, Gear.DEEP_NET, Gear.DEEP_PICKER, Gear.DEEP_ROD, Gear.DEEP_TROWEL,
         Gear.DEEP_BRUSH, Gear.DEEP_SICKLE, Gear.DEEP_SPADE -> RootArt.gear(g)!!
+        Gear.DMINER_HAT, Gear.DMINER_COAT, Gear.DMINER_PANTS, Gear.DMINER_BOOTS, Gear.FOGLOG_HAT, Gear.FOGLOG_COAT, Gear.FOGLOG_PANTS,
+        Gear.FOGLOG_BOOTS, Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS -> Gather3Art.gear(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */

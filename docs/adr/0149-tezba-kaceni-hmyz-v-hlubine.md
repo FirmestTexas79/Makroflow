@@ -39,4 +39,4 @@ jako Pozorovatelna. Na mapě zóny není samostatně – ikona Těžby u dveří
 - Testy: `Region3GatherTest`, `WalkGridTest` (uzly Hlubiny na průchozí ploše).
 
 ## Otevřené
-Nové suroviny zatím nemají využití v receptech (sady / nástroje pro Hlubinu) – navrhnout Samuelovi.
+Vyřešeno v ADR 0150 (sady Hlubiny).

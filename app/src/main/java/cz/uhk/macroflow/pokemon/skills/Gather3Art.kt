@@ -2,7 +2,7 @@ package cz.uhk.macroflow.pokemon.skills
 
 // VYGENEROVÁNO: tools/skillart/gen_gather3_art.py (kresba gather3_art.py) – needitovat ručně.
 
-/** Pixel art Těžby, Kácení a hmyzu v Hlubině (docs/adr/0149): rudy, polena a hmyz 12 × 12, žíly 24 × 20 a stromy 24 × 32 na mapu. ARGB, obrys je v obrázku. */
+/** Pixel art Těžby, Kácení a hmyzu v Hlubině (docs/adr/0149): rudy, polena a hmyz 12 × 12, žíly 24 × 20 a stromy 24 × 32 na mapu, sady oblečení 16 × 16. ARGB, obrys je v obrázku. */
 object Gather3Art {
     private class Grid(val w: Int, val h: Int, val pal: LongArray, val rows: List<String>)
 
@@ -323,6 +323,234 @@ object Gather3Art {
             "..099181334999999990....",
             "...0998134999999990....."))
 
+    private val DMSET_HAT = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF747890, 0xFFA8AEC2, 0xFFDAE0EC, 0xFF46485E, 0xFF28222C, 0xFF403844, 0xFF141018, 0xFF7A44C8, 0xFFA87CF0, 0xFF4E228A, 0xFFD6C0FF, 0xFFF6F0FF, 0xFFC48626, 0xFF5E5660, 0xFF867E86),
+        listOf(
+            "................",
+            ".......000......",
+            ".....0012100....",
+            "....012332140...",
+            "...01233211450..",
+            "..01233211145500",
+            ".066122211114557",
+            "0689861111114557",
+            "0abc9a11d1114557",
+            "08c98a4444444577",
+            "06a8865555555577",
+            ".06eeffffffffe65",
+            ".012222222211140",
+            "..0444444444440.",
+            "...00000000000..",
+            "................"))
+
+    private val DMSET_CHEST = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5E5660, 0xFF867E86, 0xFF3E4C64, 0xFF5E7088, 0xFF403844, 0xFF263044, 0xFF8A9CB0, 0xFFC4D0DC, 0xFF141826, 0xFFC48626, 0xFF7A44C8, 0xFFA87CF0, 0xFF6E3E1E, 0xFF3A1C12),
+        listOf(
+            "......0000......",
+            "....00122100....",
+            "..003401504600..",
+            ".03434700443660.",
+            "0347347857436690",
+            "0347347755436690",
+            "0344347a55a36690",
+            "0344344455436690",
+            "03443bc455436690",
+            "03443cb455a36690",
+            "0dad344355436ee0",
+            "0ede343355436ee0",
+            ".00366665566690.",
+            "..0344435544360.",
+            "..0699999669960.",
+            "...00000000000.."))
+
+    private val DMSET_LEGS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF6E3E1E, 0xFFC48626, 0xFFECBC48, 0xFF3A1C12, 0xFF3E4C64, 0xFF5E7088, 0xFF8A9CB0, 0xFF263044, 0xFF7A44C8, 0xFFA87CF0, 0xFFD6C0FF, 0xFFF6F0FF, 0xFF4E228A),
+        listOf(
+            "...0000000000...",
+            "..012233211440..",
+            "..041112114440..",
+            "..056766655580..",
+            "..056766056580..",
+            "..056665056580..",
+            "..056665856580..",
+            "..056668086580..",
+            "..09aba808a980..",
+            "..0acba808ba80..",
+            "..0d99d8089d80..",
+            "..056658086580..",
+            "..056658086580..",
+            "..067768087680..",
+            "..055558085580..",
+            "...00000.0000..."))
+
+    private val DMSET_BOOTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5E7088, 0xFF8A9CB0, 0xFF263044, 0xFF3E4C64, 0xFFC48626, 0xFF6E3E1E, 0xFF747890, 0xFFA8AEC2, 0xFFDAE0EC, 0xFF46485E, 0xFFB82226, 0xFFEC5234, 0xFF28222C, 0xFF7A0E1C, 0xFFFF9C5E, 0xFF403844, 0xFF141018, 0xFF3A0612),
+        listOf(
+            "....0000000.....",
+            "...012222210....",
+            "...034444430....",
+            "...041511540....",
+            "...041611640....",
+            "...041511540....",
+            "...041611640....",
+            "...0411111400...",
+            "..0041111147800.",
+            ".041221111178890",
+            ".0411111114a7880",
+            ".03bc344433aa770",
+            "0decfbggggggggd0",
+            "0hieeihhhhhhhhh0",
+            ".00000000000000.",
+            "................"))
+
+    private val FLSET_HAT = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFCECACA, 0xFFECEAE4, 0xFFFFFFFA, 0xFFA29EA4, 0xFF26504A, 0xFF3E725E, 0xFF6C9E84, 0xFF183438, 0xFF28222C, 0xFF6A666E),
+        listOf(
+            "................",
+            "......000.......",
+            ".....01220......",
+            "....0123210.....",
+            "...012332140.00.",
+            "..04123221440560",
+            ".04122211144670.",
+            ".04122211445650.",
+            ".08885888888880.",
+            ".041922111444aa0",
+            ".04112911444aa0.",
+            ".0a4111444aaa0..",
+            "..0aa4444aaaa0..",
+            "...0000000000...",
+            "................",
+            "................"))
+
+    private val FLSET_CHEST = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFA29EA4, 0xFF26504A, 0xFF6A666E, 0xFFCECACA, 0xFFECEAE4, 0xFFFFFFFA, 0xFF28222C, 0xFF183438, 0xFF0E1E26),
+        listOf(
+            ".....000000.....",
+            "...0012002300...",
+            "..014520021130..",
+            ".04556522541130.",
+            "0455754884741130",
+            "0455547585471330",
+            "045754588544130.",
+            "0455454584741130",
+            "0455054588410130",
+            "0475074558470130",
+            "0455054458411030",
+            "011104745841300.",
+            ".0000111181130..",
+            "....0333393330..",
+            ".....00000000...",
+            "................"))
+
+    private val FLSET_LEGS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFA29EA4, 0xFFCECACA, 0xFFECEAE4, 0xFF6A666E, 0xFF183438, 0xFF26504A, 0xFF3E725E, 0xFF0E1E26, 0xFF6C9E84),
+        listOf(
+            "...0000000000...",
+            "..012332211440..",
+            "..056676665580..",
+            "..067977766650..",
+            "..067977067650..",
+            "..067776067650..",
+            "..067776567650..",
+            "..067775057650..",
+            "..067975059650..",
+            "..067765057650..",
+            "..067765057650..",
+            "..067765057650..",
+            "..079975059750..",
+            "..055558085580..",
+            "...00000.0000...",
+            "................"))
+
+    private val FLSET_BOOTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFECEAE4, 0xFFCECACA, 0xFFA29EA4, 0xFF26504A, 0xFF3E725E, 0xFF6C9E84, 0xFF183438, 0xFF0E1E26, 0xFF2C2430, 0xFF685C66, 0xFF8C8086, 0xFFDAE0EC, 0xFF483E4A),
+        listOf(
+            "....0000........",
+            "...012210.......",
+            "...033330.......",
+            "...0456540......",
+            "...0455540......",
+            "...0465540......",
+            "...0455540......",
+            "...04565440.....",
+            "..04565554700...",
+            ".0456655544770..",
+            ".04555555544770.",
+            ".07744444477780.",
+            "09abcabaacabaa90",
+            "09dddd9dddd9dd90",
+            ".00000000000000.",
+            "................"))
+
+    private val GBSET_HAT = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFDAE0EC, 0xFFA8AEC2, 0xFFF0FFD4, 0xFFC8FF8A, 0xFF747890, 0xFF8CD04A, 0xFF4E8A2E, 0xFF46485E, 0xFF8E8A80, 0xFFB6B0A2, 0xFF68645E, 0xFF464440, 0xFF282626),
+        listOf(
+            "......0000......",
+            ".....012210.....",
+            ".....023420.....",
+            ".....056750.....",
+            ".....085580.....",
+            "....09aaa9b0....",
+            "...09aa999bc0...",
+            "..09aa9999bbc0..",
+            "..09a99999bbc0..",
+            ".0c999bbbbbbcd0.",
+            ".0cbddddddddcd0.",
+            ".0cbd000000dcd0.",
+            ".0cbd0....0dcd0.",
+            "..0cd0....0dd0..",
+            "...00......00...",
+            "................"))
+
+    private val GBSET_CHEST = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFB6B0A2, 0xFF8E8A80, 0xFF68645E, 0xFF464440, 0xFF6E3E1E, 0xFF3A1C12, 0xFF282626, 0xFFA8AEC2, 0xFFC8FF8A, 0xFF747890, 0xFF8CD04A, 0xFF4E8A2E),
+        listOf(
+            ".....000000.....",
+            "...0012002300...",
+            "..021120023340..",
+            ".02111233235670.",
+            "0211222332563470",
+            "0212898335633470",
+            "0212aba356333470",
+            "0212aca562333470",
+            "0212225632444470",
+            "0212062232430470",
+            "0212022332430470",
+            "0323022334430740",
+            ".00002222330.00.",
+            "....04444440....",
+            ".....000000.....",
+            "................"))
+
+    private val GBSET_LEGS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF6E3E1E, 0xFFC48626, 0xFFECBC48, 0xFF3A1C12, 0xFF403844, 0xFF5E5660, 0xFF28222C, 0xFF867E86, 0xFF8CD04A, 0xFFC8FF8A, 0xFF4E8A2E, 0xFF141018),
+        listOf(
+            "...0000000000...",
+            "..012233211440..",
+            "..056665555770..",
+            "..056865555570..",
+            "..056865055570..",
+            "..056665059570..",
+            "..056a6575b570..",
+            "..059657075570..",
+            "..056657075570..",
+            "..056657075a70..",
+            "..056657075970..",
+            "..056657075570..",
+            "..068867078670..",
+            "..07777c0c77c0..",
+            "...00000.0000...",
+            "................"))
+
+    private val GBSET_BOOTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFBEB0A4, 0xFFE0D6C4, 0xFF8E8084, 0xFF5E5660, 0xFF867E86, 0xFFF8F2E4, 0xFF5A4E5C, 0xFFA87CF0, 0xFF28222C, 0xFF403844),
+        listOf(
+            "................",
+            "....00000.......",
+            "...0122210......",
+            "...0311130......",
+            "...0455540......",
+            "...0455540......",
+            "...0455540......",
+            "...04555440.....",
+            "..01262613700...",
+            ".0126826113770..",
+            ".01222221133770.",
+            ".07333333333770.",
+            "09aaaaaaaaaaa90.",
+            ".0000000000000..",
+            "................",
+            "................"))
+
     fun resource(r: Resource): IntArray? = when (r) {
         Resource.ORE_SILENT -> decode(RES_SILENT)
         Resource.ORE_LUMENITE -> decode(RES_LUMENITE)
@@ -349,6 +577,23 @@ object Gather3Art {
         GatherSpot.PALE_BIRCH -> decode(TREE_PALEBIRCH)
         GatherSpot.FOG_FIR -> decode(TREE_FOGFIR)
         GatherSpot.CROWN_BRANCH -> decode(TREE_CROWNBRANCH)
+        else -> null
+    }
+
+    /** Sady Hlubiny 16 × 16 (docs/adr/0150, kresba gather3_sets.py). */
+    fun gear(g: Gear): IntArray? = when (g) {
+        Gear.DMINER_HAT -> decode(DMSET_HAT)
+        Gear.DMINER_COAT -> decode(DMSET_CHEST)
+        Gear.DMINER_PANTS -> decode(DMSET_LEGS)
+        Gear.DMINER_BOOTS -> decode(DMSET_BOOTS)
+        Gear.FOGLOG_HAT -> decode(FLSET_HAT)
+        Gear.FOGLOG_COAT -> decode(FLSET_CHEST)
+        Gear.FOGLOG_PANTS -> decode(FLSET_LEGS)
+        Gear.FOGLOG_BOOTS -> decode(FLSET_BOOTS)
+        Gear.GLOWBUG_HAT -> decode(GBSET_HAT)
+        Gear.GLOWBUG_COAT -> decode(GBSET_CHEST)
+        Gear.GLOWBUG_PANTS -> decode(GBSET_LEGS)
+        Gear.GLOWBUG_BOOTS -> decode(GBSET_BOOTS)
         else -> null
     }
 }

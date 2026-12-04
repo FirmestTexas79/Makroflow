@@ -58,6 +58,31 @@ class Region3GatherTest {
         }
     }
 
+    /** Sady Hlubiny (docs/adr/0150): nové suroviny mají využití a sady jsou o stupeň silnější než v regionu 2. */
+    @Test fun deepSetsUseTheNewResources() {
+        val newRes = spots.map { it.resource }.toSet()
+        val sets = listOf(Triple(GearSet.DEEP_MINER, GearSet.MINER, Skill.MINING), Triple(GearSet.FOG_LOGGER, GearSet.LUMBERJACK, Skill.LOGGING),
+            Triple(GearSet.GLOWBUG, GearSet.BUG_HUNTER, Skill.BUG_CATCHING))
+        val used = mutableSetOf<Resource>()
+        for ((set, old, skill) in sets) {
+            assertEquals(listOf(GearSlot.HELMET, GearSlot.CHEST, GearSlot.LEGS, GearSlot.BOOTS), set.pieces.map { it.slot })
+            for ((g, o) in set.pieces.zip(old.pieces)) {
+                assertEquals(256, GearArt.gearIcon(g).size)
+                assertTrue(GearCrafting.xp(g) > GearCrafting.xp(o))
+                assertTrue((g.xpBonus[skill] ?: 0.0) > (o.xpBonus[skill] ?: 0.0))
+                val recipe = GearCrafting.recipe(g)!!.keys.map { Resource.from(it)!! }
+                assertTrue(recipe.first() in newRes && GatherSpot.entries.first { it.resource == recipe.first() }.skill == skill)
+                used += recipe
+            }
+            assertTrue(set.bonusText.startsWith("+15 % XP za ") && !set.bonusText.contains("kácení i"))
+            assertEquals(set, GearSet.of(set.pieces.first()))
+        }
+        assertEquals(newRes, used.filter { it in newRes }.toSet())
+        assertEquals((101..112).toList(), sets.flatMap { it.first.pieces }.map { it.code })
+        assertEquals(Gear.entries.size, Gear.entries.map { it.code }.toSet().size)
+        assertTrue(GearSet.MINER.bonusText.contains("za těžbu,"))
+    }
+
     @Test fun quarryIsBehindTheWatchDoor() {
         val m = RootQuarry.MAP
         assertEquals("ROOT_WATCH", m.parentBiome)
