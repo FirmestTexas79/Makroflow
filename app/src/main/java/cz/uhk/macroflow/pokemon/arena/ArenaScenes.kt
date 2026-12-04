@@ -29,7 +29,7 @@ enum class ArenaTheme {
             "MISTY_LAKE" -> MISTY_LAKE
             "SWAMP", "ALCH_TOWER", "TOWER_POISON" -> SWAMP
             "MINES", "TOWER_ABYSS" -> MINES
-            "ROOT_WATCH", "ROOT_CAMP" -> ROOT_WATCH
+            "ROOT_WATCH", "ROOT_CAMP", "ROOT_QUARRY" -> ROOT_WATCH
             "ROOT_SIGNAL" -> ROOT_SIGNAL
             "ROOT_BRIDGE", "ROOT_THRESHOLD" -> ROOT_BRIDGE
             "ROOT_SLOPECAMP" -> ROOT_SLOPECAMP

@@ -68,6 +68,8 @@ enum class BiomeType {
     ROOT_CAMP,
     /** Zóna 3: Pozorovatelna B (pohlcení 2/8). */
     ROOT_WATCH,
+    /** Ražba Řádu za dveřmi Pozorovatelny B – Těžba v Hlubině (docs/adr/0149). */
+    ROOT_QUARRY,
     /** Zóna 3: Tábor na svahu (pohlcení 4/8). */
     ROOT_SLOPECAMP,
     /** Zóna 3: Signální útes – vedlejší lokace s výhledem na Spící (úkol Signalista). */
@@ -228,6 +230,7 @@ object BiomeRegistry {
         BiomeDefinition(BiomeType.TOWER_POISON, R.drawable.tower_poison, graphOf(cz.uhk.macroflow.pokemon.cave.TowerPoison.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.TowerPoison.MAP),
         BiomeDefinition(BiomeType.ROOT_CAMP, R.drawable.root_camp, graphOf(cz.uhk.macroflow.pokemon.cave.RootCamp.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootCamp.MAP),
         BiomeDefinition(BiomeType.ROOT_WATCH, R.drawable.root_watch, graphOf(cz.uhk.macroflow.pokemon.cave.RootWatch.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootWatch.MAP),
+        BiomeDefinition(BiomeType.ROOT_QUARRY, R.drawable.root_quarry, graphOf(cz.uhk.macroflow.pokemon.cave.RootQuarry.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootQuarry.MAP),
         BiomeDefinition(BiomeType.ROOT_SLOPECAMP, R.drawable.root_slopecamp, graphOf(cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.MAP),
         BiomeDefinition(BiomeType.ROOT_SIGNAL, R.drawable.root_signal, graphOf(cz.uhk.macroflow.pokemon.cave.RootSignal.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootSignal.MAP),
         BiomeDefinition(BiomeType.ROOT_BRIDGE, R.drawable.root_bridge, graphOf(cz.uhk.macroflow.pokemon.cave.RootBridge.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootBridge.MAP),

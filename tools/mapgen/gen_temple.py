@@ -25,9 +25,11 @@ AW, AH, WALL_H = 176, 352, 100
 NODES = {
     "ch_vstup": (88, 338), "ch_lod": (88, 292), "ch_jelen": (58, 262), "ch_kolik": (118, 276), "ch_lod2": (88, 216),
     "ch_oltar": (88, 170), "ch_m1": (28, 116), "ch_m2": (64, 112), "ch_m3": (112, 112), "ch_m4": (148, 116),
+    # Chytání hmyzu (docs/adr/0149) – hejno Slepých brouků kreslí aplikace (SwarmFxView, střed 126,196)
+    "hmyz_slepi_brouci": (116, 206),
 }
 EDGES = [("ch_vstup", "ch_lod"), ("ch_lod", "ch_jelen"), ("ch_lod", "ch_kolik"), ("ch_lod", "ch_lod2"), ("ch_jelen", "ch_lod2"),
-         ("ch_lod2", "ch_oltar"), ("ch_oltar", "ch_m2"), ("ch_oltar", "ch_m3"), ("ch_m1", "ch_m2"), ("ch_m3", "ch_m4")]
+         ("ch_lod2", "ch_oltar"), ("ch_oltar", "ch_m2"), ("ch_oltar", "ch_m3"), ("ch_m1", "ch_m2"), ("ch_m3", "ch_m4"), ("ch_lod2", "hmyz_slepi_brouci")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(66)

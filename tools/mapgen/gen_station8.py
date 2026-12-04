@@ -29,11 +29,13 @@ NODES = {
     "kt_krida": (80, 296), "kt_sestup": (36, 338),
     # Kořenářství (docs/adr/0147) – záhon kořínků kreslí aplikace (RootPatchView, pata 52,264), tady jen kde hráč stojí
     "kor_vlasky": (70, 268),
+    # Chytání hmyzu (docs/adr/0149) – hejno Betonových cvrčků kreslí aplikace (SwarmFxView, střed 142,196)
+    "hmyz_cvrcci": (130, 208),
 }
 EDGES = [("kt_klec", "kt_stred"), ("kt_stred", "kt_ruina"), ("kt_stred", "kt_radio"), ("kt_stred", "kt_tabule"),
          ("kt_radio", "kt_tabule"), ("kt_stred", "kt_vez"), ("kt_vez", "kt_hlidka"), ("kt_stred", "kt_hlidka"),
          ("kt_hlidka", "kt_dole"), ("kt_dole", "kt_lanovka"), ("kt_dole", "kt_krida"), ("kt_krida", "kt_sestup"),
-         ("kt_dole", "kor_vlasky")]
+         ("kt_dole", "kor_vlasky"), ("kt_stred", "hmyz_cvrcci")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(8)

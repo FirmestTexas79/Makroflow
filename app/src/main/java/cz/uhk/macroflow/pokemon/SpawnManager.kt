@@ -133,6 +133,7 @@ object SpawnManager {
         BiomeType.TOWER_POISON to setOf("JED"),
         // Zóna 3 – Hlubina (docs/adr/0106)
         BiomeType.ROOT_WATCH to setOf("DUCH", "ZEMĚ"),
+        BiomeType.ROOT_QUARRY to setOf("DUCH", "ZEMĚ"),
         BiomeType.ROOT_SLOPECAMP to setOf("DUCH"),
         BiomeType.ROOT_SIGNAL to setOf("DUCH", "PSYCHO"),
         BiomeType.ROOT_BRIDGE to setOf("PŘÍRODA", "PSYCHO"),

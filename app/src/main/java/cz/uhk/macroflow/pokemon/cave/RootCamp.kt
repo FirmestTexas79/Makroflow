@@ -22,6 +22,9 @@ object RootCamp {
     /** Kořenářství (docs/adr/0147): kde hráč stojí u kořínků v betonu; záhon kreslí RootPatchView na [ROOT_PATCH] (pata, art px). */
     const val ROOT_NODE = "kor_vlasky"
     val ROOT_PATCH = 52 to 264
+    /** Chytání hmyzu (docs/adr/0149): Betonoví cvrčci v prasklinách; hejno kreslí SwarmFxView kolem [CRICKET_AT] (art px). */
+    const val CRICKET_NODE = "hmyz_cvrcci"
+    val CRICKET_AT = 142 to 196
     const val CAGE_WAIT_TEXT = "\nZ reproduktoru Sept: „Už brzy, Subjekte. Vyspěte se. Zítra.“"
 
     val MAP = CaveMap(
@@ -30,11 +33,11 @@ object RootCamp {
             CaveNode(CAGE_NODE, 88, 124), CaveNode("kt_stred", 88, 180), CaveNode("kt_ruina", 34, 124),
             CaveNode("kt_radio", 28, 212), CaveNode("kt_tabule", 62, 150), CaveNode("kt_vez", 140, 246),
             CaveNode("kt_hlidka", 104, 256), CaveNode("kt_dole", 74, 290), CaveNode("kt_lanovka", 130, 300),
-            CaveNode("kt_krida", 80, 296), CaveNode(DOWN_NODE, 36, 338), CaveNode(ROOT_NODE, 70, 268)
+            CaveNode("kt_krida", 80, 296), CaveNode(DOWN_NODE, 36, 338), CaveNode(ROOT_NODE, 70, 268), CaveNode(CRICKET_NODE, 130, 208)
         ),
         edges = listOf(CAGE_NODE to "kt_stred", "kt_stred" to "kt_ruina", "kt_stred" to "kt_radio", "kt_stred" to "kt_tabule",
             "kt_radio" to "kt_tabule", "kt_stred" to "kt_vez", "kt_vez" to "kt_hlidka", "kt_stred" to "kt_hlidka",
-            "kt_hlidka" to "kt_dole", "kt_dole" to "kt_lanovka", "kt_dole" to "kt_krida", "kt_krida" to DOWN_NODE, "kt_dole" to ROOT_NODE),
+            "kt_hlidka" to "kt_dole", "kt_dole" to "kt_lanovka", "kt_dole" to "kt_krida", "kt_krida" to DOWN_NODE, "kt_dole" to ROOT_NODE, "kt_stred" to CRICKET_NODE),
         exitNode = CAGE_NODE,
         mountainNode = TowerAbyss.CAGE_NODE,
         crystalNode = null,
@@ -46,7 +49,7 @@ object RootCamp {
             CAGE_NODE to Triple(88, 88, 22), "kt_ruina" to Triple(33, 76, 22), "kt_radio" to Triple(36, 180, 22),
             "kt_tabule" to Triple(62, 128, 13), "kt_vez" to Triple(142, 168, 18), "kt_hlidka" to Triple(118, 268, 14),
             "kt_lanovka" to Triple(146, 300, 20), "kt_krida" to Triple(82, 284, 9), DOWN_NODE to Triple(40, 318, 16),
-            "kt_stred" to Triple(88, 216, 14), ROOT_NODE to Triple(52, 255, 12)
+            "kt_stred" to Triple(88, 216, 14), ROOT_NODE to Triple(52, 255, 12), CRICKET_NODE to Triple(142, 196, 14)
         )
     )
 
@@ -72,5 +75,5 @@ object RootCamp {
             "Cedule: SESTUP NA SVAH – ZATÍM NESCHVÁLEN.",
         "kt_stred" to "🟡 Přistávací kruh S-8. Žluté čáry vedou od klece ke všemu, co tu Řád postavil – a končí tam, kde začínají kořeny."
     )
-    val ACTION_NODES = TEXTS.keys + ROOT_NODE
+    val ACTION_NODES = TEXTS.keys + ROOT_NODE + CRICKET_NODE
 }

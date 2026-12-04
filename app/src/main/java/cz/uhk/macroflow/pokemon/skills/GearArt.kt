@@ -522,6 +522,8 @@ object GearArt {
         Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
         Resource.ROOT_HAIR, Resource.ROOT_GLOWTUBER, Resource.ROOT_SLEEPER, Resource.ROOT_HEARTSHOOT -> RootArt.resource(r)
+        Resource.ORE_SILENT, Resource.ORE_LUMENITE, Resource.ORE_SAPCRYSTAL, Resource.LOG_PALEBIRCH, Resource.LOG_FOGFIR, Resource.LOG_CROWN,
+        Resource.BUG_CRICKET, Resource.BUG_GLOWFLY, Resource.BUG_BLINDBEETLE -> Gather3Art.resource(r)
         else -> cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) ?: MaterialArt.icon(r)
     }
 
@@ -579,8 +581,8 @@ object GearArt {
 
     /** Obrázek místa na mapě; mušky (Chytání) žádný nemají – poletují živě (MinesFxView). */
     fun spot(spot: GatherSpot): Triple<IntArray, Int, Int>? = when (spot.skill) {
-        Skill.MINING -> Gather2Art.vein(spot)?.let { Triple(it, Gather2Art.VEIN_W, Gather2Art.VEIN_H) } ?: Triple(rock(spot), ROCK_W, ROCK_H)
+        Skill.MINING -> (Gather3Art.vein(spot) ?: Gather2Art.vein(spot))?.let { Triple(it, Gather2Art.VEIN_W, Gather2Art.VEIN_H) } ?: Triple(rock(spot), ROCK_W, ROCK_H)
         Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.ROOTCRAFT -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
-        else -> Gather2Art.tree(spot)?.let { Triple(it, Gather2Art.TREE_W, Gather2Art.TREE_H) } ?: Triple(tree(spot), TREE_W, TREE_H)
+        else -> (Gather3Art.tree(spot) ?: Gather2Art.tree(spot))?.let { Triple(it, Gather2Art.TREE_W, Gather2Art.TREE_H) } ?: Triple(tree(spot), TREE_W, TREE_H)
     }
 }

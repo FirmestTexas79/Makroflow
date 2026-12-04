@@ -29,10 +29,12 @@ NODES = {
     "su_vstup": (150, 548), "su_cesta1": (138, 484), "su_lavka": (138, 388), "su_cesta2": (136, 306),
     "su_lanovka": (138, 252), "su_kniha": (116, 216), "su_kesh": (124, 192), "su_lampa": (112, 178),
     "su_lavicka": (136, 176), "su_bouda": (136, 152), "su_okraj": (108, 164),
+    # Kácení (docs/adr/0149) – Mlžnou jedli kreslí aplikace (Gather3Art, pata 118,350)
+    "strom_mlzna_jedle": (136, 348),
 }
 EDGES = [("su_vstup", "su_cesta1"), ("su_cesta1", "su_lavka"), ("su_lavka", "su_cesta2"), ("su_cesta2", "su_lanovka"),
          ("su_lanovka", "su_kniha"), ("su_kniha", "su_kesh"), ("su_kesh", "su_lampa"), ("su_kesh", "su_lavicka"),
-         ("su_lavicka", "su_bouda"), ("su_lampa", "su_okraj")]
+         ("su_lavicka", "su_bouda"), ("su_lampa", "su_okraj"), ("su_cesta2", "strom_mlzna_jedle")]
 sc = Scene(AW, AH, 0, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(66)

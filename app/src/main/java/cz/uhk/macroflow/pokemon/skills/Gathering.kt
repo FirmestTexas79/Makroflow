@@ -458,7 +458,17 @@ enum class GatherSpot(
     HAIR_ROOTS(38, "kor_vlasky", Skill.ROOTCRAFT, "Kořínky v betonu", Resource.ROOT_HAIR, 10, 270, 14, "ROOT_CAMP"),
     TUBER_BED(39, "kor_hlizy", Skill.ROOTCRAFT, "Hlízy u zábradlí", Resource.ROOT_GLOWTUBER, 40, 480, 34, "ROOT_WATCH"),
     SLEEPER_ROOT(40, "kor_spici", Skill.ROOTCRAFT, "Bok Kořenového mostu", Resource.ROOT_SLEEPER, 80, 720, 62, "ROOT_BRIDGE"),
-    HEART_SHOOT(41, "kor_vyhonek", Skill.ROOTCRAFT, "Výhonek v lávce", Resource.ROOT_HEARTSHOOT, 140, 1020, 110, "ROOT_TRUNK");
+    HEART_SHOOT(41, "kor_vyhonek", Skill.ROOTCRAFT, "Výhonek v lávce", Resource.ROOT_HEARTSHOOT, 140, 1020, 110, "ROOT_TRUNK"),
+    // Těžba, Kácení a hmyz v Hlubině (docs/adr/0149): navazují na region 2, plný výkon až s Hlubinnými nástroji
+    SILENT_VEIN(42, "zila_ticha", Skill.MINING, "Tichá žíla", Resource.ORE_SILENT, 300, 1440, 200, "ROOT_QUARRY"),
+    LUMENITE_VEIN(43, "zila_lumenit", Skill.MINING, "Lumenitová žíla", Resource.ORE_LUMENITE, 380, 1620, 240, "ROOT_QUARRY"),
+    SAP_VEIN(44, "zila_miza", Skill.MINING, "Mízová žíla", Resource.ORE_SAPCRYSTAL, 460, 1800, 285, "ROOT_QUARRY"),
+    PALE_BIRCH(45, "strom_bleda_briza", Skill.LOGGING, "Bledá bříza", Resource.LOG_PALEBIRCH, 300, 1440, 200, "ROOT_SLOPECAMP"),
+    FOG_FIR(46, "strom_mlzna_jedle", Skill.LOGGING, "Mlžná jedle", Resource.LOG_FOGFIR, 380, 1620, 240, "ROOT_SIGNAL"),
+    CROWN_BRANCH(47, "strom_vetev_koruny", Skill.LOGGING, "Větev koruny", Resource.LOG_CROWN, 460, 1800, 285, "ROOT_FOREST"),
+    CRICKETS(48, "hmyz_cvrcci", Skill.BUG_CATCHING, "Betonoví cvrčci", Resource.BUG_CRICKET, 300, 1440, 200, "ROOT_CAMP"),
+    GLOWFLIES(49, "hmyz_svetlusky", Skill.BUG_CATCHING, "Mlžné světlušky", Resource.BUG_GLOWFLY, 380, 1620, 240, "ROOT_FOREST"),
+    BLIND_BEETLES(50, "hmyz_slepi_brouci", Skill.BUG_CATCHING, "Slepí brouci", Resource.BUG_BLINDBEETLE, 460, 1800, 285, "ROOT_TEMPLE");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -518,6 +528,15 @@ enum class GatherSpot(
         TUBER_BED -> "Pozorovatelna B – terasa u kořene vpravo"
         SLEEPER_ROOT -> "Kořenový most – pravý bok kořene nad kotvou"
         HEART_SHOOT -> "Kmen – mříž lávky vpravo od rány"
+        SILENT_VEIN -> "Ražba Řádu – výklenek u důlního vozíku"
+        LUMENITE_VEIN -> "Ražba Řádu – svítící výklenek za výztuží"
+        SAP_VEIN -> "Ražba Řádu – čelba, kudy prorazil kořen"
+        PALE_BIRCH -> "Tábor na svahu – vlevo pod registrací"
+        FOG_FIR -> "Signální útes – nad propastí pod lanovkou"
+        CROWN_BRANCH -> "Les pod korunou – u cesty k Tichu"
+        CRICKETS -> "Stanice 8 – praskliny v betonu vpravo od kruhu"
+        GLOWFLIES -> "Les pod korunou – cesta k Lucernám"
+        BLIND_BEETLES -> "Chrám Lumenců – u pravého sloupu za lodí"
         else -> biomeLabel
     }
     private val biomeLabel: String get() = when (biome) {
@@ -534,6 +553,7 @@ enum class GatherSpot(
         "SAND_TOMB" -> "Písečná hrobka (štěrbinou ve skále u kostí v Ozvěnovém kaňonu)"
         "SWAMP" -> "Bludná bažina (Merrinovou loďkou z Mlžného jezera)"
         "ORE_SHAFT" -> "Rudná štola (jeskyňkou v pravé stěně Ozvěnového kaňonu)"
+        "ROOT_QUARRY" -> "Ražba Řádu (dveřmi Pozorovatelny B)"
         else -> biome
     }
 
@@ -544,6 +564,8 @@ enum class GatherSpot(
         val REGION2_NODES: Set<String> by lazy { entries.filter { it.code in 29..37 }.map { it.node }.toSet() }
         /** Kořenářství v Hlubině (docs/adr/0147) – klepnutí na záhon kořenů otevře tabuli. */
         val ROOT_NODES: Set<String> by lazy { entries.filter { it.skill == Skill.ROOTCRAFT }.map { it.node }.toSet() }
+        /** Těžba, Kácení a hmyz v Hlubině (docs/adr/0149). */
+        val REGION3_NODES: Set<String> by lazy { entries.filter { it.code in 42..50 }.map { it.node }.toSet() }
     }
 }
 

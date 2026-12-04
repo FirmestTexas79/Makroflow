@@ -1,0 +1,70 @@
+package cz.uhk.macroflow.pokemon.skills
+
+import cz.uhk.macroflow.pokemon.BiomeRegistry
+import cz.uhk.macroflow.pokemon.BiomeType
+import cz.uhk.macroflow.pokemon.cave.RootCamp
+import cz.uhk.macroflow.pokemon.cave.RootForest
+import cz.uhk.macroflow.pokemon.cave.RootQuarry
+import cz.uhk.macroflow.pokemon.cave.RootSignal
+import cz.uhk.macroflow.pokemon.cave.RootSlopeCamp
+import cz.uhk.macroflow.pokemon.cave.RootTemple
+import cz.uhk.macroflow.pokemon.zone.ZoneOne
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Těžba, Kácení a hmyz v Hlubině (docs/adr/0149): tři nové druhy ke každému povolání a Ražba Řádu. */
+class Region3GatherTest {
+    private val spots = GatherSpot.entries.filter { it.code in 42..50 }
+    private val actions = RootQuarry.ACTION_NODES + RootSlopeCamp.ACTION_NODES + RootSignal.ACTION_NODES + RootForest.ACTION_NODES +
+        RootCamp.ACTION_NODES + RootTemple.ACTION_NODES
+
+    @Test fun threeNewKindsPerSkillAfterRegionTwo() {
+        for (skill in listOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING)) {
+            val new = spots.filter { it.skill == skill }
+            assertEquals(listOf(300, 380, 460), new.map { it.required })
+            assertEquals(listOf(1440L, 1620L, 1800L), new.map { it.baseSeconds })
+            assertEquals(listOf(200, 240, 285), new.map { it.xp })
+            val old = GatherSpot.entries.filter { it.skill == skill && it.code < 42 }
+            assertTrue(new.first().required > old.maxOf { it.required })
+            assertEquals(3, new.map { it.resource }.toSet().size)
+        }
+        assertEquals(spots.map { it.node }.toSet(), GatherSpot.REGION3_NODES)
+        assertEquals(setOf("ROOT_QUARRY"), spots.filter { it.skill == Skill.MINING }.map { it.biome }.toSet())
+        assertEquals(GatherSpot.entries.size, GatherSpot.entries.map { it.code }.toSet().size)
+        // Hlubinné nástroje (síla 380) stačí na prostřední místo, na nejtěžší je potřeba level nebo sada
+        for ((tool, skill) in listOf(Gear.DEEP_PICKAXE to Skill.MINING, Gear.DEEP_AXE to Skill.LOGGING, Gear.DEEP_NET to Skill.BUG_CATCHING)) {
+            val reach = spots.filter { it.skill == skill && Gathering.efficiency(tool.power, 1, 0.0) >= it.required }
+            assertEquals(2, reach.size)
+            assertTrue(spots.filter { it.skill == skill }.all { Gathering.efficiency(tool.power, 41, 0.0) >= it.required })
+        }
+    }
+
+    @Test fun everySpotHasNodeTapPlaceAndArt() {
+        for (s in spots) {
+            val map = BiomeRegistry.definition(BiomeType.valueOf(s.biome))!!.cave!!
+            val n = map.node(s.node)
+            assertTrue("${s.node} v mapě ${s.biome}", n != null)
+            assertTrue("${s.node} dosažitelný", s.node in map.reachableFrom(map.exitNode))
+            assertTrue("${s.node} oblast klepnutí", map.tapAreas.containsKey(s.node))
+            assertTrue("${s.node} není setkání", s.node !in map.encounterNodes)
+            assertTrue("${s.node} je akce", s.node in actions)
+            val p = GatherLayout.PLACES.getValue(s)
+            assertEquals(map.artW to map.artH, GatherLayout.imageSize(s.biome))
+            assertTrue("${s.node} kousek od místa", kotlin.math.hypot((n!!.x - p.baseX).toDouble(), (n.y - p.baseY).toDouble()) < 32 * p.artScale)
+            assertEquals(144, SkillArt.resourceIcon(s.resource).size)
+            if (s.skill == Skill.BUG_CATCHING) assertEquals(null, GearArt.spot(s))
+            else assertEquals(if (s.skill == Skill.MINING) 24 * 20 else 24 * 32, GearArt.spot(s)!!.first.size)
+        }
+    }
+
+    @Test fun quarryIsBehindTheWatchDoor() {
+        val m = RootQuarry.MAP
+        assertEquals("ROOT_WATCH", m.parentBiome)
+        assertTrue(cz.uhk.macroflow.pokemon.cave.RootWatch.MAP.node(RootQuarry.DOOR_NODE) != null)
+        assertEquals(m.nodes.map { it.id }.toSet(), m.reachableFrom(m.exitNode))
+        for ((node, base) in RootQuarry.VEINS) assertEquals(base, GatherLayout.PLACES.getValue(GatherSpot.fromNode(node)!!).let { it.baseX to it.baseY })
+        assertEquals(3, ZoneOne.zoneOf("ROOT_QUARRY"))
+        assertTrue(RootQuarry.DOOR_TEXT.contains("ťukání"))
+    }
+}

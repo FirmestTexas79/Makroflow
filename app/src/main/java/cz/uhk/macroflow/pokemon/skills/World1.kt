@@ -53,6 +53,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     ORE_COBALT("ore_cobalt", "Kobaltová ruda", "Sytě modré krystaly zarostlé do šedého kamene. Nakládka Rudné štoly jich má plnou stěnu."),
     ORE_OBSIDIAN("ore_obsidian", "Obsidián", "Láva, která ztuhla dřív, než stačila vychladnout. Láme se do hran ostřejších než nůž."),
     ORE_STAR("ore_star", "Hvězdná ruda", "Úlomek meteoritu z kráteru na konci štoly. Hvězdná zrna v něm svítí i v zavřené kapse."),
+    // Ražba Řádu za dveřmi Pozorovatelny B (docs/adr/0149)
+    ORE_SILENT("ore_silent", "Tichá ruda", "Šedomodrá ruda z Ražby Řádu. Když na ni klepneš, nevydá ani zvuk – jako by ozvěnu spolkla."),
+    ORE_LUMENITE("ore_lumenite", "Lumenit", "Bledě fialový kámen, který svítí stejně jako znaky Lumenců. Řád ho tu razil potají a vozil nahoru."),
+    ORE_SAPCRYSTAL("ore_sapcrystal", "Mízový krystal", "Rudý krystal ztuhlé mízy z kořene, který prorazil čelbu ražby. Jednou za hodinu v něm tepne světlo."),
     LOG_OAK("log_oak", "Dubové poleno", "Pokácíš ho sekerou z dubu na louce."),
     LOG_BIRCH("log_birch", "Březové poleno", "Bříza v Hvozdu chce ostřejší sekeru."),
     LOG_MAPLE("log_maple", "Javorové poleno", "Tvrdé dřevo javoru – jen pro zkušené dřevorubce."),
@@ -60,6 +64,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     LOG_ASH("log_ash", "Jasanové poleno", "Šedé dřevo popelavého jasanu z Popelavé pláně. V puklinách kůry pořád doutná žhavý uhlík."),
     LOG_CYPRESS("log_cypress", "Cypřišové poleno", "Nasáklé dřevo bahenního cypřiše z Bludné bažiny. Neshnije, i když leží rok ve vodě."),
     LOG_DRAGON("log_dragon", "Dračí dřevo", "Kůra je šedá jako skála, ale řez dračince je krvavě rudý – roní pryskyřici, která tuhne jako sklo."),
+    // Kácení v Hlubině (docs/adr/0149)
+    LOG_PALEBIRCH("log_palebirch", "Poleno bledé břízy", "Bílé dřevo skoro bez letokruhů. Bledá bříza u Tábora na svahu roste bez slunce a nikdo neví, z čeho."),
+    LOG_FOGFIR("log_fogfir", "Poleno mlžné jedle", "Dřevo jedle ze Signálního útesu. Pryskyřice voní deštěm a v suku se drží kapka mlhy."),
+    LOG_CROWN("log_crown", "Větev koruny", "Kus větve, která spadla z obrácené koruny až do lesa. Je lehká jako kost a řez se třpytí jako hvězdný prach."),
     // Hmyz z Dolů – chytá se síťkou (docs/adr/0049)
     BUG_SPARK("bug_spark", "Jiskřivka", "Drobná muška se žhnoucím zadečkem. Žije ze světla starých luceren v Dolech."),
     BUG_CRYSTAL("bug_crystal", "Krystalová muška", "Průsvitná křídla lámou světlo krystalů do duhy. Chce jemnější síťku."),
@@ -68,6 +76,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     BUG_MOTH("bug_moth", "Popelová můra", "Šedá můra z Popelavé pláně. Večer krouží kolem lampy a z křídel jí sype popel."),
     BUG_DRAGONFLY("bug_dragonfly", "Mlžná vážka", "Průsvitná vážka z Mlžného jezera. Létá tak rychle, že za ní zůstává proužek mlhy."),
     BUG_SCARAB("bug_scarab", "Hvězdný skarabeus", "Brouk z Písečné hrobky s krunýřem jako noční nebe. Staří králové ho prý nosili místo pečeti."),
+    // Chytání hmyzu v Hlubině (docs/adr/0149)
+    BUG_CRICKET("bug_cricket", "Betonový cvrček", "Šedý cvrček z prasklin Stanice 8. Cvrká přesně v rytmu rozpisu služeb, i když ho už nikdo nedodržuje."),
+    BUG_GLOWFLY("bug_glowfly", "Mlžná světluška", "Světluška z Lesa pod korunou. Svítí bledě zeleně a v mlze za ní chvíli zůstává světlá stopa."),
+    BUG_BLINDBEETLE("bug_blindbeetle", "Slepý brouk", "Bledý brouk bez očí z Chrámu Lumenců. Cestu najde po hlase – když na něj promluvíš, otočí se k tobě."),
     // Ovoce ze Ztichlého sadu – česá se česákem (docs/adr/0119)
     FRUIT_APPLE("fruit_apple", "Jablko", "Červené a křupavé, se žíhanou slupkou. Roste na staré jabloni u vchodu do sadu."),
     FRUIT_PEAR("fruit_pear", "Hruška", "Šťavnatá hruška s rezavými tečkami a červeným líčkem. Hrušeň chce lepší česák."),

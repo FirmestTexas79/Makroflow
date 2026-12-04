@@ -24,7 +24,7 @@ object WildLevels {
         BiomeType.ASH_PLAIN, BiomeType.QUIET_ORCHARD -> (12..18).associateWith { 1 }
         BiomeType.ECHO_CANYON, BiomeType.MISTY_LAKE, BiomeType.SAND_TOMB, BiomeType.SWAMP, BiomeType.ORE_SHAFT -> (14..20).associateWith { 1 }
         // Zóna 3 – Hlubina (docs/adr/0106); o 4 levely níž, ať skok z regionu 2 (max 20) není zeď (docs/adr/0135)
-        BiomeType.ROOT_WATCH -> (24..28).associateWith { 1 }
+        BiomeType.ROOT_WATCH, BiomeType.ROOT_QUARRY -> (24..28).associateWith { 1 }
         BiomeType.ROOT_SLOPECAMP, BiomeType.ROOT_SIGNAL -> (26..30).associateWith { 1 }
         BiomeType.ROOT_BRIDGE, BiomeType.ROOT_NAMELESS -> (28..32).associateWith { 1 }
         BiomeType.ROOT_TEMPLE, BiomeType.ROOT_FOREST, BiomeType.ROOT_THRESHOLD, BiomeType.ROOT_TRUNK, BiomeType.ROOT_HEART -> (30..35).associateWith { 1 }

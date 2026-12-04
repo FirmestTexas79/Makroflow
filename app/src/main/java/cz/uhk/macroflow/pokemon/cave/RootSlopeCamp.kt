@@ -11,6 +11,9 @@ object RootSlopeCamp {
     const val ENTRY_NODE = "tv_vstup"
     const val DOWN_NODE = "tv_dolu"
     const val VISITED_KEY = "zona3_tabor_na_svahu"
+    /** Kácení (docs/adr/0149): kde hráč stojí u Bledé břízy; strom kreslí aplikace na [BIRCH_BASE] (pata kmene, art px). */
+    const val BIRCH_NODE = "strom_bleda_briza"
+    val BIRCH_BASE = 20 to 150
 
     val MAP = CaveMap(
         artW = 176, artH = 352,
@@ -18,12 +21,12 @@ object RootSlopeCamp {
             CaveNode(ENTRY_NODE, 22, 86), CaveNode("tv_ruina", 140, 84), CaveNode("tv_registr", 62, 124),
             CaveNode("tv_kuchyne", 122, 146), CaveNode("tv_stan1", 34, 196), CaveNode("tv_most", 88, 209),
             CaveNode("tv_stan5", 148, 254), CaveNode("tv_stan3", 40, 262), CaveNode("tv_tabule", 82, 330),
-            CaveNode("tv_stan7", 136, 312), CaveNode("tv_navijak", 154, 330), CaveNode(DOWN_NODE, 92, 346)
+            CaveNode("tv_stan7", 136, 312), CaveNode("tv_navijak", 154, 330), CaveNode(DOWN_NODE, 92, 346), CaveNode(BIRCH_NODE, 40, 150)
         ),
         edges = listOf(ENTRY_NODE to "tv_registr", "tv_registr" to "tv_ruina", "tv_registr" to "tv_kuchyne", "tv_registr" to "tv_stan1",
             "tv_stan1" to "tv_most", "tv_most" to "tv_kuchyne", "tv_most" to "tv_stan5", "tv_stan1" to "tv_stan3",
             "tv_stan3" to "tv_tabule", "tv_stan5" to "tv_stan7", "tv_stan7" to "tv_navijak", "tv_tabule" to DOWN_NODE,
-            "tv_stan7" to DOWN_NODE),
+            "tv_stan7" to DOWN_NODE, "tv_registr" to BIRCH_NODE),
         exitNode = ENTRY_NODE,
         mountainNode = RootWatch.DOWN_NODE,
         crystalNode = null,
@@ -32,6 +35,7 @@ object RootSlopeCamp {
         parentBiome = "ROOT_WATCH",
         isCave = false,
         tapAreas = mapOf(
+            BIRCH_NODE to Triple(20, 134, 14),
             ENTRY_NODE to Triple(18, 40, 16), "tv_ruina" to Triple(144, 54, 24), "tv_registr" to Triple(60, 96, 20),
             "tv_kuchyne" to Triple(124, 116, 22), "tv_stan1" to Triple(34, 172, 20), "tv_most" to Triple(118, 150, 40),
             "tv_stan5" to Triple(148, 226, 20), "tv_stan3" to Triple(38, 232, 20), "tv_tabule" to Triple(54, 290, 18),
@@ -59,5 +63,5 @@ object RootSlopeCamp {
         "tv_navijak" to "⚙️ Ruční naviják. Lano vede dolů po svahu do mlhy a je napnuté – na druhém konci je něco těžkého.\nKlika je zajištěná rudou pojistkou s cedulkou: NEVYTAHOVAT.",
         DOWN_NODE to "⬇️ Řada červenobílých kolíků sestupuje do mlhy – na Svah bezejmenných. Lano mezi nimi je přetržené."
     )
-    val ACTION_NODES = TEXTS.keys
+    val ACTION_NODES = TEXTS.keys + BIRCH_NODE
 }

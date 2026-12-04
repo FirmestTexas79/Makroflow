@@ -10,16 +10,19 @@ package cz.uhk.macroflow.pokemon.cave
 object RootTemple {
     const val ENTRY_NODE = "ch_vstup"
     const val VISITED_KEY = "zona3_chram_lumencu"
+    /** Chytání hmyzu (docs/adr/0149): Slepí brouci u pravého sloupu; hejno kreslí SwarmFxView kolem [BEETLE_AT] (art px). */
+    const val BEETLE_NODE = "hmyz_slepi_brouci"
+    val BEETLE_AT = 126 to 196
 
     val MAP = CaveMap(
         artW = 176, artH = 352,
         nodes = listOf(
             CaveNode(ENTRY_NODE, 88, 338), CaveNode("ch_lod", 88, 292), CaveNode("ch_jelen", 58, 262), CaveNode("ch_kolik", 118, 276),
             CaveNode("ch_lod2", 88, 216), CaveNode("ch_oltar", 88, 170), CaveNode("ch_m1", 28, 116), CaveNode("ch_m2", 64, 112),
-            CaveNode("ch_m3", 112, 112), CaveNode("ch_m4", 148, 116)
+            CaveNode("ch_m3", 112, 112), CaveNode("ch_m4", 148, 116), CaveNode(BEETLE_NODE, 116, 206)
         ),
         edges = listOf(ENTRY_NODE to "ch_lod", "ch_lod" to "ch_jelen", "ch_lod" to "ch_kolik", "ch_lod" to "ch_lod2", "ch_jelen" to "ch_lod2",
-            "ch_lod2" to "ch_oltar", "ch_oltar" to "ch_m2", "ch_oltar" to "ch_m3", "ch_m1" to "ch_m2", "ch_m3" to "ch_m4"),
+            "ch_lod2" to "ch_oltar", "ch_oltar" to "ch_m2", "ch_oltar" to "ch_m3", "ch_m1" to "ch_m2", "ch_m3" to "ch_m4", "ch_lod2" to BEETLE_NODE),
         exitNode = ENTRY_NODE,
         mountainNode = "sb_chram",
         crystalNode = null,
@@ -28,6 +31,7 @@ object RootTemple {
         parentBiome = "ROOT_NAMELESS",
         isCave = false,
         tapAreas = mapOf(
+            BEETLE_NODE to Triple(126, 196, 14),
             ENTRY_NODE to Triple(88, 342, 16), "ch_jelen" to Triple(58, 226, 18), "ch_kolik" to Triple(124, 254, 18),
             "ch_oltar" to Triple(88, 146, 22), "ch_m1" to Triple(27, 54, 18), "ch_m2" to Triple(67, 54, 18),
             "ch_m3" to Triple(111, 54, 18), "ch_m4" to Triple(151, 54, 18)
@@ -51,5 +55,5 @@ object RootTemple {
         "ch_kolik" to "📌 Jediný průzkumný kolík Řádu v celém chrámu. Na papírovém štítku: NEINVENTARIZOVAT. V rohu razítko S-0.\n" +
             "Výpravy Řádu všude měřily a počítaly. Tady ne. Někdo nahoře nechtěl, aby se to sem zapisovalo."
     )
-    val ACTION_NODES = TEXTS.keys
+    val ACTION_NODES = TEXTS.keys + BEETLE_NODE
 }

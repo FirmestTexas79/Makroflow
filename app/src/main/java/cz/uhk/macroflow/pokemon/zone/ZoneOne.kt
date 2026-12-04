@@ -24,8 +24,11 @@ object ZoneOne {
     /** Interiéry zóny 2 (na mapě nejsou, ale patří do ní). */
     val ZONE2_INTERIORS = setOf("ARENA_HALL", "ALCH_TOWER", "TAVERN", "ORE_SHAFT", "TOWER_LOBBY", "TOWER_HIDEOUT", "TOWER_ABYSS", "TOWER_ARCHIVE", "TOWER_MEASURE", "TOWER_PLAIN", "TOWER_FOREST", "TOWER_ROCK", "TOWER_CAVE", "TOWER_WATER", "TOWER_DORM", "TOWER_ICE", "TOWER_FIRE", "TOWER_OFFICE", "TOWER_FAIRY", "TOWER_POISON")
 
+    /** Interiéry zóny 3 (na mapě nejsou, ale patří do ní). */
+    val ZONE3_INTERIORS = setOf("ROOT_QUARRY")
+
     fun zoneOf(biome: String): Int = when (biome) {
-        in ZONE3 -> 3
+        in ZONE3, in ZONE3_INTERIORS -> 3
         in ZONE2, in ZONE2_INTERIORS -> 2
         else -> 1
     }

@@ -127,7 +127,14 @@ object MinesArt {
         /** Mlžná vážka: tyrkysové tělo, průsvitná křídla. */
         DRAGONFLY(0xFF1E6E8A.toInt(), 0xFF8CF0FF.toInt(), 0x99DCF6FF.toInt(), 0xFF8CF0FF.toInt()),
         /** Hvězdný skarabeus: krunýř jako noční nebe s hvězdnými tečkami. */
-        SCARAB(0xFF1A2050.toInt(), 0xFF8CE8FF.toInt(), 0xAA3C4AA0.toInt(), 0xFF8CE8FF.toInt());
+        SCARAB(0xFF1A2050.toInt(), 0xFF8CE8FF.toInt(), 0xAA3C4AA0.toInt(), 0xFF8CE8FF.toInt()),
+        // Hlubina (docs/adr/0149)
+        /** Betonový cvrček: šedé tělo barvy betonu, nesvítí, poskakuje. */
+        CRICKET(0xFF4E4C48.toInt(), 0xFFB4AE9C.toInt(), 0xBB9A948A.toInt(), 0xFFD8CCAA.toInt()),
+        /** Mlžná světluška: tmavé tělíčko, bledě zelený zadeček, který pomalu dýchá. */
+        GLOWFLY(0xFF243426.toInt(), 0xFFD2FF96.toInt(), 0x99E0F4E0.toInt(), 0xFFA8FF7C.toInt()),
+        /** Slepý brouk: bledý slonovinový krunýř bez očí, slabě fialová záře znaků Lumenců. */
+        BLINDBEETLE(0xFFD8CCB4.toInt(), 0xFFC0A4FF.toInt(), 0xCCEAE0CC.toInt(), 0xFFB89CFF.toInt());
     }
 
     /** Každé místo má tři mušky. */
@@ -150,6 +157,7 @@ object MinesArt {
         set(2, 1, bug.body)
         set(2, 2, if (lit) bug.light else bug.body)
         if (lit || bug == Bug.MAGMA) set(2, 3, if (lit) bug.light else 0xFF7A1E0A.toInt())
+        if (bug == Bug.CRICKET) { set(1, 3, bug.light); set(3, 3, bug.light); set(2, 3, bug.body) }       // skákavé nohy
         return out
     }
 
@@ -158,14 +166,20 @@ object MinesArt {
      * vlastní ležaté osmičce jinou rychlostí, občas trochu popoletí – nikdy nestojí na místě.
      */
     fun flyOffset(bug: Bug, i: Int, t: Long): Pair<Float, Float> {
-        val speed = when (bug) { Bug.SPARK -> 1f; Bug.CRYSTAL -> 0.75f; Bug.MAGMA -> 1.35f; Bug.MOTH -> 0.9f; Bug.DRAGONFLY -> 1.6f; Bug.SCARAB -> 0.6f }
+        val speed = when (bug) { Bug.SPARK -> 1f; Bug.CRYSTAL -> 0.75f; Bug.MAGMA -> 1.35f; Bug.MOTH -> 0.9f; Bug.DRAGONFLY -> 1.6f; Bug.SCARAB -> 0.6f
+            Bug.CRICKET -> 1.1f; Bug.GLOWFLY -> 0.7f; Bug.BLINDBEETLE -> 0.5f }
         val ph = i * 2.1f + bug.ordinal * 0.7f
         val s = t / 1000f * speed * (0.8f + i * 0.17f)
         val rx = 7f + i * 1.5f; val ry = 4f + (i % 2) * 1.5f
         val x = sin(s * 1.3f + ph) * rx + sin(s * 3.1f + ph * 2) * 1.5f
         val y = sin(s * 2.6f + ph) * ry * 0.6f + cos(s * 1.7f + ph) * ry * 0.5f
         // magmové mušky stoupají v žáru a zase se snáší
-        val lift = if (bug == Bug.MAGMA) sin(s * 0.9f + ph) * 3f else 0f
+        // cvrčci poskakují (vždy nahoru od země)
+        val lift = when (bug) {
+            Bug.MAGMA -> sin(s * 0.9f + ph) * 3f
+            Bug.CRICKET -> -kotlin.math.abs(sin(s * 2.4f + ph)) * 4f
+            else -> 0f
+        }
         return x to (y + lift)
     }
 
@@ -176,8 +190,10 @@ object MinesArt {
     fun lit(bug: Bug, i: Int, t: Long): Boolean = when (bug) {
         Bug.SPARK -> sin(t / 380f + i * 2f) > -0.2f
         Bug.CRYSTAL -> sin(t / 520f + i * 1.3f) > -0.6f
-        Bug.MAGMA, Bug.DRAGONFLY, Bug.SCARAB -> true
+        Bug.MAGMA, Bug.DRAGONFLY, Bug.SCARAB, Bug.BLINDBEETLE -> true
         Bug.MOTH -> sin(t / 450f + i * 2f) > 0f
+        Bug.CRICKET -> false
+        Bug.GLOWFLY -> sin(t / 900f + i * 2.3f) > -0.4f
     }
 
     /** Síla záře kolem mušky 0..1. */
@@ -188,5 +204,8 @@ object MinesArt {
         Bug.MOTH -> 0.25f + 0.15f * sin(t / 600f + i)
         Bug.DRAGONFLY -> 0.35f + 0.2f * sin(t / 300f + i * 2f)
         Bug.SCARAB -> 0.45f + 0.35f * sin(t / 800f + i * 1.7f)
+        Bug.CRICKET -> 0.08f
+        Bug.GLOWFLY -> ((sin(t / 900f + i * 2.3f) + 1f) / 2f * 0.9f + 0.1f).coerceIn(0f, 1f)
+        Bug.BLINDBEETLE -> 0.3f + 0.2f * sin(t / 1100f + i * 1.9f)
     }
 }

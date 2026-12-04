@@ -140,6 +140,12 @@ Další drobnosti z 3. 12.:
 - Hlubinné nástroje (92–100) pro všechny řady, recepty s kořeny z Hlubiny; art v `root_art.py` (`DEEP_TOOLS`).
 - Vaření: porce 2 / 3 / 4 / 6 min, +3 % za rank, ⌈8 · rank^1,25⌉ porcí na rank; vylepšení stanic přes všechna koření.
 
+## 5e. Těžba, Kácení a hmyz v Hlubině (ADR 0149)
+- 9 míst (42–50, efektivita 300 / 380 / 460): Ražba Řádu za dveřmi Pozorovatelny B (`cave/RootQuarry.kt`, nová lokace se
+  třemi žílami), stromy v Táboře na svahu, na Signálním útesu a v Lese pod korunou, hmyz ve Stanici 8, v Lese a v Chrámu.
+- Art `tools/skillart/gather3_art.py` → `skills/Gather3Art.kt`; hejna `MinesArt.Bug.CRICKET / GLOWFLY / BLINDBEETLE`.
+- Suroviny zatím bez receptů – další krok k návrhu.
+
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
 - **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):
   8 kuchařských stolů s animacemi (hrnec s naběračkou a bublinkami, plotna, nůž), hostinský Mazánek, dlouhý stůl s jídly.

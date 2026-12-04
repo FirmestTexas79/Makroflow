@@ -10,17 +10,20 @@ object RootSignal {
     private val S = cz.uhk.macroflow.pokemon.story.Signal
     const val ENTRY_NODE = "su_vstup"
     const val VISITED_KEY = "zona3_signalni_utes"
+    /** Kácení (docs/adr/0149): Mlžná jedle visí nad propastí; strom kreslí aplikace na [FIR_BASE] (pata kmene, art px). */
+    const val FIR_NODE = "strom_mlzna_jedle"
+    val FIR_BASE = 118 to 350
 
     val MAP = CaveMap(
         artW = 176, artH = 560,
         nodes = listOf(
             CaveNode(ENTRY_NODE, 150, 548), CaveNode("su_cesta1", 138, 484), CaveNode("su_lavka", 138, 388), CaveNode("su_cesta2", 136, 306),
             CaveNode("su_lanovka", 138, 252), CaveNode("su_kniha", 116, 216), CaveNode(S.NODE, 124, 192), CaveNode(S.LAMP_NODE, 112, 178),
-            CaveNode("su_lavicka", 136, 176), CaveNode("su_bouda", 136, 152), CaveNode("su_okraj", 108, 164)
+            CaveNode("su_lavicka", 136, 176), CaveNode("su_bouda", 136, 152), CaveNode("su_okraj", 108, 164), CaveNode(FIR_NODE, 136, 348)
         ),
         edges = listOf(ENTRY_NODE to "su_cesta1", "su_cesta1" to "su_lavka", "su_lavka" to "su_cesta2", "su_cesta2" to "su_lanovka",
             "su_lanovka" to "su_kniha", "su_kniha" to S.NODE, S.NODE to S.LAMP_NODE, S.NODE to "su_lavicka", "su_lavicka" to "su_bouda",
-            S.LAMP_NODE to "su_okraj"),
+            S.LAMP_NODE to "su_okraj", "su_cesta2" to FIR_NODE),
         exitNode = ENTRY_NODE,
         mountainNode = RootWatch.RAVINE_NODE,
         crystalNode = null,
@@ -29,6 +32,7 @@ object RootSignal {
         parentBiome = "ROOT_WATCH",
         isCave = false,
         tapAreas = mapOf(
+            FIR_NODE to Triple(118, 334, 14),
             ENTRY_NODE to Triple(150, 550, 10), "su_lavka" to Triple(138, 388, 16), "su_bouda" to Triple(136, 120, 22),
             S.NODE to Triple(124, 184, 10), S.LAMP_NODE to Triple(108, 150, 16), "su_kniha" to Triple(108, 200, 8),
             "su_lavicka" to Triple(140, 180, 12), "su_lanovka" to Triple(126, 214, 16), "su_okraj" to Triple(46, 200, 60)
@@ -47,5 +51,5 @@ object RootSignal {
     )
     const val CABLE_OPEN_TEXT = "🚡 Rudá plomba je přestřižená. Na kole visí lístek Keshovým písmem: „Někdo tam dole odpověděl. Jestli chcete vědět kdo, " +
         "gondola dojede až ke kořeni u kmene. Pak se vraťte nahoru a vyspěte se.“\nKolo se se skřípěním roztočí."
-    val ACTION_NODES = TEXTS.keys + cz.uhk.macroflow.pokemon.story.Signal.NODE + cz.uhk.macroflow.pokemon.story.Signal.LAMP_NODE
+    val ACTION_NODES = TEXTS.keys + FIR_NODE + cz.uhk.macroflow.pokemon.story.Signal.NODE + cz.uhk.macroflow.pokemon.story.Signal.LAMP_NODE
 }

@@ -45,7 +45,7 @@ object RootWatch {
     val TEXTS = mapOf(
         ENTRY_NODE to "🪜 Schody vytesané do skály. Řád je nestavěl – jsou ohlazené tisíci nohou, které tu chodily dávno před ním.\nNahoru vedou zpátky ke Stanici 8.",
         "pb_stred" to "🏗️ Bunkr POZOROVATELNA B zapuštěný do skály. Cedule přišroubované, nástřik obnovovaný, beton zametený – jako by tu pořád někdo sloužil.\nNikdo tu není.",
-        "pb_dvere" to "🚪 Ocelové dveře s pečetí vah, zamčené. Když přiložíš ucho, je zevnitř slyšet tiché, pravidelné ťukání. Jednou za hodinu. Jako tep.",
+        "pb_dvere" to RootQuarry.DOOR_TEXT,
         "pb_telefon" to "☎️ Polní telefon. Ve sluchátku šum… a pak Sept, velmi zdaleka: „Pozorovatelno B, hlaste stav kořenů.“\nNikdo neodpovídá. Sept to zopakuje. A znovu.",
         "pb_tabule" to "📈 KONTROLA – graf vzdálenosti kořenů od bunkru. Křivka klesá den po dni až k nule. Poslední bod je zakreslený červeně a přes něj tužkou: „Zítra už neměřit.“",
         "pb_generator" to "⚙️ Bouda ZDROJ. Agregát pořád běží – nikdo ho nevypnul a nafta pořád nedošla. Kabel vede k zamčeným dveřím bunkru.",
