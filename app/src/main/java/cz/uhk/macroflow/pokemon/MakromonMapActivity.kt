@@ -1874,6 +1874,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 currentBiome == BiomeType.ROOT_THRESHOLD -> if (worldScale > 0) {
                     addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ROOT_THRESHOLD)
+                    placeGatherSpots()                                  // Mělčina u soch a Světlo pod trůnem (docs/adr/0151)
                     val D = cz.uhk.macroflow.pokemon.story.DrakirraFinal
                     val beaten = StoryFlags.isSet(this@MakromonMapActivity, D.DEFEATED_KEY)
                     placeMakromonNpc(R.drawable.makromon_19_drakirra, cz.uhk.macroflow.pokemon.cave.RootThreshold.DRAKIRRA_X, cz.uhk.macroflow.pokemon.cave.RootThreshold.DRAKIRRA_Y, "Drakirra")

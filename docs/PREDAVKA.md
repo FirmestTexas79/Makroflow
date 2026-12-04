@@ -145,6 +145,7 @@ Další drobnosti z 3. 12.:
   třemi žílami), stromy v Táboře na svahu, na Signálním útesu a v Lese pod korunou, hmyz ve Stanici 8, v Lese a v Chrámu.
 - Art `tools/skillart/gather3_art.py` → `skills/Gather3Art.kt`; hejna `MinesArt.Bug.CRICKET / GLOWFLY / BLINDBEETLE`.
 - Suroviny jdou do sad Hlubiny (ADR 0150): Razičův set, Set mlžného dřevaře, Set světluškáře (kódy 101–112, art `gather3_sets.py`).
+- Rybaření v Hlubině (ADR 0151): Inkoustová tůň v Lese, Mělčina u soch a Světlo pod trůnem na Prahu (místa 51–53) + Set tichého rybáře (113–116).
 
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
 - **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):

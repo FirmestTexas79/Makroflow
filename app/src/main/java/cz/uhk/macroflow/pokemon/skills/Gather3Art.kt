@@ -149,6 +149,51 @@ object Gather3Art {
             ".00033430.00",
             ".0300000.030"))
 
+    private val RES_FISH_INKFISH = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFF565472, 0xFF36344E, 0xFF141826, 0xFF242A3E, 0xFF626E8C, 0xFF3A445E, 0xFFFFFFFF, 0xFF201E32, 0xFF9CACB4, 0xFFC4D2D6),
+        listOf(
+            "....0.0.....",
+            "...01010..0.",
+            "...02220.010",
+            "..0333300110",
+            ".0455444220.",
+            "06706664420.",
+            "03666644480.",
+            ".0552855880.",
+            "..09a9a00880",
+            "...0880..080",
+            "....00....0.",
+            "............"))
+
+    private val RES_FISH_LUMENFIN = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFA87CF0, 0xFF7A44C8, 0xFF8C809C, 0xFFBCB2C8, 0xFFF6F2FF, 0xFFF6F0FF, 0xFFDCD4E8, 0xFFFFFFFF, 0xFFD6C0FF, 0xFF4E228A),
+        listOf(
+            "....0.0.....",
+            "...01010..0.",
+            "...02220.010",
+            "..0333300110",
+            ".0455644220.",
+            "07809794420.",
+            "037776444a0.",
+            ".0552a55aa0.",
+            "..0444400aa0",
+            "...0aa0..0a0",
+            "....00....0.",
+            "............"))
+
+    private val RES_FISH_CROWNEEL = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFB2BCCE, 0xFF7A44C8, 0xFFA87CF0, 0xFF485064, 0xFFFFFFFF, 0xFF7A849A, 0xFF222634, 0xFFE6ECF6, 0xFFF6F0FF),
+        listOf(
+            "............",
+            "000000......",
+            "11232300....",
+            "445464230...",
+            "070044640...",
+            ".0..001620..",
+            ".....01440..",
+            "....08640...",
+            "...08644000.",
+            "...014000390",
+            "...04466400.",
+            "....00000..."))
+
     private val VEIN_SILENT = Grid(24, 20, longArrayOf(0xFF1A101E, 0xFF7A7072, 0xFF564E56, 0xFF3A343E, 0xFF8A9CB0, 0xFF5E7088, 0xFF3E4C64, 0xFFC4D0DC, 0xFF141826, 0xFF24202A, 0xFF263044, 0xFF121018),
         listOf(
             "........................",
@@ -551,6 +596,82 @@ object Gather3Art {
             "................",
             "................"))
 
+    private val DFSET_HAT = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF5E5660, 0xFF867E86, 0xFF403844, 0xFF28222C, 0xFFF6F0FF, 0xFFD6C0FF, 0xFFA87CF0, 0xFF4E228A, 0xFF7A44C8, 0xFF2A104A, 0xFF141018),
+        listOf(
+            "................",
+            "................",
+            ".....000000.....",
+            "....01222130....",
+            "...01221113400..",
+            "...012111334050.",
+            "...0111133346760",
+            "..008979988a060.",
+            ".03111111333440.",
+            "0312222111133440",
+            "04333333333344b0",
+            ".044bbbbbbbbbb0.",
+            "..000000000000..",
+            "................",
+            "................",
+            "................"))
+
+    private val DFSET_CHEST = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF7A44C8, 0xFFA87CF0, 0xFF263044, 0xFF3E4C64, 0xFF5E7088, 0xFF141826, 0xFF6E3E1E, 0xFFC48626, 0xFF3A1C12, 0xFF4E228A),
+        listOf(
+            "......0000......",
+            "....00122100....",
+            "..003402104300..",
+            ".03434500543360.",
+            "0345345415433660",
+            "0345354514533660",
+            "0344345415433660",
+            "0345354514533660",
+            "0344345415433660",
+            "0345354514533660",
+            "0787345415436990",
+            "0979354514536990",
+            ".00333331333360.",
+            "..0345431345430.",
+            "..066666a666660.",
+            "...00000000000.."))
+
+    private val DFSET_LEGS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF3A1C12, 0xFF6E3E1E, 0xFF747890, 0xFFA8AEC2, 0xFFC48626, 0xFFDAE0EC, 0xFF46485E, 0xFF7A44C8, 0xFFA87CF0, 0xFF403844, 0xFF5E5660, 0xFF28222C, 0xFF141018),
+        listOf(
+            "....0......0....",
+            "...010....010...",
+            "...0200000020...",
+            "..034546465370..",
+            "..034664443370..",
+            "..034894443370..",
+            "..034444433770..",
+            "..034443033370..",
+            "..034443733370..",
+            "..034437073370..",
+            "..036437074370..",
+            "..034437073370..",
+            "..034437073370..",
+            "..0abbac0cbac0..",
+            "..0ccccd0dccd0..",
+            "...00000.0000..."))
+
+    private val DFSET_BOOTS = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFF403844, 0xFF5E5660, 0xFF28222C, 0xFF867E86, 0xFF141018, 0xFF6E3E1E, 0xFF3A1C12),
+        listOf(
+            "................",
+            "....00000.......",
+            "...0122210......",
+            "...0311130......",
+            "...0124210......",
+            "...0122210......",
+            "...0124210......",
+            "...012221100....",
+            "..01244221330...",
+            ".0124422211330..",
+            ".01222222113330.",
+            ".03111111133350.",
+            "0676676676676670",
+            ".070070070070070",
+            "..0..0..0..0..0.",
+            "................"))
+
     fun resource(r: Resource): IntArray? = when (r) {
         Resource.ORE_SILENT -> decode(RES_SILENT)
         Resource.ORE_LUMENITE -> decode(RES_LUMENITE)
@@ -561,6 +682,9 @@ object Gather3Art {
         Resource.BUG_CRICKET -> decode(RES_BUG_CRICKET)
         Resource.BUG_GLOWFLY -> decode(RES_BUG_GLOWFLY)
         Resource.BUG_BLINDBEETLE -> decode(RES_BUG_BLINDBEETLE)
+        Resource.FISH_INKFISH -> decode(RES_FISH_INKFISH)
+        Resource.FISH_LUMENFIN -> decode(RES_FISH_LUMENFIN)
+        Resource.FISH_CROWNEEL -> decode(RES_FISH_CROWNEEL)
         else -> null
     }
 
@@ -594,6 +718,10 @@ object Gather3Art {
         Gear.GLOWBUG_COAT -> decode(GBSET_CHEST)
         Gear.GLOWBUG_PANTS -> decode(GBSET_LEGS)
         Gear.GLOWBUG_BOOTS -> decode(GBSET_BOOTS)
+        Gear.DFISH_HAT -> decode(DFSET_HAT)
+        Gear.DFISH_COAT -> decode(DFSET_CHEST)
+        Gear.DFISH_PANTS -> decode(DFSET_LEGS)
+        Gear.DFISH_BOOTS -> decode(DFSET_BOOTS)
         else -> null
     }
 }

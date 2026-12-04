@@ -30,10 +30,12 @@ DAIS = (88, 352, 42, 21)                                                  # ostr
 NODES = {
     "pr_vstup": (88, 550), "pr_hraz": (88, 476), "pr_socha_l": (40, 418), "pr_socha_r": (136, 414),
     "pr_drakirra": (88, 384), "pr_odraz": (34, 330), "pr_trun": (88, 268), "pr_vetev": (134, 262),
+    # Rybaření (docs/adr/0151) – kroužky na hladině kreslí aplikace (FishingSpotView: 32,528 a 98,296)
+    "ryby_u_soch": (74, 528), "ryby_pod_trunem": (68, 314),
 }
 EDGES = [("pr_vstup", "pr_hraz"), ("pr_hraz", "pr_socha_l"), ("pr_hraz", "pr_socha_r"), ("pr_hraz", "pr_drakirra"),
          ("pr_socha_l", "pr_odraz"), ("pr_odraz", "pr_trun"), ("pr_socha_r", "pr_vetev"), ("pr_trun", "pr_vetev"),
-         ("pr_drakirra", "pr_odraz")]
+         ("pr_drakirra", "pr_odraz"), ("pr_hraz", "ryby_u_soch"), ("pr_odraz", "ryby_pod_trunem")]
 sc = Scene(AW, AH, 0, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(213)

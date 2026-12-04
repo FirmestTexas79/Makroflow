@@ -420,7 +420,21 @@ enum class Gear(
         xpBonus = mapOf(Skill.BUG_CATCHING to 0.35), afkHours = mapOf(Skill.BUG_CATCHING to 5)),
     GLOWBUG_BOOTS("gear_glowbug_boots", 112, GearSlot.BOOTS, "Tiché boty",
         "Měkké boty podšité krovkami slepých brouků – brouci po hlase poznají, že jsi jeden z nich. +300 k efektivitě síťky a +40 % XP za chytání hmyzu.", 0,
-        xpBonus = mapOf(Skill.BUG_CATCHING to 0.40), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 300));
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.40), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 300)),
+
+    // ── Set tichého rybáře (docs/adr/0151): ryby z tůně a jezera na Prahu ──
+    DFISH_HAT("gear_dfish_hat", 113, GearSlot.HELMET, "Klobouk se světlými mušemi",
+        "Tmavý klobouk se širokou krempou, za fialovou páskou mušky ze šupin lumenek – ve tmě svítí a ryby k nim stoupají. +35 % XP za rybaření, +100 k efektivitě prutu.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.35), efficiencyBonus = mapOf(Skill.FISHING to 100)),
+    DFISH_COAT("gear_dfish_coat", 114, GearSlot.CHEST, "Šupinová vesta",
+        "Vesta pošitá černými šupinami inkoustovek přes fialovou košili – na hladině se v ní neodrazíš. +35 % XP za rybaření, +12 % šance na dvojitý úlovek.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.35), multiBonus = mapOf(Skill.FISHING to 0.12)),
+    DFISH_PANTS("gear_dfish_pants", 115, GearSlot.LEGS, "Brodicí kalhoty z úhoří kůže",
+        "Stříbřité brodicí kalhoty z kůže úhoře koruny – v mělčině u soch nepromokneš ani do pasu. +35 % XP za rybaření, rybaří o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.35), afkHours = mapOf(Skill.FISHING to 5)),
+    DFISH_BOOTS("gear_dfish_boots", 116, GearSlot.BOOTS, "Boty s kořenovou podrážkou",
+        "Podrážka spletená z vláskových kořínků – na kluzkých kamenech Prahu drží jako přisátá a nevydá ani zvuk. +300 k efektivitě prutu a +40 % XP za rybaření.", 0,
+        xpBonus = mapOf(Skill.FISHING to 0.40), efficiencyBonus = mapOf(Skill.FISHING to 300));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -506,7 +520,11 @@ enum class GatherSpot(
     CROWN_BRANCH(47, "strom_vetev_koruny", Skill.LOGGING, "Větev koruny", Resource.LOG_CROWN, 460, 1800, 285, "ROOT_FOREST"),
     CRICKETS(48, "hmyz_cvrcci", Skill.BUG_CATCHING, "Betonoví cvrčci", Resource.BUG_CRICKET, 300, 1440, 200, "ROOT_CAMP"),
     GLOWFLIES(49, "hmyz_svetlusky", Skill.BUG_CATCHING, "Mlžné světlušky", Resource.BUG_GLOWFLY, 380, 1620, 240, "ROOT_FOREST"),
-    BLIND_BEETLES(50, "hmyz_slepi_brouci", Skill.BUG_CATCHING, "Slepí brouci", Resource.BUG_BLINDBEETLE, 460, 1800, 285, "ROOT_TEMPLE");
+    BLIND_BEETLES(50, "hmyz_slepi_brouci", Skill.BUG_CATCHING, "Slepí brouci", Resource.BUG_BLINDBEETLE, 460, 1800, 285, "ROOT_TEMPLE"),
+    // Rybaření v Hlubině (docs/adr/0151): tůň v Lese pod korunou a jezero na Prahu
+    INK_POOL(51, "ryby_tun", Skill.FISHING, "Inkoustová tůň", Resource.FISH_INKFISH, 300, 1440, 200, "ROOT_FOREST"),
+    STATUE_SHALLOWS(52, "ryby_u_soch", Skill.FISHING, "Mělčina u soch", Resource.FISH_LUMENFIN, 380, 1620, 240, "ROOT_THRESHOLD"),
+    THRONE_LIGHT(53, "ryby_pod_trunem", Skill.FISHING, "Světlo pod trůnem", Resource.FISH_CROWNEEL, 460, 1800, 285, "ROOT_THRESHOLD");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -516,6 +534,8 @@ enum class GatherSpot(
         SHALLOWS -> listOf(Resource.FISH_PERCH to 80, Resource.FISH_TROUT to 15, Resource.FISH_GRAYLING to 5)
         PARK_POND -> listOf(Resource.FISH_PERCH to 55, Resource.FISH_TROUT to 35, Resource.FISH_GRAYLING to 10)
         LAKE_PIER -> listOf(Resource.FISH_PERCH to 30, Resource.FISH_TROUT to 30, Resource.FISH_GRAYLING to 40)
+        STATUE_SHALLOWS -> listOf(Resource.FISH_LUMENFIN to 80, Resource.FISH_INKFISH to 20)
+        THRONE_LIGHT -> listOf(Resource.FISH_CROWNEEL to 75, Resource.FISH_LUMENFIN to 25)
         // naleziště (docs/adr/0123): hlouběji v hrobce víc kostí, obratlů a jantaru
         DIG_RIBS -> listOf(Resource.DIG_SHARD to 75, Resource.DIG_BONE to 20, Resource.DIG_COIN to 5)
         DIG_DUNE -> listOf(Resource.DIG_SHARD to 68, Resource.DIG_BONE to 24, Resource.DIG_AMBER to 3, Resource.DIG_COIN to 5)
@@ -575,6 +595,9 @@ enum class GatherSpot(
         CRICKETS -> "Stanice 8 – praskliny v betonu vpravo od kruhu"
         GLOWFLIES -> "Les pod korunou – cesta k Lucernám"
         BLIND_BEETLES -> "Chrám Lumenců – u pravého sloupu za lodí"
+        INK_POOL -> "Les pod korunou – černá tůň vlevo od cesty"
+        STATUE_SHALLOWS -> "Práh – mělčina vlevo od hráze"
+        THRONE_LIGHT -> "Práh – světlo na jezeře pod trůnem"
         else -> biomeLabel
     }
     private val biomeLabel: String get() = when (biome) {
@@ -602,8 +625,8 @@ enum class GatherSpot(
         val REGION2_NODES: Set<String> by lazy { entries.filter { it.code in 29..37 }.map { it.node }.toSet() }
         /** Kořenářství v Hlubině (docs/adr/0147) – klepnutí na záhon kořenů otevře tabuli. */
         val ROOT_NODES: Set<String> by lazy { entries.filter { it.skill == Skill.ROOTCRAFT }.map { it.node }.toSet() }
-        /** Těžba, Kácení a hmyz v Hlubině (docs/adr/0149). */
-        val REGION3_NODES: Set<String> by lazy { entries.filter { it.code in 42..50 }.map { it.node }.toSet() }
+        /** Těžba, Kácení, hmyz (docs/adr/0149) a Rybaření (docs/adr/0151) v Hlubině. */
+        val REGION3_NODES: Set<String> by lazy { entries.filter { it.code in 42..53 }.map { it.node }.toSet() }
     }
 }
 
@@ -750,7 +773,9 @@ enum class GearSet(
     FOG_LOGGER("Set mlžného dřevaře", listOf(Gear.FOGLOG_HAT, Gear.FOGLOG_COAT, Gear.FOGLOG_PANTS, Gear.FOGLOG_BOOTS),
         xp = mapOf(Skill.LOGGING to 0.15), multi = mapOf(Skill.LOGGING to 0.08), afkHours = mapOf(Skill.LOGGING to 3)),
     GLOWBUG("Set světluškáře", listOf(Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS),
-        xp = mapOf(Skill.BUG_CATCHING to 0.15), multi = mapOf(Skill.BUG_CATCHING to 0.08), afkHours = mapOf(Skill.BUG_CATCHING to 3));
+        xp = mapOf(Skill.BUG_CATCHING to 0.15), multi = mapOf(Skill.BUG_CATCHING to 0.08), afkHours = mapOf(Skill.BUG_CATCHING to 3)),
+    DEEP_FISHER("Set tichého rybáře", listOf(Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS),
+        xp = mapOf(Skill.FISHING to 0.15), multi = mapOf(Skill.FISHING to 0.08), afkHours = mapOf(Skill.FISHING to 3));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -794,6 +819,7 @@ object GearCrafting {
     val DEEP_MINER_SET = GearSet.DEEP_MINER.pieces
     val FOG_LOGGER_SET = GearSet.FOG_LOGGER.pieces
     val GLOWBUG_SET = GearSet.GLOWBUG.pieces
+    val DEEP_FISHER_SET = GearSet.DEEP_FISHER.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
@@ -880,6 +906,11 @@ object GearCrafting {
         Gear.GLOWBUG_COAT -> linkedMapOf(Resource.BUG_CRICKET.itemId to 40, Resource.BUG_GLOWFLY.itemId to 30, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
         Gear.GLOWBUG_PANTS -> linkedMapOf(Resource.BUG_GLOWFLY.itemId to 40, Resource.LOG_FOGFIR.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
         Gear.GLOWBUG_BOOTS -> linkedMapOf(Resource.BUG_BLINDBEETLE.itemId to 25, Resource.BUG_SCARAB.itemId to 30, Resource.ORE_LUMENITE.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
+        // Set tichého rybáře (docs/adr/0151): ryby z Hlubiny + ostatní Hlubina + kořeny + lipan
+        Gear.DFISH_HAT -> linkedMapOf(Resource.FISH_INKFISH.itemId to 60, Resource.LOG_PALEBIRCH.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.DFISH_COAT -> linkedMapOf(Resource.FISH_INKFISH.itemId to 40, Resource.FISH_LUMENFIN.itemId to 30, Resource.BUG_CRICKET.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
+        Gear.DFISH_PANTS -> linkedMapOf(Resource.FISH_LUMENFIN.itemId to 40, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.DFISH_BOOTS -> linkedMapOf(Resource.FISH_CROWNEEL.itemId to 25, Resource.FISH_GRAYLING.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
         // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
         Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
         Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
@@ -958,6 +989,7 @@ object GearCrafting {
         Gear.ROOT_HOOD -> 400; Gear.ROOT_APRON -> 460; Gear.ROOT_PANTS -> 540; Gear.ROOT_BOOTS -> 660
         Gear.DMINER_HAT, Gear.FOGLOG_HAT, Gear.GLOWBUG_HAT -> 520; Gear.DMINER_COAT, Gear.FOGLOG_COAT, Gear.GLOWBUG_COAT -> 600
         Gear.DMINER_PANTS, Gear.FOGLOG_PANTS, Gear.GLOWBUG_PANTS -> 700; Gear.DMINER_BOOTS, Gear.FOGLOG_BOOTS, Gear.GLOWBUG_BOOTS -> 860
+        Gear.DFISH_HAT -> 520; Gear.DFISH_COAT -> 600; Gear.DFISH_PANTS -> 700; Gear.DFISH_BOOTS -> 860
         else -> 0
     }
 

@@ -17,7 +17,7 @@ class FishingTest {
     private val fish = listOf(Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING)
 
     @Test fun threeSpotsWithDifferentOdds() {
-        assertEquals(spots, GatherSpot.entries.filter { it.skill == Skill.FISHING })
+        assertEquals(spots, GatherSpot.entries.filter { it.skill == Skill.FISHING && it.code < 51 })      // Hlubina: Region3GatherTest
         assertEquals(listOf(80, 15, 5), GatherSpot.SHALLOWS.catchTable.map { it.second })
         assertEquals(listOf(55, 35, 10), GatherSpot.PARK_POND.catchTable.map { it.second })
         assertEquals(listOf(30, 30, 40), GatherSpot.LAKE_PIER.catchTable.map { it.second })

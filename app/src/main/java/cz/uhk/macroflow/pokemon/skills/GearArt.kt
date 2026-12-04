@@ -126,7 +126,8 @@ object GearArt {
         Gear.DEEP_PICKAXE, Gear.DEEP_AXE, Gear.DEEP_NET, Gear.DEEP_PICKER, Gear.DEEP_ROD, Gear.DEEP_TROWEL,
         Gear.DEEP_BRUSH, Gear.DEEP_SICKLE, Gear.DEEP_SPADE -> RootArt.gear(g)!!
         Gear.DMINER_HAT, Gear.DMINER_COAT, Gear.DMINER_PANTS, Gear.DMINER_BOOTS, Gear.FOGLOG_HAT, Gear.FOGLOG_COAT, Gear.FOGLOG_PANTS,
-        Gear.FOGLOG_BOOTS, Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS -> Gather3Art.gear(g)!!
+        Gear.FOGLOG_BOOTS, Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS,
+        Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS -> Gather3Art.gear(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */
@@ -525,7 +526,8 @@ object GearArt {
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
         Resource.ROOT_HAIR, Resource.ROOT_GLOWTUBER, Resource.ROOT_SLEEPER, Resource.ROOT_HEARTSHOOT -> RootArt.resource(r)
         Resource.ORE_SILENT, Resource.ORE_LUMENITE, Resource.ORE_SAPCRYSTAL, Resource.LOG_PALEBIRCH, Resource.LOG_FOGFIR, Resource.LOG_CROWN,
-        Resource.BUG_CRICKET, Resource.BUG_GLOWFLY, Resource.BUG_BLINDBEETLE -> Gather3Art.resource(r)
+        Resource.BUG_CRICKET, Resource.BUG_GLOWFLY, Resource.BUG_BLINDBEETLE,
+        Resource.FISH_INKFISH, Resource.FISH_LUMENFIN, Resource.FISH_CROWNEEL -> Gather3Art.resource(r)
         else -> cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) ?: MaterialArt.icon(r)
     }
 

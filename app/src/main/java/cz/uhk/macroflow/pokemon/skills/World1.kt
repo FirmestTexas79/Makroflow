@@ -88,6 +88,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     FISH_PERCH("fish_perch", "Kaňonový okoun", "Zlatozelený okoun s tmavými pruhy a rudými ploutvemi. V mělčině ho chytí každý."),
     FISH_TROUT("fish_trout", "Ozvěnový pstruh", "Stříbrný pstruh s růžovým pruhem a tečkami. Drží se v proudu peřejí."),
     FISH_GRAYLING("fish_grayling", "Duhový lipan", "Vzácný lipan s plachtou hřbetní ploutve, která se leskne všemi barvami. Nejvíc jich je v hluboké tůni."),
+    // Rybaření v Hlubině (docs/adr/0151)
+    FISH_INKFISH("fish_inkfish", "Inkoustovka", "Černá rybka z tůně v Lese pod korunou. Její odraz ve vodě se pohne vždycky o chvilku později než ona."),
+    FISH_LUMENFIN("fish_lumenfin", "Lumenka", "Bledá ryba z mělčiny u soch na Prahu. Na ploutvích má svítící znaky – stejné, jaké Lumenci tesali do kamene."),
+    FISH_CROWNEEL("fish_crowneel", "Úhoř koruny", "Dlouhý stříbrný úhoř ze světla pod trůnem. Do jezera prý slezl po kořenech až z obrácené koruny."),
     // Písečná hrobka – kope se lopatkou (docs/adr/0123); Střepy jsou měna Archeologie
     DIG_SHARD("dig_shard", "Střep", "Úlomek keramiky z Písečné hrobky. Archeoložka za Střepy prospektoruje nová naleziště a restauruje poškozené nálezy."),
     DIG_BONE("dig_bone", "Drobná kost", "Kůstka z písku hrobky. Nikdo neví, komu patřila – a právě proto se hodí do dílny i do alchymie."),

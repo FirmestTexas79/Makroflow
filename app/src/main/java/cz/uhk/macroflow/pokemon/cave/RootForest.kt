@@ -19,6 +19,10 @@ object RootForest {
     const val GLOWFLY_NODE = "hmyz_svetlusky"
     val GLOWFLY_AT = 582 to 668
     const val GATHER_SCALE = 2.5f
+    /** Rybaření (docs/adr/0151): kroužky na Inkoustové tůni ([POOL_AT] = střed hladiny, art px); tůň je malá, proto menší měřítko. */
+    const val POOL_NODE = "ryby_tun"
+    val POOL_AT = 112 to 738
+    const val POOL_SCALE = 1.5f
 
     /** Gudwin u kruhu stop (art px, pata). */
     const val GUDWIN_X = 200
@@ -37,7 +41,7 @@ object RootForest {
             CaveNode("lp_jm4", 58, 612), CaveNode("lp_tun", 176, 760), CaveNode("lp_jm5", 84, 840), CaveNode("lp_ticho", 420, 720),
             CaveNode("lp_jm6", 480, 792), CaveNode("lp_mech5", 300, 826), CaveNode("lp_lucerny", 604, 816), CaveNode("lp_jm7", 652, 904),
             CaveNode("lp_mech6", 530, 920), CaveNode("lp_cesta3", 342, 930), CaveNode("lp_brana", 352, 1012), CaveNode(THRESHOLD_NODE, 352, 1100),
-            CaveNode(BRANCH_NODE, 372, 478), CaveNode(GLOWFLY_NODE, 553, 690)
+            CaveNode(BRANCH_NODE, 372, 478), CaveNode(GLOWFLY_NODE, 553, 690), CaveNode(POOL_NODE, 154, 758)
         ),
         edges = listOf(ENTRY_NODE to "lp_cesta1", "lp_cesta1" to "lp_znacky1", "lp_cesta1" to "lp_mech1", "lp_mech1" to "lp_kruh",
             "lp_kruh" to GUDWIN_NODE, "lp_kruh" to "lp_jm1", GUDWIN_NODE to "lp_mech1", "lp_znacky1" to "lp_sonda",
@@ -48,7 +52,7 @@ object RootForest {
             "lp_ticho" to "lp_jm6", "lp_ticho" to "lp_mech5", "lp_ticho" to "lp_lucerny", "lp_lucerny" to "lp_jm7",
             "lp_lucerny" to "lp_mech6", "lp_mech3" to "lp_lucerny", "lp_mech5" to "lp_cesta3", "lp_mech6" to "lp_cesta3",
             "lp_ticho" to "lp_cesta3", "lp_cesta3" to "lp_brana", "lp_brana" to THRESHOLD_NODE,
-            "lp_cesta2" to BRANCH_NODE, "lp_mech3" to GLOWFLY_NODE),
+            "lp_cesta2" to BRANCH_NODE, "lp_mech3" to GLOWFLY_NODE, "lp_tun" to POOL_NODE),
         exitNode = ENTRY_NODE,
         mountainNode = "sb_les",
         crystalNode = null,
@@ -57,10 +61,10 @@ object RootForest {
         parentBiome = "ROOT_NAMELESS",
         isCave = false,
         tapAreas = mapOf(
-            BRANCH_NODE to Triple(420, 440, 24), GLOWFLY_NODE to Triple(582, 668, 22),
+            BRANCH_NODE to Triple(420, 440, 24), GLOWFLY_NODE to Triple(582, 668, 22), POOL_NODE to Triple(112, 738, 18),
             ENTRY_NODE to Triple(352, 20, 16), "lp_znacky1" to Triple(466, 170, 18), "lp_kruh" to Triple(168, 300, 30),
             GUDWIN_NODE to Triple(GUDWIN_X, GUDWIN_Y - 12, 16), "lp_sonda" to Triple(564, 296, 14), "lp_znacky2" to Triple(88, 494, 18),
-            "lp_tabor" to Triple(592, 510, 30), "lp_tun" to Triple(110, 736, 24), "lp_ticho" to Triple(420, 720, 40),
+            "lp_tabor" to Triple(592, 510, 30), "lp_tun" to Triple(184, 770, 12), "lp_ticho" to Triple(420, 720, 40),
             "lp_lucerny" to Triple(604, 780, 34), "lp_brana" to Triple(352, 990, 34), THRESHOLD_NODE to Triple(352, 1096, 18)
         )
     )
@@ -94,5 +98,5 @@ object RootForest {
     fun textFor(node: String, rested: Boolean): String? =
         if (node == "lp_znacky1" && rested) MARKS_READ else TEXTS[node]
 
-    val ACTION_NODES = TEXTS.keys + BRANCH_NODE + GLOWFLY_NODE + THRESHOLD_NODE + GUDWIN_NODE + TAG_NODES
+    val ACTION_NODES = TEXTS.keys + BRANCH_NODE + GLOWFLY_NODE + POOL_NODE + THRESHOLD_NODE + GUDWIN_NODE + TAG_NODES
 }

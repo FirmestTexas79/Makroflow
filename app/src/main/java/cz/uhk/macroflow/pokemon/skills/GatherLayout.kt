@@ -70,7 +70,11 @@ object GatherLayout {
         GatherSpot.CROWN_BRANCH to root(cz.uhk.macroflow.pokemon.cave.RootForest.BRANCH_BASE, cz.uhk.macroflow.pokemon.cave.RootForest.GATHER_SCALE),
         GatherSpot.CRICKETS to root(cz.uhk.macroflow.pokemon.cave.RootCamp.CRICKET_AT),
         GatherSpot.GLOWFLIES to root(cz.uhk.macroflow.pokemon.cave.RootForest.GLOWFLY_AT, cz.uhk.macroflow.pokemon.cave.RootForest.GATHER_SCALE),
-        GatherSpot.BLIND_BEETLES to root(cz.uhk.macroflow.pokemon.cave.RootTemple.BEETLE_AT)
+        GatherSpot.BLIND_BEETLES to root(cz.uhk.macroflow.pokemon.cave.RootTemple.BEETLE_AT),
+        // Rybaření v Hlubině (docs/adr/0151): střed kroužků na hladině
+        GatherSpot.INK_POOL to root(cz.uhk.macroflow.pokemon.cave.RootForest.POOL_AT, cz.uhk.macroflow.pokemon.cave.RootForest.POOL_SCALE),
+        GatherSpot.STATUE_SHALLOWS to root(cz.uhk.macroflow.pokemon.cave.RootThreshold.SHALLOWS_AT),
+        GatherSpot.THRONE_LIGHT to root(cz.uhk.macroflow.pokemon.cave.RootThreshold.THRONE_AT)
     )
 
     private fun root(p: Pair<Int, Int>, scale: Float = 1f) = Place(p.first, p.second, scale)
@@ -104,6 +108,7 @@ object GatherLayout {
         "ROOT_SIGNAL" -> cz.uhk.macroflow.pokemon.cave.RootSignal.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootSignal.MAP.artH
         "ROOT_FOREST" -> cz.uhk.macroflow.pokemon.cave.RootForest.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootForest.MAP.artH
         "ROOT_TEMPLE" -> cz.uhk.macroflow.pokemon.cave.RootTemple.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootTemple.MAP.artH
+        "ROOT_THRESHOLD" -> cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP.artH
         else -> 688 to 1536
     }
 }

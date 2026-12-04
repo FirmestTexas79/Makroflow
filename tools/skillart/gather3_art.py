@@ -129,6 +129,47 @@ def bug_blindbeetle():
     return ic.finish()
 
 
+# ═════════ RYBY 12 × 12 (Rybaření v Hlubině, docs/adr/0151) – tvar jako ryby regionu 2 ═════════
+R["ink"] = [(0x08, 0x0A, 0x12), (0x14, 0x18, 0x26), (0x24, 0x2A, 0x3E), (0x3A, 0x44, 0x5E), (0x62, 0x6E, 0x8C)]
+R["inkfin"] = [(0x0C, 0x0C, 0x16), (0x20, 0x1E, 0x32), (0x36, 0x34, 0x4E), (0x56, 0x54, 0x72)]
+R["lumenbody"] = [(0x5A, 0x4E, 0x6A), (0x8C, 0x80, 0x9C), (0xBC, 0xB2, 0xC8), (0xDC, 0xD4, 0xE8), (0xF6, 0xF2, 0xFF)]
+R["eel"] = [(0x22, 0x26, 0x34), (0x48, 0x50, 0x64), (0x7A, 0x84, 0x9A), (0xB2, 0xBC, 0xCE), (0xE6, 0xEC, 0xF6)]
+
+
+def fish_ink():
+    """Inkoustovka: černomodrá rybka s tmavými ploutvemi, po břiše bledá čára – odraz, který se opozdil."""
+    from region2_gear import _hand_fish
+    def marks(x, y):
+        if y == 8 and 3 <= x <= 7: return R["mist"][0] if x % 2 else R["mist"][1]
+        return None
+    return _hand_fish("ink", "inkfin", marks=marks).finish(seams=False)
+
+
+def fish_lumen():
+    """Lumenka: bledá perleťová ryba, fialové ploutve a na boku svítící znak Lumenců."""
+    from region2_gear import _hand_fish
+    glyph = {(5, 4): R["lumen"][5], (5, 6): R["lumen"][5], (6, 5): R["lumen"][4], (4, 5): R["lumen"][4]}
+    return _hand_fish("lumenbody", "lumen", marks=lambda x, y: glyph.get((x, y))).finish(seams=False)
+
+
+def fish_crowneel():
+    """Úhoř koruny: dlouhé stříbrné tělo stočené do S a zužující se k ocasu, fialový hřbetní lem, světelná tečka na ocase."""
+    ic = Icon(12, 12)
+    pts = [(1.6, 3.0), (4.2, 3.0), (6.6, 4.0), (7.8, 6.0), (6.8, 7.8), (4.8, 8.8), (5.0, 10.2), (7.4, 10.6), (10.6, 9.6)]
+    body = None
+    for k in range(len(pts) - 1):
+        w = 2.8 - 1.8 * k / (len(pts) - 2)
+        seg = ic.line(*pts[k], *pts[k + 1], w)
+        body = seg if body is None else body | seg
+    ic.part(body, "eel", "dome", ambient=0.25)
+    for x in range(12):                                                                                               # fialový hřbetní lem
+        ys = [y for y in range(12) if ic.a[y, x]]
+        if ys and 2 <= x <= 9: ic.px(x, ys[0], R["lumen"][3] if x % 2 else R["lumen"][2])
+    ic.px(2, 3, (0xFF, 0xFF, 0xFF)); ic.px(1, 4, R["eel"][0])                                                         # oko, tlama
+    ic.px(10, 9, R["lumen"][5])                                                                                       # světlo na ocase
+    return ic.finish(seams=False)
+
+
 # ═════════ ŽÍLY NA MAPU 24 × 20 ═════════
 def vein_silent():
     ic = Icon(VW, VH)
@@ -210,7 +251,7 @@ def tree_crownbranch():
 
 RESOURCES = {"SILENT": silent_ore, "LUMENITE": lumenite, "SAPCRYSTAL": sap_crystal, "LOG_PALEBIRCH": log_palebirch,
              "LOG_FOGFIR": log_fogfir, "LOG_CROWN": log_crown, "BUG_CRICKET": bug_cricket, "BUG_GLOWFLY": bug_glowfly,
-             "BUG_BLINDBEETLE": bug_blindbeetle}
+             "BUG_BLINDBEETLE": bug_blindbeetle, "FISH_INKFISH": fish_ink, "FISH_LUMENFIN": fish_lumen, "FISH_CROWNEEL": fish_crowneel}
 VEINS = {"VEIN_SILENT": vein_silent, "VEIN_LUMENITE": vein_lumenite, "VEIN_SAP": vein_sap}
 TREES = {"TREE_PALEBIRCH": tree_palebirch, "TREE_FOGFIR": tree_fogfir, "TREE_CROWNBRANCH": tree_crownbranch}
 

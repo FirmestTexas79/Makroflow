@@ -31,6 +31,8 @@ NODES = {
     "lp_cesta3": (342, 930), "lp_brana": (352, 1012), "lp_prah": (352, 1100),
     # Kácení a hmyz (docs/adr/0149) – Větev koruny (pata 420,480) a světlušky (střed 582,668) kreslí aplikace v měřítku 2,5
     "strom_vetev_koruny": (372, 478), "hmyz_svetlusky": (553, 690),
+    # Rybaření (docs/adr/0151) – kroužky na Inkoustové tůni (112,738) kreslí aplikace
+    "ryby_tun": (154, 758),
 }
 EDGES = [("lp_vstup", "lp_cesta1"), ("lp_cesta1", "lp_znacky1"), ("lp_cesta1", "lp_mech1"), ("lp_mech1", "lp_kruh"),
          ("lp_kruh", "lp_gudwin"), ("lp_kruh", "lp_jm1"), ("lp_gudwin", "lp_mech1"), ("lp_znacky1", "lp_sonda"),
@@ -40,7 +42,7 @@ EDGES = [("lp_vstup", "lp_cesta1"), ("lp_cesta1", "lp_znacky1"), ("lp_cesta1", "
          ("lp_mech4", "lp_tun"), ("lp_tun", "lp_jm5"), ("lp_tun", "lp_mech5"), ("lp_cesta2", "lp_ticho"),
          ("lp_ticho", "lp_jm6"), ("lp_ticho", "lp_mech5"), ("lp_ticho", "lp_lucerny"), ("lp_lucerny", "lp_jm7"),
          ("lp_lucerny", "lp_mech6"), ("lp_mech3", "lp_lucerny"), ("lp_mech5", "lp_cesta3"), ("lp_mech6", "lp_cesta3"),
-         ("lp_ticho", "lp_cesta3"), ("lp_cesta3", "lp_brana"), ("lp_brana", "lp_prah"), ("lp_cesta2", "strom_vetev_koruny"), ("lp_mech3", "hmyz_svetlusky")]
+         ("lp_ticho", "lp_cesta3"), ("lp_cesta3", "lp_brana"), ("lp_brana", "lp_prah"), ("lp_cesta2", "strom_vetev_koruny"), ("lp_mech3", "hmyz_svetlusky"), ("lp_tun", "ryby_tun")]
 CLEARINGS = {"lp_kruh": 40, "lp_ticho": 46, "lp_tabor": 34, "lp_tun": 30, "lp_lucerny": 26, "lp_sonda": 22,
              "lp_brana": 30, "lp_vstup": 18, "lp_prah": 18}
 MOSS = ["lp_mech1", "lp_mech2", "lp_mech3", "lp_mech4", "lp_mech5", "lp_mech6"]

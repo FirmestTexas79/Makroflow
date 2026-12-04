@@ -120,7 +120,8 @@ class WalkGridTest {
             // Hlubina s místy Těžby, Kácení a hmyzu (docs/adr/0149)
             "root_quarry" to cz.uhk.macroflow.pokemon.cave.RootQuarry.MAP, "root_slopecamp" to cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.MAP,
             "root_signal" to cz.uhk.macroflow.pokemon.cave.RootSignal.MAP, "root_camp" to cz.uhk.macroflow.pokemon.cave.RootCamp.MAP,
-            "root_temple" to cz.uhk.macroflow.pokemon.cave.RootTemple.MAP, "root_forest" to cz.uhk.macroflow.pokemon.cave.RootForest.MAP)
+            "root_temple" to cz.uhk.macroflow.pokemon.cave.RootTemple.MAP, "root_forest" to cz.uhk.macroflow.pokemon.cave.RootForest.MAP,
+            "root_threshold" to cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP)
         for ((name, map) in maps) {
             val g = asset(name)
             assertEquals(map.artW, g.imgW); assertEquals(map.artH, g.imgH)
