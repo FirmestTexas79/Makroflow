@@ -130,7 +130,7 @@ object MinesArt {
         SCARAB(0xFF1A2050.toInt(), 0xFF8CE8FF.toInt(), 0xAA3C4AA0.toInt(), 0xFF8CE8FF.toInt()),
         // Hlubina (docs/adr/0149)
         /** Betonový cvrček: šedé tělo barvy betonu, nesvítí, poskakuje. */
-        CRICKET(0xFF4E4C48.toInt(), 0xFFB4AE9C.toInt(), 0xBB9A948A.toInt(), 0xFFD8CCAA.toInt()),
+        CRICKET(0xFF7A766C.toInt(), 0xFFE2DAC4.toInt(), 0xDDB8B0A0.toInt(), 0xFFF0E2B8.toInt()),
         /** Mlžná světluška: tmavé tělíčko, bledě zelený zadeček, který pomalu dýchá. */
         GLOWFLY(0xFF243426.toInt(), 0xFFD2FF96.toInt(), 0x99E0F4E0.toInt(), 0xFFA8FF7C.toInt()),
         /** Slepý brouk: bledý slonovinový krunýř bez očí, slabě fialová záře znaků Lumenců. */
@@ -204,7 +204,7 @@ object MinesArt {
         Bug.MOTH -> 0.25f + 0.15f * sin(t / 600f + i)
         Bug.DRAGONFLY -> 0.35f + 0.2f * sin(t / 300f + i * 2f)
         Bug.SCARAB -> 0.45f + 0.35f * sin(t / 800f + i * 1.7f)
-        Bug.CRICKET -> 0.08f
+        Bug.CRICKET -> 0.35f + 0.1f * sin(t / 500f + i * 2f)
         Bug.GLOWFLY -> ((sin(t / 900f + i * 2.3f) + 1f) / 2f * 0.9f + 0.1f).coerceIn(0f, 1f)
         Bug.BLINDBEETLE -> 0.3f + 0.2f * sin(t / 1100f + i * 1.9f)
     }

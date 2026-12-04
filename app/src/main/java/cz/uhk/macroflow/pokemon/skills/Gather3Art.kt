@@ -89,7 +89,7 @@ object Gather3Art {
             "08880.......",
             ".000........"))
 
-    private val RES_LOG_CROWN = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFC8CCEA, 0xFFF0F4FF, 0xFF564062, 0xFF9696C0, 0xFFA692AA, 0xFF7C6484, 0xFF625E8E, 0xFF362646, 0xFF1E142C),
+    private val RES_LOG_CROWN = Grid(12, 12, longArrayOf(0xFF1A101E, 0xFFC8CCEA, 0xFFF0F4FF, 0xFF483E4A, 0xFF9696C0, 0xFF8C8086, 0xFF685C66, 0xFF625E8E, 0xFF2C2430, 0xFF16121A),
         listOf(
             ".......0000.",
             "......011110",
@@ -288,7 +288,7 @@ object Gather3Art {
             ".........09aab0.........",
             ".........09aab0........."))
 
-    private val TREE_CROWNBRANCH = Grid(24, 32, longArrayOf(0xFF1A101E, 0xFF564062, 0xFFF0F4FF, 0xFF362646, 0xFF1E142C, 0xFFC8CCEA, 0xFFA692AA, 0xFF9696C0, 0xFF7C6484, 0xFF3E725E),
+    private val TREE_CROWNBRANCH = Grid(24, 32, longArrayOf(0xFF1A101E, 0xFF483E4A, 0xFFF0F4FF, 0xFF2C2430, 0xFF16121A, 0xFFC8CCEA, 0xFF8C8086, 0xFF9696C0, 0xFF685C66, 0xFF3E725E),
         listOf(
             ".....................00.",
             "....................0120",
