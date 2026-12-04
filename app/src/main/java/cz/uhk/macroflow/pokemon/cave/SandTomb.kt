@@ -20,8 +20,7 @@ object SandTomb {
     const val PORTAL_NODE = "portal"
     const val PORTAL_X = 204
     const val PORTAL_Y = 588
-    const val PORTAL_LOCKED_TEXT = "🏜️ Písek u lebky se tu občas sám od sebe pohne, jako by pod ním něco dýchalo. Saria tvrdí, že se jí to zdá.
-" +
+    const val PORTAL_LOCKED_TEXT = "🏜️ Písek u lebky se tu občas sám od sebe pohne, jako by pod ním něco dýchalo. Saria tvrdí, že se jí to zdá.\n" +
         "(Archeologie lv ${AncientJungle.UNLOCK_LEVEL})"
     const val PORTAL_OPEN_TEXT = "⏳ Písek u lebky se točí do víru a z jeho středu je cítit vlhko a zelenou vůni pralesa. Saria jen šeptne: „Tohle jsem v žádné knize nečetla.“"
 
