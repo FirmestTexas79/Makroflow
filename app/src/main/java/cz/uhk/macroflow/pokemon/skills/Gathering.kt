@@ -354,7 +354,35 @@ enum class Gear(
         xpBonus = mapOf(Skill.ROOTCRAFT to 0.25), afkHours = mapOf(Skill.ROOTCRAFT to 3)),
     ROOT_BOOTS("gear_root_boots", 91, GearSlot.BOOTS, "Ovinuté boty",
         "Pevné boty s kovanou špičkou, holeně ovinuté lýkem z kořenů, aby se dovnitř nedostala hlína. +200 k efektivitě rýče a +30 % XP za kořenářství.", 0,
-        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), efficiencyBonus = mapOf(Skill.ROOTCRAFT to 200));
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), efficiencyBonus = mapOf(Skill.ROOTCRAFT to 200)),
+
+    // ── Nástroje světa 3 (docs/adr/0148): Kořen Spící, vláskové kořínky a Srdeční výhonek ──
+    DEEP_PICKAXE("tool_pickaxe_deep", 92, GearSlot.PICKAXE, "Hlubinný krumpáč",
+        "Hlava z Kořene Spící ztvrdlého jako kámen, prorostlá svítícími žilkami, násada z bledého kořene s rudým pruhem výhonku. Síla 380, +40 % XP, +12 % dvojitá ruda, těží o 8 h déle bez tebe.", 380,
+        xpBonus = mapOf(Skill.MINING to 0.40), multiBonus = mapOf(Skill.MINING to 0.12), afkHours = mapOf(Skill.MINING to 8)),
+    DEEP_AXE("tool_axe_deep", 93, GearSlot.AXE, "Hlubinná sekera",
+        "Břit z Kořene Spící, ostrý jako sklo a těžký jako kámen, v týlu tepe Srdeční výhonek. Síla 380, +40 % XP, +12 % dvojité poleno, kácí o 8 h déle bez tebe.", 380,
+        xpBonus = mapOf(Skill.LOGGING to 0.40), multiBonus = mapOf(Skill.LOGGING to 0.12), afkHours = mapOf(Skill.LOGGING to 8)),
+    DEEP_NET("tool_net_deep", 94, GearSlot.NET, "Hlubinná síťka",
+        "Obruč z Kořene Spící, síť spletená z vláskových kořínků – hmyz se do ní sám slétá za slabým světlem. Síla 380, +40 % XP, +12 % dvojitý úlovek, chytá o 8 h déle bez tebe.", 380,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 0.40), multiBonus = mapOf(Skill.BUG_CATCHING to 0.12), afkHours = mapOf(Skill.BUG_CATCHING to 8)),
+    DEEP_PICKER("tool_picker_deep", 95, GearSlot.PICKER, "Hlubinný česák",
+        "Koš z kůry Spící na násadě z bledého kořene, uvnitř svítí hlíza, aby bylo vidět i na nejvyšší větev. Síla 280, +30 % XP, +10 % dvojitý kus, sbírá o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.ORCHARD to 0.30), multiBonus = mapOf(Skill.ORCHARD to 0.10), afkHours = mapOf(Skill.ORCHARD to 6)),
+    DEEP_ROD("tool_rod_deep", 96, GearSlot.ROD, "Hlubinný prut",
+        "Prut z ohebného vláskového kořene, vlasec z kořínku a splávek ze světélkující hlízy. Síla 280, +30 % XP, +10 % dvojitý úlovek, chytá o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.FISHING to 0.30), multiBonus = mapOf(Skill.FISHING to 0.10), afkHours = mapOf(Skill.FISHING to 6)),
+    DEEP_TROWEL("tool_trowel_deep", 97, GearSlot.TROWEL, "Hlubinná lopatka",
+        "List z Kořene Spící, který se do písku zařízne bez zvuku, rukojeť z bledého kořene. Síla 280, +30 % XP, +10 % dvojitý nález, kope o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.30), multiBonus = mapOf(Skill.ARCHAEOLOGY to 0.10), afkHours = mapOf(Skill.ARCHAEOLOGY to 6)),
+    DEEP_BRUSH("tool_brush_deep", 98, GearSlot.BRUSH, "Hlubinný štětec",
+        "Štětiny z nejjemnějších vláskových kořínků v objímce z kůry Spící – z nálezu smete i prach z prachu. Jemnost 280: pásmo tempa +55 %, čistí nejrychleji.", 280),
+    DEEP_SICKLE("tool_sickle_deep", 99, GearSlot.SICKLE, "Hlubinný srp",
+        "Čepel z Kořene Spící zahnutá jako měsíc, na ostří tenká rudá žilka výhonku. Síla 280, +30 % XP, +10 % dvojitá bylina, sbírá o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.HERBALISM to 0.30), multiBonus = mapOf(Skill.HERBALISM to 0.10), afkHours = mapOf(Skill.HERBALISM to 6)),
+    DEEP_SPADE("tool_spade_deep", 100, GearSlot.SPADE, "Hlubinný rýč",
+        "List z Kořene Spící a násada z kořene, kterou proráží rudý Srdeční výhonek – v ruce tiše tepe. Síla 280, +30 % XP, +10 % dvojitý kořen, kope o 6 h déle bez tebe.", 280,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 0.30), multiBonus = mapOf(Skill.ROOTCRAFT to 0.10), afkHours = mapOf(Skill.ROOTCRAFT to 6));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -699,7 +727,9 @@ object GearCrafting {
         Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD,
         Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH, Gear.GOLD_BRUSH,
         Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE, Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET,
-        Gear.COPPER_SPADE, Gear.SILVER_SPADE, Gear.GOLD_SPADE)
+        Gear.COPPER_SPADE, Gear.SILVER_SPADE, Gear.GOLD_SPADE,
+        Gear.DEEP_PICKAXE, Gear.DEEP_AXE, Gear.DEEP_NET, Gear.DEEP_PICKER, Gear.DEEP_ROD, Gear.DEEP_TROWEL, Gear.DEEP_BRUSH,
+        Gear.DEEP_SICKLE, Gear.DEEP_SPADE)
 
     fun recipe(g: Gear): Map<String, Int>? = when (g) {
         Gear.ADV_CAP -> linkedMapOf(Resource.ENERGY.itemId to 5, Resource.BERRY_BLUE.itemId to 3)
@@ -754,6 +784,16 @@ object GearCrafting {
         Gear.COPPER_SPADE -> linkedMapOf(Resource.ORE_COPPER.itemId to 12, Resource.LOG_OAK.itemId to 14, Resource.ROOT_HAIR.itemId to 15, Resource.BERRY_GREEN.itemId to 4)
         Gear.SILVER_SPADE -> linkedMapOf(Resource.ORE_SILVER.itemId to 18, Resource.LOG_BIRCH.itemId to 16, Resource.ROOT_GLOWTUBER.itemId to 14, Resource.HERB_GLOWCAP.itemId to 6, Resource.BERRY_BLUE.itemId to 4)
         Gear.GOLD_SPADE -> linkedMapOf(Resource.ORE_GOLD.itemId to 22, Resource.LOG_MAPLE.itemId to 20, Resource.ROOT_SLEEPER.itemId to 14, Resource.ORE_COBALT.itemId to 10, Resource.BERRY_BLACK.itemId to 2)
+        // Nástroje světa 3 (docs/adr/0148): kořeny z Hlubiny + to nejlepší z regionu 2 + černé bobule
+        Gear.DEEP_PICKAXE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 30, Resource.ROOT_HEARTSHOOT.itemId to 15, Resource.ORE_STAR.itemId to 30, Resource.ORE_OBSIDIAN.itemId to 30, Resource.BERRY_BLACK.itemId to 4)
+        Gear.DEEP_AXE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 30, Resource.ROOT_HEARTSHOOT.itemId to 15, Resource.LOG_DRAGON.itemId to 30, Resource.ORE_STAR.itemId to 20, Resource.BERRY_BLACK.itemId to 4)
+        Gear.DEEP_NET -> linkedMapOf(Resource.ROOT_HAIR.itemId to 80, Resource.ROOT_SLEEPER.itemId to 20, Resource.ROOT_HEARTSHOOT.itemId to 10, Resource.BUG_SCARAB.itemId to 30, Resource.BERRY_BLACK.itemId to 4)
+        Gear.DEEP_PICKER -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 20, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.FRUIT_ORANGE.itemId to 30, Resource.LOG_ASH.itemId to 20, Resource.BERRY_BLACK.itemId to 3)
+        Gear.DEEP_ROD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.ROOT_GLOWTUBER.itemId to 20, Resource.FISH_GRAYLING.itemId to 30, Resource.LOG_CYPRESS.itemId to 25, Resource.BERRY_BLACK.itemId to 3)
+        Gear.DEEP_TROWEL -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 25, Resource.ROOT_HAIR.itemId to 30, Resource.DIG_AMBER.itemId to 15, Resource.ORE_OBSIDIAN.itemId to 20, Resource.BERRY_BLACK.itemId to 3)
+        Gear.DEEP_BRUSH -> linkedMapOf(Resource.ROOT_HAIR.itemId to 70, Resource.ROOT_SLEEPER.itemId to 10, Resource.DIG_BONE.itemId to 20, Resource.LOG_ASH.itemId to 15, Resource.BERRY_BLACK.itemId to 3)
+        Gear.DEEP_SICKLE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 20, Resource.ROOT_HEARTSHOOT.itemId to 8, Resource.HERB_WISPBLOOM.itemId to 20, Resource.ORE_COBALT.itemId to 20, Resource.BERRY_BLACK.itemId to 3)
+        Gear.DEEP_SPADE -> linkedMapOf(Resource.ROOT_SLEEPER.itemId to 25, Resource.ROOT_HEARTSHOOT.itemId to 12, Resource.ORE_STAR.itemId to 20, Resource.LOG_DRAGON.itemId to 15, Resource.BERRY_BLACK.itemId to 3)
         // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
         Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
         Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
@@ -827,6 +867,8 @@ object GearCrafting {
         Gear.MINER_HAT, Gear.LUMBER_HAT, Gear.BUG_HAT -> 380; Gear.MINER_CHEST, Gear.LUMBER_CHEST, Gear.BUG_CHEST -> 440
         Gear.MINER_LEGS, Gear.LUMBER_LEGS, Gear.BUG_LEGS -> 520; Gear.MINER_BOOTS, Gear.LUMBER_BOOTS, Gear.BUG_BOOTS -> 640
         Gear.COPPER_SPADE -> 80; Gear.SILVER_SPADE -> 180; Gear.GOLD_SPADE -> 360
+        Gear.DEEP_PICKAXE, Gear.DEEP_AXE, Gear.DEEP_NET -> 900
+        Gear.DEEP_PICKER, Gear.DEEP_ROD, Gear.DEEP_TROWEL, Gear.DEEP_BRUSH, Gear.DEEP_SICKLE, Gear.DEEP_SPADE -> 700
         Gear.ROOT_HOOD -> 400; Gear.ROOT_APRON -> 460; Gear.ROOT_PANTS -> 540; Gear.ROOT_BOOTS -> 660
         else -> 0
     }

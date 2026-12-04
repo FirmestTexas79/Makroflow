@@ -252,14 +252,14 @@ object Cooking {
         LUCK("Štěstí", 0.10, "vzácnější recepty", 4),
         SPEED("Rychlost", 0.15, "rychlejší vaření porcí", 2);
 
-        /** Cena dalšího levelu (z [level] na [level] + 1): dvě běžná koření dokola přes všech 8, od levelu 5 i jedno vzácné. */
+        /** Cena dalšího levelu (z [level] na [level] + 1): dvě běžná koření dokola přes všechna, od levelu 5 i jedno vzácné. */
         fun cost(level: Int): Map<Spice, Int> {
             if (level >= MAX_UPGRADE) return emptyMap()
             val basic = Spice.entries.filter { !it.rare }
             val rare = Spice.entries.filter { it.rare }
             val n = kotlin.math.ceil(5 * 1.45.pow(level)).toInt()
-            val out = linkedMapOf(basic[(2 * level + offset) % 8] to n, basic[(2 * level + 1 + offset) % 8] to n)
-            if (level >= 5) out[rare[(level + offset) % 8]] = level - 4
+            val out = linkedMapOf(basic[(2 * level + offset) % basic.size] to n, basic[(2 * level + 1 + offset) % basic.size] to n)
+            if (level >= 5) out[rare[(level + offset) % rare.size]] = level - 4
             return out
         }
 
@@ -310,15 +310,21 @@ object Cooking {
         if (k < 4) linkedMapOf(Resource.LOG_OAK to 15 * k, Resource.ORE_COPPER to 10 * k)
         else linkedMapOf(Resource.LOG_BIRCH to 10 * k, Resource.ORE_SILVER to 8 * k)
 
-    /** Základní doba porce podle počtu koření jídla (s): 2 / 4 / 8 / 15 min. */
-    fun portionBaseSeconds(tier: Int): Long = when (tier.coerceIn(1, MAX_SPICES)) { 1 -> 120L; 2 -> 240L; 3 -> 480L; else -> 900L }
+    /**
+     * Základní doba porce podle počtu koření jídla (s): 2 / 3 / 4 / 6 min. Ladění 4. 12. 2026 (dřív 2 / 4 / 8 / 15 min –
+     * čtyřkořenová jídla trvala 7,5× déle než chléb, i když bonus nemají o tolik větší).
+     */
+    fun portionBaseSeconds(tier: Int): Long = when (tier.coerceIn(1, MAX_SPICES)) { 1 -> 120L; 2 -> 180L; 3 -> 240L; else -> 360L }
 
-    /** Doba porce: každý rank +4,2 % (rank 30 ≈ 3,3×), zrychlení ze stromu a Rychlosti stanice dělí. */
+    /** Doba porce: každý rank +3 % (rank 30 ≈ 2,4×; dřív +4,2 %), zrychlení ze stromu a Rychlosti stanice dělí. */
     fun portionSeconds(d: Dish, rank: Int, speed: Double = 0.0): Long =
-        (portionBaseSeconds(d.tier) * 1.042.pow((rank - 1).coerceAtLeast(0)) / (1.0 + speed.coerceAtLeast(0.0))).toLong().coerceAtLeast(10)
+        (portionBaseSeconds(d.tier) * 1.03.pow((rank - 1).coerceAtLeast(0)) / (1.0 + speed.coerceAtLeast(0.0))).toLong().coerceAtLeast(10)
 
-    /** Kolik porcí je potřeba uvařit z ranku [rank] na další: ⌈10 · rank^1,35⌉ (rank 1 → 10, rank 29 → ~940). */
-    fun portionsToRank(rank: Int): Int = kotlin.math.ceil(10 * rank.coerceAtLeast(1).toDouble().pow(1.35)).toInt()
+    /**
+     * Kolik porcí je potřeba uvařit z ranku [rank] na další: ⌈8 · rank^1,25⌉ (rank 1 → 8, rank 10 → 143, rank 29 → ~540).
+     * Ladění 4. 12. 2026 (dřív ⌈10 · rank^1,35⌉: poslední rank chlebu trval ~100 h jedné stanice, teď ~40 h).
+     */
+    fun portionsToRank(rank: Int): Int = kotlin.math.ceil(8 * rank.coerceAtLeast(1).toDouble().pow(1.25)).toInt()
 
     /** Suroviny na zvýšení ranku: mouka a od každého koření jídla surovina jeho povolání. */
     fun rankUpCost(d: Dish, rank: Int): Map<Resource, Int> {

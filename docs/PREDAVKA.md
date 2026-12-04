@@ -136,6 +136,10 @@ Další drobnosti z 3. 12.:
 - Kořenářův set, koření Křen a Světlý zázvor, 3 jídla, kořeny v Alchymii (kruh II a III), ocenění.
 - Art: `tools/skillart/root_art.py` → `gen_root_art.py` → `skills/RootArt.kt`; záhony kreslí `HerbPatchView`.
 
+## 5d. Nástroje světa 3 a ladění Vaření (ADR 0148)
+- Hlubinné nástroje (92–100) pro všechny řady, recepty s kořeny z Hlubiny; art v `root_art.py` (`DEEP_TOOLS`).
+- Vaření: porce 2 / 3 / 4 / 6 min, +3 % za rank, ⌈8 · rank^1,25⌉ porcí na rank; vylepšení stanic přes všechna koření.
+
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel
 - **Hostinec U Plného kotle v Ozvěně** (`cave/Tavern.kt`, art `tools/mapgen/gen_tavern.py` + `tavern/kitchen_parts.py`):
   8 kuchařských stolů s animacemi (hrnec s naběračkou a bublinkami, plotna, nůž), hostinský Mazánek, dlouhý stůl s jídly.

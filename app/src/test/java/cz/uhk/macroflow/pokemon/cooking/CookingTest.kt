@@ -89,7 +89,7 @@ class CookingTest {
             assertEquals(0.0, u.bonus(0), 1e-9)
             assertEquals(u.per * Cooking.MAX_UPGRADE, u.bonus(99), 1e-9)
             // přes všech 10 levelů se spotřebuje každé běžné koření
-            assertEquals(8, costs.flatMap { it.keys }.filter { !it.rare }.toSet().size)
+            assertEquals(Spice.entries.count { !it.rare }, costs.flatMap { it.keys }.filter { !it.rare }.toSet().size)
         }
         assertEquals(mapOf(Spice.SALT to 5, Spice.CUMIN to 5), Cooking.Upgrade.FIRE.cost(0))
     }
@@ -151,11 +151,11 @@ class CookingTest {
     }
 
     @Test fun portionsAndRanks() {
-        assertEquals(10, Cooking.portionsToRank(1))
-        assertTrue(Cooking.portionsToRank(29) in 900..1000)
+        assertEquals(8, Cooking.portionsToRank(1))
+        assertTrue(Cooking.portionsToRank(29) in 500..580)
         assertEquals(120L, Cooking.portionSeconds(Dish.BREAD, 1))
-        assertEquals(900L, Cooking.portionSeconds(Dish.HERO_FEAST, 1))
-        assertTrue(Cooking.portionSeconds(Dish.BREAD, 30) in 360L..440L)                // rank 30 ≈ 3,3×
+        assertEquals(360L, Cooking.portionSeconds(Dish.HERO_FEAST, 1))
+        assertTrue(Cooking.portionSeconds(Dish.BREAD, 30) in 270L..300L)                // rank 30 ≈ 2,4×
         assertEquals(60L, Cooking.portionSeconds(Dish.BREAD, 1, speed = 1.0))
         // AFK strop: 5 h s porcí po 2 min a stropem 4 h → 120 porcí
         assertEquals(120, Cooking.portionsDone(5 * 3600L, 120, 4 * 3600L))

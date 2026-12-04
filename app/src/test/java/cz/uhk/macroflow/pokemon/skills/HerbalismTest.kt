@@ -42,7 +42,7 @@ class HerbalismTest {
 
     @Test fun sicklesClimbAndReachTheDeeperPatches() {
         for (i in 1 until sickles.size) assertTrue(sickles[i].power > sickles[i - 1].power)
-        assertEquals(sickles, Gear.fitting(GearSlot.SICKLE))
+        assertEquals(sickles + Gear.DEEP_SICKLE, Gear.fitting(GearSlot.SICKLE))
         assertEquals(GearTab.TOOLS2, GearSlot.SICKLE.tab)
         fun reachable(g: Gear, level: Int) = spots.filter { Gathering.efficiency(g.power, level, 0.0) >= it.required }
         assertEquals(listOf(GatherSpot.PEAT_BOG), reachable(Gear.OLD_SICKLE, 1))

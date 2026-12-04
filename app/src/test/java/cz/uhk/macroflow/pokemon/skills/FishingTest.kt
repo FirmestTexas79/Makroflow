@@ -55,7 +55,7 @@ class FishingTest {
 
     @Test fun rodsClimbAndReachTheHarderSpots() {
         for (i in 1 until rods.size) assertTrue(rods[i].power > rods[i - 1].power)
-        assertEquals(rods, Gear.fitting(GearSlot.ROD))
+        assertEquals(rods + Gear.DEEP_ROD, Gear.fitting(GearSlot.ROD))
         fun reachable(r: Gear, level: Int) = spots.filter { Gathering.efficiency(r.power, level, 0.0) >= it.required }
         assertEquals(listOf(GatherSpot.SHALLOWS), reachable(Gear.OLD_ROD, 1))
         assertTrue(GatherSpot.PARK_POND in reachable(Gear.COPPER_ROD, 9))

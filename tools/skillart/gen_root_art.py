@@ -1,5 +1,5 @@
 """
-Kořenářství (docs/adr/0147) – generuje app/.../skills/RootArt.kt z root_art.py: kořeny 12 × 12, rýče a Kořenářův set
+Kořenářství (docs/adr/0147) – generuje app/.../skills/RootArt.kt z root_art.py: kořeny 12 × 12, rýče, Kořenářův set a nástroje světa 3
 16 × 16, záhony kořenů na mapu 24 × 20 (3 stadia). Spustit: python tools/skillart/gen_root_art.py
 """
 import os, sys
@@ -11,7 +11,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app"
                    "pokemon", "skills", "RootArt.kt")
 
 grids = [kotlin_grid("RES_" + k, f()) for k, f in A.RESOURCE_ICONS.items()]
-grids += [kotlin_grid(k, f()) for k, f in {**A.TOOLS, **A.SET_ICONS, **A.PATCHES}.items()]
+grids += [kotlin_grid(k, f()) for k, f in {**A.TOOLS, **A.SET_ICONS, **A.PATCHES, **A.DEEP_TOOLS}.items()]
 src = """package cz.uhk.macroflow.pokemon.skills
 
 // VYGENEROVÁNO: tools/skillart/gen_root_art.py (kresba root_art.py) – needitovat ručně.
@@ -49,6 +49,10 @@ object RootArt {
         Gear.ROOT_APRON -> decode(RSET_APRON)
         Gear.ROOT_PANTS -> decode(RSET_PANTS)
         Gear.ROOT_BOOTS -> decode(RSET_BOOTS)
+        // nástroje světa 3 (docs/adr/0148)
+        Gear.DEEP_PICKAXE -> decode(DEEP_PICKAXE); Gear.DEEP_AXE -> decode(DEEP_AXE); Gear.DEEP_NET -> decode(DEEP_NET)
+        Gear.DEEP_PICKER -> decode(DEEP_PICKER); Gear.DEEP_ROD -> decode(DEEP_ROD); Gear.DEEP_TROWEL -> decode(DEEP_TROWEL)
+        Gear.DEEP_BRUSH -> decode(DEEP_BRUSH); Gear.DEEP_SICKLE -> decode(DEEP_SICKLE); Gear.DEEP_SPADE -> decode(DEEP_SPADE)
         else -> null
     }
 

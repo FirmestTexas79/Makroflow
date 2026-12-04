@@ -16,7 +16,7 @@ class OrchardTest {
             assertTrue(b.power > a.power)
             assertTrue((b.xpBonus[Skill.ORCHARD] ?: 0.0) > (a.xpBonus[Skill.ORCHARD] ?: 0.0))
         }
-        assertEquals(pickers, Gear.fitting(GearSlot.PICKER))
+        assertEquals(pickers + Gear.DEEP_PICKER, Gear.fitting(GearSlot.PICKER))
         assertEquals(GearTab.TOOLS, GearSlot.PICKER.tab)
         for (p in pickers) assertEquals(256, GearArt.gearIcon(p).size)
         assertEquals(256, GearArt.ghost(GearSlot.PICKER).size)
