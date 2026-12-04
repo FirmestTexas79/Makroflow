@@ -22,7 +22,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-W, H = 216, 146                                                           # sprite (px mapy)
+W, H = 228, 146                                                           # sprite (px mapy)
 FRAMES = 24
 FRAME_MS = [300] * FRAMES
 PEEK = {17: 0.35, 18: 0.8, 19: 1.0, 20: 0.75, 21: 0.3}                    # pootevření oka (0 zavřené … 1 štěrbina)
@@ -35,8 +35,8 @@ D = np.array([0.0, -math.sin(TH), math.cos(TH)])                          # smě
 U = np.array([0.0, math.cos(TH), math.sin(TH)])                           # „nahoru“ na obrazovce
 RGT = np.array([1.0, 0, 0])
 CX, CY = W / 2, H * 0.62                                                  # průmět bodu (78, 0, 0) …
-ORG = np.array([78.0, 0.0, 0.0])
-S = 0.90                                                                  # světových jednotek na px spritu
+ORG = np.array([77.0, 0.0, 0.0])
+S = 0.96                                                                  # světových jednotek na px spritu
 SUN = np.array([-0.55, 0.78, -0.30]); SUN /= np.linalg.norm(SUN)
 FILL = np.array([0.7, 0.35, 0.2]); FILL /= np.linalg.norm(FILL)
 WARM = np.array((255, 226, 168.0)) / 255
@@ -89,14 +89,28 @@ def bez(pts, n):
     return [(1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3 for t in np.linspace(0, 1, n)]
 
 
-# materiály: 0 kůže, 1 břicho (jen barva podle normály), 2 roh/pláty (kost), 3 drápy, 4 oko, 5 mech (na plátech)
+# materiály: 0 kůže, 2 roh/pláty (kost), 3 drápy, 4 oko
+F = nrm((1.0, 0.0, -0.32))                                                # hlava míří doprava a trochu k nám
+UP = np.array([0.0, 1.0, 0.0])
+SIDE = np.cross(F, UP)                                                      # od kamery (+z)
+RH = np.stack([F, UP, SIDE], axis=1)                                       # lokální osy hlavy (čenich, nahoru, bok)
+HC = np.array([136.0, 18.0, -16.0])                                        # střed lebky
+HS = 1.22                                                                  # měřítko hlavy
+
+
+def hp(a, b, c):
+    """Bod v souřadnicích hlavy: a podél čenichu, b nahoru, c do boku (záporné = k nám)."""
+    return HC + HS * (a * F + b * UP + c * SIDE)
+
+
 def build(fi):
     t = (fi % 12) / 12
     b = (1 - math.cos(2 * math.pi * t)) / 2                               # 0 výdech … 1 nádech
     fl = FLICK.get(fi, 0.0)
     pk = PEEK.get(fi, 0.0)
-    skin, bone, claw, eye = [], [], [], []
-    ch = 1 + 0.045 * b                                                    # dech: hrudník a hřbet
+    core, head, tail, bone, claw, eye = [], [], [], [], [], []
+    limbs = []
+    ch = 1 + 0.05 * b                                                     # dech: hrudník a hřbet
 
     def E(lst, c, r, R=None):
         c = np.asarray(c, float); r = np.asarray(r, float)
@@ -106,66 +120,85 @@ def build(fi):
         a = np.asarray(a, float); b_ = np.asarray(b_, float)
         lst.append(lambda p, a=a, b_=b_: sd_cone(p, a, b_, ra, rb))
 
-    # ── tělo: hřbet stočený za hlavou (dál ve scéně = výš na obrazovce) ──
-    E(skin, (104, 23 * ch, 36), (36, 27 * ch, 28 * ch))                   # trup (kratší, mohutnější)
-    E(skin, (100, 8, 22), (46, 10, 32))                                   # břicho rozplácnuté na zemi (váha spáče)
-    E(skin, (76, 20 * ch, 22), (22, 21 * ch, 20))                         # plece
-    E(skin, (130, 20, 42), (24, 21, 24))                                  # zadní stehno složené pod bokem
-    E(skin, (140, 7, 24), (13, 7, 10), rot_y(0.5))                        # zadní tlapa pod stehnem
-    for k in range(3):                                                    # prsty zadní tlapy s drápy
-        C(claw, (146 + k * 3.5, 4, 16 - k * 2), (151 + k * 3.5, 2, 11 - k * 2), 1.5, 0.3)
-    # krk: od plece dopředu dolů k hlavě
-    neck = bez([(72, 32 * ch, 18), (56, 32, 6), (40, 24, -8), (28, 18, -22)], 7)
-    for i in range(len(neck) - 1):
-        C(skin, neck[i], neck[i + 1], 14 - i * 0.8, 14 - (i + 1) * 0.8)
-    # ── hlava: leží na zemi, čenich doprava (jako lebka v hrobce) ──
-    HX, HY, HZ = 24, 16, -36
-    E(skin, (HX, HY, HZ), (19, 14.5, 15))                                 # lebka
-    E(skin, (HX + 25, HY - 4, HZ - 2), (18, 10, 11))                      # čenich
-    E(skin, (HX + 40, HY - 4, HZ - 3), (8, 8, 9))                         # nosní hrbol
-    E(skin, (HX + 17, HY - 12, HZ - 1), (25, 6, 12))                      # spodní čelist
-    E(skin, (HX + 6, HY + 11, HZ - 8), (12, 4.5, 9))                      # nadočnicový val
-    E(skin, (HX - 12, HY + 8, HZ + 3), (11, 12, 13))                      # týl
-    for k in range(5):                                                    # šupinatý límec za hlavou
-        E(skin, (HX - 15 + k * 1.4, HY + 2 + k * 3.8, HZ - 5 + k * 3.5), (2.8, 5.4, 7), rot_z(0.5))
-    # přední noha složená pod bradou, tlapa vpředu vpravo od čenichu
-    C(skin, (72, 8, 10), (84, 6, -16), 8.5, 7)                            # předloktí složené na zemi
-    E(skin, (88, 4, -22), (10, 4, 7.5))                                   # tlapa před hrudí
-    for k in range(4):
-        C(claw, (92 + k * 0.6, 3.5, -29 + k * 3.2), (97 + k * 0.6, 1.2, -31 + k * 3.2), 1.6, 0.3)
-    # ── ocas: od boku dozadu, kolem a dopředu až k tlapě ──
-    tail = bez([(146, 20, 48), (178, 14, 16), (156, 6, -36), (110, 5, -42)], 9)
-    tip = tail[-1] + np.array([-10, 1 + 4 * max(fl, 0), -2 + 6 * fl])     # špička ocasu (cuká)
-    tail = tail + [tip]
-    for i in range(len(tail) - 1):
-        r0 = 13 - i * 1.25; r1 = 13 - (i + 1) * 1.25
-        C(skin, tail[i], tail[i + 1], max(r0, 1.2), max(r1, 0.8))
-    # ── kost: rohy (dozadu nahoru jako na lebce), malé rohy nad okem, pláty na hřbetě ──
-    horn = bez([(HX - 8, HY + 12, HZ - 2), (HX - 16, HY + 30, HZ - 2), (HX - 30, HY + 40, HZ + 4), (HX - 40, HY + 36, HZ + 10)], 7)
-    for i in range(len(horn) - 1):
-        C(bone, horn[i], horn[i + 1], 5.2 - i * 0.75, 5.2 - (i + 1) * 0.75)
-    horn2 = bez([(HX - 6, HY + 12, HZ + 12), (HX - 12, HY + 30, HZ + 14), (HX - 24, HY + 40, HZ + 20), (HX - 32, HY + 37, HZ + 26)], 7)
-    for i in range(len(horn2) - 1):
-        C(bone, horn2[i], horn2[i + 1], 4.4 - i * 0.65, 4.4 - (i + 1) * 0.65)
-    C(bone, (HX + 7, HY + 12, HZ - 10), (HX + 10, HY + 18, HZ - 12), 2.2, 0.4)   # rožek nad okem
-    C(bone, (HX + 35, HY + 3, HZ - 10), (HX + 38, HY + 11, HZ - 11), 2.2, 0.3)  # roh na čenichu
-    spine = bez([(62, 34 * ch, 14), (88, 52 * ch, 30), (120, 47 * ch, 42), (154, 30, 48)], 11)
+    def chain(lst, pts, r0, r1):
+        for i in range(len(pts) - 1):
+            k0 = i / (len(pts) - 1); k1 = (i + 1) / (len(pts) - 1)
+            C(lst, pts[i], pts[i + 1], r0 + (r1 - r0) * k0, r0 + (r1 - r0) * k1)
+
+    # ── trup: boky, střed, hrudník – leží na břiše, hlava vpravo ──
+    E(core, (30, 18 * ch, 26), (23, 18 * ch, 20))                         # boky
+    E(core, (62, 21 * ch, 20), (34, 21 * ch, 22 * ch))                    # střed trupu
+    E(core, (92, 21 * ch, 12), (21, 21 * ch, 20))                         # hrudník
+    E(core, (62, 6, 18), (42, 6, 19))                                     # břicho na zemi
+    neck = bez([(100, 31 * ch, 8), (112, 34, 2), (118, 30, -6), hp(-12, 2, 0)], 6)
+    chain(core, neck, 13.5, 8.5)                                          # krk vchází do týlu
+    # ── hlava (profil k nám, čenich doprava; brada leží na zemi) ──
+    hr = lambda *r: np.array(r) * HS
+    E(head, hp(0, 2, 0), hr(14, 11, 11), RH)                              # mozkovna
+    E(head, hp(-9, 3, 0), hr(8, 9, 9.5), RH)                              # týl
+    E(head, hp(19, -2, 0), hr(17, 8, 8.5), RH)                            # čenich
+    E(head, hp(33, -1, 0), hr(6, 6.5, 7), RH)                             # nosní hrbol
+    E(head, hp(13, -8.5, 0), hr(21, 4.2, 8.8), RH)                        # spodní čelist
+    E(head, hp(6, 10.4, -6.2), hr(7, 2.6, 3.0), RH)                        # nadočnicový val (bližší)
+    E(head, hp(5, 9.5, 6.5), hr(8, 3.4, 3.6), RH)                         # nadočnicový val (vzdálený)
+    E(head, hp(-3, -3, -7.5), hr(7.5, 6, 3.6), RH)                        # lícní sval
+    for k in range(4):                                                    # šupinatý límec za hlavou
+        E(head, hp(-13 - k * 1.2, 7 - k * 2.6, -7 + k * 0.4), hr(2.4, 4.2, 3.2), RH)
+    # ── přední noha (bližší): rameno → loket → předloktí na zemi → tlapa před bradou ──
+    leg = []
+    E(leg, (93, 17, -4), (12, 13, 9))                                     # plec
+    C(leg, (94, 16, -6), (100, 7, -15), 8.5, 7)                           # paže dolů k lokti
+    C(leg, (100, 6, -15), (117, 5, -29), 6.8, 5.6)                        # předloktí leží na zemi
+    E(leg, (121, 3.2, -32), (7.5, 3.2, 6.2), np.stack([F, UP, SIDE], 1))  # tlapa
+    for k in range(4):                                                    # čtyři prsty, na konci dráp
+        root = np.array([121.0, 3.5, -32.0]) + SIDE * ((k - 1.5) * 3.0)
+        base = root + F * 7.5 + SIDE * ((k - 1.5) * 0.8) + np.array([0, -0.8, 0])
+        C(leg, root, base, 2.4, 1.9)
+        C(claw, base, base + F * 3.6 + np.array([0, -1.4, 0]), 1.3, 0.3)
+    limbs.append(leg)
+    # ── zadní noha (bližší): stehno vybočené do boku, holeň dolů, chodidlo plochě dopředu ──
+    leg = []
+    E(leg, (36, 17, 6), (15, 12.5, 10), rot_y(0.35))                      # stehno
+    C(leg, (40, 14, 0), (48, 11, -10), 8, 6.5)                            # ke koleni
+    C(leg, (48, 11, -10), (46, 4, -16), 6, 4.8)                           # holeň dolů na zem
+    E(leg, (53, 2.8, -19), (8.5, 2.8, 5), rot_y(0.3))                     # chodidlo
+    for k in range(3):
+        root = np.array([55.0, 2.8, -20.0 + (k - 1) * 2.6])
+        base = root + np.array([6.0, -0.6, (k - 1) * 0.9 - 1.5])
+        C(leg, root, base, 2.2, 1.8)
+        C(claw, base, base + np.array([3.4, -1.2, -0.8]), 1.2, 0.3)
+    limbs.append(leg)
+    # ── ocas: z boků dozadu, kolem a dopředu až k zadní tlapě ──
+    tl = bez([(10, 17, 30), (-12, 12, 28), (-14, 6, -10), (16, 4.5, -25)], 9)
+    tip = tl[-1] + np.array([11, 1 + 4 * max(fl, 0), -1 + 6 * fl])       # špička ocasu (cuká)
+    tl = tl + [tip]
+    chain(tail, tl, 12, 1.4)
+    # ── kost: rohy dozadu nahoru (jako na lebce v hrobce), rožky, pláty na hřbetě ──
+    for side_, r0 in ((-6.5, 5.0), (6.5, 4.3)):
+        horn = bez([hp(-6, 8, side_), hp(-13, 21, side_ * 1.2), hp(-24, 32, side_ * 1.5), hp(-35, 35, side_ * 1.8)], 7)
+        chain(bone, horn, r0, 0.6)
+    C(bone, hp(5, 12, -6.5), hp(3, 17, -7.5), 2.0, 0.4)                    # rožek nad okem
+    C(bone, hp(30, 5, 0), hp(32, 12, 0), 2.3, 0.35)                        # roh na čenichu
+    for a_ in (9, 16, 23, 29):                                            # špičky zubů vyčnívají z tlamy (jako na lebce)
+        cz = -8.6 * math.sqrt(max(0.0, 1 - ((a_ - 15) / 23) ** 2)) - 0.2
+        C(bone, hp(a_, -4.4 - 0.04 * a_, cz), hp(a_ + 0.6, -7.4 - 0.04 * a_, cz - 0.3), 1.1, 0.25)
+    spine = bez([(106, 34 * ch, 6), (80, 45 * ch, 14), (42, 42 * ch, 24), (8, 26, 30)], 12)
     plates = []
     for i, s_ in enumerate(spine):
-        h = 9 + 10 * math.sin(math.pi * i / (len(spine) - 1))
-        h *= 1.0 if i % 2 else 0.72                                       # střídavě velký a malý plát
-        top = s_ + np.array([-3.0, h + 1.5 * b, 1.0])
+        h = 6 + 10 * math.sin(math.pi * i / (len(spine) - 1))
+        h *= 1.0 if i % 2 else 0.7                                        # střídavě velký a malý plát
+        top = s_ + np.array([-3.0, h + 1.5 * b, 0.0])
         base = s_ - np.array([0, 2, 0])
         up_ = top - base
-        E(bone, base + up_ * 0.32, (3.4 + h * 0.12, h * 0.36, 1.5), rot_z(-0.25))
-        E(bone, base + up_ * 0.72, (1.7 + h * 0.05, h * 0.3, 1.0), rot_z(-0.25))
+        E(bone, base + up_ * 0.32, (3.2 + h * 0.12, h * 0.36, 1.5), rot_z(-0.25))
+        E(bone, base + up_ * 0.72, (1.6 + h * 0.05, h * 0.3, 1.0), rot_z(-0.25))
         plates.append(top)
     # oko: víčko je kůže; při pootevření se odečte štěrbina a vloží jantarová koule
-    EYE = np.array([HX + 7, HY + 6, HZ - 14.6])
+    EYE = hp(8, 6.2, -9.6)
     if pk > 0:
-        eye.append(lambda p, c=EYE: sd_ell(p, c, np.array([4.0, 2.6, 2.3])))
-    lidcut = (lambda p, c=EYE, pk=pk: sd_ell(p, c + np.array([0, 0, -1.0]), np.array([4.2, 0.3 + 1.7 * pk, 2.6]))) if pk > 0 else None
-    nostrils = [np.array([HX + 44, HY + 0, HZ - 8]), np.array([HX + 43, HY + 1, HZ + 1])]
+        eye.append(lambda p, c=EYE: sd_ell(p, c, np.array([3.6, 2.4, 2.2]) * HS, RH))
+    lidcut = (lambda p, c=EYE, pk=pk: sd_ell(p, c - SIDE * 1.0, np.array([3.9, 0.3 + 1.6 * pk, 2.4]) * HS, RH)) if pk > 0 else None
+    nostrils = [hp(35, 3.2, -3.0), hp(35, 3.2, 3.0)]
 
     def sdf(p, mats=False):
         def grp(lst, k):
@@ -173,10 +206,13 @@ def build(fi):
             for f in lst:
                 v = f(p); d = v if d is None else (smin(d, v, k) if k else np.minimum(d, v))
             return d if d is not None else np.full(len(p), 1e9)
-        ds = grp(skin, 4.0)
+        ds = smin(grp(core, 5.0), grp(head, 2.2), 2.6)                     # krk splývá s týlem, hlava má ostré tvary
+        for lg in limbs:
+            ds = smin(ds, grp(lg, 1.6), 1.6)                               # nohy: zřetelný kloub i vráska u těla
+        ds = smin(ds, grp(tail, 2.0), 2.4)
         for n_ in nostrils:
-            ds = ssub(ds, sd_ell(p, n_, np.array([1.6, 1.1, 1.4])), 0.6)
-        ds = smin(ds, sd_ell(p, EYE, np.array([4.2, 3.0, 2.8])), 1.2)     # víčko vystupuje z hlavy
+            ds = ssub(ds, sd_ell(p, n_, np.array([1.5, 1.0, 1.3])), 0.6)
+        ds = smin(ds, sd_ell(p, EYE, np.array([3.8, 2.8, 2.6]) * HS, RH), 1.0)  # víčko vystupuje z hlavy
         if lidcut is not None:
             ds = ssub(ds, lidcut(p), 0.3)
         db = grp(bone, 0.8); dc = grp(claw, 0); de = grp(eye, 0)
@@ -192,12 +228,13 @@ def build(fi):
 # skvrny slunce skrz koruny (statické, ve světě)
 rs = np.random.default_rng(31)
 DAPPLE = rs.uniform((-20, -40), (190, 90), (26, 2))
-SCALE_SEEDS = rs.uniform((-10, -5, -60), (190, 70, 70), (9500, 3))
+DAPPLE = np.vstack([DAPPLE, [[148, -22], [126, -10]]])                    # skvrna slunce na hlavě
+SCALE_SEEDS = rs.uniform((-35, -5, -60), (190, 70, 60), (9500, 3))
 SKIN = np.array((118, 112, 70.0))                                         # olivově bronzová kůže
 SKIN_DARK = np.array((74, 82, 58.0))
 BELLY = np.array((196, 170, 112.0))
 BONE = np.array((222, 208, 176.0))
-CLAW = np.array((70, 56, 48.0))
+CLAW = np.array((206, 192, 156.0))                                        # drápy: světlá kost
 MOSS = np.array((84, 120, 52.0))
 AMBER = np.array((255, 176, 40.0))
 
@@ -258,15 +295,18 @@ def render(fi):
     sw, sid = voronoi(P, SCALE_SEEDS)
     tone = ((sid * 2654435761) % 100) / 100.0
     alb = np.where((tone > 0.6)[:, None], SKIN, SKIN_DARK * 0.5 + SKIN * 0.5)
-    belly = (n[:, 1] < -0.15) | (P[:, 1] < 3.5)
-    alb = np.where(belly[:, None], BELLY * 0.55 + SKIN * 0.45, alb)
-    groove = (mat == 0) & (sw < 0.55)
+    scute = (mat == 0) & (P[:, 1] < 8.5) & (n[:, 1] < 0.2) & (np.linalg.norm(P - HC, axis=1) > 20)
+    alb[scute] = BELLY * (0.92 + 0.08 * tone[scute, None])
+    alb[scute & ((np.floor(P[:, 0] / 3.2) % 2) == 0)] *= 0.86             # příčné štítky
+    throat = (mat == 0) & (((P - HC) @ RH)[:, 1] < -8) & (np.linalg.norm(P - HC, axis=1) < 48)
+    alb[throat] = BELLY * 0.9
+    groove = (mat == 0) & (sw < 0.55) & ~scute
     alb[groove] *= 0.72
-    top = (mat == 0) & (n[:, 1] > 0.62) & (P[:, 1] > 26)                   # mech na hřbetě
+    top = (mat == 0) & (n[:, 1] > 0.62) & (P[:, 1] > 26) & (np.linalg.norm(P - HC, axis=1) > 30)   # mech na hřbetě (ne na hlavě)
     mossy = top & (((sid * 40503) % 100) < 70)
     alb[mossy] = MOSS * (0.8 + 0.4 * tone[mossy, None])
     alb[mat == 2] = BONE
-    pl = (mat == 2) & (P[:, 1] > 30) & (n[:, 1] > 0.3) & (((sid * 7919) % 100) < 45)   # mech i na plátech
+    pl = (mat == 2) & (P[:, 1] > 30) & (n[:, 1] > 0.3) & (np.linalg.norm(P - HC, axis=1) > 62) & (((sid * 7919) % 100) < 45)   # mech i na plátech
     alb[pl] = MOSS * 0.9
     alb[mat == 3] = CLAW
     light = 0.26 + WARM * sun[:, None] * 1.0 + COOL * fill[:, None] * 0.45
@@ -277,11 +317,16 @@ def render(fi):
     flowers = mossy & (hp % 41 == 0)                                      # kvítí v mechu (jednotlivé body)
     col[flowers] = np.where(((sid[flowers] * 31) % 2 == 0)[:, None], np.array((250, 236, 150.0)), np.array((240, 150, 190.0)))
     skin_m = mat == 0
-    de_ = np.linalg.norm((P - info["eye"]) / np.array([4.4, 3.1, 3.0]), axis=1)
-    crease = skin_m & (np.abs(de_ - 1.0) < 0.16) & (P[:, 1] < info["eye"][1] + 0.3) & (info["pk"] == 0)
-    col[crease] *= 0.35                                                   # zavřené víčko: tmavá linka
-    jaw = skin_m & (np.abs(P[:, 1] - (info["eye"][1] - 11.5)) < 0.7) & (P[:, 0] > info["eye"][0] - 4) & (P[:, 2] < info["eye"][2] + 10)
-    col[jaw] *= 0.45                                                      # čára mezi čelistmi
+    de_ = np.linalg.norm(((P - info["eye"]) @ RH) / (np.array([4.0, 2.9, 2.8]) * HS), axis=1)
+    eL = (P - info["eye"]) @ RH / HS                                       # zavřené víčko: tmavá prohnutá linka, nad ní světlejší víčko
+    crease = skin_m & (np.abs(eL[:, 1] - (0.06 * eL[:, 0] ** 2 - 0.7)) < 0.5) & (np.abs(eL[:, 0]) < 4.2) & (eL[:, 2] < 1.5) & (info["pk"] == 0)
+    lid = skin_m & (eL[:, 1] > 0.06 * eL[:, 0] ** 2 - 0.2) & (eL[:, 1] < 2.6) & (np.abs(eL[:, 0]) < 3.8) & (eL[:, 2] < 1.5)
+    col[lid] *= 1.18
+    col[crease] *= 0.3
+    L = (P - HC) @ RH / HS                                                 # souřadnice hlavy
+    jaw = skin_m & (np.abs(L[:, 1] + 5.2 + 0.04 * L[:, 0]) < 0.8) & (L[:, 0] > 0) & (L[:, 0] < 40) & (L[:, 2] < 0)
+    col[(mat == 2) & (L[:, 1] < -3) & (np.linalg.norm(P - HC, axis=1) < 50)] = BONE * 0.92   # zuby: světlé, ne stíněné
+    col[jaw] *= 0.35                                                      # čára mezi čelistmi
     for nz in info["nostrils"]:
         col[skin_m & (np.linalg.norm(P - nz, axis=1) < 1.9)] *= 0.3
     ey = mat == 4
@@ -314,7 +359,7 @@ def render(fi):
         for x in range(1, W - 1):
             if a[y, x]:
                 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    if a[y + dy, x + dx] and depth[y + dy, x + dx] - depth[y, x] > 6:
+                    if a[y + dy, x + dx] and depth[y + dy, x + dx] - depth[y, x] > 4:
                         out[y, x, :3] = (out[y, x, :3] * 0.45).astype(np.uint8); break
     edge = np.zeros_like(a)
     edge[1:, :] |= a[:-1, :]; edge[:-1, :] |= a[1:, :]; edge[:, 1:] |= a[:, :-1]; edge[:, :-1] |= a[:, 1:]
@@ -338,7 +383,7 @@ def render(fi):
             sx, sy = proj(nz)
             for j in range(5):
                 rr = 0.6 + ph * 2.6 + j * 0.3
-                cx_ = sx + 3 + ph * 10 + j * 1.6; cy_ = sy - 1 - ph * 4 - j * 0.8 + k * 1.5
+                cx_ = sx + 1 + ph * 5 + j * 0.8; cy_ = sy - 2 - ph * 9 - j * 1.4 + k * 1.5
                 al = (1 - ph) * (0.75 - j * 0.12)
                 if al <= 0: continue
                 for y in range(int(cy_ - rr - 1), int(cy_ + rr + 2)):

@@ -15,7 +15,7 @@ object AncientJungle {
     const val CREATURE_NODE = "prastary"
 
     /** Spící Prastarý: levý horní roh spritu v art px, počet snímků a jejich délky (gen_prastary.py). */
-    const val CREATURE_X0 = -4
+    const val CREATURE_X0 = -10
     const val CREATURE_Y0 = 470
     const val CREATURE_FRAMES = 24
     val CREATURE_FRAME_MS = IntArray(CREATURE_FRAMES) { 300 }.also { ms ->
@@ -49,7 +49,7 @@ object AncientJungle {
         isCave = false,
         tapAreas = mapOf(
             ENTRY_NODE to Triple(PORTAL_X, PORTAL_Y, 24),
-            CREATURE_NODE to Triple(50, 566, 40),
+            CREATURE_NODE to Triple(118, 548, 56),
             "pr_dvere" to Triple(292, 500, 20), "pr_stela" to Triple(60, 300, 14), "pr_chram" to Triple(248, 280, 40),
             "pr_strom" to Triple(236, 170, 30), "pr_ohen" to Triple(118, 150, 14), "pr_chyse" to Triple(70, 112, 20),
             "pr_vodopad" to Triple(160, 50, 24), "pr_most" to Triple(165, 414, 14)

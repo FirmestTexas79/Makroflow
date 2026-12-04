@@ -38,7 +38,7 @@ EDGES = [("pr_portal", "pr_c1"), ("pr_c1", "prastary"), ("pr_c1", "dig_11"), ("p
          ("pr_most", "dig_9"), ("pr_most", "pr_c2"), ("pr_c2", "pr_stela"), ("pr_c2", "dig_10"), ("dig_10", "pr_chram"),
          ("pr_c2", "pr_c3"), ("pr_c3", "pr_strom"), ("pr_c3", "pr_ohen"), ("pr_ohen", "pr_chyse"), ("pr_c3", "pr_vodopad")]
 # Prastarý (sprite 216 × 146, levý horní roh) a portál – musí sedět s AncientJungle.kt
-CREATURE_X0, CREATURE_Y0 = -4, 470
+CREATURE_X0, CREATURE_Y0 = -10, 470
 PORTAL = (246, 594)
 
 GROUND = [c(0x131C0E), c(0x1A2612), c(0x223218), c(0x2C401C), c(0x384E22), c(0x46602A)]
