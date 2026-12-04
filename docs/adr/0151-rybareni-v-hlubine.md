@@ -12,7 +12,7 @@ Tři místa (kódy 51–53) se stejnými stupni jako Těžba, Kácení a hmyz v 
 |---|---|---|---|
 | Inkoustová tůň | Inkoustovka | Les pod korunou (tůň `lp_tun`, menší měřítko 1,5) | 100 % |
 | Mělčina u soch | Lumenka | Práh – vlevo od hráze | 80 % Lumenka, 20 % Inkoustovka |
-| Světlo pod trůnem | Úhoř koruny | Práh – jezero pod trůnem (uzel z `pr_odraz`, ne přes Drakirru) | 75 % Úhoř, 25 % Lumenka |
+| Světlo pod trůnem | Úhoř koruny | Práh – tmavá voda vedle světelného sloupu, vpravo od ostrova (kroužky na světlé vodě nebyly vidět) | 75 % Úhoř, 25 % Lumenka |
 
 Klepnutí na hladinu tůně teď patří rybářskému místu; text tůně (`lp_tun`) zůstává u uzlu.
 

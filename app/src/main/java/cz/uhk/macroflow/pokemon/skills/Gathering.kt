@@ -597,7 +597,7 @@ enum class GatherSpot(
         BLIND_BEETLES -> "Chrám Lumenců – u pravého sloupu za lodí"
         INK_POOL -> "Les pod korunou – černá tůň vlevo od cesty"
         STATUE_SHALLOWS -> "Práh – mělčina vlevo od hráze"
-        THRONE_LIGHT -> "Práh – světlo na jezeře pod trůnem"
+        THRONE_LIGHT -> "Práh – tmavá voda u světla pod trůnem, vpravo od ostrova"
         else -> biomeLabel
     }
     private val biomeLabel: String get() = when (biome) {

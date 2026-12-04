@@ -21,14 +21,14 @@ object RootThreshold {
     const val SHALLOWS_NODE = "ryby_u_soch"
     val SHALLOWS_AT = 32 to 528
     const val THRONE_NODE = "ryby_pod_trunem"
-    val THRONE_AT = 98 to 296
+    val THRONE_AT = 122 to 320
 
     val MAP = CaveMap(
         artW = 176, artH = 560,
         nodes = listOf(
             CaveNode(ENTRY_NODE, 88, 550), CaveNode("pr_hraz", 88, 476), CaveNode("pr_socha_l", 40, 418), CaveNode("pr_socha_r", 136, 414),
             CaveNode(DRAKIRRA_NODE, 88, 384), CaveNode("pr_odraz", 34, 330), CaveNode("pr_trun", 88, 268), CaveNode(BRANCH_NODE, 134, 262),
-            CaveNode(SHALLOWS_NODE, 74, 528), CaveNode(THRONE_NODE, 68, 314)
+            CaveNode(SHALLOWS_NODE, 74, 528), CaveNode(THRONE_NODE, 106, 318)
         ),
         edges = listOf(ENTRY_NODE to "pr_hraz", "pr_hraz" to "pr_socha_l", "pr_hraz" to "pr_socha_r", "pr_hraz" to DRAKIRRA_NODE,
             "pr_socha_l" to "pr_odraz", "pr_odraz" to "pr_trun", "pr_socha_r" to BRANCH_NODE, "pr_trun" to BRANCH_NODE,
@@ -43,7 +43,7 @@ object RootThreshold {
         tapAreas = mapOf(
             ENTRY_NODE to Triple(88, 550, 12), "pr_socha_l" to Triple(26, 462, 20), "pr_socha_r" to Triple(150, 456, 20),
             DRAKIRRA_NODE to Triple(88, 336, 34), "pr_odraz" to Triple(40, 290, 26), "pr_trun" to Triple(88, 178, 34),
-            BRANCH_NODE to Triple(134, 150, 16), SHALLOWS_NODE to Triple(32, 528, 14), THRONE_NODE to Triple(98, 296, 12)
+            BRANCH_NODE to Triple(134, 150, 16), SHALLOWS_NODE to Triple(32, 528, 14), THRONE_NODE to Triple(122, 320, 12)
         )
     )
 
