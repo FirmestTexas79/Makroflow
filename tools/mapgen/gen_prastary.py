@@ -110,7 +110,7 @@ def build(fi):
     pk = PEEK.get(fi, 0.0)
     core, head, tail, bone, claw, eye = [], [], [], [], [], []
     limbs = []
-    ch = 1 + 0.05 * b                                                     # dech: hrudník a hřbet
+    ch = 1 + 0.07 * b                                                     # dech: hrudník a hřbet
 
     def E(lst, c, r, R=None):
         c = np.asarray(c, float); r = np.asarray(r, float)
@@ -126,12 +126,12 @@ def build(fi):
             C(lst, pts[i], pts[i + 1], r0 + (r1 - r0) * k0, r0 + (r1 - r0) * k1)
 
     # ── trup: boky, střed, hrudník – leží na břiše, hlava vpravo ──
-    E(core, (30, 18 * ch, 26), (23, 18 * ch, 20))                         # boky
-    E(core, (62, 21 * ch, 20), (34, 21 * ch, 22 * ch))                    # střed trupu
-    E(core, (92, 21 * ch, 12), (21, 21 * ch, 20))                         # hrudník
-    E(core, (62, 6, 18), (42, 6, 19))                                     # břicho na zemi
-    neck = bez([(100, 31 * ch, 8), (112, 34, 2), (118, 30, -6), hp(-12, 2, 0)], 6)
-    chain(core, neck, 13.5, 8.5)                                          # krk vchází do týlu
+    E(core, (30, 21 * ch, 26), (25, 21 * ch, 22))                         # boky (kulaté)
+    E(core, (62, 26 * ch, 20), (37, 26 * ch, 26 * ch))                    # střed trupu: klenutý hřbet, plné boky
+    E(core, (92, 24 * ch, 12), (23, 24 * ch, 22))                         # hrudník
+    E(core, (62, 9, 18), (44, 9 * ch, 27 * ch))                           # bříško přetéká do stran po zemi
+    neck = bez([(100, 36 * ch, 8), (112, 36, 2), (118, 30, -6), hp(-12, 2, 0)], 6)
+    chain(core, neck, 15.5, 9.5)                                          # krk: krátký, tlustý                                          # krk vchází do týlu
     # ── hlava (profil k nám, čenich doprava; brada leží na zemi) ──
     hr = lambda *r: np.array(r) * HS
     E(head, hp(0, 2, 0), hr(14, 11, 11), RH)                              # mozkovna
@@ -141,48 +141,49 @@ def build(fi):
     E(head, hp(13, -8.5, 0), hr(21, 4.2, 8.8), RH)                        # spodní čelist
     E(head, hp(6, 10.4, -6.2), hr(7, 2.6, 3.0), RH)                        # nadočnicový val (bližší)
     E(head, hp(5, 9.5, 6.5), hr(8, 3.4, 3.6), RH)                         # nadočnicový val (vzdálený)
-    E(head, hp(-3, -3, -7.5), hr(7.5, 6, 3.6), RH)                        # lícní sval
+    E(head, hp(-1, -2, -7.5), hr(9, 7.5, 5), RH)                          # baculatá tvář
     for k in range(4):                                                    # šupinatý límec za hlavou
         E(head, hp(-13 - k * 1.2, 7 - k * 2.6, -7 + k * 0.4), hr(2.4, 4.2, 3.2), RH)
     # ── přední noha (bližší): rameno → loket → předloktí na zemi → tlapa před bradou ──
     leg = []
-    E(leg, (93, 17, -4), (12, 13, 9))                                     # plec
-    C(leg, (94, 16, -6), (100, 7, -15), 8.5, 7)                           # paže dolů k lokti
-    C(leg, (100, 6, -15), (117, 5, -29), 6.8, 5.6)                        # předloktí leží na zemi
-    E(leg, (121, 3.2, -32), (7.5, 3.2, 6.2), np.stack([F, UP, SIDE], 1))  # tlapa
+    E(leg, (93, 18, -8), (12, 13, 9))                                     # plec
+    C(leg, (94, 17, -10), (100, 7, -19), 9, 7.5)                           # paže dolů k lokti
+    C(leg, (100, 6, -19), (117, 5, -32), 7.4, 6)                        # předloktí leží na zemi
+    E(leg, (121, 3.2, -35), (7.5, 3.2, 6.2), np.stack([F, UP, SIDE], 1))  # tlapa
     for k in range(4):                                                    # čtyři prsty, na konci dráp
-        root = np.array([121.0, 3.5, -32.0]) + SIDE * ((k - 1.5) * 3.0)
+        root = np.array([121.0, 3.5, -35.0]) + SIDE * ((k - 1.5) * 3.0)
         base = root + F * 7.5 + SIDE * ((k - 1.5) * 0.8) + np.array([0, -0.8, 0])
         C(leg, root, base, 2.4, 1.9)
         C(claw, base, base + F * 3.6 + np.array([0, -1.4, 0]), 1.3, 0.3)
     limbs.append(leg)
     # ── zadní noha (bližší): stehno vybočené do boku, holeň dolů, chodidlo plochě dopředu ──
     leg = []
-    E(leg, (36, 17, 6), (15, 12.5, 10), rot_y(0.35))                      # stehno
-    C(leg, (40, 14, 0), (48, 11, -10), 8, 6.5)                            # ke koleni
-    C(leg, (48, 11, -10), (46, 4, -16), 6, 4.8)                           # holeň dolů na zem
-    E(leg, (53, 2.8, -19), (8.5, 2.8, 5), rot_y(0.3))                     # chodidlo
+    E(leg, (36, 18, 0), (16, 13.5, 11), rot_y(0.35))                      # stehno
+    C(leg, (40, 14, -5), (48, 11, -15), 8.5, 7)                            # ke koleni
+    C(leg, (48, 11, -15), (46, 4, -21), 6.5, 5.2)                           # holeň dolů na zem
+    E(leg, (53, 2.8, -24), (8.5, 2.8, 5.2), rot_y(0.3))                     # chodidlo
     for k in range(3):
-        root = np.array([55.0, 2.8, -20.0 + (k - 1) * 2.6])
+        root = np.array([55.0, 2.8, -25.0 + (k - 1) * 2.6])
         base = root + np.array([6.0, -0.6, (k - 1) * 0.9 - 1.5])
         C(leg, root, base, 2.2, 1.8)
         C(claw, base, base + np.array([3.4, -1.2, -0.8]), 1.2, 0.3)
     limbs.append(leg)
     # ── ocas: z boků dozadu, kolem a dopředu až k zadní tlapě ──
-    tl = bez([(10, 17, 30), (-12, 12, 28), (-14, 6, -10), (16, 4.5, -25)], 9)
+    tl = bez([(10, 20, 30), (-14, 13, 28), (-16, 6, -12), (16, 4.5, -28)], 9)
     tip = tl[-1] + np.array([11, 1 + 4 * max(fl, 0), -1 + 6 * fl])       # špička ocasu (cuká)
     tl = tl + [tip]
-    chain(tail, tl, 12, 1.4)
+    chain(tail, tl, 15, 1.4)                                              # tlustý kořen ocasu
     # ── kost: rohy dozadu nahoru (jako na lebce v hrobce), rožky, pláty na hřbetě ──
     for side_, r0 in ((-6.5, 5.0), (6.5, 4.3)):
         horn = bez([hp(-6, 8, side_), hp(-13, 21, side_ * 1.2), hp(-24, 32, side_ * 1.5), hp(-35, 35, side_ * 1.8)], 7)
         chain(bone, horn, r0, 0.6)
+        if side_ > 0: horn_tip = horn[-2] * 0.35 + horn[-1] * 0.65
     C(bone, hp(5, 12, -6.5), hp(3, 17, -7.5), 2.0, 0.4)                    # rožek nad okem
     C(bone, hp(30, 5, 0), hp(32, 12, 0), 2.3, 0.35)                        # roh na čenichu
     for a_ in (9, 16, 23, 29):                                            # špičky zubů vyčnívají z tlamy (jako na lebce)
         cz = -8.6 * math.sqrt(max(0.0, 1 - ((a_ - 15) / 23) ** 2)) - 0.2
         C(bone, hp(a_, -4.4 - 0.04 * a_, cz), hp(a_ + 0.6, -7.4 - 0.04 * a_, cz - 0.3), 1.1, 0.25)
-    spine = bez([(106, 34 * ch, 6), (80, 45 * ch, 14), (42, 42 * ch, 24), (8, 26, 30)], 12)
+    spine = bez([(106, 41 * ch, 6), (80, 53 * ch, 14), (42, 51 * ch, 22), (6, 34, 30)], 12)
     plates = []
     for i, s_ in enumerate(spine):
         h = 6 + 10 * math.sin(math.pi * i / (len(spine) - 1))
@@ -222,7 +223,7 @@ def build(fi):
         m = np.zeros(len(p), int)
         m[db <= d + 1e-3] = 2; m[dc <= d + 1e-3] = 3; m[ds <= d + 1e-3] = 0; m[de <= d + 1e-3] = 4
         return d, m
-    return sdf, dict(b=b, pk=pk, eye=EYE, nostrils=nostrils, plates=plates, spine=spine)
+    return sdf, dict(b=b, pk=pk, eye=EYE, nostrils=nostrils, plates=plates, spine=spine, horn_tip=horn_tip)
 
 
 # skvrny slunce skrz koruny (statické, ve světě)
@@ -295,7 +296,7 @@ def render(fi):
     sw, sid = voronoi(P, SCALE_SEEDS)
     tone = ((sid * 2654435761) % 100) / 100.0
     alb = np.where((tone > 0.6)[:, None], SKIN, SKIN_DARK * 0.5 + SKIN * 0.5)
-    scute = (mat == 0) & (P[:, 1] < 8.5) & (n[:, 1] < 0.2) & (np.linalg.norm(P - HC, axis=1) > 20)
+    scute = (mat == 0) & (P[:, 1] < 17) & (n[:, 2] < -0.3) & (n[:, 1] < 0.45) & (P[:, 0] > 14) & (P[:, 0] < 108) & (np.linalg.norm(P - HC, axis=1) > 20)   # světlé bříško
     alb[scute] = BELLY * (0.92 + 0.08 * tone[scute, None])
     alb[scute & ((np.floor(P[:, 0] / 3.2) % 2) == 0)] *= 0.86             # příčné štítky
     throat = (mat == 0) & (((P - HC) @ RH)[:, 1] < -8) & (np.linalg.norm(P - HC, axis=1) < 48)
@@ -324,7 +325,8 @@ def render(fi):
     col[lid] *= 1.18
     col[crease] *= 0.3
     L = (P - HC) @ RH / HS                                                 # souřadnice hlavy
-    jaw = skin_m & (np.abs(L[:, 1] + 5.2 + 0.04 * L[:, 0]) < 0.8) & (L[:, 0] > 0) & (L[:, 0] < 40) & (L[:, 2] < 0)
+    smile = -5.2 - 0.04 * L[:, 0] + 0.11 * np.maximum(0, 7 - L[:, 0]) ** 1.4   # koutek tlamy se zvedá: spokojený úsměv
+    jaw = skin_m & (np.abs(L[:, 1] - smile) < 0.8) & (L[:, 0] > -6) & (L[:, 0] < 40) & (L[:, 2] < 0)
     col[(mat == 2) & (L[:, 1] < -3) & (np.linalg.norm(P - HC, axis=1) < 50)] = BONE * 0.92   # zuby: světlé, ne stíněné
     col[jaw] *= 0.35                                                      # čára mezi čelistmi
     for nz in info["nostrils"]:
@@ -391,7 +393,26 @@ def render(fi):
                         if 0 <= y < H and 0 <= x < W and (x - cx_) ** 2 + (y - cy_) ** 2 <= rr * rr and not a[y, x]:
                             if BAYER[y % 4, x % 4] < al:
                                 out[y, x] = (226, 238, 230, int(150 * al) + 40)
+    # ptáček na špičce rohu (lore: „ptáci si sedají na jeho rohy“) – kouká, pokyvuje hlavou, při otevření oka se přikrčí
+    tipx, tipy = proj(info["horn_tip"])
+    pose = "duck" if info["pk"] > 0.5 else ("peck" if fi in (2, 3, 10) else ("look" if fi in (6, 7, 8, 13, 14) else "sit"))
+    for (dx, dy), c in bird(pose):
+        x, y = int(round(tipx)) + dx - 3, int(round(tipy)) + dy - 7
+        if 0 <= x < W and 0 <= y < H: out[y, x] = (*c, 255)
     return out, info
+
+
+BIRD_COL = {"K": (34, 24, 20), "H": (206, 96, 46), "E": (12, 10, 10), "Y": (246, 206, 84), "B": (132, 96, 62), "W": (98, 70, 46), "L": (236, 204, 150)}
+BIRD = {
+    "sit":  [".KKK....", "KHEHK...", "YHHHK...", ".KLBWK..", ".KLBWWK.", "..KKKKWK", "...K.K.."],
+    "look": ["..KKK...", ".KHEHK..", ".KHHHY..", ".KLBWK..", ".KLBWWK.", "..KKKKWK", "...K.K.."],
+    "peck": ["........", ".KKK....", "KHEHK...", "YHHHBK..", ".KLBWWK.", "..KKKKWK", "...K.K.."],
+    "duck": ["........", "........", ".KKKK...", "KHEHBK..", "YKLBWWK.", "..KKKKWK", "...K.K.."],
+}
+
+
+def bird(pose):
+    return [((x, y), BIRD_COL[ch]) for y, row in enumerate(BIRD[pose]) for x, ch in enumerate(row) if ch != "."]
 
 
 def proj(wp):

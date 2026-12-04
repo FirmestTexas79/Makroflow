@@ -14,7 +14,8 @@ Spící tvor (Prastarý, jehož lebka leží v hrobce) s lehkou animací jako B�
   Lidé tu jsou, ale nikdy je nevidíme – jen stopy. Zpátky kruhem menhirů s pískem (`pr_portal`).
 - **Prastarý** spí vlevo dole tam, kde v budoucnu leží lebka: 228 × 146, 24 snímků (`prastary_sheet.png`,
   `tools/mapgen/gen_prastary.py`, SDF raymarching jako Trpitel) – pomalý dech (hrudník, pára z nozder při výdechu),
-  cuknutí ocasu, jednou za cyklus pootevře jantarové oko (snímek 19 drží 900 ms). Klepnutí = náhodná věta.
+  cuknutí ocasu, jednou za cyklus pootevře jantarové oko (snímek 19 drží 900 ms). Baculatý (klenutý hřbet, bříško přetéká po zemi), spokojeně zvednutý koutek tlamy se zuby jako na lebce a na
+  rohu sedí ptáček, který pokyvuje hlavou a při otevření oka se přikrčí. Klepnutí = náhodná věta.
 - `JungleFxView`: proudící vodopád, odlesky na řece, dým z ohniště, padající listí, motýli, pyl.
 
 ## 2. etapa (další commit)
