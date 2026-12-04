@@ -547,6 +547,15 @@ for y, x in zip(*np.nonzero(lay)):
 body = (((xs - (cx0 + 128)) / 78.0) ** 2 + ((ys - (cy0 + 76)) / 32.0) ** 2) <= 1
 head = (((xs - (cx0 + 50)) / 42.0) ** 2 + ((ys - (cy0 + 102)) / 14.0) ** 2) <= 1
 block |= body | head
+# celá silueta spritu (všechny snímky, +2 px), ať hráč nevleze na hřbet ani na ocas
+from PIL import Image as _Im
+_sh = np.asarray(_Im.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res/drawable-nodpi/prastary_sheet.png")).convert("RGBA"))[:, :, 3] > 0
+_sw = _sh.shape[1] // 24
+_sil = np.zeros_like(_sh[:, :_sw])
+for _f in range(24): _sil |= _sh[:, _f * _sw:(_f + 1) * _sw]
+for _ in range(2): _sil = _sil | np.roll(_sil, 1, 0) | np.roll(_sil, -1, 0) | np.roll(_sil, 1, 1) | np.roll(_sil, -1, 1)
+for _y, _x in zip(*np.nonzero(_sil)):
+    if 0 <= cy0 + _y < H and 0 <= cx0 + _x < W: block[cy0 + _y, cx0 + _x] = True
 
 sc.shadows(np.ones((H, W)), k=0.5)
 sc.draw_sprites()

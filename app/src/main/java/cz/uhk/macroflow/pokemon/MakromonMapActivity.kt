@@ -2612,7 +2612,7 @@ class MakromonMapActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val lv = kotlinx.coroutines.withContext(Dispatchers.IO) { archLevel() }
             if (isFinishing || currentBiome != BiomeType.SAND_TOMB) return@launch
-            if (lv >= cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL)
+            if (lv >= cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL || devKeycard())
                 placeVortex(cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_X, cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_Y)
         }
     }
