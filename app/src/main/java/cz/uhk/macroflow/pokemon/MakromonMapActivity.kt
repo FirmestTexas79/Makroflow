@@ -163,7 +163,8 @@ class MakromonMapActivity : AppCompatActivity() {
             cz.uhk.macroflow.pokemon.cave.TowerLobby.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AshPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.QuietOrchard.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.EchoCanyon.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MistyLake.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.SandTomb.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Swamp.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AlchTower.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Tavern.ACTION_NODES +
-            cz.uhk.macroflow.pokemon.cave.OreShaft.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootQuarry.ACTION_NODES
+            cz.uhk.macroflow.pokemon.cave.OreShaft.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootQuarry.ACTION_NODES +
+            cz.uhk.macroflow.pokemon.cave.AncientJungle.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
         private const val DEBUG_BOOTS_KEY = "DEBUG_SEVEN_LEAGUE_BOOTS"
         /** Debug: výtah ve Věži jezdí do všech hotových pater bez kalibrace. */
@@ -1111,7 +1112,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 MinesMap.DOOR_NODE -> onInspectTap()
                 Vendelin.NODE -> { questManager.loadQuest(Vendelin.QUEST_ID); mapWorld.postDelayed({ if (!isFinishing) questManager.checkNpcInteraction() }, 150) }
                 Vendelin.BOOK_NODE -> onMinerBook()
-                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AlchTower.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.RootQuarry.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
+                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AlchTower.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.RootQuarry.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
                     walkInto(BiomeType.valueOf(it.parentBiome), it.mountainNode,
                         if (it.isCave) MapTransition.CAVE_OUT else MapTransition.FADE)
                 }
@@ -1279,6 +1280,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.SandTomb.SARIA_NODE -> onSaria()
                 cz.uhk.macroflow.pokemon.cave.SandTomb.TABLE_NODE -> openArchCollection()
                 cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_NODE -> onColossusSkull()
+                // Prales Prastarého – hrobka před 2000 lety (docs/adr/0153)
+                cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_NODE -> onTombPortal()
+                cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_LINES.random())
+                in cz.uhk.macroflow.pokemon.cave.AncientJungle.TEXTS.keys -> onInspectTap()
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.LAKE_NODE -> walkInto(BiomeType.MISTY_LAKE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, MapTransition.FADE)
                 cz.uhk.macroflow.pokemon.cave.MistyLake.FISHER_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.MistyLake.fisherLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)))
                 cz.uhk.macroflow.pokemon.cave.MistyLake.WRECK_NODE -> onInspectTap()
@@ -1550,6 +1555,7 @@ class MakromonMapActivity : AppCompatActivity() {
             if (newBiome == BiomeType.TAVERN) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.Tavern.VISITED_KEY)
             if (newBiome == BiomeType.MISTY_LAKE) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.MistyLake.VISITED_KEY)
             if (newBiome == BiomeType.SAND_TOMB) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.SandTomb.VISITED_KEY)
+            if (newBiome == BiomeType.ANCIENT_JUNGLE) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.AncientJungle.VISITED_KEY)
             if (newBiome == BiomeType.SWAMP) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)
             if (newBiome == BiomeType.ORE_SHAFT) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.OreShaft.VISITED_KEY)
             if (newBiome == BiomeType.ROOT_QUARRY) StoryFlags.set(this, cz.uhk.macroflow.pokemon.cave.RootQuarry.VISITED_KEY)
@@ -1901,6 +1907,16 @@ class MakromonMapActivity : AppCompatActivity() {
                     placeGatherSpots()
                     placeMakromonNpc(R.drawable.makromon_33_mysnor, TB.SARIA_X, TB.SARIA_Y, "Archeoložka Saria")
                     startDigTicker()
+                    placeTombPortal()                                   // vír písku u lebky od Archeologie lv 60 (docs/adr/0153)
+                }
+                currentBiome == BiomeType.ANCIENT_JUNGLE -> if (worldScale > 0) {
+                    val AJ = cz.uhk.macroflow.pokemon.cave.AncientJungle
+                    addGroundDecor(cz.uhk.macroflow.pokemon.cave.JungleFxView(this@MakromonMapActivity, worldScale).apply {
+                        layoutParams = FrameLayout.LayoutParams(AJ.MAP.artW * worldScale, AJ.MAP.artH * worldScale)
+                    })
+                    placeVortex(AJ.PORTAL_X, AJ.PORTAL_Y)
+                    placePrastary()
+                    placeGatherSpots()
                 }
                 currentBiome == BiomeType.SWAMP -> if (worldScale > 0) {
                     val SW = cz.uhk.macroflow.pokemon.cave.Swamp
@@ -2557,6 +2573,61 @@ class MakromonMapActivity : AppCompatActivity() {
     }
     private var trpitelView: ImageView? = null
 
+    /** Spící Prastarý v Pralese (docs/adr/0153): pás snímků (dech, pára z nozder, cuknutí ocasu, pootevřené oko), 1 px = 1 px mapy. */
+    private fun placePrastary() {
+        val A = cz.uhk.macroflow.pokemon.cave.AncientJungle
+        val s = worldScale
+        val sheet = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.prastary_sheet, android.graphics.BitmapFactory.Options().apply { inScaled = false })
+        val fw = sheet.width / A.CREATURE_FRAMES
+        val anim = android.graphics.drawable.AnimationDrawable().apply {
+            for (i in 0 until A.CREATURE_FRAMES) addFrame(android.graphics.drawable.BitmapDrawable(resources,
+                android.graphics.Bitmap.createBitmap(sheet, i * fw, 0, fw, sheet.height)).apply { isFilterBitmap = false }, A.CREATURE_FRAME_MS[i])
+            isOneShot = false
+        }
+        val v = ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(fw * s, sheet.height * s)
+            scaleType = ImageView.ScaleType.FIT_XY
+            setImageDrawable(anim)
+            x = A.CREATURE_X0 * s.toFloat(); y = A.CREATURE_Y0 * s.toFloat(); elevation = 1f
+            contentDescription = "Prastarý"
+        }
+        addDecor(v)
+        anim.start()
+    }
+
+    /** Vír písku (portál mezi hrobkou a Pralesem) se středem v art px [ax], [ay]. */
+    private fun placeVortex(ax: Int, ay: Int) {
+        val k = worldScale.toFloat()
+        val v = cz.uhk.macroflow.pokemon.cave.SandVortexView(this, k)
+        v.layoutParams = FrameLayout.LayoutParams(v.wantedWidth, v.wantedHeight)
+        v.x = ax * k - v.wantedWidth / 2f; v.y = ay * k - v.wantedHeight / 2f
+        v.elevation = 0.5f
+        addGroundDecor(v)
+    }
+
+    private fun archLevel(): Int = cz.uhk.macroflow.pokemon.skills.SkillStore.state(applicationContext).level(cz.uhk.macroflow.pokemon.skills.Skill.ARCHAEOLOGY)
+
+    /** V hrobce: vír u lebky je vidět až od Archeologie lv 60. */
+    private fun placeTombPortal() {
+        lifecycleScope.launch {
+            val lv = kotlinx.coroutines.withContext(Dispatchers.IO) { archLevel() }
+            if (isFinishing || currentBiome != BiomeType.SAND_TOMB) return@launch
+            if (lv >= cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL)
+                placeVortex(cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_X, cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_Y)
+        }
+    }
+
+    private fun onTombPortal() {
+        val TB = cz.uhk.macroflow.pokemon.cave.SandTomb
+        lifecycleScope.launch {
+            val lv = kotlinx.coroutines.withContext(Dispatchers.IO) { archLevel() }
+            if (isFinishing) return@launch
+            if (lv < cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL && !devKeycard()) { showMapToast(TB.PORTAL_LOCKED_TEXT); return@launch }
+            if (!StoryFlags.isSet(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.cave.AncientJungle.VISITED_KEY)) showMapToast(TB.PORTAL_OPEN_TEXT)
+            walkInto(BiomeType.ANCIENT_JUNGLE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, MapTransition.FADE)
+        }
+    }
+
     /** Kmen: Trpitel se probudí jen nádobě v rovnováze (dnes 90–110 % cíle energie), pak volba konce – nevratně. */
     private fun onTrpitel(force: Boolean = false) {
         val T = cz.uhk.macroflow.pokemon.story.Trpitel
@@ -2834,6 +2905,7 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.ROOT_SLOPECAMP to cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.TEXTS,
             BiomeType.ROOT_WATCH to cz.uhk.macroflow.pokemon.cave.RootWatch.TEXTS,
             BiomeType.ROOT_QUARRY to cz.uhk.macroflow.pokemon.cave.RootQuarry.TEXTS,
+            BiomeType.ANCIENT_JUNGLE to cz.uhk.macroflow.pokemon.cave.AncientJungle.TEXTS,
             BiomeType.ROOT_CAMP to cz.uhk.macroflow.pokemon.cave.RootCamp.TEXTS,
             BiomeType.ROOT_BRIDGE to cz.uhk.macroflow.pokemon.cave.RootBridge.TEXTS,
             BiomeType.ROOT_SIGNAL to cz.uhk.macroflow.pokemon.cave.RootSignal.TEXTS,

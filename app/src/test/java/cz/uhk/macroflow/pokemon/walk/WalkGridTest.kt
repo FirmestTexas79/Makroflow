@@ -121,7 +121,8 @@ class WalkGridTest {
             "root_quarry" to cz.uhk.macroflow.pokemon.cave.RootQuarry.MAP, "root_slopecamp" to cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.MAP,
             "root_signal" to cz.uhk.macroflow.pokemon.cave.RootSignal.MAP, "root_camp" to cz.uhk.macroflow.pokemon.cave.RootCamp.MAP,
             "root_temple" to cz.uhk.macroflow.pokemon.cave.RootTemple.MAP, "root_forest" to cz.uhk.macroflow.pokemon.cave.RootForest.MAP,
-            "root_threshold" to cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP, "root_bridge" to cz.uhk.macroflow.pokemon.cave.RootBridge.MAP)
+            "root_threshold" to cz.uhk.macroflow.pokemon.cave.RootThreshold.MAP, "root_bridge" to cz.uhk.macroflow.pokemon.cave.RootBridge.MAP,
+            "ancient_jungle" to cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP, "sand_tomb" to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP)
         for ((name, map) in maps) {
             val g = asset(name)
             assertEquals(map.artW, g.imgW); assertEquals(map.artH, g.imgH)

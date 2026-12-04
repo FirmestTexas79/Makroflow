@@ -529,3 +529,32 @@ class BogScene(w: Int, h: Int) : PhasedScene(w, h, inEnd = 760L, outStart = 1000
 
 /** Odmocnina z hodnoty ≥ 0 (pomocník pro vzdálenosti). */
 internal fun sqrtp(v: Float) = sqrt(v.coerceAtLeast(0f))
+
+/**
+ * Prales Prastarého (docs/adr/0153): cesta o 2000 let zpátky. Písek se roztočí do víru od středu obrazovky, který
+ * zakryje všechno; uprostřed víru písek zezelená a promění se v listí – vír se otevře od středu do pralesa.
+ */
+class TimeVortexScene(w: Int, h: Int) : PhasedScene(w, h, inEnd = 900L, outStart = 1150L, end = 2100L) {
+    private val SAND = pal(0x5A3A1C, 0x8A5A2C, 0xB07A3C, 0xCC9850, 0xE4B86C, 0xF6D896)
+    private val LEAF = pal(0x0A1A10, 0x14301A, 0x205024, 0x30702E, 0x4A9040, 0x7AB45A)
+
+    override fun render(t: Long, out: IntArray) {
+        val cx = w / 2f; val cy = h / 2f
+        val maxR = diag / 2f
+        val cover = pin(t) * 1.25f                                  // poloměr zakrytí (0 … >1)
+        val open = pout(t) * 1.3f                                   // poloměr díry od středu
+        val green = LT.progress(t, inEnd - 200, outStart + 300)     // písek → listí
+        val spin = t * 0.006f
+        for (y in 0 until h) for (x in 0 until w) {
+            val dx = x + 0.5f - cx; val dy = y + 0.5f - cy
+            val r = hypot(dx, dy) / maxR
+            if (r > cover || r < open) { out[y * w + x] = 0; continue }
+            val a = atan2(dy, dx)
+            val swirl = sin(a * 3f + r * 16f - spin * (1.6f - r)) * 0.5f + 0.5f
+            var v = 0.25f + swirl * 0.6f + (LT.hash(x, y) - 0.5f) * 0.2f
+            if (r > cover - 0.04f) v += 0.3f                           // světlý okraj víru
+            val leafy = (green * 1.6f - r).coerceIn(0f, 1f)
+            out[y * w + x] = if (LT.hash(x / 2, y / 2 + (t / 60).toInt()) < leafy) ramp(LEAF, v, x, y) else ramp(SAND, v, x, y)
+        }
+    }
+}

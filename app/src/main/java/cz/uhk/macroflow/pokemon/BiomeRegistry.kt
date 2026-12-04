@@ -31,6 +31,8 @@ enum class BiomeType {
     MISTY_LAKE,
     /** Písečná hrobka za štěrbinou v kaňonu – Archeologie (docs/adr/0123). */
     SAND_TOMB,
+    /** Prales Prastarého – hrobka před 2000 lety (docs/adr/0153). */
+    ANCIENT_JUNGLE,
     /** Bludná bažina za Mlžným jezerem – věž Charmirry, minihra Alchymie (docs/adr/0125). */
     SWAMP,
     /** Vstupní hala Arény v Ozvěně (docs/adr/0092). */
@@ -207,6 +209,8 @@ object BiomeRegistry {
                 cave = cz.uhk.macroflow.pokemon.cave.MistyLake.MAP),
             BiomeDefinition(BiomeType.SAND_TOMB, R.drawable.sand_tomb, graphOf(cz.uhk.macroflow.pokemon.cave.SandTomb.MAP), questId = null,
                 cave = cz.uhk.macroflow.pokemon.cave.SandTomb.MAP),
+            BiomeDefinition(BiomeType.ANCIENT_JUNGLE, R.drawable.ancient_jungle, graphOf(cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP), questId = null,
+                cave = cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP),
             BiomeDefinition(BiomeType.SWAMP, R.drawable.swamp, graphOf(cz.uhk.macroflow.pokemon.cave.Swamp.MAP), questId = null,
                 cave = cz.uhk.macroflow.pokemon.cave.Swamp.MAP),
             BiomeDefinition(BiomeType.OZVENA, R.drawable.ozvena, graphOf(cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP),

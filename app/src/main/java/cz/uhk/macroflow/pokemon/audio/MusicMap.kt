@@ -13,7 +13,7 @@ object MusicMap {
     /** Název res/raw skladby podle BiomeType.name; null = ticho. */
     fun trackFor(biome: String): String? = when (biome) {
         "TOWN", "OZVENA", "ARENA_HALL", "TAVERN", "TOWER_LOBBY", "TOWER_ARCHIVE", "TOWER_MEASURE", "TOWER_OFFICE" -> TOWN
-        "MEADOW", "FOREST", "LAKE", "WATER", "QUIET_ORCHARD", "MISTY_LAKE", "SWAMP", "ALCH_TOWER", "TOWER_PLAIN", "TOWER_FOREST", "TOWER_WATER", "TOWER_FAIRY" -> MEADOW
+        "MEADOW", "FOREST", "LAKE", "WATER", "QUIET_ORCHARD", "ANCIENT_JUNGLE", "MISTY_LAKE", "SWAMP", "ALCH_TOWER", "TOWER_PLAIN", "TOWER_FOREST", "TOWER_WATER", "TOWER_FAIRY" -> MEADOW
         "MOUNTAINS", "SMITHY", "SKY_PASS", "ASH_PLAIN", "ECHO_CANYON", "SAND_TOMB", "TOWER_ROCK", "TOWER_ICE", "TOWER_FIRE" -> MOUNTAINS
         "CAVE_OPEN", "CAVE_MAZE", "HIDDEN_GROVE", "MINES", "ORE_SHAFT", "TOWER_CAVE", "TOWER_DORM", "TOWER_POISON", "TOWER_HIDEOUT", "TOWER_ABYSS", "ROOT_CAMP", "ROOT_WATCH", "ROOT_QUARRY", "ROOT_SLOPECAMP", "ROOT_SIGNAL", "ROOT_BRIDGE", "ROOT_NAMELESS", "ROOT_TEMPLE", "ROOT_FOREST", "ROOT_THRESHOLD", "ROOT_TRUNK", "ROOT_HEART" -> CAVE
         else -> null
@@ -23,7 +23,7 @@ object MusicMap {
     fun ambientFor(biome: String): String? = when (biome) {
         "TOWER_ARCHIVE" -> "amb_clock"
         "TOWER_MEASURE" -> "amb_metronome"
-        "TOWER_FOREST" -> "amb_forest_indoor"
+        "TOWER_FOREST", "ANCIENT_JUNGLE" -> "amb_forest_indoor"
         "TOWER_CAVE" -> "amb_crystals"
         "TOWER_DORM" -> "amb_breathing"
         "TOWER_LOBBY" -> "amb_hall"

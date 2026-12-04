@@ -40,7 +40,7 @@ val BiomeType.wildBiome: BiomeType
         BiomeType.FOREST, BiomeType.HIDDEN_GROVE -> BiomeType.MEADOW
         BiomeType.SKY_PASS -> BiomeType.MOUNTAINS
         // jen pro questy – Makromony má každá z těchto lokací vlastní (SpawnManager.spawnBiome, docs/adr/0127)
-        BiomeType.ASH_PLAIN, BiomeType.ECHO_CANYON, BiomeType.SAND_TOMB, BiomeType.SWAMP, BiomeType.ORE_SHAFT -> BiomeType.MOUNTAINS
+        BiomeType.ASH_PLAIN, BiomeType.ECHO_CANYON, BiomeType.SAND_TOMB, BiomeType.ANCIENT_JUNGLE, BiomeType.SWAMP, BiomeType.ORE_SHAFT -> BiomeType.MOUNTAINS
         BiomeType.QUIET_ORCHARD -> BiomeType.MEADOW
         else -> this
     }

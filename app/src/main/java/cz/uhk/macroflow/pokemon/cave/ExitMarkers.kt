@@ -46,6 +46,7 @@ object ExitMarkers {
             Exit(EchoCanyon.SHAFT_NODE, "Rudná štola", R)),
         "ORE_SHAFT" to listOf(Exit(OreShaft.ENTRY_NODE, "Ozvěnový kaňon", D)),
         "SAND_TOMB" to listOf(Exit(SandTomb.ENTRY_NODE, "Ozvěnový kaňon", U)),
+        "ANCIENT_JUNGLE" to listOf(Exit(AncientJungle.ENTRY_NODE, "Písečná hrobka", D)),
         "SWAMP" to listOf(Exit(Swamp.ENTRY_NODE, "Mlžné jezero", U), Exit(Swamp.DOOR_NODE, "Věž", D)),
         "ALCH_TOWER" to listOf(Exit(AlchTower.ENTRY_NODE, "Bažina", D)),
         "MISTY_LAKE" to listOf(Exit(MistyLake.ENTRY_NODE, "Ozvěna", U), Exit(MistyLake.BOAT_NODE, "Bludná bažina", R)),

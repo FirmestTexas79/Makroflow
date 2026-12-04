@@ -39,6 +39,7 @@ object LocationTransitions {
         "ECHO_CANYON" -> CanyonScene(w, h)
         "MISTY_LAKE" -> LakeRiseScene(w, h)
         "SAND_TOMB" -> SandFallScene(w, h)
+        "ANCIENT_JUNGLE" -> TimeVortexScene(w, h)
         "SWAMP" -> BogScene(w, h)
         // zbytek regionu 1 a interiéry
         "SKY_PASS" -> SkyFlagsScene(w, h)
