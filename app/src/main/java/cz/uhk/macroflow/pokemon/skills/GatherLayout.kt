@@ -74,7 +74,11 @@ object GatherLayout {
         // Rybaření v Hlubině (docs/adr/0151): střed kroužků na hladině
         GatherSpot.INK_POOL to root(cz.uhk.macroflow.pokemon.cave.RootForest.POOL_AT, cz.uhk.macroflow.pokemon.cave.RootForest.POOL_SCALE),
         GatherSpot.STATUE_SHALLOWS to root(cz.uhk.macroflow.pokemon.cave.RootThreshold.SHALLOWS_AT),
-        GatherSpot.THRONE_LIGHT to root(cz.uhk.macroflow.pokemon.cave.RootThreshold.THRONE_AT)
+        GatherSpot.THRONE_LIGHT to root(cz.uhk.macroflow.pokemon.cave.RootThreshold.THRONE_AT),
+        // Sadařství v Hlubině (docs/adr/0152): pata stromu
+        GatherSpot.MIST_PLUM_TREE to root(cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.PLUM_BASE),
+        GatherSpot.ROOT_PEAR_TREE to root(cz.uhk.macroflow.pokemon.cave.RootBridge.PEAR_BASE),
+        GatherSpot.LANTERN_TREE to root(cz.uhk.macroflow.pokemon.cave.RootForest.LANTERN_BASE, cz.uhk.macroflow.pokemon.cave.RootForest.GATHER_SCALE)
     )
 
     private fun root(p: Pair<Int, Int>, scale: Float = 1f) = Place(p.first, p.second, scale)

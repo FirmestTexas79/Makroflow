@@ -434,7 +434,21 @@ enum class Gear(
         xpBonus = mapOf(Skill.FISHING to 0.35), afkHours = mapOf(Skill.FISHING to 5)),
     DFISH_BOOTS("gear_dfish_boots", 116, GearSlot.BOOTS, "Boty s kořenovou podrážkou",
         "Podrážka spletená z vláskových kořínků – na kluzkých kamenech Prahu drží jako přisátá a nevydá ani zvuk. +300 k efektivitě prutu a +40 % XP za rybaření.", 0,
-        xpBonus = mapOf(Skill.FISHING to 0.40), efficiencyBonus = mapOf(Skill.FISHING to 300));
+        xpBonus = mapOf(Skill.FISHING to 0.40), efficiencyBonus = mapOf(Skill.FISHING to 300)),
+
+    // ── Set nočního sadaře (docs/adr/0152): ovoce z Hlubiny ──
+    DORCH_HAT("gear_dorch_hat", 117, GearSlot.HELMET, "Slaměný klobouk",
+        "Široký klobouk ze sušené trávy z Tábora na svahu – na krempě se drží chomáčky mlhy a chladí. +35 % XP za sadařství, +100 k efektivitě česáku.", 0,
+        xpBonus = mapOf(Skill.ORCHARD to 0.35), efficiencyBonus = mapOf(Skill.ORCHARD to 100)),
+    DORCH_APRON("gear_dorch_apron", 118, GearSlot.CHEST, "Zástěra s kapsou na švestky",
+        "Jantarová zástěra barvy listí Výhonu přes tmavou košili, dole velká kapsa – švestky se v ní nepomačkají. +35 % XP za sadařství, +12 % šance na dvojitý kus.", 0,
+        xpBonus = mapOf(Skill.ORCHARD to 0.35), multiBonus = mapOf(Skill.ORCHARD to 0.12)),
+    DORCH_PANTS("gear_dorch_pants", 119, GearSlot.LEGS, "Kalhoty s kořenovými záplatami",
+        "Tmavé kalhoty, na kolenou záplaty z kůry kořene, po kterém se leze k Výhonu nad propastí. +35 % XP za sadařství, sbírá o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.ORCHARD to 0.35), afkHours = mapOf(Skill.ORCHARD to 5)),
+    DORCH_BOOTS("gear_dorch_boots", 120, GearSlot.BOOTS, "Boty se svítícími tkaničkami",
+        "Boty šněrované vlákny z lusků lucernek – ve tmě Lesa pod korunou vidíš, kam šlapeš. +300 k efektivitě česáku a +40 % XP za sadařství.", 0,
+        xpBonus = mapOf(Skill.ORCHARD to 0.40), efficiencyBonus = mapOf(Skill.ORCHARD to 300));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -524,7 +538,11 @@ enum class GatherSpot(
     // Rybaření v Hlubině (docs/adr/0151): tůň v Lese pod korunou a jezero na Prahu
     INK_POOL(51, "ryby_tun", Skill.FISHING, "Inkoustová tůň", Resource.FISH_INKFISH, 300, 1440, 200, "ROOT_FOREST"),
     STATUE_SHALLOWS(52, "ryby_u_soch", Skill.FISHING, "Mělčina u soch", Resource.FISH_LUMENFIN, 380, 1620, 240, "ROOT_THRESHOLD"),
-    THRONE_LIGHT(53, "ryby_pod_trunem", Skill.FISHING, "Světlo pod trůnem", Resource.FISH_CROWNEEL, 460, 1800, 285, "ROOT_THRESHOLD");
+    THRONE_LIGHT(53, "ryby_pod_trunem", Skill.FISHING, "Světlo pod trůnem", Resource.FISH_CROWNEEL, 460, 1800, 285, "ROOT_THRESHOLD"),
+    // Sadařství v Hlubině (docs/adr/0152): stromy kreslí aplikace (Gather3Art.orchardTree), ovoce na nich OrchardFruitView
+    MIST_PLUM_TREE(54, "sad_svestka", Skill.ORCHARD, "Mlžný švestkovník", Resource.FRUIT_MISTPLUM, 300, 1440, 200, "ROOT_SLOPECAMP"),
+    ROOT_PEAR_TREE(55, "sad_vyhon", Skill.ORCHARD, "Výhon Spící", Resource.FRUIT_ROOTPEAR, 380, 1620, 240, "ROOT_BRIDGE"),
+    LANTERN_TREE(56, "sad_lucernovnik", Skill.ORCHARD, "Lucernovník", Resource.FRUIT_LANTERN, 460, 1800, 285, "ROOT_FOREST");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -598,6 +616,9 @@ enum class GatherSpot(
         INK_POOL -> "Les pod korunou – černá tůň vlevo od cesty"
         STATUE_SHALLOWS -> "Práh – mělčina vlevo od hráze"
         THRONE_LIGHT -> "Práh – tmavá voda u světla pod trůnem, vpravo od ostrova"
+        MIST_PLUM_TREE -> "Tábor na svahu – za lávkou přes kořen, pod kuchyní"
+        ROOT_PEAR_TREE -> "Kořenový most – na okraji kořene nad cedulí PĚNA"
+        LANTERN_TREE -> "Les pod korunou – u Luceren"
         else -> biomeLabel
     }
     private val biomeLabel: String get() = when (biome) {
@@ -625,8 +646,8 @@ enum class GatherSpot(
         val REGION2_NODES: Set<String> by lazy { entries.filter { it.code in 29..37 }.map { it.node }.toSet() }
         /** Kořenářství v Hlubině (docs/adr/0147) – klepnutí na záhon kořenů otevře tabuli. */
         val ROOT_NODES: Set<String> by lazy { entries.filter { it.skill == Skill.ROOTCRAFT }.map { it.node }.toSet() }
-        /** Těžba, Kácení, hmyz (docs/adr/0149) a Rybaření (docs/adr/0151) v Hlubině. */
-        val REGION3_NODES: Set<String> by lazy { entries.filter { it.code in 42..53 }.map { it.node }.toSet() }
+        /** Těžba, Kácení, hmyz (docs/adr/0149), Rybaření (0151) a Sadařství (0152) v Hlubině. */
+        val REGION3_NODES: Set<String> by lazy { entries.filter { it.code in 42..56 }.map { it.node }.toSet() }
     }
 }
 
@@ -775,7 +796,9 @@ enum class GearSet(
     GLOWBUG("Set světluškáře", listOf(Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS),
         xp = mapOf(Skill.BUG_CATCHING to 0.15), multi = mapOf(Skill.BUG_CATCHING to 0.08), afkHours = mapOf(Skill.BUG_CATCHING to 3)),
     DEEP_FISHER("Set tichého rybáře", listOf(Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS),
-        xp = mapOf(Skill.FISHING to 0.15), multi = mapOf(Skill.FISHING to 0.08), afkHours = mapOf(Skill.FISHING to 3));
+        xp = mapOf(Skill.FISHING to 0.15), multi = mapOf(Skill.FISHING to 0.08), afkHours = mapOf(Skill.FISHING to 3)),
+    DEEP_ORCHARD("Set nočního sadaře", listOf(Gear.DORCH_HAT, Gear.DORCH_APRON, Gear.DORCH_PANTS, Gear.DORCH_BOOTS),
+        xp = mapOf(Skill.ORCHARD to 0.15), multi = mapOf(Skill.ORCHARD to 0.08), afkHours = mapOf(Skill.ORCHARD to 3));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -820,6 +843,7 @@ object GearCrafting {
     val FOG_LOGGER_SET = GearSet.FOG_LOGGER.pieces
     val GLOWBUG_SET = GearSet.GLOWBUG.pieces
     val DEEP_FISHER_SET = GearSet.DEEP_FISHER.pieces
+    val DEEP_ORCHARD_SET = GearSet.DEEP_ORCHARD.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
@@ -911,6 +935,11 @@ object GearCrafting {
         Gear.DFISH_COAT -> linkedMapOf(Resource.FISH_INKFISH.itemId to 40, Resource.FISH_LUMENFIN.itemId to 30, Resource.BUG_CRICKET.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
         Gear.DFISH_PANTS -> linkedMapOf(Resource.FISH_LUMENFIN.itemId to 40, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
         Gear.DFISH_BOOTS -> linkedMapOf(Resource.FISH_CROWNEEL.itemId to 25, Resource.FISH_GRAYLING.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
+        // Set nočního sadaře (docs/adr/0152): ovoce z Hlubiny + ostatní Hlubina + kořeny + banány
+        Gear.DORCH_HAT -> linkedMapOf(Resource.FRUIT_MISTPLUM.itemId to 60, Resource.LOG_PALEBIRCH.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.DORCH_APRON -> linkedMapOf(Resource.FRUIT_MISTPLUM.itemId to 40, Resource.FRUIT_ROOTPEAR.itemId to 30, Resource.FISH_INKFISH.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
+        Gear.DORCH_PANTS -> linkedMapOf(Resource.FRUIT_ROOTPEAR.itemId to 40, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.DORCH_BOOTS -> linkedMapOf(Resource.FRUIT_LANTERN.itemId to 25, Resource.FRUIT_BANANA.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
         // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
         Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
         Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
@@ -990,6 +1019,7 @@ object GearCrafting {
         Gear.DMINER_HAT, Gear.FOGLOG_HAT, Gear.GLOWBUG_HAT -> 520; Gear.DMINER_COAT, Gear.FOGLOG_COAT, Gear.GLOWBUG_COAT -> 600
         Gear.DMINER_PANTS, Gear.FOGLOG_PANTS, Gear.GLOWBUG_PANTS -> 700; Gear.DMINER_BOOTS, Gear.FOGLOG_BOOTS, Gear.GLOWBUG_BOOTS -> 860
         Gear.DFISH_HAT -> 520; Gear.DFISH_COAT -> 600; Gear.DFISH_PANTS -> 700; Gear.DFISH_BOOTS -> 860
+        Gear.DORCH_HAT -> 520; Gear.DORCH_APRON -> 600; Gear.DORCH_PANTS -> 700; Gear.DORCH_BOOTS -> 860
         else -> 0
     }
 

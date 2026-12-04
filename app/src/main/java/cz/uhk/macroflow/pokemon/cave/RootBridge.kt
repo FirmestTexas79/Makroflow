@@ -13,6 +13,9 @@ object RootBridge {
     const val VISITED_KEY = "zona3_korenovy_most"
     /** Kořenářství (docs/adr/0147): pravý bok kořene nad kotvou; záhon kreslí RootPatchView na [ROOT_PATCH] (pata, art px). */
     const val ROOT_NODE = "kor_spici"
+    /** Sadařství (docs/adr/0152): Výhon Spící na okraji kořene; strom 32 × 40 kreslí aplikace na [PEAR_BASE] (pata kmene). */
+    const val PEAR_NODE = "sad_vyhon"
+    val PEAR_BASE = 74 to 214
     val ROOT_PATCH = 104 to 452
 
     val MAP = CaveMap(
@@ -21,11 +24,11 @@ object RootBridge {
             CaveNode(ENTRY_NODE, 104, 546), CaveNode("km_kotva", 70, 516), CaveNode("km_cesta1", 88, 470), CaveNode(N.TAPE_NODE, 76, 442),
             CaveNode("km_cesta2", 90, 392), CaveNode(N.SHRINE_NODE, 70, 346), CaveNode("km_nadrze", 124, 282), CaveNode("km_cesta3", 100, 236),
             CaveNode(N.VALVE_NODE, 136, 214), CaveNode(N.SCAFFOLD_NODE, 132, 152), CaveNode("km_obrys", 58, 148),
-            CaveNode(ROOT_NODE, 96, 462)
+            CaveNode(ROOT_NODE, 96, 462), CaveNode(PEAR_NODE, 94, 220)
         ),
         edges = listOf(ENTRY_NODE to "km_kotva", ENTRY_NODE to "km_cesta1", "km_cesta1" to N.TAPE_NODE, "km_cesta1" to "km_cesta2",
             "km_cesta2" to N.SHRINE_NODE, "km_cesta2" to "km_nadrze", "km_nadrze" to "km_cesta3", "km_cesta3" to N.VALVE_NODE,
-            "km_cesta3" to N.SCAFFOLD_NODE, "km_cesta3" to "km_obrys", "km_obrys" to N.SCAFFOLD_NODE, "km_cesta1" to ROOT_NODE),
+            "km_cesta3" to N.SCAFFOLD_NODE, "km_cesta3" to "km_obrys", "km_obrys" to N.SCAFFOLD_NODE, "km_cesta1" to ROOT_NODE, "km_cesta3" to PEAR_NODE),
         exitNode = ENTRY_NODE,
         mountainNode = "su_lanovka",
         crystalNode = null,
@@ -37,7 +40,7 @@ object RootBridge {
             ENTRY_NODE to Triple(130, 506, 20), "km_kotva" to Triple(46, 508, 10), N.TAPE_NODE to Triple(62, 418, 16),
             N.SHRINE_NODE to Triple(54, 312, 16), "km_nadrze" to Triple(142, 256, 18), N.VALVE_NODE to Triple(148, 212, 10),
             N.SCAFFOLD_NODE to Triple(132, 104, 26), "km_obrys" to Triple(56, 114, 14),
-            ROOT_NODE to Triple(104, 443, 12)
+            ROOT_NODE to Triple(104, 443, 12), PEAR_NODE to Triple(74, 192, 16)
         )
     )
 
@@ -53,5 +56,5 @@ object RootBridge {
         N.SHRINE_NODE to "✨ Svatyňka Lumenců. Kruh kamenů se znaky, uprostřed trn z kořene a na něm nabodnutá drobná bytost s křidélky. " +
             "Svítí – pořád, i když je mrtvá. Nebo spí.\nDo kamenů je dokola vyryté totéž. Řád vedle zapíchl cedulku NESAHAT a pod ní úřední překlad: AŤ NIKDO NENÍ SÁM."
     )
-    val ACTION_NODES = TEXTS.keys + N.TAPE_NODE + N.VALVE_NODE + ENTRY_NODE + ROOT_NODE
+    val ACTION_NODES = TEXTS.keys + N.TAPE_NODE + N.VALVE_NODE + ENTRY_NODE + ROOT_NODE + PEAR_NODE
 }

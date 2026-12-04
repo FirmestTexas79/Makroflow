@@ -24,7 +24,7 @@ class OrchardTest {
     }
 
     @Test fun fourFruitTreesInTheOrchard() {
-        assertEquals(trees, GatherSpot.entries.filter { it.skill == Skill.ORCHARD })
+        assertEquals(trees, GatherSpot.entries.filter { it.skill == Skill.ORCHARD && it.code < 51 })      // Hlubina: Region3GatherTest
         assertEquals(listOf(Resource.FRUIT_APPLE, Resource.FRUIT_PEAR, Resource.FRUIT_ORANGE, Resource.FRUIT_BANANA), trees.map { it.resource })
         for (t in trees) {
             assertEquals("QUIET_ORCHARD", t.biome)

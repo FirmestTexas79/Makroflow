@@ -28,10 +28,12 @@ NODES = {
     "tv_stan7": (136, 312), "tv_navijak": (154, 330), "tv_dolu": (92, 346),
     # Kácení (docs/adr/0149) – Bledou břízu kreslí aplikace (Gather3Art, pata 20,150), tady jen kde hráč stojí
     "strom_bleda_briza": (40, 150),
+    # Sadařství (docs/adr/0152) – Mlžný švestkovník kreslí aplikace (pata 160,198)
+    "sad_svestka": (150, 210),
 }
 EDGES = [("tv_vstup", "tv_registr"), ("tv_registr", "tv_ruina"), ("tv_registr", "tv_kuchyne"), ("tv_registr", "tv_stan1"), ("tv_stan1", "tv_most"),
          ("tv_most", "tv_kuchyne"), ("tv_most", "tv_stan5"), ("tv_stan1", "tv_stan3"), ("tv_stan3", "tv_tabule"),
-         ("tv_stan5", "tv_stan7"), ("tv_stan7", "tv_navijak"), ("tv_tabule", "tv_dolu"), ("tv_stan7", "tv_dolu"), ("tv_registr", "strom_bleda_briza")]
+         ("tv_stan5", "tv_stan7"), ("tv_stan7", "tv_navijak"), ("tv_tabule", "tv_dolu"), ("tv_stan7", "tv_dolu"), ("tv_registr", "strom_bleda_briza"), ("tv_most", "sad_svestka")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(44)

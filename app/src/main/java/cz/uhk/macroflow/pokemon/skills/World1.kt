@@ -130,6 +130,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     SPICE_INCENSE("spice_incense", "Kadidlo", "Jantarové slzy pryskyřice z královské hrobky. Když se zahřejí, voní jako svátek dávných králů."),
     FLOUR("flour", "Mouka", "Pytlík jemné mouky od hostinského Mazánka. Žádné povolání ji nedá – bez ní ale žádná porce nebude."),
     FRUIT_BANANA("fruit_banana", "Banán", "Kdo ví, jak se banánovník do sadu dostal. Trsy visí vysoko – utrhne je jen mistr s nejlepším česákem."),
+    // Sadařství v Hlubině (docs/adr/0152)
+    FRUIT_MISTPLUM("fruit_mistplum", "Mlžná švestka", "Modrofialová švestka ojíněná mlhou ze stromu u kuchyně Tábora na svahu. Výpravy si ji sušily na cestu dolů."),
+    FRUIT_ROOTPEAR("fruit_rootpear", "Kořenová hruška", "Hruška z výhonu, který roste přímo z kořene Spící nad propastí. Dužina je teplá, jako by v ní tepalo srdce."),
+    FRUIT_LANTERN("fruit_lantern", "Lucernka", "Plod, který ve tmě svítí jako malá lucerna. Lucerny v Lese pod korunou nikdo nevěšel – jen dozrály."),
 
     // Materiály z Makromonů (docs/adr/0040)
     LEAF_DRY("mat_leaf_dry", "Suchý list", "Šustivý list z listových Makromonů (Flori, Verdirra)."),

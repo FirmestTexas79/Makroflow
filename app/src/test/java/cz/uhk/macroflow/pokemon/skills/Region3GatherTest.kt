@@ -2,6 +2,7 @@ package cz.uhk.macroflow.pokemon.skills
 
 import cz.uhk.macroflow.pokemon.BiomeRegistry
 import cz.uhk.macroflow.pokemon.BiomeType
+import cz.uhk.macroflow.pokemon.cave.RootBridge
 import cz.uhk.macroflow.pokemon.cave.RootCamp
 import cz.uhk.macroflow.pokemon.cave.RootForest
 import cz.uhk.macroflow.pokemon.cave.RootQuarry
@@ -16,12 +17,12 @@ import org.junit.Test
 
 /** Těžba, Kácení, hmyz (docs/adr/0149) a Rybaření (docs/adr/0151) v Hlubině: tři nové druhy ke každému povolání a Ražba Řádu. */
 class Region3GatherTest {
-    private val spots = GatherSpot.entries.filter { it.code in 42..53 }
+    private val spots = GatherSpot.entries.filter { it.code in 42..56 }
     private val actions = RootQuarry.ACTION_NODES + RootSlopeCamp.ACTION_NODES + RootSignal.ACTION_NODES + RootForest.ACTION_NODES +
-        RootCamp.ACTION_NODES + RootTemple.ACTION_NODES + RootThreshold.ACTION_NODES
+        RootCamp.ACTION_NODES + RootTemple.ACTION_NODES + RootThreshold.ACTION_NODES + RootBridge.ACTION_NODES
 
     @Test fun threeNewKindsPerSkillAfterRegionTwo() {
-        for (skill in listOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.FISHING)) {
+        for (skill in listOf(Skill.MINING, Skill.LOGGING, Skill.BUG_CATCHING, Skill.FISHING, Skill.ORCHARD)) {
             val new = spots.filter { it.skill == skill }
             assertEquals(listOf(300, 380, 460), new.map { it.required })
             assertEquals(listOf(1440L, 1620L, 1800L), new.map { it.baseSeconds })
@@ -55,7 +56,8 @@ class Region3GatherTest {
             assertTrue("${s.node} kousek od místa", kotlin.math.hypot((n!!.x - p.baseX).toDouble(), (n.y - p.baseY).toDouble()) < (if (s.skill == Skill.FISHING) 48 else 32) * p.artScale)
             assertEquals(144, SkillArt.resourceIcon(s.resource).size)
             if (s.skill == Skill.BUG_CATCHING || s.skill == Skill.FISHING) assertEquals(null, GearArt.spot(s))
-            else assertEquals(if (s.skill == Skill.MINING) 24 * 20 else 24 * 32, GearArt.spot(s)!!.first.size)
+            else assertEquals(when (s.skill) { Skill.MINING -> 24 * 20; Skill.ORCHARD -> 32 * 40; else -> 24 * 32 }, GearArt.spot(s)!!.first.size)
+            if (s.skill == Skill.ORCHARD) for (st in 0..3) assertEquals(FruitArt.TINY_W * FruitArt.TINY_H, FruitArt.tiny(s.resource, st).size)
         }
     }
 
@@ -63,7 +65,8 @@ class Region3GatherTest {
     @Test fun deepSetsUseTheNewResources() {
         val newRes = spots.map { it.resource }.toSet()
         val sets = listOf(Triple(GearSet.DEEP_MINER, GearSet.MINER, Skill.MINING), Triple(GearSet.FOG_LOGGER, GearSet.LUMBERJACK, Skill.LOGGING),
-            Triple(GearSet.GLOWBUG, GearSet.BUG_HUNTER, Skill.BUG_CATCHING), Triple(GearSet.DEEP_FISHER, GearSet.FISHER, Skill.FISHING))
+            Triple(GearSet.GLOWBUG, GearSet.BUG_HUNTER, Skill.BUG_CATCHING), Triple(GearSet.DEEP_FISHER, GearSet.FISHER, Skill.FISHING),
+            Triple(GearSet.DEEP_ORCHARD, GearSet.ORCHARD, Skill.ORCHARD))
         val used = mutableSetOf<Resource>()
         for ((set, old, skill) in sets) {
             assertEquals(listOf(GearSlot.HELMET, GearSlot.CHEST, GearSlot.LEGS, GearSlot.BOOTS), set.pieces.map { it.slot })
@@ -79,7 +82,7 @@ class Region3GatherTest {
             assertEquals(set, GearSet.of(set.pieces.first()))
         }
         assertEquals(newRes, used.filter { it in newRes }.toSet())
-        assertEquals((101..116).toList(), sets.flatMap { it.first.pieces }.map { it.code })
+        assertEquals((101..120).toList(), sets.flatMap { it.first.pieces }.map { it.code })
         assertEquals(Gear.entries.size, Gear.entries.map { it.code }.toSet().size)
         assertTrue(GearSet.MINER.bonusText.contains("za těžbu,"))
     }

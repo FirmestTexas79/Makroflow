@@ -7,6 +7,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from iconkit import Icon, R, sheet  # noqa: E402
+import numpy as np  # noqa: E402
 from gather2_art import _boulder, _log, VW, VH, TW, TH  # noqa: E402
 
 # ── rampy ──
@@ -170,6 +171,123 @@ def fish_crowneel():
     return ic.finish(seams=False)
 
 
+# ═════════ SADAŘSTVÍ V HLUBINĚ (docs/adr/0152): ovoce 12 × 12, ovoce na stromě 6 × 7 ve 4 stadiích, stromy 32 × 40 ═════════
+R["plum"] = [(0x1E, 0x14, 0x3A), (0x3A, 0x2A, 0x66), (0x5A, 0x48, 0x94), (0x84, 0x74, 0xBC), (0xB4, 0xAC, 0xDC)]
+R["rootpear"] = [(0x3A, 0x10, 0x10), (0x72, 0x26, 0x1C), (0xA8, 0x46, 0x26), (0xD8, 0x7A, 0x3A), (0xF6, 0xB4, 0x6A)]
+R["lantern"] = [(0x5A, 0x1E, 0x06), (0xA8, 0x46, 0x0A), (0xE8, 0x86, 0x1A), (0xFF, 0xC4, 0x4A), (0xFF, 0xF0, 0xB0)]
+R["husk"] = [(0x3A, 0x22, 0x12), (0x6E, 0x44, 0x22), (0xA6, 0x70, 0x3A), (0xD4, 0xA4, 0x62)]
+R["stem"] = [(0x2A, 0x1C, 0x14), (0x5A, 0x3E, 0x26), (0x86, 0x62, 0x3C)]
+R["mistleaf"] = [(0x14, 0x1E, 0x26), (0x26, 0x38, 0x40), (0x3E, 0x56, 0x5A), (0x5E, 0x7A, 0x78), (0x8C, 0xA6, 0x9E), (0xBC, 0xCE, 0xC4)]
+R["plumbark"] = [(0x16, 0x14, 0x1C), (0x2C, 0x28, 0x34), (0x46, 0x40, 0x4E), (0x66, 0x5E, 0x6C), (0x8C, 0x84, 0x90)]
+R["amberleaf"] = [(0x2A, 0x18, 0x10), (0x4E, 0x30, 0x18), (0x7A, 0x52, 0x26), (0xA6, 0x7A, 0x3A), (0xCC, 0xA4, 0x5A), (0xEA, 0xCC, 0x88)]
+R["darkleaf"] = [(0x08, 0x14, 0x16), (0x12, 0x26, 0x28), (0x1E, 0x3A, 0x3A), (0x30, 0x54, 0x50), (0x4E, 0x76, 0x6C)]
+UNRIPE3 = [(0x1E, 0x3A, 0x1A), (0x36, 0x5E, 0x26), (0x56, 0x86, 0x36), (0x84, 0xB0, 0x52)]
+
+
+def fruit_mistplum():
+    """Mlžná švestka: oválná modrofialová švestka s bělavým ojíněním (mlha), stopka a lístek."""
+    ic = Icon(12, 12)
+    ic.part(ic.ellipse(6.0, 7.0, 4.0, 4.4), "plum", "dome", ambient=0.22)
+    for y in range(4, 11): ic.shade_px(6, y, -1)                                                                     # rýha
+    for (x, y) in ((3, 5), (4, 4), (4, 6), (8, 9)): ic.px(x, y, R["plum"][4])                                       # ojínění
+    ic.part(ic.line(6.0, 3.2, 7.0, 0.8, 1.0), "stem", "flat")
+    ic.part(ic.ellipse(8.8, 1.8, 1.8, 1.0), "mistleaf", "dome", bias=0.1)
+    return ic.finish()
+
+
+def fruit_rootpear():
+    """Kořenová hruška: rudohnědá hruška z kořene Spící, na boku teplý světlý flek (tep), stopka z kořínku."""
+    ic = Icon(12, 12)
+    ic.part(ic.ellipse(6.0, 8.0, 4.2, 3.6) | ic.ellipse(6.0, 4.6, 2.4, 2.6), "rootpear", "dome", ambient=0.25)
+    ic.px(4, 7, R["rootpear"][4]); ic.px(5, 7, R["rootpear"][4]); ic.px(4, 8, R["rootpear"][3])                     # teplý flek
+    ic.part(ic.line(6.0, 2.2, 5.0, 0.4, 1.0), "rootbark", "flat")
+    for (x, y) in ((7, 1), (8, 1)): ic.px(x, y, R["rootbark"][2])                                                   # kořínek
+    return ic.finish()
+
+
+def fruit_lantern():
+    """Lucernka: svítící oranžové jádro v papírovém, napůl otevřeném lusku (jako mochyně), nahoře stopka."""
+    ic = Icon(12, 12)
+    ic.part(ic.poly([(6.0, 1.4), (10.4, 6.0), (9.4, 10.4), (6.0, 11.0), (2.6, 10.4), (1.6, 6.0)]), "husk", "dome", bias=-0.05)
+    ic.part(ic.ellipse(6.0, 7.4, 2.6, 2.6), "lantern", "dome", ambient=0.6)
+    for (x, y) in ((5, 6), (6, 6), (5, 7)): ic.px(x, y, R["lantern"][4])
+    for x in (3, 9): ic.shade_px(x, 7, -1)                                                                          # žilky lusku
+    ic.part(ic.line(6.0, 1.6, 6.6, 0.2, 1.0), "stem", "flat")
+    return ic.finish()
+
+
+TINY_KIND = {"mistplum": ("plum", (0xE8, 0xE4, 0xF4)), "rootpear": ("rootpear", (0xF4, 0xD8, 0xC0)), "lantern": ("lantern", (0xFF, 0xF0, 0xC8))}
+
+
+def tiny(kind, stage):
+    """Ovoce na stromě 6 × 7 (jako FruitArt.tiny): 0 květ, 1 malé zelené, 2 nalévá se, 3 zralé."""
+    rmp, petal = TINY_KIND[kind]
+    ic = Icon(6, 7)
+    if stage == 0:
+        for (x, y) in ((2, 1), (1, 2), (3, 2), (2, 3)): ic.px(x, y, petal)
+        ic.px(2, 2, R[rmp][3])
+        out = np.zeros((7, 6, 4), np.uint8); out[ic.a, :3] = ic.rgb[ic.a]; out[ic.a, 3] = 255
+        return out
+    ramp = UNRIPE3 if stage == 1 else ([UNRIPE3[1], UNRIPE3[2], R[rmp][2], R[rmp][3]] if stage == 2 else R[rmp][1:])
+    grid = {1: [".s", "32", "21"], 2: [".s.", "332", "321", ".1."],
+            3: (["..s..", ".333.", "33321", "32211", ".211."] if kind != "rootpear" else ["..s..", "..3..", ".332.", ".321.", "33321", "32211", ".211."])}[stage]
+    if kind == "lantern" and stage == 3: grid = ["..s..", ".h3h.", "h332h", "h321h", ".hhh."]
+    ox = (6 - len(grid[0])) // 2
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch == "s": ic.px(ox + x, y, R["stem"][1])
+            elif ch == "h": ic.px(ox + x, y, R["husk"][2])
+            elif ch.isdigit(): ic.px(ox + x, y, ramp[min(int(ch), len(ramp) - 1)])
+    return ic.finish(seams=False)
+
+
+def _crown(ic, ramp, blobs, seed=3):
+    """Koruna z chomáčů listí + textura listů (náhodné o stupeň světlejší/tmavší pixely, deterministicky)."""
+    mask = None
+    for (cx, cy, rx, ry, b) in blobs:
+        m = ic.ellipse(cx, cy, rx, ry)
+        ic.part(m, ramp, "dome", bias=b)
+        mask = m if mask is None else mask | m
+    rng = np.random.default_rng(seed)
+    for y in range(ic.h):
+        for x in range(ic.w):
+            if mask[y, x] and rng.random() < 0.16: ic.shade_px(x, y, 1 if rng.random() < 0.45 else -1)
+
+
+def otree_mistplum():
+    """Mlžný švestkovník: nízký pokroucený kmen, kulatá šedozelená koruna, po okraji chomáče mlhy."""
+    ic = Icon(32, 40)
+    ic.part(ic.poly([(14.0, 39.5), (18.4, 39.5), (17.6, 30.0), (19.4, 25.0), (16.6, 24.0), (15.0, 29.0), (12.6, 25.0), (11.0, 26.0)]), "plumbark", "vtube")
+    ic.part(ic.ellipse(16.0, 39.4, 6.0, 1.2), "deeprock", "flat", bias=-0.1)
+    _crown(ic, "mistleaf", ((16, 16, 13.0, 10.0, 0.0), (8, 20, 6.6, 5.4, -0.05), (24, 19, 6.8, 5.6, -0.07), (13, 8, 7.0, 5.4, 0.08), (21, 9, 6.0, 4.8, 0.05)))
+    for (x, y) in ((3, 24), (4, 25), (28, 23), (29, 24), (6, 12), (26, 12), (2, 19)): ic.px(x, y, R["mist"][1])   # mlha
+    for (x, y) in ((1, 20), (30, 20), (5, 26)): ic.px(x, y, R["mist"][0])
+    return ic.finish()
+
+
+def otree_rootpear():
+    """Výhon Spící: strom, který roste přímo z kořene – kmen je kořen (rudohnědý, s žilkami), koruna jantarová jako v podzim."""
+    ic = Icon(32, 40)
+    ic.part(ic.line(4.0, 39.0, 15.0, 33.0, 4.0) | ic.line(28.0, 39.5, 18.0, 33.0, 3.2), "rootbark", "tube", axis=(4, 39, 28, 39))
+    ic.part(ic.poly([(13.6, 36.0), (18.6, 36.0), (17.8, 24.0), (14.4, 24.0)]), "rootbark", "vtube")
+    ic.part(ic.line(16.0, 27.0, 10.0, 21.0, 1.6) | ic.line(16.6, 26.0, 22.0, 20.0, 1.6), "rootbark", "tube", axis=(10, 21, 22, 20))
+    _crown(ic, "amberleaf", ((16, 15, 12.6, 9.6, 0.0), (8, 18, 6.4, 5.2, -0.06), (24, 17, 6.6, 5.4, -0.08), (14, 7, 7.0, 5.2, 0.08), (21, 8, 5.6, 4.4, 0.05)))
+    for (x, y) in ((15, 30), (16, 33), (8, 37), (23, 37)): ic.px(x, y, (0xE8, 0x5A, 0x3A))                          # rudé žilky
+    return ic.finish()
+
+
+def otree_lantern():
+    """Lucernovník: štíhlý tmavý kmen, řídká tmavě tyrkysová koruna s převislými větvičkami – lucerny na ní dozrávají."""
+    ic = Icon(32, 40)
+    ic.part(ic.poly([(14.4, 39.5), (17.6, 39.5), (17.0, 22.0), (15.0, 22.0)]), "firbark", "vtube")
+    ic.part(ic.line(16.0, 26.0, 7.0, 19.0, 1.4) | ic.line(16.0, 24.0, 25.0, 17.0, 1.4), "firbark", "tube", axis=(7, 19, 25, 17))
+    ic.part(ic.ellipse(16.0, 39.4, 5.0, 1.0), "firleaf", "flat", bias=-0.1)
+    _crown(ic, "darkleaf", ((16, 13, 12.0, 8.6, 0.02), (7, 17, 6.0, 4.6, -0.04), (25, 16, 6.0, 4.6, -0.06), (16, 6, 7.0, 4.4, 0.08)))
+    for (x, y, n) in ((4, 20, 6), (9, 21, 5), (22, 20, 6), (27, 19, 5), (13, 21, 4), (19, 21, 4)):                    # převislé větvičky
+        for k in range(n): ic.px(x, y + k, R["darkleaf"][2 if k < n - 1 else 3])
+    return ic.finish()
+
+
 # ═════════ ŽÍLY NA MAPU 24 × 20 ═════════
 def vein_silent():
     ic = Icon(VW, VH)
@@ -251,10 +369,14 @@ def tree_crownbranch():
 
 RESOURCES = {"SILENT": silent_ore, "LUMENITE": lumenite, "SAPCRYSTAL": sap_crystal, "LOG_PALEBIRCH": log_palebirch,
              "LOG_FOGFIR": log_fogfir, "LOG_CROWN": log_crown, "BUG_CRICKET": bug_cricket, "BUG_GLOWFLY": bug_glowfly,
-             "BUG_BLINDBEETLE": bug_blindbeetle, "FISH_INKFISH": fish_ink, "FISH_LUMENFIN": fish_lumen, "FISH_CROWNEEL": fish_crowneel}
+             "BUG_BLINDBEETLE": bug_blindbeetle, "FISH_INKFISH": fish_ink, "FISH_LUMENFIN": fish_lumen, "FISH_CROWNEEL": fish_crowneel,
+             "FRUIT_MISTPLUM": fruit_mistplum, "FRUIT_ROOTPEAR": fruit_rootpear, "FRUIT_LANTERN": fruit_lantern}
 VEINS = {"VEIN_SILENT": vein_silent, "VEIN_LUMENITE": vein_lumenite, "VEIN_SAP": vein_sap}
+ORCHARD_TREES = {"OTREE_MISTPLUM": otree_mistplum, "OTREE_ROOTPEAR": otree_rootpear, "OTREE_LANTERN": otree_lantern}
+TINY = {f"TINY_{k.upper()}_{st}": (lambda k=k, st=st: tiny(k, st)) for k in TINY_KIND for st in range(4)}
 TREES = {"TREE_PALEBIRCH": tree_palebirch, "TREE_FOGFIR": tree_fogfir, "TREE_CROWNBRANCH": tree_crownbranch}
 
 if __name__ == "__main__":
-    ims = [f() for f in RESOURCES.values()] + [f() for f in VEINS.values()] + [f() for f in TREES.values()]
+    ims = [f() for f in RESOURCES.values()] + [f() for f in VEINS.values()] + [f() for f in TREES.values()] + \
+        [f() for f in ORCHARD_TREES.values()] + [f() for f in TINY.values()]
     sheet(ims, os.path.join(HERE, "gather3_preview.png"))

@@ -438,6 +438,7 @@ object FruitArt {
 
     /** Ovoce na stromě: [stage] 0 květ, 1 malé zelené, 2 nalévá se, 3 zralé. */
     fun tiny(r: Resource, stage: Int): IntArray {
+        Gather3Art.tiny(r, stage)?.let { return it }                                     // ovoce z Hlubiny (docs/adr/0152)
         val s = stage.coerceIn(0, 3)
         val g = when (r) {
             Resource.FRUIT_PEAR -> listOf(TINY_PEAR_0, TINY_PEAR_1, TINY_PEAR_2, TINY_PEAR_3)

@@ -334,11 +334,84 @@ DFISH_BOOTS = [
     "................"]
 
 
+# ═════ Set nočního sadaře (docs/adr/0152): slaměný klobouk, na krempě se drží chomáčky mlhy, jantarová zástěra s kapsou švestek,
+#       tmavé kalhoty se záplatami z kůry kořene, boty se svítícími tkaničkami z lusků lucernek ═════
+DORCH_HAT = [
+    "................",
+    "................",
+    "......nooon.....",
+    ".....noppoonm...",
+    ".....noooonnm...",
+    ".....nnoonnmm...",
+    ".....hhihhhhg...",
+    "..mnooooonnnmmk.",
+    ".mnoppooooonnmmk",
+    ".kmmmmmmmmmmmmk.",
+    "fe............ef",
+    ".f............f.",
+    "................",
+    "................",
+    "................",
+    "................"]
+DORCH_CHEST = [
+    "................",
+    "......xyyx......",
+    "....wxKyyKxw....",
+    "..wxwxyKKyxwxv..",
+    ".wxxwjjjjjiwxvu.",
+    ".wxxwjjjjiiwxvu.",
+    ".wxxwjjjjiiwxvu.",
+    ".wxxhjjjjiihxvu.",
+    ".wxxhjjjjiihxvu.",
+    ".wxxhiCDCiihxvu.",
+    ".xyxhiDCDihhxvu.",
+    "....hiiiiihh....",
+    "....hiiiiihh....",
+    "....ghhhhhgg....",
+    "................",
+    "................"]
+DORCH_LEGS = [
+    "................",
+    "...hiijjihhgg...",
+    "...wxxxwwwwvv...",
+    "...wxyxwwwwwv...",
+    "...wxyxwKwwwv...",
+    "...wxxxwKwwwv...",
+    "...wxxxwvwwwv...",
+    "...wxxwv.vwwv...",
+    "...hhgwv.vhgv...",
+    "...h3hwv.v3hv...",
+    "...hhgwv.vhgv...",
+    "...wxxwv.vwwv...",
+    "...xyyxv.vyxv...",
+    "...vvvvu.uvvu...",
+    "................",
+    "................"]
+DORCH_BOOTS = [
+    "................",
+    "................",
+    "....hhhhh.......",
+    "....g5h5g.......",
+    "....hh5hh.......",
+    "....g5h5g.......",
+    "....hh5hh.......",
+    "....ghhhhh......",
+    "...ghiihhhgg....",
+    "..ghiiihhhggg...",
+    "..ghhhhhhhgggg..",
+    "..gggggggggggg..",
+    ".vwwwwwwwwwwwwv.",
+    "................",
+    "................",
+    "................"]
+
+
 SETS = {
     "DMSET_HAT": DMINER_HAT, "DMSET_CHEST": DMINER_CHEST, "DMSET_LEGS": DMINER_LEGS, "DMSET_BOOTS": DMINER_BOOTS,
     "FLSET_HAT": FOGLOG_HAT, "FLSET_CHEST": FOGLOG_CHEST, "FLSET_LEGS": FOGLOG_LEGS, "FLSET_BOOTS": FOGLOG_BOOTS,
     "GBSET_HAT": GLOWBUG_HAT, "GBSET_CHEST": GLOWBUG_CHEST, "GBSET_LEGS": GLOWBUG_LEGS, "GBSET_BOOTS": GLOWBUG_BOOTS,
     "DFSET_HAT": DFISH_HAT, "DFSET_CHEST": DFISH_CHEST, "DFSET_LEGS": DFISH_LEGS, "DFSET_BOOTS": DFISH_BOOTS,
+    "DOSET_HAT": DORCH_HAT, "DOSET_CHEST": DORCH_CHEST, "DOSET_LEGS": DORCH_LEGS, "DOSET_BOOTS": DORCH_BOOTS,
 }
 SET_ICONS = {k: (lambda rows=v: grid(rows)) for k, v in SETS.items()}
 

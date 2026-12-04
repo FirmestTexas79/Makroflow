@@ -31,11 +31,13 @@ NODES = {
     "km_ventil": (136, 214), "km_leseni": (132, 152), "km_obrys": (58, 148),
     # Kořenářství (docs/adr/0147) – záhon kreslí aplikace (RootPatchView, pata 104,452)
     "kor_spici": (96, 462),
+    # Sadařství (docs/adr/0152) – Výhon Spící kreslí aplikace (Gather3Art, pata 74,214)
+    "sad_vyhon": (94, 220),
 }
 EDGES = [("km_vstup", "km_kotva"), ("km_vstup", "km_cesta1"), ("km_cesta1", "km_paska"), ("km_cesta1", "km_cesta2"),
          ("km_cesta2", "km_svatyne"), ("km_cesta2", "km_nadrze"), ("km_nadrze", "km_cesta3"), ("km_cesta3", "km_ventil"),
          ("km_cesta3", "km_leseni"), ("km_cesta3", "km_obrys"), ("km_obrys", "km_leseni"),
-         ("km_cesta1", "kor_spici")]
+         ("km_cesta1", "kor_spici"), ("km_cesta3", "sad_vyhon")]
 sc = Scene(AW, AH, WALL_H, NODES, EDGES)
 img, block = sc.img, sc.block
 rng = np.random.default_rng(68)

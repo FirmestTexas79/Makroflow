@@ -127,7 +127,8 @@ object GearArt {
         Gear.DEEP_BRUSH, Gear.DEEP_SICKLE, Gear.DEEP_SPADE -> RootArt.gear(g)!!
         Gear.DMINER_HAT, Gear.DMINER_COAT, Gear.DMINER_PANTS, Gear.DMINER_BOOTS, Gear.FOGLOG_HAT, Gear.FOGLOG_COAT, Gear.FOGLOG_PANTS,
         Gear.FOGLOG_BOOTS, Gear.GLOWBUG_HAT, Gear.GLOWBUG_COAT, Gear.GLOWBUG_PANTS, Gear.GLOWBUG_BOOTS,
-        Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS -> Gather3Art.gear(g)!!
+        Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS,
+        Gear.DORCH_HAT, Gear.DORCH_APRON, Gear.DORCH_PANTS, Gear.DORCH_BOOTS -> Gather3Art.gear(g)!!
     }
 
     /** Šichtovní kniha 12 × 12: okované tmavé desky s razítkem (docs/adr/0050). */
@@ -527,7 +528,8 @@ object GearArt {
         Resource.ROOT_HAIR, Resource.ROOT_GLOWTUBER, Resource.ROOT_SLEEPER, Resource.ROOT_HEARTSHOOT -> RootArt.resource(r)
         Resource.ORE_SILENT, Resource.ORE_LUMENITE, Resource.ORE_SAPCRYSTAL, Resource.LOG_PALEBIRCH, Resource.LOG_FOGFIR, Resource.LOG_CROWN,
         Resource.BUG_CRICKET, Resource.BUG_GLOWFLY, Resource.BUG_BLINDBEETLE,
-        Resource.FISH_INKFISH, Resource.FISH_LUMENFIN, Resource.FISH_CROWNEEL -> Gather3Art.resource(r)
+        Resource.FISH_INKFISH, Resource.FISH_LUMENFIN, Resource.FISH_CROWNEEL,
+        Resource.FRUIT_MISTPLUM, Resource.FRUIT_ROOTPEAR, Resource.FRUIT_LANTERN -> Gather3Art.resource(r)
         else -> cz.uhk.macroflow.pokemon.cooking.CookArt.resource(r) ?: MaterialArt.icon(r)
     }
 
@@ -586,7 +588,9 @@ object GearArt {
     /** Obrázek místa na mapě; mušky (Chytání) žádný nemají – poletují živě (MinesFxView). */
     fun spot(spot: GatherSpot): Triple<IntArray, Int, Int>? = when (spot.skill) {
         Skill.MINING -> (Gather3Art.vein(spot) ?: Gather2Art.vein(spot))?.let { Triple(it, Gather2Art.VEIN_W, Gather2Art.VEIN_H) } ?: Triple(rock(spot), ROCK_W, ROCK_H)
-        Skill.BUG_CATCHING, Skill.ORCHARD, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.ROOTCRAFT -> null                  // hmyz kreslí FX, ovocné stromy jsou v mapě a ovoce na nich překryv
+        // ovocné stromy jsou v mapě (Hlubina: Gather3Art.orchardTree), ovoce na nich překryv
+        Skill.ORCHARD -> Gather3Art.orchardTree(spot)?.let { Triple(it, Gather3Art.OTREE_W, Gather3Art.OTREE_H) }
+        Skill.BUG_CATCHING, Skill.FISHING, Skill.ARCHAEOLOGY, Skill.HERBALISM, Skill.ROOTCRAFT -> null                  // hmyz kreslí FX
         else -> (Gather3Art.tree(spot) ?: Gather2Art.tree(spot))?.let { Triple(it, Gather2Art.TREE_W, Gather2Art.TREE_H) } ?: Triple(tree(spot), TREE_W, TREE_H)
     }
 }
