@@ -673,6 +673,25 @@ object RootArt {
             "..0aabg0........",
             "...0000........."))
 
+    private val SKILL_ICON = Grid(16, 16, longArrayOf(0xFF1A101E, 0xFFECC080, 0xFFCC8E52, 0xFF9C5E38, 0xFF6A362A, 0xFFFFF2DC, 0xFFEC9C5C, 0xFFC46638, 0xFF86362A, 0xFFFFD09C, 0xFF265030, 0xFF44803C, 0xFF4A2E40, 0xFF6E4C5C, 0xFF96727E, 0xFFC8FFFA, 0xFF74E0E4, 0xFF2A1826, 0xFF36A8B8, 0xFF1E6E80, 0xFF461A26, 0xFF8C7458),
+        listOf(
+            "...........0000.",
+            "..........012230",
+            "..........020040",
+            "...........0240.",
+            "..........0340..",
+            ".........0340...",
+            ".......00340....",
+            "......0567800...",
+            ".....097900ab0..",
+            "....099680cdc00.",
+            "...099660cdedc00",
+            "..099667cdefgdh0",
+            "..096678cdgijdh0",
+            "..07678k0hdjdh00",
+            "..0778k00l0l0l0.",
+            "...0000..0.0.0.."))
+
     const val PATCH_W = 24
     const val PATCH_H = 20
 
@@ -709,5 +728,6 @@ object RootArt {
         else -> null
     }?.let { decode(it[stage.coerceIn(0, 2)]) }
 
-    fun skillIcon(): IntArray = decode(SPADE_COPPER)
+    /** Rýč a světélkující hlíza – strom dovedností, deník, mapa zóny. */
+    fun skillIcon(): IntArray = decode(SKILL_ICON)
 }

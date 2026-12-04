@@ -11,7 +11,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app"
                    "pokemon", "skills", "RootArt.kt")
 
 grids = [kotlin_grid("RES_" + k, f()) for k, f in A.RESOURCE_ICONS.items()]
-grids += [kotlin_grid(k, f()) for k, f in {**A.TOOLS, **A.SET_ICONS, **A.PATCHES, **A.DEEP_TOOLS}.items()]
+grids += [kotlin_grid(k, f()) for k, f in {**A.TOOLS, **A.SET_ICONS, **A.PATCHES, **A.DEEP_TOOLS, "SKILL_ICON": A.skill_icon}.items()]
 src = """package cz.uhk.macroflow.pokemon.skills
 
 // VYGENEROVÁNO: tools/skillart/gen_root_art.py (kresba root_art.py) – needitovat ručně.
@@ -65,7 +65,8 @@ object RootArt {
         else -> null
     }?.let { decode(it[stage.coerceIn(0, 2)]) }
 
-    fun skillIcon(): IntArray = decode(SPADE_COPPER)
+    /** Rýč a světélkující hlíza – strom dovedností, deník, mapa zóny. */
+    fun skillIcon(): IntArray = decode(SKILL_ICON)
 }
 """
 open(OUT, "w").write(src)

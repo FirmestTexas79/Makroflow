@@ -496,12 +496,34 @@ DEEP_TOOLS = {"DEEP_PICKAXE": deep_pickaxe, "DEEP_AXE": deep_axe, "DEEP_NET": de
               "DEEP_SPADE": deep_spade}
 
 
+def skill_icon():
+    """Ikona Kořenářství (strom dovedností, deník, mapa zóny): měděný rýč a před ním světélkující hlíza s kořínky –
+    rýč sám na mapě vypadal jako klíč nebo mrkev."""
+    rm = R["copper"]
+    m = {str(i + 1): rm[min(i, len(rm) - 1)] for i in range(6)}
+    ic = Icon()
+    for y, r in enumerate(SPADE):
+        for x, ch in enumerate(r):
+            if ch != '.': ic.px(x, y, WOOD.get(ch) or m[ch])
+    tuber = ["...89..",
+             ".KQRQK.",
+             "KQRSRQK",
+             "QRSonRq",
+             "QRnmlRq",
+             "KqRlRqK",
+             ".h.h.h."]
+    for y, r in enumerate(tuber):
+        for x, ch in enumerate(r):
+            if ch != '.': ic.px(8 + x, 8 + y, OUT if ch == 'K' else RP[ch])
+    return ic.finish(seams=False)
+
+
 TOOLS = {"SPADE_OLD": spade_old, "SPADE_COPPER": spade_copper, "SPADE_SILVER": spade_silver, "SPADE_GOLD": spade_gold}
 SETS = {"RSET_HOOD": ROOT_HOOD, "RSET_APRON": ROOT_APRON, "RSET_PANTS": ROOT_PANTS, "RSET_BOOTS": ROOT_BOOTS}
 SET_ICONS = {k: (lambda rows=v: grid(rows)) for k, v in SETS.items()}
 
 if __name__ == "__main__":
-    sheet([f() for f in TOOLS.values()] + [f() for f in SET_ICONS.values()] + [f() for f in RESOURCE_ICONS.values()],
+    sheet([skill_icon()] + [f() for f in TOOLS.values()] + [f() for f in SET_ICONS.values()] + [f() for f in RESOURCE_ICONS.values()],
           "/tmp/_rrow0.png", scale=10)
     sheet([f() for f in PATCHES.values()], "/tmp/_rrow1.png", scale=10)
     sheet([f() for f in DEEP_TOOLS.values()], os.path.join(HERE, "deep_tools_preview.png"), scale=10)
