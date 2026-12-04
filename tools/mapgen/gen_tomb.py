@@ -81,7 +81,7 @@ NODES = {
     "dig_5": (72, 372), "dig_6": (160, 452), "dig_7": (250, 582), "dig_8": (156, 596),
     "lebka": (104, 604),
     "hmyz_skarabeove": (258, 344),             # Chytání hmyzu v regionu 2 (docs/adr/0146)
-    "portal": (204, 600),                      # vír písku do Pralesa Prastarého (docs/adr/0153) – kreslí ho hra
+    "portal": (100, 552),                      # vír písku do Pralesa Prastarého (docs/adr/0153) – kreslí ho hra
 }
 EDGES = [
     ("vstup_ze_sterbiny", "t1"), ("t1", "saria"), ("t1", "expozice"), ("t1", "dig_1"), ("t1", "dig_2"),

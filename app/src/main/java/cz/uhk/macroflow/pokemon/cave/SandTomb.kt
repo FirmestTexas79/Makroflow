@@ -18,8 +18,8 @@ object SandTomb {
 
     /** Portál do Pralesa Prastarého (docs/adr/0153): od Archeologie lv [AncientJungle.UNLOCK_LEVEL] se tu rozvíří písek. */
     const val PORTAL_NODE = "portal"
-    const val PORTAL_X = 204
-    const val PORTAL_Y = 588
+    const val PORTAL_X = 100
+    const val PORTAL_Y = 544
     const val PORTAL_LOCKED_TEXT = "🏜️ Písek u lebky se tu občas sám od sebe pohne, jako by pod ním něco dýchalo. Saria tvrdí, že se jí to zdá.\n" +
         "(Archeologie lv ${AncientJungle.UNLOCK_LEVEL})"
     const val PORTAL_OPEN_TEXT = "⏳ Písek u lebky se točí do víru a z jeho středu je cítit vlhko a zelenou vůni pralesa. Saria jen šeptne: „Tohle jsem v žádné knize nečetla.“"
@@ -39,7 +39,7 @@ object SandTomb {
             CaveNode("t2", 176, 232), CaveNode("t3", 120, 350), CaveNode("t4", 170, 520), CaveNode("t5", 220, 372),
             CaveNode("dig_1", 150, 200), CaveNode("dig_2", 262, 156), CaveNode("dig_3", 64, 306), CaveNode("dig_4", 236, 318),
             CaveNode("dig_5", 72, 372), CaveNode("dig_6", 160, 452), CaveNode("dig_7", 250, 582), CaveNode("dig_8", 156, 596),
-            CaveNode(SKULL_NODE, 104, 604), CaveNode(SCARAB_NODE, 258, 344), CaveNode(PORTAL_NODE, 204, 600)
+            CaveNode(SKULL_NODE, 104, 604), CaveNode(SCARAB_NODE, 258, 344), CaveNode(PORTAL_NODE, 100, 552)
         ),
         edges = listOf(
             ENTRY_NODE to "t1", "t1" to SARIA_NODE, "t1" to TABLE_NODE, "t1" to "dig_1", "t1" to "dig_2",
@@ -60,7 +60,7 @@ object SandTomb {
             TABLE_NODE to Triple(104, 112, 16),
             SKULL_NODE to Triple(86, 580, 26),
             SCARAB_NODE to Triple(SCARAB_X, SCARAB_Y + 4, 12),
-            PORTAL_NODE to Triple(PORTAL_X, PORTAL_Y, 16)
+            PORTAL_NODE to Triple(PORTAL_X, PORTAL_Y, 20)
         ) + (1..8).associate { i ->
             val n = "dig_$i"
             val p = DIG_POS.getValue(n)

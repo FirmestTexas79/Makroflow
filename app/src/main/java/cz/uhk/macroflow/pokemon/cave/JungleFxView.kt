@@ -87,14 +87,15 @@ class JungleFxView(context: Context, private val scale: Int) : View(context) {
 }
 
 /**
- * Portál z písku (docs/adr/0153): vír zrnek písku kolem středu, uprostřed teplé světlo. V hrobce u lebky
- * (od Archeologie lv [AncientJungle.UNLOCK_LEVEL]) a v Pralese uprostřed kruhu menhirů. Velikost 48 × 28 art px, střed = místo.
+ * Portál z písku (docs/adr/0153): písek se propadá do trychtýře (tmavé soustředné kruhy), zrnka se točí po spirále
+ * dovnitř a ze středu svítí teplé světlo. V hrobce u lebky (od Archeologie lv [AncientJungle.UNLOCK_LEVEL]) a v Pralese
+ * uprostřed kruhu menhirů. Velikost 64 × 36 art px, střed = místo.
  */
 class SandVortexView(context: Context, private val k: Float) : View(context) {
     private val paint = Paint()
     private val t0 = SystemClock.uptimeMillis()
-    val wantedWidth: Int get() = (48 * k).toInt()
-    val wantedHeight: Int get() = (28 * k).toInt()
+    val wantedWidth: Int get() = (64 * k).toInt()
+    val wantedHeight: Int get() = (36 * k).toInt()
 
     private fun cell(c: Canvas, x: Float, y: Float, color: Int) {
         paint.color = color
@@ -104,23 +105,30 @@ class SandVortexView(context: Context, private val k: Float) : View(context) {
 
     override fun onDraw(c: Canvas) {
         val t = (SystemClock.uptimeMillis() - t0) / 1000f
-        val cx = 24f; val cy = 14f
-        for (i in 0 until 6) {                                                     // záře uprostřed (pulzuje)
-            val r = 2f + i * 1.6f
-            val a = ((0.35f + 0.15f * sin(t * 2f)) * (1 - i / 6f) * 255).toInt()
-            for (j in 0 until 16) {
-                val an = j / 16f * 2 * PI.toFloat()
-                cell(c, cx + cos(an) * r, cy + sin(an) * r * 0.55f, (a shl 24) or 0xFFE6A0)
+        val cx = 32f; val cy = 18f
+        for (r in 16 downTo 1) {                                                   // trychtýř: čím blíž středu, tím tmavší
+            val a = (40 + (16 - r) * 9).coerceAtMost(170)
+            val n = (r * 7).coerceAtLeast(8)
+            for (j in 0 until n) {
+                val an = j.toFloat() / n * 2 * PI.toFloat() + t * (1.6f - r * 0.06f)
+                if ((j + r) % 3 == 0) continue                                     // mezery = pruhy, které se točí
+                cell(c, cx + cos(an) * r * 1.6f, cy + sin(an) * r * 0.9f, (a shl 24) or 0x6A3C18)
             }
         }
-        for (i in 0 until 90) {                                                    // zrnka písku na spirále
-            val h = i * 0.618f
-            val ph = (h + t * 0.25f) % 1f
-            val r = 3f + ph * 19f
-            val an = i * 2.4f + t * (3.2f - ph * 2f)
-            val a = (sin(ph * PI.toFloat()) * 220).toInt()
-            val col = if (i % 4 == 0) 0xFFF4D48A.toInt() else if (i % 3 == 0) 0xFFB08040.toInt() else 0xFFE0B060.toInt()
-            cell(c, cx + cos(an) * r, cy + sin(an) * r * 0.5f, (a shl 24) or (col and 0xFFFFFF))
+        for (i in 0 until 140) {                                                   // zrnka padají po spirále do středu
+            val ph = (i * 0.618f + t * 0.35f) % 1f
+            val r = 24f * (1 - ph) + 1f
+            val an = i * 2.4f + t * 2.2f + ph * 9f
+            val a = (sin(ph * PI.toFloat()) * 255).toInt().coerceIn(0, 255)
+            val col = when (i % 5) { 0, 1 -> 0xFFF6E4; 2 -> 0x8A5424; else -> 0xE6B868 }
+            cell(c, cx + cos(an) * r * 1.25f, cy + sin(an) * r * 0.62f, (a shl 24) or col)
+        }
+        for (i in 0 until 4) {                                                     // teplé světlo ze středu (pulzuje)
+            val a = ((0.55f + 0.25f * sin(t * 2.4f)) * (1 - i / 4f) * 255).toInt()
+            for (j in 0 until 12) {
+                val an = j / 12f * 2 * PI.toFloat()
+                cell(c, cx + cos(an) * i * 1.4f, cy + sin(an) * i * 0.8f, (a shl 24) or 0xFFE8A8)
+            }
         }
         postInvalidateDelayed(40)
     }
