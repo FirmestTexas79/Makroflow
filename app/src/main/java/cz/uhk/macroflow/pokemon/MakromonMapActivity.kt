@@ -4224,6 +4224,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun openGatherSpot(spot: cz.uhk.macroflow.pokemon.skills.GatherSpot) {
         val ctx = applicationContext
         val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+        refreshGatherPlaque()                       // došel k místu, kde už pracuje → hned se pustí do práce (animace)
         lifecycleScope.launch {
             // první ovocný strom: starý česák visí na žebříku u jabloní (docs/adr/0119)
             val pickerFound = spot.skill == cz.uhk.macroflow.pokemon.skills.Skill.ORCHARD && kotlinx.coroutines.withContext(Dispatchers.IO) {
