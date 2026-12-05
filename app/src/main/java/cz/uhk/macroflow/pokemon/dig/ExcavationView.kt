@@ -68,6 +68,10 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
             cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_RAVINE -> R.drawable.excavation_bg_ravine
             cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_CHAMBER -> R.drawable.excavation_bg_chamber
             cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_HEART -> R.drawable.excavation_bg_heart
+            // Prales Prastarého (docs/adr/0153)
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_RIVERBANK -> R.drawable.excavation_bg_river
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_OFFERING -> R.drawable.excavation_bg_offering
+            cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_FLANK -> R.drawable.excavation_bg_flank
             else -> R.drawable.excavation_bg                                   // U Žeber a cokoli dalšího
         }
     }

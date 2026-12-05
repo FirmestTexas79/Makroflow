@@ -4492,6 +4492,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val hasTools = kotlinx.coroutines.withContext(Dispatchers.IO) { SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_TROWEL.id) > 0 || SS.equipped(ctx, cz.uhk.macroflow.pokemon.skills.GearSlot.TROWEL) != null }
             when {
                 here != null -> startActivity(cz.uhk.macroflow.pokemon.dig.ExcavationActivity.intent(this@MakromonMapActivity, here))
+                !hasTools && spot.biome == "ANCIENT_JUNGLE" -> showMapToast("🌿 Holýma rukama do hlíny Pralesa ne – lopatku a štětec ti dá Saria v hrobce, o dva tisíce let později.")
                 !hasTools -> showMapToast("🐿️ Saria na tebe od stolu volá: „Holýma rukama ne! Pojď si pro lopatku a štětec.“")
                 revealed -> openGatherSpot(spot)
                 target == spot -> openProspect(spot)

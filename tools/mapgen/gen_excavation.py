@@ -1,6 +1,7 @@
 """
 Použití:  python tools/mapgen/gen_excavation.py
-Výstup:   app/src/main/res/drawable-nodpi/excavation_bg*.png (144 × 300) – jedno prostředí na naleziště (THEMES, ADR 0142)
+Výstup:   app/src/main/res/drawable-nodpi/excavation_bg*.png (144 × 300) – jedno prostředí na naleziště (THEMES, ADR 0142;
+          tři pralesní – řeka, chrám, bok Prastarého – ADR 0153)
 
 Scéna aktivní vykopávky Archeologie (docs/adr/0123, 0142) – společné pracoviště; nebe a dominanta podle naleziště (THEMES):
 - nahoře soumrak nad Písečnou hrobkou: nebe od fialové do rudo-oranžové, slunce v prachovém oparu, dvě vrstvy
@@ -444,6 +445,109 @@ def lights_heart():
         img[y, x, :3] = AMBER[4] if r.random() > 0.4 else AMBER[5]
 
 
+# ── Prales Prastarého (docs/adr/0153): stejné pracoviště, ale nad sondou džungle před 2000 lety ──
+LEAF = [(0x0E, 0x1E, 0x16), (0x18, 0x34, 0x20), (0x26, 0x4E, 0x2A), (0x3C, 0x6E, 0x34), (0x62, 0x96, 0x44), (0x9C, 0xC4, 0x62)]
+
+
+def canopy(seed, y1=26, gaps=0.18):
+    """Koruny nahoře: tmavé listí, skvrny světla, visící liány."""
+    r = np.random.default_rng(seed)
+    for y in range(0, y1 + 8):
+        for x in range(W):
+            n = math.sin(x / 5.3 + y / 3.1 + seed) + 0.7 * math.sin(x / 2.1 - y / 4.4) + 0.5 * math.sin((x + 2 * y) / 9.0)
+            edge = y1 + 4 * math.sin(x / 7.0 + seed) + 3 * math.sin(x / 3.0)
+            if y > edge: continue
+            k = 1 + (1 if n > 0.2 else 0) + (1 if n > 1.0 else 0) + (1 if n > 1.6 and y < edge - 3 else 0)
+            if n < -1.3 and r.random() < gaps: continue                                  # průzor na nebe
+            img[y, x, :3] = LEAF[k]
+    for x0 in range(5, W, 17):                                                          # liány
+        ln = int(r.integers(10, 30))
+        for y in range(0, ln):
+            x = x0 + int(1.5 * math.sin(y / 4))
+            if 0 <= x < W: img[y, x, :3] = LEAF[3] if y % 3 else LEAF[4]
+
+
+def palm(x, base, h, lean=0.3):
+    for i in range(h):
+        px_ = int(x + lean * i)
+        for dx in (0, 1):
+            if 0 <= px_ + dx < W: img[base - i, px_ + dx, :3] = (0x5A, 0x40, 0x2A) if (i + dx) % 4 else (0x3A, 0x28, 0x1C)
+    tx, ty = int(x + lean * h), base - h
+    for a in (-2.6, -2.0, -1.2, -0.6, 0.0, 0.5):
+        for t in range(14):
+            fx, fy = tx + math.cos(a) * t, ty + math.sin(a) * t * 0.5 + t * t * 0.03
+            if 0 <= int(fx) < W and 0 <= int(fy) < H: img[int(fy), int(fx), :3] = LEAF[3] if t % 3 else LEAF[4]
+
+
+def sky_river():
+    sky_bands([(0x9C, 0xD4, 0xC0), (0xB8, 0xE0, 0xC8), (0xD4, 0xEA, 0xC8), (0xE8, 0xEE, 0xC4)], 0.9)
+    for x in range(W):                                                                  # protější břeh – zelená stěna
+        top = int(36 + 4 * math.sin(x / 9.0) + 2 * math.sin(x / 3.7))
+        for y in range(top, HORIZON - 8):
+            img[y, x, :3] = LEAF[2] if (x + y) % 5 else LEAF[1]
+        img[top, x, :3] = LEAF[4]
+    for y in range(HORIZON - 8, HORIZON + 2):                                           # řeka
+        for x in range(W):
+            n = math.sin(x / 4.0 + y * 1.7) + 0.5 * math.sin(x / 1.7)
+            img[y, x, :3] = (0x4A, 0x8A, 0x8E) if n > 1.1 else (0x2E, 0x6A, 0x74) if n > -0.4 else (0x22, 0x52, 0x60)
+    for x0 in (6, 12, 118, 126, 133):                                                   # rákosí
+        for i in range(10):
+            if 0 <= x0 < W: img[HORIZON + 2 - i, x0 + (i // 5), :3] = LEAF[3] if i % 2 else LEAF[4]
+    palm(20, HORIZON - 6, 30, 0.35); palm(116, HORIZON - 6, 26, -0.3)
+    canopy(3, 18)
+
+
+def sky_offering():
+    sky_bands([(0x8A, 0xC4, 0xB0), (0xA8, 0xD4, 0xB4), (0xC4, 0xDE, 0xB0)], 0.9)
+    for x in range(W):
+        top = int(40 + 3 * math.sin(x / 6.0))
+        for y in range(top, HORIZON): img[y, x, :3] = LEAF[2] if (x * 3 + y) % 7 else LEAF[3]
+    cx = 72                                                                             # chrám: terasy s modrými glyfy
+    for k in range(5):
+        hw, y0, y1 = 46 - k * 8, HORIZON - 4 - k * 8, HORIZON + 2 - k * 8
+        shade_box(cx - hw, y0, cx + hw, y1, SANDSTONE)
+        for x in range(cx - hw + 3, cx + hw - 2, 5):
+            if 0 <= y0 + 3 < H: img[y0 + 3, x, :3] = (0x2A, 0x50, 0xC0); img[y0 + 3, x + 1, :3] = (0x4E, 0x86, 0xEC)
+    shade_box(cx - 8, HORIZON - 52, cx + 8, HORIZON - 36, SANDSTONE)                    # svatyně
+    for y in range(HORIZON - 48, HORIZON - 38):
+        for x in range(cx - 3, cx + 4): img[y, x, :3] = (0x1E, 0x10, 0x0E)
+    for y in range(HORIZON - 36, HORIZON + 2):                                          # schodiště
+        for x in range(cx - 5, cx + 6):
+            img[y, x, :3] = SANDSTONE[4] if (y % 3 == 0) else SANDSTONE[3] if x < cx + 3 else SANDSTONE[2]
+    r = np.random.default_rng(58)
+    for _ in range(40):                                                                 # dým kadidla
+        t = r.random(); x = int(cx + 10 * math.sin(t * 9) * t + 2); y = int(HORIZON - 50 - t * 30)
+        if 0 <= y < H and 0 <= x < W: blend(y, x, (0xE8, 0xE4, 0xDC), 0.6 * (1 - t))
+    palm(8, HORIZON + 4, 34, 0.25); palm(132, HORIZON + 4, 30, -0.25)
+    canopy(5, 14, 0.3)
+
+
+def sky_flank():
+    sky_bands([(0x7A, 0xB0, 0x9C), (0x9C, 0xC8, 0xA8), (0xBC, 0xD8, 0xAC)], 0.9)
+    SK = [(0x2A, 0x2E, 0x1C), (0x46, 0x4A, 0x26), (0x66, 0x66, 0x34), (0x88, 0x84, 0x46), (0xA8, 0xA2, 0x5E)]
+    r = np.random.default_rng(59)
+    seeds = r.uniform((0, 10), (W, HORIZON + 6), (90, 2))
+    for x in range(W):                                                                  # obří bok Prastarého přes celý horizont
+        top = int(22 + 9 * math.cos((x - 70) / 46.0) - 6 + 2 * math.sin(x / 5.0))
+        for y in range(top, HORIZON + 4):
+            d = np.hypot(seeds[:, 0] - x, (seeds[:, 1] - y) * 1.4)
+            o = np.sort(d)[:2]
+            k = 2 + (1 if (x - 30) / 120 + (HORIZON - y) / 90 < 0.4 else 0) - (1 if y > HORIZON - 6 else 0)
+            if o[1] - o[0] < 1.1: k -= 1                                                   # spáry mezi šupinami
+            if y - top < 3: k = 1 if y - top == 0 else 4                                   # hřbetní hrana
+            img[y, x, :3] = SK[max(0, min(4, k))]
+        for y in range(top, min(top + 3, HORIZON)):                                     # mech na hřbetě
+            if (x * 7 + y) % 3: img[y, x, :3] = LEAF[3] if (x + y) % 4 else LEAF[4]
+        if x % 9 == 4:                                                                  # pláty na hřbetě
+            for i in range(7):
+                for dx in range(-2 + i // 3, 3 - i // 3):
+                    if 0 <= x + dx < W and 0 <= top - i < H: img[top - i, x + dx, :3] = (0xD6, 0xCC, 0xAE) if dx < 0 else (0x9A, 0x8E, 0x76)
+    for _ in range(26):                                                                 # pára z jeho dechu
+        x, y = int(r.integers(0, W)), int(r.integers(4, 30))
+        blend(y, x, (0xF0, 0xF4, 0xEC), 0.5)
+    canopy(7, 10, 0.4)
+
+
 THEMES = {
     # id = GatherSpot (Gathering.kt), out = drawable, sky = nebe a dominanta, sand/strata/floor = palety, grade = barva světla na zemi
     "ribs": dict(sky="ribs", out="excavation_bg", haze=(0xF0, 0xA8, 0x70), grade=None, lamp=0.4),
@@ -471,6 +575,19 @@ THEMES = {
                   sand=[(0x4A, 0x2A, 0x24), (0x62, 0x38, 0x2C), (0x7A, 0x48, 0x34), (0x92, 0x5A, 0x3C), (0xA8, 0x6E, 0x46), (0xBC, 0x84, 0x54), (0xCE, 0x9C, 0x66)],
                   strata=[(0xC0, 0x7C, 0x40), (0x96, 0x56, 0x30), (0x6E, 0x3A, 0x26), (0x4A, 0x26, 0x1E), (0x2E, 0x18, 0x16)],
                   floor=[(0x24, 0x16, 0x14), (0x30, 0x1E, 0x1A), (0x3C, 0x26, 0x20), (0x8A, 0x40, 0x1A)]),
+    # Prales Prastarého (docs/adr/0153): vlhká hlína s listím, zelené světlo pod korunami
+    "river": dict(sky="river", out="excavation_bg_river", haze=(0xC8, 0xE4, 0xC4), grade=(0.92, 1.0, 0.92), lamp=0.3, litter=True,
+                 sand=[(0x2E, 0x22, 0x18), (0x3E, 0x2E, 0x1E), (0x50, 0x3C, 0x26), (0x62, 0x4C, 0x2E), (0x74, 0x5E, 0x38), (0x88, 0x72, 0x46), (0x9C, 0x88, 0x56)],
+                 strata=[(0x6E, 0x5A, 0x34), (0x8A, 0x62, 0x3A), (0xA4, 0x76, 0x4A), (0x6A, 0x46, 0x2E), (0x3E, 0x2C, 0x22)],
+                 floor=[(0x26, 0x1E, 0x16), (0x32, 0x28, 0x1C), (0x3E, 0x32, 0x22), (0x4E, 0x40, 0x2A)]),
+    "offering": dict(sky="offering", out="excavation_bg_offering", haze=(0xD8, 0xE2, 0xC0), grade=(0.94, 0.98, 0.9), lamp=0.35, litter=True,
+                 sand=[(0x2E, 0x22, 0x18), (0x3E, 0x2E, 0x1E), (0x50, 0x3C, 0x26), (0x62, 0x4C, 0x2E), (0x74, 0x5E, 0x38), (0x88, 0x72, 0x46), (0x9C, 0x88, 0x56)],
+                 strata=[(0x6E, 0x5A, 0x34), (0x8A, 0x62, 0x3A), (0xA4, 0x76, 0x4A), (0x6A, 0x46, 0x2E), (0x3E, 0x2C, 0x22)],
+                 floor=[(0x26, 0x1E, 0x16), (0x32, 0x28, 0x1C), (0x3E, 0x32, 0x22), (0x4E, 0x40, 0x2A)]),
+    "flank": dict(sky="flank", out="excavation_bg_flank", haze=(0xC4, 0xD8, 0xB4), grade=(0.86, 0.94, 0.84), lamp=0.45, litter=True,
+                 sand=[(0x2E, 0x22, 0x18), (0x3E, 0x2E, 0x1E), (0x50, 0x3C, 0x26), (0x62, 0x4C, 0x2E), (0x74, 0x5E, 0x38), (0x88, 0x72, 0x46), (0x9C, 0x88, 0x56)],
+                 strata=[(0x6E, 0x5A, 0x34), (0x8A, 0x62, 0x3A), (0xA4, 0x76, 0x4A), (0x6A, 0x46, 0x2E), (0x3E, 0x2C, 0x22)],
+                 floor=[(0x26, 0x1E, 0x16), (0x32, 0x28, 0x1C), (0x3E, 0x32, 0x22), (0x4E, 0x40, 0x2A)]),
 }
 THEME_ID = os.environ.get("DIG_THEME", "")
 if not THEME_ID:
@@ -481,7 +598,7 @@ if not THEME_ID:
 T = THEMES[THEME_ID]
 
 {"ribs": lambda: sky_ribs(), "dune": sky_dune, "stele": sky_stele, "steps": sky_steps, "ossuary": sky_ossuary,
- "ravine": sky_ravine, "chamber": sky_chamber, "heart": sky_heart}[T["sky"]]()
+ "ravine": sky_ravine, "chamber": sky_chamber, "heart": sky_heart, "river": sky_river, "offering": sky_offering, "flank": sky_flank}[T["sky"]]()
 
 
 # ── písek: duny s čeřinami, stínované podle sklonu ──
@@ -499,6 +616,14 @@ for y in range(HORIZON, H):
         if (x * 7 + y * 13) % 41 == 0: k -= 1
         k = max(0, min(6, k - (1 if depth < 0.08 else 0)))
         img[y, x, :3] = SAND[k]
+# Prales: spadané listí na hlíně
+if T.get("litter"):
+    lr = np.random.default_rng(31)
+    for _ in range(260):
+        x, y = int(lr.integers(0, W)), int(lr.integers(HORIZON + 2, H))
+        col = [LEAF[3], LEAF[4], (0xB0, 0x86, 0x3A), (0x8A, 0x5A, 0x2A)][int(lr.integers(0, 4))]
+        img[y, x, :3] = col
+        if x + 1 < W and lr.random() < 0.6: img[y, x + 1, :3] = col
 # přechod mezi skalami a pískem: opar
 for y in range(HORIZON - 4, HORIZON + 14):
     a = 0.4 * (1 - abs(y - HORIZON - 3) / 12)
