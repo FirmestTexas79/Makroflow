@@ -120,14 +120,21 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
     private val parts = mutableListOf<Part>()
     private var lastFrame = System.nanoTime()
 
-    /** Materiály vrstev od povrchu: [světlo, střed, stín/řez]. */
-    private val MAT = arrayOf(
+    private val jungle = dig.artifact.site.biome == "ANCIENT_JUNGLE"
+
+    /** Materiály vrstev od povrchu: [světlo, střed, stín/řez]. V Pralese (docs/adr/0153) vlhká hlína místo písku. */
+    private val MAT = if (jungle) arrayOf(
+        intArrayOf(0xFF8E7A4A.toInt(), 0xFF746238.toInt(), 0xFF5A4A2A.toInt()),   // listí a humus
+        intArrayOf(0xFFA88456.toInt(), 0xFF8C6A42.toInt(), 0xFF6E5032.toInt()),   // hnědá hlína s kořínky
+        intArrayOf(0xFFB49470.toInt(), 0xFF9A7A58.toInt(), 0xFF7C5E44.toInt()),   // říční jíl
+        intArrayOf(0xFF6A4E36.toInt(), 0xFF543C2A.toInt(), 0xFF3E2C20.toInt())    // tmavá vlhká hlína
+    ) else arrayOf(
         intArrayOf(0xFFF2C88C.toInt(), 0xFFE2AE70.toInt(), 0xFFC89258.toInt()),   // navátý písek
         intArrayOf(0xFFD69A58.toInt(), 0xFFBC7E44.toInt(), 0xFF966034.toInt()),   // okr s oblázky
         intArrayOf(0xFFB86242.toInt(), 0xFF9A4C34.toInt(), 0xFF743626.toInt()),   // rudý jíl
         intArrayOf(0xFF7E4C36.toInt(), 0xFF643A2A.toInt(), 0xFF482A20.toInt())    // tmavá hlína
     )
-    private val DUST = 0xFFECC892.toInt()
+    private val DUST = if (jungle) 0xFFA89068.toInt() else 0xFFECC892.toInt()
 
     /** Třpyt hrany a teček – neutrální, vzácnost se prozradí až září při vyzvednutí (docs/adr/0142). */
     private val sparkle = 0xFFF8DC
