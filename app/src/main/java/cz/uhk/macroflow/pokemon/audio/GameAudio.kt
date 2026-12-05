@@ -31,7 +31,9 @@ object GameAudio {
         SQUEAK("sfx_squeak"), SKITTER("sfx_skitter"), FROG("sfx_frog"),
         STEAM("sfx_steam"), FIRE_WHOOSH("sfx_fire_whoosh"), PAPER_SLIDE("sfx_paper_slide"),
         QUILL("sfx_quill"),
-        CHIME("sfx_chime"), SNAP("sfx_snap")
+        CHIME("sfx_chime"), SNAP("sfx_snap"),
+        // Prales Prastarého (docs/adr/0153): vír portálu a nádech spícího Prastarého
+        TIME_VORTEX("sfx_time_vortex"), ANCIENT_BREATH("sfx_ancient_breath")
     }
 
     private const val PREF = "soundEnabled"

@@ -23,7 +23,8 @@ object MusicMap {
     fun ambientFor(biome: String): String? = when (biome) {
         "TOWER_ARCHIVE" -> "amb_clock"
         "TOWER_MEASURE" -> "amb_metronome"
-        "TOWER_FOREST", "ANCIENT_JUNGLE" -> "amb_forest_indoor"
+        "TOWER_FOREST" -> "amb_forest_indoor"
+        "ANCIENT_JUNGLE" -> "amb_jungle"                                    // hmyz, ptáci, vzdálený vodopád (ElevenLabs, ADR 0153)
         "TOWER_CAVE" -> "amb_crystals"
         "TOWER_DORM" -> "amb_breathing"
         "TOWER_LOBBY" -> "amb_hall"

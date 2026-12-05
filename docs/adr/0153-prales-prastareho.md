@@ -37,4 +37,9 @@ nejmenší diff), C) běžná sběrná místa bez nálezů (ztrácí smysl arche
   a +100 efektivity / +12 % dvojitý kus / +5 h AFK / +300 efektivity, celý set +15 % XP, +8 %, +3 h.
   Recepty: suroviny z Pralese + hrobka + Hlubina. Výroba 520 / 600 / 700 / 860 XP.
 
+## Zvuk
+ElevenLabs (Sound Effects v2): smyčka `amb_jungle` (hmyz, ptáci, vzdálený vodopád, řeka; 30 s, loop), `sfx_time_vortex`
+(vír písku → listí, při průchodu portálem oběma směry) a `sfx_ancient_breath` (hluboký nádech a spokojený výdech
+po klepnutí na Prastarého). Ze dvou verzí vybrána ta s vyrovnanější hlasitostí (smyčka) a s náběhem z ticha (nádech).
+
 Testy: `AncientJungleTest`, `JungleDigTest`, `ArchaeologyTest`, `WalkGridTest`, `LocationTransitionsTest`.

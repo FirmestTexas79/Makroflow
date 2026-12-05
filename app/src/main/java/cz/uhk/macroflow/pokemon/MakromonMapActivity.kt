@@ -1113,6 +1113,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 Vendelin.NODE -> { questManager.loadQuest(Vendelin.QUEST_ID); mapWorld.postDelayed({ if (!isFinishing) questManager.checkNpcInteraction() }, 150) }
                 Vendelin.BOOK_NODE -> onMinerBook()
                 "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AlchTower.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.RootQuarry.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
+                    if (nodeName == cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE) cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(this, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.TIME_VORTEX, 0.8f)
                     walkInto(BiomeType.valueOf(it.parentBiome), it.mountainNode,
                         if (it.isCave) MapTransition.CAVE_OUT else MapTransition.FADE)
                 }
@@ -1282,7 +1283,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_NODE -> onColossusSkull()
                 // Prales Prastarého – hrobka před 2000 lety (docs/adr/0153)
                 cz.uhk.macroflow.pokemon.cave.SandTomb.PORTAL_NODE -> onTombPortal()
-                cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_LINES.random())
+                cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_NODE -> {
+                    cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(this, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.ANCIENT_BREATH, 0.9f)                         // hluboký nádech a spokojený výdech (ElevenLabs)
+                    showMapToast(cz.uhk.macroflow.pokemon.cave.AncientJungle.CREATURE_LINES.random())
+                }
                 in cz.uhk.macroflow.pokemon.cave.AncientJungle.TEXTS.keys -> onInspectTap()
                 cz.uhk.macroflow.pokemon.cave.OzvenaCity.LAKE_NODE -> walkInto(BiomeType.MISTY_LAKE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, MapTransition.FADE)
                 cz.uhk.macroflow.pokemon.cave.MistyLake.FISHER_NODE -> showMapToast(cz.uhk.macroflow.pokemon.cave.MistyLake.fisherLine(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)))
@@ -2625,6 +2629,7 @@ class MakromonMapActivity : AppCompatActivity() {
             if (isFinishing) return@launch
             if (lv < cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL && !devKeycard()) { showMapToast(TB.PORTAL_LOCKED_TEXT); return@launch }
             if (!StoryFlags.isSet(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.cave.AncientJungle.VISITED_KEY)) showMapToast(TB.PORTAL_OPEN_TEXT)
+            cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.TIME_VORTEX, 0.8f)               // vír písku → listí (ElevenLabs)
             walkInto(BiomeType.ANCIENT_JUNGLE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, MapTransition.FADE)
         }
     }
