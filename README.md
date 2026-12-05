@@ -1,3 +1,104 @@
+<div align="center">
+
+<img src="docs/readme/banner.gif" alt="Makroflow – spící Prastarý v pralese" width="100%">
+
+<br>
+
+**Fitness a výživa, ze kterých roste celý svět.**<br>
+Každý trénink, každé jídlo a každý krok se v Makroflow promění v cestu krajinou plnou Makromonů, povolání a zapomenutých chrámů.
+
+<br>
+
+<img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a1d">
+<img src="https://img.shields.io/badge/Kotlin-100%25-F6D678?style=for-the-badge&logo=kotlin&logoColor=1b1410&labelColor=3a2a18">
+<img src="https://img.shields.io/badge/Health%20Connect-sync-8FD4FF?style=for-the-badge&logo=googlefit&logoColor=white&labelColor=16242e">
+<img src="https://img.shields.io/badge/pixel%20art-ručně%20generovaný-E07A4A?style=for-the-badge&labelColor=2e1a12">
+
+<br><br>
+<img src="docs/readme/divider.png" width="60%">
+
+</div>
+
+<br>
+
+<p align="center"><img src="docs/readme/h_o_aplikaci.png" height="52"></p>
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center">
+
+### 🏋️ Trénuj
+Tréninky, série a progres.<br>Data z hodinek a **Health Connect** se propisují přímo do hry.
+
+</td>
+<td width="33%" valign="top" align="center">
+
+### 🥗 Jez
+Makra, kalorie a jídelníček.<br>Splněné cíle se propisují do hry.
+
+</td>
+<td width="33%" valign="top" align="center">
+
+### 🗺️ Objevuj
+Pixelový svět ve třech regionech,<br>povolání, sady vybavení a příběh.
+
+</td>
+</tr>
+</table>
+
+<br>
+
+<p align="center"><img src="docs/readme/h_svet.png" height="52"></p>
+
+<table>
+<tr>
+<td align="center"><img src="docs/readme/card_forest.png" width="100%"><br><sub><b>Les</b> · první kroky</sub></td>
+<td align="center"><img src="docs/readme/card_misty_lake.png" width="100%"><br><sub><b>Mlžné jezero</b> · rybaření</sub></td>
+<td align="center"><img src="docs/readme/card_sand_tomb.png" width="100%"><br><sub><b>Písečná hrobka</b> · lebka Prastarého</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/readme/card_ancient_jungle.png" width="100%"><br><sub><b>Prales Prastarého</b> · 2000 let zpátky</sub></td>
+<td align="center"><img src="docs/readme/card_root_temple.png" width="100%"><br><sub><b>Hlubina</b> · chrám Řádu</sub></td>
+<td align="center"><img src="docs/readme/card_tower_lobby.png" width="100%"><br><sub><b>Věž</b> · patro za patrem</sub></td>
+</tr>
+</table>
+
+<br>
+
+<p align="center"><img src="docs/readme/h_povolani.png" height="52"></p>
+
+<div align="center">
+
+| ⛏️ Těžba | 🪓 Kácení | 🦋 Chytání hmyzu | 🎣 Rybaření | 🍐 Sadařství |
+|:---:|:---:|:---:|:---:|:---:|
+| **🏺 Archeologie** | **🌿 Bylinkářství** | **🫐 Pěstování** | **🔨 Výroba** | **🫧 Chytání Makromonů** |
+| **🍲 Vaření** | **🌱 Kořenářství** | · | · | · |
+
+Dvanáct povolání. Ta sběrná mají vlastní místa, suroviny, nástroje a sady vybavení – a nejvzácnější věci najdeš jen tam, kam tě pustí level.
+
+</div>
+
+<br>
+
+<p align="center"><img src="docs/readme/h_technologie.png" height="52"></p>
+
+<div align="center">
+
+`Kotlin` · `Android SDK 26–36` · `Room` · `Firebase (Auth, Firestore, Crashlytics)` · `Health Connect`<br>
+Mapy, postavy i animace generují Python skripty v [`tools/`](tools) – volumetrický pixel art s jedním světlem zleva shora.<br>
+Rozhodnutí o návrhu žijí v [`docs/adr/`](docs/adr).
+
+<br>
+<img src="docs/readme/divider.png" width="60%">
+
+</div>
+
+<br>
+
+<p align="center"><img src="docs/readme/h_ochrana_udaju.png" height="52"></p>
+
+<a id="privacy-policy"></a>
+
 <h1>Privacy Policy</h1>
 <p>Last updated: November 18, 2026</p>
 <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p>
