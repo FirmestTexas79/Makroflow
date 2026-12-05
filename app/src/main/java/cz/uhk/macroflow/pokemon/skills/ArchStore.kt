@@ -65,7 +65,23 @@ object ArchStore {
     fun dug(ctx: Context, s: GatherSpot): Int = SkillStore.count(ctx, dugId(s))
 
     /** Naleziště, ke kterému je stopa, ale ještě není odkryté (oblast pro prospektorování). */
-    fun prospectTarget(ctx: Context): GatherSpot? = DigSites.ALL.firstOrNull { !isRevealed(ctx, it) && hasClue(ctx, it) }
+    fun prospectTarget(ctx: Context): GatherSpot? {
+        backfillClues(ctx)
+        return DigSites.ALL.firstOrNull { !isRevealed(ctx, it) && hasClue(ctx, it) }
+    }
+
+    /**
+     * Stopa do Pralese Prastarého (docs/adr/0153) se dá až od Archeologie lv [AncientJungle.UNLOCK_LEVEL] – dřív by vedla
+     * k portálu, který ještě neexistuje. Kdo už má na předchozím nalezišti dost vykopávek (i z doby před aktualizací),
+     * dostane stopu dodatečně, jakmile level má.
+     */
+    fun clueAllowed(ctx: Context, s: GatherSpot): Boolean = s.biome != "ANCIENT_JUNGLE" ||
+        SkillStore.state(ctx).level(Skill.ARCHAEOLOGY) >= cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL
+
+    private fun backfillClues(ctx: Context) {
+        for ((a, b) in DigSites.ALL.zipWithNext())
+            if (!hasClue(ctx, b) && dug(ctx, a) >= Archaeology.CLUE_AFTER && clueAllowed(ctx, b)) SkillStore.set(ctx, clueId(b), 1)
+    }
 
     /**
      * Po vykopání: zapíše kvalitu (nová / lepší), nebo duplikát rozloží na Střepy; započítá vykopávku na nalezišti
@@ -85,7 +101,7 @@ object ArchStore {
         SkillStore.add(ctx, dugId(a.site), 1)
         var clue: GatherSpot? = null
         DigSites.next(a.site)?.let { n ->
-            if (dug(ctx, a.site) >= Archaeology.CLUE_AFTER && !hasClue(ctx, n)) { SkillStore.set(ctx, clueId(n), 1); clue = n }
+            if (dug(ctx, a.site) >= Archaeology.CLUE_AFTER && !hasClue(ctx, n) && clueAllowed(ctx, n)) { SkillStore.set(ctx, clueId(n), 1); clue = n }
         }
         val st = SkillStore.state(ctx)
         val xp = SkillStore.addXp(ctx, Skill.ARCHAEOLOGY, st.gain(Skill.ARCHAEOLOGY, excavationXp(a, q).toDouble()))

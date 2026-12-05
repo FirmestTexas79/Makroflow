@@ -170,6 +170,10 @@ class ExcavationView(ctx: Context, val dig: Excavation, private val icon: IntArr
         cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_CHAMBER -> floatArrayOf(0.74f, 0.68f, 0.62f)
         cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_HEART -> floatArrayOf(0.8f, 0.64f, 0.56f)
         cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_STELE -> floatArrayOf(1f, 0.94f, 0.95f)
+        // Prales Prastarého (docs/adr/0153) – zelené světlo pod korunami
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_RIVERBANK -> floatArrayOf(0.94f, 1f, 0.94f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_OFFERING -> floatArrayOf(0.96f, 0.99f, 0.92f)
+        cz.uhk.macroflow.pokemon.skills.GatherSpot.DIG_FLANK -> floatArrayOf(0.88f, 0.95f, 0.86f)
         else -> null
     }
     private var shaded = false

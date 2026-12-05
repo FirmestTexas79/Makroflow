@@ -30,6 +30,8 @@ nejmenší diff), C) běžná sběrná místa bez nálezů (ztrácí smysl arche
 - 15 nálezů (41–55) – věci z doby, kdy byly nové: malovaný oblázek, čerstvá destička, nová měděná mince, vrš,
   šupina; kadidlo, obětní miska, pečeť kronikáře, lapisové oko, hvězda z dlaně; obroušený dráp, vajíčko z hřbetu,
   ztracený zub (ten, co chybí v Čelisti), sklo z výdechu, kronika nádechů. Kostra Prastarého (vzkříšení) se nemění.
+- Stopa z Srdce hrobky do Pralese se dá až od Archeologie lv 60 (dřív by vedla k neexistujícímu portálu);
+  hráči, kteří už mají v Srdci 3 vykopávky, ji dostanou dodatečně (`ArchStore.backfillClues`). Deník: sekce „Z Pralesa“.
 - Sady nálezů: **Tehdy a teď** (stará + nová mince, stará + čerstvá destička) a **Živý Prastarý**.
 - **Set poutníka časem** (121–124, kresba `tools/skillart/dig_art.py`): +35 / 35 / 35 / 40 % XP za archeologii
   a +100 efektivity / +12 % dvojitý kus / +5 h AFK / +300 efektivity, celý set +15 % XP, +8 %, +3 h.

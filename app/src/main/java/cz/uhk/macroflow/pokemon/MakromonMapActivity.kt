@@ -4889,7 +4889,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val cost = cz.uhk.macroflow.pokemon.skills.Archaeology.prospectCost(cz.uhk.macroflow.pokemon.skills.DigSites.index(spot))
             val (paid, probes) = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.payProspect(ctx, spot) to SS.state(ctx).probes }
             if (!paid) { showMapToast("🗺️ Na hledání sondou potřebuješ $cost Střepů."); return@launch }
-            cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, "Prospektorování", "Stopa vede sem: „${spot.label}“. Zapichuj sondu do písku – čím teplejší barva, tím blíž.") { ui, body, close ->
+            cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, "Prospektorování", "Stopa vede sem: „${spot.label}“. Zapichuj sondu do ${if (spot.biome == "ANCIENT_JUNGLE") "vlhké hlíny" else "písku"} – čím teplejší barva, tím blíž.") { ui, body, close ->
                 val status = ui.text("Pokusů: $probes", 17f)
                 val pv = cz.uhk.macroflow.pokemon.skills.ui.ProspectView(this@MakromonMapActivity, probes, (System.currentTimeMillis() % 100000).toInt())
                 body.addView(pv, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, ui.px(300f)))
@@ -4904,7 +4904,7 @@ class MakromonMapActivity : AppCompatActivity() {
                         kotlinx.coroutines.withContext(Dispatchers.IO) { AS.reveal(ctx, spot) }
                         mapWorld.postDelayed({
                             close(); refreshDigSites()
-                            showMapToast("🏺 Odkryl jsi naleziště „${spot.label}“! Saria už zatloukla kolíky. Potřebná efektivita lopatky: ${spot.required}.")
+                            showMapToast("🏺 Odkryl jsi naleziště „${spot.label}“! " + (if (spot.biome == "ANCIENT_JUNGLE") "Zatloukl jsi kolíky sám – Saria tu bude až za dva tisíce let." else "Saria už zatloukla kolíky.") + " Potřebná efektivita lopatky: ${spot.required}.")
                         }, 1400)
                     }
                 }

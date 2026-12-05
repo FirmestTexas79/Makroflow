@@ -114,6 +114,9 @@ object ArchMenus {
                             info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. ${where(info.target).replaceFirstChar { it.uppercase() }} je v zemi přerušovaný kruh " +
                                 "s cedulkou a otazníkem. Dojdi k němu, klepni na něj a hledej sondou " +
                                 "(${Archaeology.prospectCost(DigSites.index(info.target))} Střepů za hledání)."
+                            info.nextLocked != null && info.nextLocked.biome == "ANCIENT_JUNGLE" -> "🗺️ V hrobce už další naleziště nejsou. " +
+                                "Vykopej v Srdci hrobky ${Archaeology.CLUE_AFTER} nálezy – a od Archeologie lv ${cz.uhk.macroflow.pokemon.cave.AncientJungle.UNLOCK_LEVEL} " +
+                                "tě stopa povede vírem písku nad lebkou do minulosti."
                             info.nextLocked != null -> "🗺️ Další naleziště zatím neznáš. Vykopej na posledním odkrytém místě ${Archaeology.CLUE_AFTER} nálezy – v hlíně najdeš stopu."
                             else -> "🗺️ Odkryl jsi všechna naleziště – v hrobce i v Pralese."
                         }
