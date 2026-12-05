@@ -209,7 +209,7 @@ class ExcavationActivity : AppCompatActivity() {
         }
         col.addView(label(outcome, 18f).apply { setPadding(0, dp(6f), 0, 0) })
         col.addView(label("+${saved.xp.gained} XP Archeologie" + if (saved.xp.leveledUp) " · Level ${saved.xp.newLevel}!" else "", 16f, Color.parseColor("#FFE08A")))
-        saved.newClue?.let { col.addView(label("🗺️ V hlíně byla stopa k nalezišti „${it.label}“! V hrobce ${cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.where(it)} se objevil kruh s otazníkem – klepni na něj.", 16f, Color.parseColor("#9CD4FF")).apply { setPadding(dp(20f), dp(6f), dp(20f), 0) }) }
+        saved.newClue?.let { col.addView(label("🗺️ V hlíně byla stopa k nalezišti „${it.label}“! ${cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.where(it).replaceFirstChar { c -> c.uppercase() }} se objevil kruh s otazníkem – klepni na něj.", 16f, Color.parseColor("#9CD4FF")).apply { setPadding(dp(20f), dp(6f), dp(20f), 0) }) }
         col.addView(woodButton("Do Sbírky") { setResult(RESULT_OK); finish() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16f) })
         dim.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         root.addView(dim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

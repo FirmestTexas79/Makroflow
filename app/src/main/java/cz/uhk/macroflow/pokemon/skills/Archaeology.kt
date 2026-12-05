@@ -203,7 +203,42 @@ enum class Artifact(
         "Nejstarší destička v hrobce. Je na ní jméno samotného Světa – a vedle něj tvoje."),
     HEART_STONE(40, "Srdeční kámen Prastarého", ArtCategory.COLOSSUS, Rarity.LEGENDARY, GatherSpot.DIG_HEART,
         ArtBonus.Many(listOf(ArtBonus.XpAll(0.05), ArtBonus.Find(0.05))),
-        "Rudý kámen, který leží tam, kde Prastarý míval srdce. Pořád je teplý. Pořád slabě tluče.");
+        "Rudý kámen, který leží tam, kde Prastarý míval srdce. Pořád je teplý. Pořád slabě tluče."),
+    // ── 9. Břeh řeky (Prales Prastarého, 2000 let zpátky – docs/adr/0153) ──
+    PAINTED_PEBBLE(41, "Malovaný oblázek", ArtCategory.RELIC, Rarity.COMMON, GatherSpot.DIG_RIVERBANK, ArtBonus.Xp(Skill.FISHING, 0.05),
+        "Oblázek s namalovaným okem. Děti Arhu je házely do řeky pro štěstí – dno Prašné rokle jich bude jednou plné."),
+    FRESH_TABLET(42, "Čerstvá destička", ArtCategory.TABLET, Rarity.UNCOMMON, GatherSpot.DIG_RIVERBANK, ArtBonus.Xp(Skill.ARCHAEOLOGY, 0.06),
+        "Destička je ještě měkká a vrypy po rydle se lesknou. Je na ní jméno – a přes něj otisk palce, který ho smazal."),
+    NEW_COPPER(43, "Nová měděná mince Arhu", ArtCategory.COIN, Rarity.RARE, GatherSpot.DIG_RIVERBANK, ArtBonus.Drop(0.05),
+        "Stejná mince, jakou jsi vykopal v hrobce – jen lesklá a tvář na ní je celá. Konečně víš, komu ji vyškrábali."),
+    REED_TRAP(44, "Proutěná vrš", ArtCategory.RELIC, Rarity.EPIC, GatherSpot.DIG_RIVERBANK, ArtBonus.Multi(Skill.FISHING, 0.06),
+        "Vrš upletená z rákosu, uvnitř se ještě mrská ryba. Pustil jsi ji zpátky. Asi."),
+    ANCIENT_SCALE(45, "Šupina Prastarého", ArtCategory.RELIC, Rarity.LEGENDARY, GatherSpot.DIG_RIVERBANK,
+        ArtBonus.Many(listOf(ArtBonus.Xp(Skill.ARCHAEOLOGY, 0.08), ArtBonus.Find(0.05))),
+        "Šupina velká jako štít a ještě teplá. Spadla mu z boku, když se ve spánku převalil – řeka ji odnesla až sem."),
+    // ── 10. Obětní jáma u chrámu ──
+    INCENSE_CONE(46, "Kužel kadidla", ArtCategory.RELIC, Rarity.COMMON, GatherSpot.DIG_OFFERING, ArtBonus.Afk(Skill.ARCHAEOLOGY, 1),
+        "Kužel z pryskyřice, napůl spálený. Voní přesně jako chrám, když do něj vejdeš – teď i za dva tisíce let."),
+    OFFERING_BOWL(47, "Obětní miska", ArtCategory.RELIC, Rarity.UNCOMMON, GatherSpot.DIG_OFFERING, ArtBonus.Xp(Skill.COOKING, 0.05),
+        "Miska s kaší, ještě teplá. Lžíce v ní stojí sama. Pro Prastarého je to drobek – ale někdo ji vařil celé ráno."),
+    CHRONICLER_SEAL(48, "Pečeť kronikáře", ArtCategory.COIN, Rarity.RARE, GatherSpot.DIG_OFFERING, ArtBonus.Luck(0.12),
+        "Váleček, který po převálení otiskne postavu s korunou a hvězdou v dlani. Tu samou, co je na stéle."),
+    LAPIS_EYE(49, "Lapisové oko", ArtCategory.RELIC, Rarity.EPIC, GatherSpot.DIG_OFFERING, ArtBonus.Band(0.12),
+        "Oko z lapisu, které chybí soše v chrámu. Někdo ho vylomil a zakopal sem, aby se nedívalo. Na koho?"),
+    STAR_IN_HAND(50, "Hvězda z dlaně", ArtCategory.RELIC, Rarity.LEGENDARY, GatherSpot.DIG_OFFERING, ArtBonus.XpAll(0.06),
+        "Hvězda z hvězdného skla velká jako pěst. Tu drží král na stéle – nebyla to metafora."),
+    // ── 11. Pod bokem Prastarého ──
+    SHED_CLAW(51, "Obroušený dráp", ArtCategory.BONE, Rarity.COMMON, GatherSpot.DIG_FLANK, ArtBonus.Eff(Skill.ARCHAEOLOGY, 0.05),
+        "Kus drápu, který si Prastarý obrousil o kámen. Na kameni je pořád vidět, kde se drbal."),
+    BIRD_EGG(52, "Vajíčko z hřbetu", ArtCategory.FOSSIL, Rarity.UNCOMMON, GatherSpot.DIG_FLANK, ArtBonus.Catch(0.04),
+        "Modré vajíčko z hnízda v mechu na jeho hřbetě. Spadlo, ale nerozbilo se – mech je měkký a Prastarý dýchá pomalu."),
+    LOST_TOOTH(53, "Ztracený zub", ArtCategory.BONE, Rarity.RARE, GatherSpot.DIG_FLANK, ArtBonus.Xp(Skill.CATCHING, 0.06),
+        "Zub velký jako dýka – ten, který chybí v Čelisti v hrobce. Nikdo si ho nevzal jako talisman. Vypadl mu sám a tys ho našel první."),
+    BREATH_GLASS(54, "Sklo z výdechu", ArtCategory.RELIC, Rarity.EPIC, GatherSpot.DIG_FLANK, ArtBonus.Afk(Skill.ARCHAEOLOGY, 3),
+        "Kapka skla ve tvaru obláčku. Tak vypadá jeden jeho výdech, když dopadne do písku – a ten jeden výdech trval hodinu."),
+    BREATH_CHRONICLE(55, "Kronika nádechů", ArtCategory.TABLET, Rarity.LEGENDARY, GatherSpot.DIG_FLANK,
+        ArtBonus.Many(listOf(ArtBonus.XpAll(0.04), ArtBonus.Luck(0.10))),
+        "Svitek, do kterého lidé Arhu zapisovali každý jeho nádech. Řádků jsou tisíce. Poslední je prázdný – a čeká.");
 
     companion object {
         fun fromCode(code: Int) = entries.firstOrNull { it.code == code }
@@ -226,7 +261,12 @@ enum class ArtifactSet(val label: String, val members: List<Artifact>, val bonus
         ArtBonus.AfkAll(2), "Celá výbava hrobky."),
     BONES("Kosti z kostnice", listOf(Artifact.MAKRO_TOOTH, Artifact.SMALL_SKULL, Artifact.ORACLE_BONE, Artifact.KUSTOD_SEAL),
         ArtBonus.Catch(0.05), "Kosti neznámých Makromonů a pečeť, která je hlídala."),
-    COLOSSUS("Kostra Prastarého", Artifact.COLOSSUS, null, "Všech sedm částí Prastarého – dá se vzkřísit.");
+    COLOSSUS("Kostra Prastarého", Artifact.COLOSSUS, null, "Všech sedm částí Prastarého – dá se vzkřísit."),
+    // Prales Prastarého (docs/adr/0153)
+    THEN_AND_NOW("Tehdy a teď", listOf(Artifact.ARH_COPPER, Artifact.NEW_COPPER, Artifact.NAME_TABLET, Artifact.FRESH_TABLET),
+        ArtBonus.Many(listOf(ArtBonus.Find(0.08), ArtBonus.Drop(0.05))), "Stejná mince a stejná destička – jednou z hrobky, jednou z doby, kdy byly nové."),
+    LIVING_ONE("Živý Prastarý", listOf(Artifact.ANCIENT_SCALE, Artifact.STAR_IN_HAND, Artifact.BREATH_CHRONICLE, Artifact.LOST_TOOTH, Artifact.SHED_CLAW),
+        ArtBonus.Many(listOf(ArtBonus.Xp(Skill.ARCHAEOLOGY, 0.15), ArtBonus.AfkAll(2))), "Všechno, co po sobě Prastarý nechal, když ještě dýchal.");
 
     companion object {
         fun complete(owned: Set<Artifact>) = entries.filter { owned.containsAll(it.members) }
@@ -250,7 +290,7 @@ object Archaeology {
     const val BASE_PROBES = 6
 
     /** Cena prospektorování naleziště ve Střepech (index naleziště). */
-    fun prospectCost(siteIndex: Int): Int = listOf(0, 30, 60, 100, 160, 240, 350, 500).getOrElse(siteIndex) { 600 }
+    fun prospectCost(siteIndex: Int): Int = listOf(0, 30, 60, 100, 160, 240, 350, 500, 700, 850, 1000).getOrElse(siteIndex) { 1200 }
 
     fun findChance(findBonus: Double): Double = (BASE_FIND * (1 + findBonus)).coerceAtMost(0.5)
 

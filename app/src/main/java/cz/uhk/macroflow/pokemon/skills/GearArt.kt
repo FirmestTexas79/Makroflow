@@ -115,7 +115,8 @@ object GearArt {
         Gear.OLD_ROD, Gear.COPPER_ROD, Gear.SILVER_ROD, Gear.GOLD_ROD,
         Gear.FISHER_HAT, Gear.FISHER_VEST, Gear.FISHER_WADERS, Gear.FISHER_BOOTS -> FishArt.gear(g)!!
         Gear.OLD_TROWEL, Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL, Gear.OLD_BRUSH, Gear.COPPER_BRUSH, Gear.SILVER_BRUSH,
-        Gear.GOLD_BRUSH, Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS -> DigArt.gear(g)!!
+        Gear.GOLD_BRUSH, Gear.ARCH_HAT, Gear.ARCH_SHIRT, Gear.ARCH_PANTS, Gear.ARCH_BOOTS,
+        Gear.TIME_HAT, Gear.TIME_CLOAK, Gear.TIME_PANTS, Gear.TIME_SANDALS -> DigArt.gear(g)!!
         Gear.OLD_SICKLE, Gear.COPPER_SICKLE, Gear.SILVER_SICKLE, Gear.GOLD_SICKLE,
         Gear.HERB_HAT, Gear.HERB_COAT, Gear.HERB_PANTS, Gear.HERB_BOOTS -> HerbArt.gear(g)!!
         Gear.OBSIDIAN_PICKAXE, Gear.OBSIDIAN_AXE, Gear.COBALT_NET,
@@ -523,7 +524,8 @@ object GearArt {
         Resource.LOG_OAK, Resource.LOG_BIRCH, Resource.LOG_MAPLE -> log(r)
         Resource.FRUIT_APPLE, Resource.FRUIT_PEAR, Resource.FRUIT_ORANGE, Resource.FRUIT_BANANA -> FruitArt.fruit(r)
         Resource.FISH_PERCH, Resource.FISH_TROUT, Resource.FISH_GRAYLING -> FishArt.fish(r)
-        Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN -> DigArt.resource(r)
+        Resource.DIG_SHARD, Resource.DIG_BONE, Resource.DIG_VERTEBRA, Resource.DIG_AMBER, Resource.DIG_COIN,
+        Resource.DIG_CLAY, Resource.DIG_SEAL, Resource.DIG_STARGLASS -> DigArt.resource(r)
         Resource.HERB_PEATMOSS, Resource.HERB_MARIGOLD, Resource.HERB_GLOWCAP, Resource.HERB_WISPBLOOM -> HerbArt.resource(r)
         Resource.ROOT_HAIR, Resource.ROOT_GLOWTUBER, Resource.ROOT_SLEEPER, Resource.ROOT_HEARTSHOOT -> RootArt.resource(r)
         Resource.ORE_SILENT, Resource.ORE_LUMENITE, Resource.ORE_SAPCRYSTAL, Resource.LOG_PALEBIRCH, Resource.LOG_FOGFIR, Resource.LOG_CROWN,

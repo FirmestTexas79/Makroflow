@@ -4,6 +4,7 @@ lopatky, štětce a Archeologův set 16 × 16, nálezy 24 × 24 (dig_finds.py).
 Náhled: python tools/skillart/dig_art.py → tools/skillart/dig_preview.png
 """
 import os, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from iconkit import Icon, R, sheet  # noqa: E402
@@ -24,6 +25,8 @@ R["clay"] = [(0x3A, 0x26, 0x22), (0x6A, 0x4A, 0x38), (0x9C, 0x76, 0x52), (0xC8, 
 R["string"] = [(0x5A, 0x3E, 0x2E), (0x9E, 0x7E, 0x58), (0xD6, 0xBC, 0x8A), (0xF4, 0xE4, 0xBC)]
 R["bristle"] = [(0x3E, 0x26, 0x1C), (0x7C, 0x52, 0x30), (0xB8, 0x86, 0x4C), (0xE2, 0xBC, 0x7C), (0xFA, 0xE6, 0xB8)]
 R["red_cloth"] = [(0x42, 0x0E, 0x22), (0x88, 0x18, 0x2A), (0xC8, 0x30, 0x34), (0xF0, 0x64, 0x4C), (0xFF, 0xAA, 0x8A)]
+R["starglass"] = [(0x0E, 0x2E, 0x34), (0x1A, 0x5E, 0x5A), (0x2E, 0x96, 0x7E), (0x62, 0xCC, 0xA4), (0xB2, 0xF0, 0xD0), (0xF0, 0xFF, 0xF4)]   # Prales (ADR 0153)
+R["palm"] = [(0x14, 0x2A, 0x1E), (0x26, 0x4E, 0x2A), (0x3E, 0x7A, 0x34), (0x6E, 0xA6, 0x44), (0xAE, 0xD2, 0x6A)]
 
 METAL = {"old": "iron", "copper": "copper", "silver": "silver", "gold": "gold"}
 HANDLE = {"old": "wood", "copper": "wood", "silver": "linen", "gold": "leather"}
@@ -167,10 +170,98 @@ def arch_boots():
     return ic.finish()
 
 
-RESOURCES = {"SHARD": shard, "BONE": small_bone, "VERTEBRA": vertebra, "AMBER": amber, "COIN": old_coin}
+# ── Prales Prastarého (docs/adr/0153): suroviny 12 × 12 a Set poutníka časem 16 × 16 ──
+def clay_tablet():
+    """Hliněná tabulka: nevypálená destička z říčního jílu, šikmo, s čerstvými vrypy a vlhkým leskem."""
+    ic = Icon(12, 12)
+    ic.part(ic.poly([(2.4, 3.2), (9.8, 1.6), (11.0, 8.0), (3.4, 10.2)]) & ~ic.poly([(1.6, 3.2), (9.8, 1.0), (10.2, 1.6), (2.4, 3.8)]), "clay", "flat", bias=-0.42)
+    top = ic.poly([(1.6, 2.4), (9.4, 0.8), (10.4, 7.2), (2.6, 9.4)])
+    ic.part(top, "clay", "dome", ambient=0.48, bias=0.06)
+    for (x, y) in ((3, 4), (5, 3), (7, 3), (4, 6), (6, 5), (8, 5), (5, 8), (7, 7)): ic.shade_px(x, y, -2); ic.shade_px(x + 1, y, -1)
+    ic.px(8, 2, R["clay"][5])                                                                       # vlhký lesk
+    return ic.finish()
+
+
+def seal_cylinder():
+    """Pečetní váleček: kamenný válec šikmo, vyrytý pás s postavičkou, provrtaný na šňůrku."""
+    ic = Icon(12, 12)
+    ic.part(ic.line(2.6, 9.2, 8.8, 3.0, 4.6), "slate", "tube", axis=(2.6, 9.2, 8.8, 3.0))
+    ic.part(ic.ellipse(9.0, 2.8, 2.2, 2.2), "slate", "dome", bias=0.12)                            # čelo válce
+    ic.px(9, 3, R["slate"][0]); ic.px(9, 2, R["slate"][1])                                          # otvor na šňůrku
+    for (x, y) in ((3, 8), (4, 7), (5, 6), (6, 5), (7, 4)): ic.shade_px(x, y, -2)                   # vyrytý pás
+    for (x, y) in ((4, 9), (6, 7), (8, 5)): ic.px(x, y, R["lapis"][3])                              # zbytky barvy
+    ic.part(ic.line(9.6, 2.0, 11.4, 0.4, 0.9), "string", "tube", axis=(9.6, 2.0, 11.4, 0.4))
+    return ic.finish()
+
+
+def star_glass():
+    """Hvězdné sklo: zelenkavá kapka skla s duhovým leskem a jiskrou uvnitř."""
+    ic = Icon(12, 12)
+    ic.part(ic.poly([(1.6, 7.0), (3.6, 2.6), (7.4, 1.2), (10.6, 3.8), (10.4, 8.4), (6.4, 10.8), (2.8, 10.0)]), "starglass", "dome", ambient=0.36)
+    for (x, y) in ((4, 3), (5, 3), (3, 4)): ic.px(x, y, R["starglass"][5])
+    for (x, y, c) in ((6, 6, 5), (6, 5, 4), (5, 6, 4), (7, 6, 4), (6, 7, 4)): ic.px(x, y, R["starglass"][c])   # jiskra
+    ic.px(8, 8, R["amber"][4])
+    return ic.finish()
+
+
+def time_hat():
+    """Klobouk z palmového listí: široká krempa z listů s žilkami, kužel nahoře, pásek z rudé látky."""
+    ic = Icon()
+    brim = ic.ellipse(8.0, 10.6, 7.8, 3.4)
+    ic.part(brim, "palm", "dome", bias=-0.04)
+    for k in range(-3, 4):
+        x = 8 + k * 2.2
+        for y, xx in zip(*np.nonzero(ic.line(8.0, 10.4, x, 13.6 if abs(k) < 3 else 12.2, 0.6) & brim)): ic.shade_px(xx, y, -1)
+    ic.part(ic.poly([(8.0, 3.4), (12.8, 9.2), (3.2, 9.2)]) | ic.ellipse(8.0, 8.4, 4.8, 1.6), "palm", "dome", bias=0.05)
+    for y in range(5, 9, 2): ic.shade_px(8 - (y - 3) // 2, y, -1); ic.shade_px(8 + (y - 3) // 2, y, -1)
+    ic.part(ic.rect(4, 8, 11, 9), "red_cloth", "htube")
+    ic.px(10, 8, R["starglass"][4])
+    return ic.finish()
+
+
+def time_cloak():
+    """Plášť s pečetěmi: lněný plášť, lem barvy jílu s otisky válečků, spona z hvězdného skla."""
+    ic = Icon()
+    ic.part(ic.poly([(4.4, 1.4), (11.6, 1.4), (14.8, 14.6), (1.2, 14.6)]), "linen", "dome")
+    ic.part(ic.poly([(1.6, 12.6), (14.4, 12.6), (14.8, 14.6), (1.2, 14.6)]), "clay", "htube")
+    for x in range(2, 15, 3): ic.px(x, 13, R["clay"][1]); ic.px(x + 1, 13, R["lapis"][2])          # otisky pečetí
+    ic.part(ic.poly([(5.0, 1.4), (11.0, 1.4), (8.0, 5.2)]), "clay", "dome", bias=-0.05)             # límec
+    ic.part(ic.ellipse(8.0, 5.0, 1.6, 1.6), "starglass", "dome", bias=0.1)                          # spona
+    for y in range(7, 12, 2): ic.shade_px(8, y, -1)
+    return ic.finish()
+
+
+def time_pants():
+    """Kalhoty od říční hlíny: lněné, kolena ztvrdlá od jílu, pás ze spleteného rákosu."""
+    ic = Icon()
+    ic.part(ic.poly([(3.0, 2.6), (13.0, 2.6), (13.6, 14.6), (9.2, 14.6), (8.0, 7.0), (6.8, 14.6), (2.4, 14.6)]), "linen", "dome", bias=-0.04)
+    ic.part(ic.rect(3, 1, 12, 2), "straw", "htube")
+    for x in range(3, 13, 2): ic.shade_px(x, 1, -1)
+    ic.part(ic.ellipse(4.2, 10.2, 1.8, 1.6) | ic.ellipse(11.6, 10.6, 1.8, 1.7), "clay", "dome", bias=-0.08)
+    ic.px(3, 12, R["clay"][2]); ic.px(12, 13, R["clay"][2]); ic.px(5, 13, R["clay"][3])
+    return ic.finish()
+
+
+def time_sandals():
+    """Sandály s hvězdným sklem (z boku): silná kožená podešev se zvednutou špičkou, tři řemínky přes nárt,
+    řemínek kolem kotníku a přezka z kapky hvězdného skla."""
+    ic = Icon()
+    ic.part(ic.poly([(1.2, 11.4), (12.6, 11.4), (14.8, 10.2), (15.0, 12.2), (13.4, 13.8), (1.2, 13.8)]), "leather", "dome", bias=-0.1)   # podešev
+    ic.part(ic.rect(1, 13, 13, 14), "sole", "htube")
+    for (x0, x1, y) in ((9.6, 13.4, 10.6), (7.0, 11.2, 9.2), (5.0, 9.0, 7.8)):                    # řemínky přes nárt
+        ic.part(ic.line(x0, y + 1.6, x1, y, 1.4), "leather", "tube", axis=(x0, y + 1.6, x1, y), bias=0.12)
+    ic.part(ic.line(3.2, 11.2, 4.4, 3.0, 1.6), "leather", "tube", axis=(3.2, 11.2, 4.4, 3.0), bias=0.05)   # pata
+    ic.part(ic.line(2.8, 4.6, 8.4, 4.0, 1.4) | ic.line(2.8, 6.4, 8.0, 6.2, 1.2), "leather", "tube", axis=(2.8, 4.6, 8.4, 4.0), bias=0.12)  # kotník
+    ic.part(ic.ellipse(8.6, 5.0, 1.5, 1.5), "starglass", "dome", bias=0.15)                       # přezka
+    return ic.finish()
+
+
+RESOURCES = {"SHARD": shard, "BONE": small_bone, "VERTEBRA": vertebra, "AMBER": amber, "COIN": old_coin,
+             "CLAY": clay_tablet, "SEAL": seal_cylinder, "STARGLASS": star_glass}
 TOOLS = {**{f"TROWEL_{t.upper()}": (lambda t=t: trowel(t)) for t in ("old", "copper", "silver", "gold")},
          **{f"BRUSH_{t.upper()}": (lambda t=t: brush(t)) for t in ("old", "copper", "silver", "gold")}}
-ARCH_SET = {"ASET_HAT": arch_hat, "ASET_SHIRT": arch_shirt, "ASET_PANTS": arch_pants, "ASET_BOOTS": arch_boots}
+ARCH_SET = {"ASET_HAT": arch_hat, "ASET_SHIRT": arch_shirt, "ASET_PANTS": arch_pants, "ASET_BOOTS": arch_boots,
+            "TSET_HAT": time_hat, "TSET_CLOAK": time_cloak, "TSET_PANTS": time_pants, "TSET_SANDALS": time_sandals}
 
 if __name__ == "__main__":
     import numpy as np

@@ -4,8 +4,8 @@
 
 <br>
 
-**Fitness a výživa, ze kterých roste celý svět.**<br>
-Každý trénink, každé jídlo a každý krok se v Makroflow promění v cestu krajinou plnou Makromonů, povolání a zapomenutých chrámů.
+**Trénink, výživa a spánek, ze kterých roste celý svět.**<br>
+Každý trénink, každé jídlo, každá noc spánku a každý krok se v Makroflow promění v cestu krajinou plnou Makromonů, povolání a zapomenutých chrámů.
 
 <br>
 
@@ -28,7 +28,7 @@ Každý trénink, každé jídlo a každý krok se v Makroflow promění v cestu
 <td width="33%" valign="top" align="center">
 
 ### 🏋️ Trénuj
-Tréninky, série a progres.<br>Data z hodinek a **Health Connect** se propisují přímo do hry.
+Tréninky, série, spánek a progres.<br>Data z hodinek a **Health Connect** se propisují přímo do hry.
 
 </td>
 <td width="33%" valign="top" align="center">

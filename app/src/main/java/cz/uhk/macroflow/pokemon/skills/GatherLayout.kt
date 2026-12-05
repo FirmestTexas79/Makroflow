@@ -40,6 +40,10 @@ object GatherLayout {
         GatherSpot.DIG_RAVINE to Place(160, 452 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
         GatherSpot.DIG_CHAMBER to Place(250, 582 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
         GatherSpot.DIG_HEART to Place(156, 596 - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f),
+        // Prales Prastarého (docs/adr/0153): sonda nad uzlem jako v hrobce – AncientJungle.DIG_NODES / gen_jungle.py
+        GatherSpot.DIG_RIVERBANK to jungle("dig_9"),
+        GatherSpot.DIG_OFFERING to jungle("dig_10"),
+        GatherSpot.DIG_FLANK to jungle("dig_11"),
         // Bludná bažina (docs/adr/0144): pata trsu bylin – Swamp.PATCHES
         GatherSpot.PEAT_BOG to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_PEAT_NODE),
         GatherSpot.MARIGOLD_BANK to herb(cz.uhk.macroflow.pokemon.cave.Swamp.HERB_MARIGOLD_NODE),
@@ -87,6 +91,9 @@ object GatherLayout {
 
     private fun shaft(node: String): Place = cz.uhk.macroflow.pokemon.cave.OreShaft.VEINS.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
+    private fun jungle(node: String): Place = cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP.node(node)!!
+        .let { Place(it.x, it.y - cz.uhk.macroflow.pokemon.cave.SandTomb.PIT_DY, 1f) }
+
     private fun herb(node: String): Place = cz.uhk.macroflow.pokemon.cave.Swamp.PATCHES.getValue(node).let { (x, y) -> Place(x, y, 1f) }
 
     /** Rozměr obrázku mapy lokace, ve kterém jsou souřadnice [PLACES]. */
@@ -101,6 +108,7 @@ object GatherLayout {
         "OZVENA" -> cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artW to cz.uhk.macroflow.pokemon.cave.OzvenaCity.MAP.artH
         "MISTY_LAKE" -> cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artW to cz.uhk.macroflow.pokemon.cave.MistyLake.MAP.artH
         "SAND_TOMB" -> cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artW to cz.uhk.macroflow.pokemon.cave.SandTomb.MAP.artH
+        "ANCIENT_JUNGLE" -> cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP.artW to cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP.artH
         "SWAMP" -> cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.Swamp.MAP.artH
         "ORE_SHAFT" -> cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artW to cz.uhk.macroflow.pokemon.cave.OreShaft.MAP.artH
         "ROOT_CAMP" -> cz.uhk.macroflow.pokemon.cave.RootCamp.MAP.artW to cz.uhk.macroflow.pokemon.cave.RootCamp.MAP.artH

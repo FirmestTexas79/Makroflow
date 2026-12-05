@@ -52,7 +52,9 @@ object AncientJungle {
             CREATURE_NODE to Triple(118, 548, 56),
             "pr_dvere" to Triple(292, 500, 20), "pr_stela" to Triple(60, 300, 14), "pr_chram" to Triple(248, 280, 40),
             "pr_strom" to Triple(236, 170, 30), "pr_ohen" to Triple(118, 150, 14), "pr_chyse" to Triple(70, 112, 20),
-            "pr_vodopad" to Triple(160, 50, 24), "pr_most" to Triple(165, 414, 14)
+            "pr_vodopad" to Triple(160, 50, 24), "pr_most" to Triple(165, 414, 14),
+            // naleziště: klepnutí na sondu nad uzlem (jako v hrobce, SandTomb.PIT_DY)
+            "dig_9" to Triple(104, 446, 14), "dig_10" to Triple(212, 344, 14), "dig_11" to Triple(226, 480, 14)
         )
     )
 
@@ -75,5 +77,8 @@ object AncientJungle {
         "🐉 Na chvilku pootevřel oko. Jantarová štěrbina se zastavila přesně na tobě – a zase se zavřela. Asi se mu jen zdáš."
     )
 
-    val ACTION_NODES = TEXTS.keys + CREATURE_NODE + ENTRY_NODE
+    /** Naleziště Archeologie v Pralese (docs/adr/0153) – GatherSpot.DIG_RIVERBANK, DIG_OFFERING, DIG_FLANK. */
+    val DIG_NODES = setOf("dig_9", "dig_10", "dig_11")
+
+    val ACTION_NODES = TEXTS.keys + CREATURE_NODE + ENTRY_NODE + DIG_NODES
 }

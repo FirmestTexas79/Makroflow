@@ -18,7 +18,21 @@ Spící tvor (Prastarý, jehož lebka leží v hrobce) s lehkou animací jako B�
   rohu sedí ptáček, který pokyvuje hlavou a při otevření oka se přikrčí. Klepnutí = náhodná věta.
 - `JungleFxView`: proudící vodopád, odlesky na řece, dým z ohniště, padající listí, motýli, pyl.
 
-## 2. etapa (další commit)
-Naleziště `dig_9`–`dig_11` (300 / 380 / 460), tři suroviny, 15 nálezů a set poutníka časem.
+## 2. etapa – archeologie v Pralese
+Tři varianty: A) vlastní systém nalezišť jen pro prales (duplikace), **B) rozšířit systém hrobky** (stejná mechanika,
+nejmenší diff), C) běžná sběrná místa bez nálezů (ztrácí smysl archeologie). Zvolena **B**.
+- Naleziště navazují na Srdce hrobky (`DigSites.ALL` podle kódu → odkrývají se stopou a sondou jako v hrobce):
+  57 **Břeh řeky** (`dig_9`, 300, Hliněná tabulka), 58 **Obětní jáma u chrámu** (`dig_10`, 380, Pečetní váleček),
+  59 **Pod bokem Prastarého** (`dig_11`, 460, Hvězdné sklo). Tempo 960 / 1080 / 1200 s, XP 140 / 170 / 205,
+  prospektorování 700 / 850 / 1000 Střepů. Sonda nad uzlem jako v hrobce (`SandTomb.PIT_DY`).
+- Aktivita: `AncientJungle.DIG_NODES` → `onDigSite`, dig ticker a obnova sond běží v hrobce i v Pralese,
+  `ArchMenus.where` říká „v hrobce …“ / „v Pralese za portálem …“.
+- 15 nálezů (41–55) – věci z doby, kdy byly nové: malovaný oblázek, čerstvá destička, nová měděná mince, vrš,
+  šupina; kadidlo, obětní miska, pečeť kronikáře, lapisové oko, hvězda z dlaně; obroušený dráp, vajíčko z hřbetu,
+  ztracený zub (ten, co chybí v Čelisti), sklo z výdechu, kronika nádechů. Kostra Prastarého (vzkříšení) se nemění.
+- Sady nálezů: **Tehdy a teď** (stará + nová mince, stará + čerstvá destička) a **Živý Prastarý**.
+- **Set poutníka časem** (121–124, kresba `tools/skillart/dig_art.py`): +35 / 35 / 35 / 40 % XP za archeologii
+  a +100 efektivity / +12 % dvojitý kus / +5 h AFK / +300 efektivity, celý set +15 % XP, +8 %, +3 h.
+  Recepty: suroviny z Pralese + hrobka + Hlubina. Výroba 520 / 600 / 700 / 860 XP.
 
-Testy: `AncientJungleTest`, `WalkGridTest`, `LocationTransitionsTest`.
+Testy: `AncientJungleTest`, `JungleDigTest`, `ArchaeologyTest`, `WalkGridTest`, `LocationTransitionsTest`.

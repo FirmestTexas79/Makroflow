@@ -616,6 +616,231 @@ def heart_stone():
     return ic.finish(seams=False)
 
 
+# ═════════ PRALES PRASTARÉHO (docs/adr/0153) – věci z doby, kdy byly nové ═════════
+def painted_pebble():
+    """Malovaný oblázek: hladký šedý oblázek s namalovaným okem (bílá, lapis, černá zornice) a mokrým leskem."""
+    ic = I()
+    ic.part(ic.ellipse(12.4, 14.6, 9.6, 7.0), "slate", "flat", bias=-0.45)
+    peb = ic.ellipse(12.0, 13.0, 9.6, 7.0)
+    ic.part(peb, "slate", "dome", ambient=0.42, bias=0.06)
+    eye = ic.poly([(5.6, 13.0), (9.0, 9.8), (15.0, 9.8), (18.4, 13.0), (15.0, 16.2), (9.0, 16.2)])
+    for y, x in zip(*np.nonzero(eye)): ic.px(x, y, R["bone"][4])
+    for y, x in zip(*np.nonzero(edges(eye)[0])): ic.px(x, y, R["obsidian"][1])
+    iris = ic.ellipse(12.0, 13.0, 2.8, 2.8)
+    for y, x in zip(*np.nonzero(iris)): ic.px(x, y, R["lapis"][2])
+    for y, x in zip(*np.nonzero(ic.ellipse(12.0, 13.0, 1.2, 1.2))): ic.px(x, y, R["obsidian"][0])
+    ic.px(11, 12, R["lapis"][5])
+    for (x, y) in ((7, 8), (8, 8), (6, 9)): ic.px(x, y, R["slate"][4])                                  # mokrý lesk
+    return ic.finish()
+
+
+def fresh_tablet():
+    """Čerstvá destička: měkká hlína, vrypy lesklé vlhkem a přes jméno otisk palce."""
+    ic, body = tablet("clay", 4, 3, 19, 20, bias=0.08)
+    for y, x in zip(*np.nonzero(ic.a)):
+        if (x in (4, 19) and y in (3, 20)): ic.a[y, x] = False; ic.pid[y, x] = -1
+    cuneiform(ic, 7, 6, 17, 18, 4, seed=42, gap=lambda x, y: 9 <= x <= 14 and 9 <= y <= 13)
+    thumb = ic.ellipse(11.6, 11.4, 3.6, 2.8)                                                              # otisk palce
+    for y, x in zip(*np.nonzero(thumb)): ic.shade_px(x, y, -1)
+    for r in (1.2, 2.4):
+        for y, x in zip(*np.nonzero((ic.ellipse(11.6, 11.4, r + 0.6, r * 0.8 + 0.5) & ~ic.ellipse(11.6, 11.4, r, r * 0.8)) & thumb)): ic.shade_px(x, y, -1)
+    for (x, y) in ((6, 5), (7, 5), (16, 15), (17, 14)): ic.px(x, y, R["clay"][5])                        # vlhký lesk
+    return ic.finish()
+
+
+def new_copper():
+    """Nová měděná mince Arhu: lesklá měď, tvář z profilu celá – s okem, nosem a korunkou."""
+    def em(ic):
+        return ic.ellipse(11.0, 11.4, 3.4, 4.2) | ic.poly([(13.6, 10.6), (15.6, 12.4), (13.6, 13.2)]) | ic.rect(9, 15, 13, 16) | \
+            ic.rect(8, 6, 14, 6) | ic.rect(8, 5, 8, 5) | ic.rect(11, 5, 11, 5) | ic.rect(14, 5, 14, 5)
+    ic = coin("copper", em, seed=43)
+    ic.px(12, 10, R["copper"][0])                                                                         # oko
+    for (x, y) in ((6, 6), (7, 5), (5, 8)): ic.px(x, y, R["copper"][5])                                  # lesk nové mince
+    return ic.finish()
+
+
+def reed_trap():
+    """Proutěná vrš: kužel z rákosu, obruče a v ústí stříbrná ryba, která se ještě mrská."""
+    ic = I()
+    cone = ic.poly([(2.0, 6.0), (21.0, 11.0), (21.0, 13.0), (2.0, 19.0)])
+    ic.part(cone, "bamboo", "htube")
+    for x in range(4, 21, 4):
+        for y, xx in zip(*np.nonzero(ic.rect(x, 0, x, 23) & cone)): ic.shade_px(xx, y, -1)            # obruče
+    for y in range(7, 19, 2):
+        for y2, x2 in zip(*np.nonzero(ic.line(2.0, y, 21.0, 12.0, 0.6) & cone)): ic.shade_px(x2, y2, 1 if (x2 + y) % 3 else -1)
+    ic.part(ic.ellipse(3.0, 12.6, 2.2, 6.8), "bamboo", "dome", bias=-0.2)                               # ústí
+    fish = ic.ellipse(6.4, 12.4, 4.6, 2.2) | ic.poly([(1.0, 9.6), (2.8, 12.4), (1.0, 15.2)])
+    ic.part(fish & ~ic.rect(0, 0, 1, 23) | ic.poly([(0.2, 9.8), (2.6, 12.4), (0.2, 15.0)]), "silver", "dome", bias=0.05)
+    ic.px(9, 12, R["obsidian"][0]); ic.px(8, 11, R["silver"][4])
+    for (x, y) in ((0, 7), (1, 6), (0, 17)): ic.px(x, y, R["blue"][4])                                  # kapky
+    return ic.finish()
+
+
+def ancient_scale():
+    """Šupina Prastarého: velká jako štít, olivově hnědá s vystouplým hřebenem uprostřed, rýhy jako letokruhy,
+    lesklý okraj a chomáček mechu s kvítkem."""
+    ic = I()
+    P = [(12.0, 2.0), (19.6, 6.0), (21.4, 13.0), (17.0, 20.4), (12.0, 22.4), (7.0, 20.4), (2.6, 13.0), (4.4, 6.0)]
+    sc = ic.poly(P)
+    ic.part(ic.poly([(x + 0.8, y + 1.4) for x, y in P]) & ~sc, "khaki", "flat", bias=-0.5)
+    ic.part(sc, "khaki", "dome", ambient=0.42)
+    ic.part(ic.poly([(12.0, 3.6), (13.6, 12.0), (12.0, 20.6), (10.4, 12.0)]), "khaki", "dome", bias=0.12)   # hřeben
+    for k in (1, 2):
+        ring = ic.ellipse(12.0, 13.6, 9.0 - 2.8 * k, 9.6 - 3.0 * k) & ~ic.ellipse(12.0, 13.6, 8.2 - 2.8 * k, 8.8 - 3.0 * k)
+        for y, x in zip(*np.nonzero(ring & sc)): ic.shade_px(x, y, -2)
+    for y, x in zip(*np.nonzero(edges(sc)[0])): ic.shade_px(x, y, 1)
+    for (x, y) in ((7, 6), (8, 5), (9, 4)): ic.px(x, y, R["khaki"][4])
+    for (x, y) in ((15, 18), (16, 17), (14, 19), (17, 18)): ic.px(x, y, R["green"][3])                  # mech
+    ic.px(16, 16, R["red"][3])
+    return ic.finish()
+
+
+def incense_cone():
+    """Kužel kadidla na hliněné misce: jantarová pryskyřice napůl spálená, nahoře žhavý bod a stoupající dým."""
+    ic = I()
+    ic.part(ic.ellipse(12.0, 19.0, 8.6, 3.4), "terracotta", "dome", bias=-0.05)
+    ic.part(ic.ellipse(12.0, 18.4, 6.4, 2.0), "terracotta", "flat", bias=-0.3)
+    ic.part(ic.poly([(12.0, 9.4), (16.4, 18.6), (7.6, 18.6)]), "amber", "dome", ambient=0.42)
+    for y, x in zip(*np.nonzero(ic.poly([(12.0, 9.0), (13.6, 12.4), (10.4, 12.4)]))): ic.px(x, y, R["fossil"][1])   # ohořelá špička
+    ic.px(12, 9, R["amber"][5]); ic.px(12, 10, R["ruby"][3])
+    for k, (x, y) in enumerate(((12, 7), (11, 6), (11, 5), (12, 4), (13, 3), (13, 2), (12, 1))):        # dým
+        ic.px(x, y, R["white"][1 + (k % 2)])
+    return ic.finish()
+
+
+def offering_bowl():
+    """Obětní miska: hliněná miska s modrým pruhem, plná kaše, lžíce v ní stojí sama, stoupá pára."""
+    ic = I()
+    ic.part(ic.ellipse(12.0, 15.0, 9.8, 5.6) & ic.rect(0, 13, 23, 23), "terracotta", "dome")
+    for x in range(3, 21):
+        if ic.a[17, x]: ic.px(x, 17, R["lapis"][2])
+    ic.part(ic.ellipse(12.0, 13.4, 9.6, 3.2), "bone", "dome", ambient=0.5)                              # kaše
+    for (x, y) in ((8, 13), (14, 12), (11, 14), (16, 14)): ic.shade_px(x, y, -1)
+    ic.part(ic.line(14.0, 13.0, 17.4, 3.2, 1.6), "wood", "tube", axis=(14.0, 13.0, 17.4, 3.2))         # lžíce
+    ic.part(ic.ellipse(17.6, 3.0, 1.6, 1.4), "wood", "dome")
+    for (x, y) in ((8, 9), (7, 8), (8, 7), (10, 9), (11, 8), (10, 6)): ic.px(x, y, R["white"][2])        # pára
+    return ic.finish()
+
+
+def chronicler_seal():
+    """Pečeť kronikáře: kamenný váleček a pod ním proužek hlíny s otiskem – postava s korunou a hvězdou v dlani."""
+    ic = I()
+    strip = ic.rect(2, 13, 21, 20)
+    ic.part(ic.rect(3, 20, 22, 21) | ic.rect(22, 14, 22, 20), "clay", "flat", bias=-0.4)
+    ic.part(strip, "clay", "dome", ambient=0.5)
+    fig = (ic.ellipse(9.0, 15.0, 1.2, 1.2) | ic.rect(8, 16, 9, 19) | ic.rect(7, 14, 7, 14) | ic.rect(9, 14, 9, 14) |
+           ic.rect(10, 16, 12, 16) | ic.rect(13, 15, 13, 15) | ic.rect(13, 17, 13, 17) | ic.rect(12, 16, 14, 16))
+    engrave(ic, fig, 2)
+    engrave(ic, ic.rect(16, 15, 16, 19) | ic.rect(18, 15, 18, 19), 1)
+    engrave(ic, ic.rect(4, 14, 4, 19), 1)
+    ic.part(ic.rect(3, 4, 20, 10), "slate", "htube")
+    ic.part(ic.ellipse(3.2, 7.0, 1.6, 3.4), "slate", "dome", bias=-0.1)
+    ic.part(ic.ellipse(20.4, 7.0, 1.6, 3.4), "slate", "dome", bias=0.12)
+    for x in range(5, 19, 2): ic.shade_px(x, 6, -2); ic.shade_px(x + 1, 8, -2)
+    ic.px(20, 7, R["slate"][0])
+    return ic.finish()
+
+
+def lapis_eye():
+    """Lapisové oko ze sochy: mandlový tvar ve zlatém rámu, bílá vykládaná bělma, obsidiánová zornice."""
+    ic = I()
+    frame = ic.poly([(1.4, 12.0), (7.0, 5.6), (17.0, 5.6), (22.6, 12.0), (17.0, 18.4), (7.0, 18.4)])
+    ic.part(frame, "gold", "dome")
+    inner = ic.poly([(3.6, 12.0), (8.0, 7.6), (16.0, 7.6), (20.4, 12.0), (16.0, 16.4), (8.0, 16.4)])
+    ic.part(inner, "bone", "dome", ambient=0.55, bias=0.1)
+    ic.part(ic.ellipse(12.0, 12.0, 4.4, 4.4) & inner, "lapis", "dome")
+    ic.part(ic.ellipse(12.0, 12.0, 1.8, 1.8), "obsidian", "dome", bias=-0.1)
+    ic.px(10, 10, R["lapis"][5]); ic.px(11, 10, R["lapis"][4])
+    for (x, y) in ((4, 17), (20, 6)): ic.shade_px(x, y, -2)                                            # vylomené místo
+    return ic.finish()
+
+
+def star_in_hand():
+    """Hvězda z dlaně: pěticípá hvězda z hvězdného skla, světlo uvnitř a jiskry kolem."""
+    ic = I()
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = 10.6 if k % 2 == 0 else 4.4
+        pts.append((12.0 + math.cos(a) * r, 12.8 + math.sin(a) * r))
+    star = ic.poly(pts)
+    ic.part(star, "starglass", "dome", ambient=0.4)
+    for y, x in zip(*np.nonzero(ic.ellipse(12.0, 12.8, 2.6, 2.6) & star)): ic.px(x, y, R["starglass"][5])
+    for (x, y, c) in ((12, 12, 5), (11, 11, 5), (10, 9, 4), (9, 10, 4)): ic.px(x, y, R["starglass"][c])
+    for (x, y) in ((3, 3), (20, 4), (21, 20), (2, 19)): ic.px(x, y, R["starglass"][4]); ic.px(x + 1, y, R["white"][3])
+    return ic.finish(seams=False)
+
+
+def shed_claw():
+    """Obroušený dráp: zahnutý tmavý dráp s ohlazenou, světlejší špičkou a prasklinami u kořene."""
+    ic = I()
+    claw = ic.poly([(3.0, 20.0), (4.4, 13.0), (8.0, 7.0), (13.6, 3.0), (19.4, 2.6), (14.6, 6.6), (11.4, 11.0), (9.4, 16.8), (9.4, 21.4)])
+    ic.part(claw, "obsidian", "dome", ambient=0.4, bias=0.08)
+    for y, x in zip(*np.nonzero(claw & ic.rect(13, 0, 23, 7))): ic.shade_px(x, y, 2)                   # ohlazená špička
+    ic.part(ic.ellipse(6.0, 20.6, 4.0, 2.0), "bone", "dome", bias=-0.1)                                  # kořen
+    for (x, y) in ((6, 15), (7, 14), (5, 17)): ic.shade_px(x, y, -2)
+    for (x, y) in ((9, 9), (10, 8), (11, 7)): ic.px(x, y, R["obsidian"][4])
+    return ic.finish()
+
+
+def bird_egg():
+    """Vajíčko z hřbetu: modré tečkované vajíčko v hnízdě z mechu a stébel."""
+    ic = I()
+    nest = ic.ellipse(12.0, 17.6, 10.4, 4.6)
+    ic.part(nest, "green", "dome", bias=-0.1)
+    for k in range(9):
+        x0 = 2.4 + k * 2.2
+        for y, x in zip(*np.nonzero(ic.line(x0, 15.0 + (k % 3), x0 + 3.0, 19.0 - (k % 2), 0.6) & nest)): ic.px(x, y, R["straw"][2 + (k % 2)])
+    egg = ic.ellipse(12.0, 11.6, 5.4, 6.8)
+    ic.part(egg, "blue", "dome", ambient=0.45, bias=0.18)
+    for (x, y) in ((10, 9), (14, 12), (11, 14), (13, 8), (9, 13), (15, 15)): ic.shade_px(x, y, -2)
+    ic.px(10, 7, R["white"][3]); ic.px(9, 8, R["white"][2])
+    return ic.finish()
+
+
+def lost_tooth():
+    """Ztracený zub Prastarého: dlouhý zub jako dýka, sklovina se žlutými pruhy, tmavší kořen."""
+    ic = I()
+    tooth = ic.poly([(19.6, 2.4), (15.6, 9.0), (10.0, 15.2), (7.0, 18.0), (5.0, 16.2), (8.4, 11.4), (14.4, 5.0)])
+    ic.part(tooth, "bone", "dome", ambient=0.42, bias=0.06)
+    ic.part(ic.poly([(7.0, 18.0), (5.0, 16.2), (2.2, 19.0), (3.4, 21.6), (5.4, 21.4)]), "fossil", "dome", bias=-0.05)   # kořen
+    for t in (0.3, 0.55, 0.8):
+        x, y = 19.6 - 13.6 * t, 2.4 + 13.6 * t
+        for yy, xx in zip(*np.nonzero(ic.line(x - 1.4, y - 1.2, x + 1.2, y + 1.4, 0.6) & tooth)): ic.px(xx, yy, R["bone"][2])
+    for (x, y) in ((17, 4), (16, 5), (13, 8)): ic.px(x, y, R["bone"][5])
+    return ic.finish()
+
+
+def breath_glass():
+    """Sklo z výdechu: obláček ztuhlý ve skle, uvnitř spirála jeho dechu."""
+    ic = I()
+    cloud = (ic.ellipse(8.0, 13.6, 5.6, 5.0) | ic.ellipse(14.0, 10.6, 6.4, 6.2) | ic.ellipse(17.4, 15.0, 4.8, 4.4) | ic.ellipse(11.6, 16.6, 6.6, 3.6))
+    ic.part(ic.ellipse(12.4, 20.4, 9.4, 1.6), "fossil", "flat", bias=-0.5)                              # stín na písku
+    ic.part(cloud, "starglass", "dome", ambient=0.42)
+    for k in range(18):
+        a = k * 0.55; r = 0.6 + k * 0.32
+        x, y = 13.0 + math.cos(a) * r, 12.6 + math.sin(a) * r * 0.8
+        if ic.a[int(y), int(x)]: ic.px(int(x), int(y), R["starglass"][4 if k % 3 else 5])
+    for (x, y) in ((10, 6), (11, 5), (6, 10)): ic.px(x, y, R["starglass"][5])
+    return ic.finish()
+
+
+def breath_chronicle():
+    """Kronika nádechů: dlouhý lněný svitek, řádky čárek po pětkách – a poslední řádek prázdný."""
+    ic = I()
+    ic.part(ic.poly([(6.0, 5.0), (19.0, 5.0), (19.0, 19.0), (6.0, 19.0)]), "linen", "flat", ambient=0.6)
+    tube(ic, 4.0, 4.0, 20.6, 4.0, 3.0, "linen", bias=0.05)
+    tube(ic, 4.0, 20.0, 20.6, 20.0, 3.0, "linen", bias=-0.05)
+    for (x, y) in ((3, 4), (21, 4), (3, 20), (21, 20)): ic.part(ic.ellipse(x + 0.5, y + 0.5, 1.4, 1.6), "gold", "dome")
+    for y in (6, 9, 12):                                                                                # řádky čárek po pětkách
+        for gx in (8, 13):
+            for k in range(4): ic.px(gx + k, y, R["sack"][1]); ic.px(gx + k, y + 1, R["sack"][1])
+            for k in range(5): ic.px(gx - 1 + k, y + 1 if k < 3 else y, R["red_cloth"][2])
+    for x in range(8, 18): ic.px(x, 16, R["linen"][2]) if x % 2 else None                                # prázdný řádek
+    ic.px(8, 16, R["lapis"][2])
+    return ic.finish()
+
+
 def mystery():
     """Nevykopaný nález (docs/adr/0142): hrouda ztvrdlého písku se zlatým otazníkem – vzácnost se ukáže až po vykopání."""
     ic = I()
@@ -669,12 +894,15 @@ FINDS = {
     "SANDGLASS": sandglass, "ARH_SEAL": arh_seal, "RAPTOR_EGG": raptor_egg, "CROWN_SHARD": crown_shard, "COLOSSUS_PELVIS": colossus_pelvis,
     "ASH_URN": ash_urn, "ORACLE_BONE": oracle_bone, "SEA_LILY": sea_lily, "KING_LIST": king_list, "COLOSSUS_CLAW": colossus_claw,
     "GOLD_BEAD": gold_bead, "OBSIDIAN_BLADE": obsidian_blade, "DRAGON_FOSSIL": dragon_fossil, "WORLD_TABLET": world_tablet, "HEART_STONE": heart_stone,
+    "PAINTED_PEBBLE": painted_pebble, "FRESH_TABLET": fresh_tablet, "NEW_COPPER": new_copper, "REED_TRAP": reed_trap, "ANCIENT_SCALE": ancient_scale,
+    "INCENSE_CONE": incense_cone, "OFFERING_BOWL": offering_bowl, "CHRONICLER_SEAL": chronicler_seal, "LAPIS_EYE": lapis_eye, "STAR_IN_HAND": star_in_hand,
+    "SHED_CLAW": shed_claw, "BIRD_EGG": bird_egg, "LOST_TOOTH": lost_tooth, "BREATH_GLASS": breath_glass, "BREATH_CHRONICLE": breath_chronicle,
 }
 
 if __name__ == "__main__":
     from PIL import Image
     icons = [f() for f in FINDS.values()]
-    rows = [icons[i:i + 5] for i in range(0, 40, 5)]
+    rows = [icons[i:i + 5] for i in range(0, len(icons), 5)]
     for i, r in enumerate(rows): sheet(r, f"/tmp/_row{i}.png", scale=6, bg=(0x3A, 0x30, 0x2C))
     ims = [Image.open(f"/tmp/_row{i}.png") for i in range(len(rows))]
     out = Image.new("RGBA", (max(i.width for i in ims), sum(i.height for i in ims)))

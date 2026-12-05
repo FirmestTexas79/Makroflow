@@ -42,13 +42,15 @@ object ArchMenus {
 
     private fun silhouette(px: IntArray): IntArray = IntArray(px.size) { if ((px[it] ushr 24) != 0) 0xFF4A3426.toInt() else 0 }
 
-    /** Kde v hrobce naleziště leží, slovy (podle polohy v mapě 320 × 640). */
+    /** Kde naleziště leží, slovy – lokace a poloha v její mapě („v hrobce nahoře vlevo“, „v Pralese za portálem uprostřed“). */
     fun where(site: GatherSpot): String {
         val p = cz.uhk.macroflow.pokemon.skills.GatherLayout.PLACES[site] ?: return ""
-        val map = cz.uhk.macroflow.pokemon.cave.SandTomb.MAP
+        val jungle = site.biome == "ANCIENT_JUNGLE"
+        val map = if (jungle) cz.uhk.macroflow.pokemon.cave.AncientJungle.MAP else cz.uhk.macroflow.pokemon.cave.SandTomb.MAP
         val v = when { p.baseY < map.artH / 3 -> "nahoře"; p.baseY > map.artH * 2 / 3 -> "dole"; else -> "uprostřed" }
         val h = when { p.baseX < map.artW / 3 -> "vlevo"; p.baseX > map.artW * 2 / 3 -> "vpravo"; else -> "" }
-        return if (h.isEmpty()) v else "$v $h"
+        val place = if (jungle) "v Pralese za portálem" else "v hrobce"
+        return if (h.isEmpty()) "$place $v" else "$place $v $h"
     }
 
     fun stars(q: Quality?): String = if (q == null) "" else "★".repeat(q.code) + "☆".repeat(3 - q.code)
@@ -109,11 +111,11 @@ object ArchMenus {
                         list.addView(c)
                         val c2 = WorkshopMenus.card(ui)
                         val clueText = when {
-                            info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. Přímo v hrobce ${where(info.target)} je v písku přerušovaný kruh " +
+                            info.target != null -> "🗺️ Máš stopu: „${info.target.label}“. ${where(info.target).replaceFirstChar { it.uppercase() }} je v zemi přerušovaný kruh " +
                                 "s cedulkou a otazníkem. Dojdi k němu, klepni na něj a hledej sondou " +
                                 "(${Archaeology.prospectCost(DigSites.index(info.target))} Střepů za hledání)."
                             info.nextLocked != null -> "🗺️ Další naleziště zatím neznáš. Vykopej na posledním odkrytém místě ${Archaeology.CLUE_AFTER} nálezy – v hlíně najdeš stopu."
-                            else -> "🗺️ Odkryl jsi všechna naleziště hrobky."
+                            else -> "🗺️ Odkryl jsi všechna naleziště – v hrobce i v Pralese."
                         }
                         c2.addView(ui.text(clueText, 15f), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                         list.addView(c2)

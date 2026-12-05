@@ -1,6 +1,6 @@
 """
 Archeologie (region 2, docs/adr/0123) – generuje app/.../skills/DigArt.kt: suroviny z hrobky 12 × 12, lopatky, štětce
-a Archeologův set 16 × 16 (dig_art.py) a 40 nálezů 24 × 24 (dig_finds.py). Spustit: python tools/skillart/gen_dig_art.py
+Archeologův set a Set poutníka časem 16 × 16 (dig_art.py) a 55 nálezů 24 × 24 (dig_finds.py). Spustit: python tools/skillart/gen_dig_art.py
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +46,9 @@ object DigArt {
         Resource.DIG_VERTEBRA -> decode(RES_VERTEBRA)
         Resource.DIG_AMBER -> decode(RES_AMBER)
         Resource.DIG_COIN -> decode(RES_COIN)
+        Resource.DIG_CLAY -> decode(RES_CLAY)
+        Resource.DIG_SEAL -> decode(RES_SEAL)
+        Resource.DIG_STARGLASS -> decode(RES_STARGLASS)
         else -> null
     }
 
@@ -62,6 +65,10 @@ object DigArt {
         Gear.ARCH_SHIRT -> decode(ASET_SHIRT)
         Gear.ARCH_PANTS -> decode(ASET_PANTS)
         Gear.ARCH_BOOTS -> decode(ASET_BOOTS)
+        Gear.TIME_HAT -> decode(TSET_HAT)
+        Gear.TIME_CLOAK -> decode(TSET_CLOAK)
+        Gear.TIME_PANTS -> decode(TSET_PANTS)
+        Gear.TIME_SANDALS -> decode(TSET_SANDALS)
         else -> null
     }
 

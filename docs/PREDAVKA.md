@@ -147,7 +147,7 @@ Další drobnosti z 3. 12.:
 - Suroviny jdou do sad Hlubiny (ADR 0150): Razičův set, Set mlžného dřevaře, Set světluškáře (kódy 101–112, art `gather3_sets.py`).
 - Rybaření v Hlubině (ADR 0151): Inkoustová tůň v Lese, Mělčina u soch a Světlo pod trůnem na Prahu (místa 51–53) + Set tichého rybáře (113–116).
 - Sadařství v Hlubině (ADR 0152): Mlžný švestkovník (Tábor na svahu), Výhon Spící (Kořenový most), Lucernovník (Les) – stromy kreslí aplikace (`Gather3Art.orchardTree`) + Set nočního sadaře (117–120).
-- Prales Prastarého (ADR 0153): od Archeologie lv 60 portál u lebky v Písečné hrobce → stejné místo před 2000 lety (`cave/AncientJungle.kt`, art `gen_jungle.py`), spící animovaný Prastarý (`gen_prastary.py`, 24 snímků). Naleziště a nálezy = 2. etapa.
+- Prales Prastarého (ADR 0153): od Archeologie lv 60 portál u lebky v Písečné hrobce → stejné místo před 2000 lety (`cave/AncientJungle.kt`, art `gen_jungle.py`), spící animovaný Prastarý (`gen_prastary.py`, 24 snímků). Archeologie v Pralese: naleziště `dig_9`–`dig_11` (57–59), nálezy 41–55, sady Tehdy a teď / Živý Prastarý, Set poutníka časem 121–124 (kresba `dig_art.py`, `dig_finds.py` → `gen_dig_art.py`).
 - README = prezentační stránka repozitáře (banner, nadpisy, karty z `tools/readme/gen_readme_art.py` → `docs/readme/`) a pod ní **celé Privacy Policy beze změny** (odkazuje na ni Google Play); kopie v `PRIVACY.md`. Po změně map stačí spustit generátor znovu.
 
 ## 6. Vaření (ADR 0145) – hotové, čeká na doladění čísel

@@ -98,6 +98,10 @@ enum class Resource(val itemId: String, val label: String, val description: Stri
     DIG_VERTEBRA("dig_vertebra", "Prastarý obratel", "Těžký zkamenělý obratel. Hlouběji v hrobce jich je víc."),
     DIG_AMBER("dig_amber", "Jantar", "Kapka zlaté pryskyřice, která pamatuje dobu, kdy tu rostl les."),
     DIG_COIN("dig_coin", "Stará mince", "Ohlazená mince bez čitelného nápisu. Archeoložka ti ji vymění za 5 🪙."),
+    // Prales Prastarého – hrobka před 2000 lety (docs/adr/0153): čerstvé věci, ze kterých v budoucnu zbydou jen Střepy
+    DIG_CLAY("dig_claytablet", "Hliněná tabulka", "Nevypálená tabulka z říčního jílu, vrypy po rydle se ještě lesknou vlhkem. V hrobce z takových zbydou jen Střepy."),
+    DIG_SEAL("dig_sealcyl", "Pečetní váleček", "Kamenný váleček s vyrytým obrázkem. Převálíš ho po hlíně a otiskne se celý příběh – pokaždé stejně."),
+    DIG_STARGLASS("dig_starglass", "Hvězdné sklo", "Zelenkavé sklo, které vzniká jen tam, kde Prastarý ve spánku vydechne do písku. Ještě dlouho hřeje."),
     // Bylinkářství v Bludné bažině – sbírá se srpem (docs/adr/0144)
     HERB_PEATMOSS("herb_peatmoss", "Rašeliník", "Nasáklý mech z rašeliniště, na špičkách rudé hvězdičky. Charmirra jím vystýlá kotel."),
     HERB_MARIGOLD("herb_marigold", "Blatouch", "Žluté kalíšky z břehu tůně, lesklé jako lakované. Prý zahánějí jed."),

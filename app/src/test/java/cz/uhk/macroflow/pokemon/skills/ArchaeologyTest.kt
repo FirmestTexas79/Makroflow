@@ -10,12 +10,13 @@ import kotlin.random.Random
 /** Archeologie v Písečné hrobce (docs/adr/0123). */
 class ArchaeologyTest {
 
-    @Test fun eightSitesFiveFindsEachOneOfEveryRarity() {
-        assertEquals(8, DigSites.ALL.size)
-        assertEquals(40, Artifact.entries.size)
-        assertEquals((1..40).toList(), Artifact.entries.map { it.code })
+    @Test fun elevenSitesFiveFindsEachOneOfEveryRarity() {
+        // 8 v hrobce + 3 v Pralese Prastarého (docs/adr/0153)
+        assertEquals(11, DigSites.ALL.size)
+        assertEquals(55, Artifact.entries.size)
+        assertEquals((1..55).toList(), Artifact.entries.map { it.code })
+        assertEquals(List(8) { "SAND_TOMB" } + List(3) { "ANCIENT_JUNGLE" }, DigSites.ALL.map { it.biome })
         for (s in DigSites.ALL) {
-            assertEquals("SAND_TOMB", s.biome)
             assertEquals(GearSlot.TROWEL, s.toolSlot)
             assertEquals(100, s.catchTable.sumOf { it.second })
             assertTrue(s.catchTable.all { it.first.isDig })
@@ -25,7 +26,7 @@ class ArchaeologyTest {
         assertEquals(DigSites.ALL.map { it.required }.sorted(), DigSites.ALL.map { it.required })
         // Prastarý: sedm legendárních kostí, každá z jiného naleziště (od druhého)
         assertEquals(7, Artifact.COLOSSUS.size)
-        assertEquals(DigSites.ALL.drop(1), Artifact.COLOSSUS.map { it.site })
+        assertEquals(DigSites.ALL.drop(1).take(7), Artifact.COLOSSUS.map { it.site })
     }
 
     @Test fun findsRollPerTickOnlyIntoFreeSlots() {

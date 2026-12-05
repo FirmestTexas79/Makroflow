@@ -448,7 +448,21 @@ enum class Gear(
         xpBonus = mapOf(Skill.ORCHARD to 0.35), afkHours = mapOf(Skill.ORCHARD to 5)),
     DORCH_BOOTS("gear_dorch_boots", 120, GearSlot.BOOTS, "Boty se svítícími tkaničkami",
         "Boty šněrované vlákny z lusků lucernek – ve tmě Lesa pod korunou vidíš, kam šlapeš. +300 k efektivitě česáku a +40 % XP za sadařství.", 0,
-        xpBonus = mapOf(Skill.ORCHARD to 0.40), efficiencyBonus = mapOf(Skill.ORCHARD to 300));
+        xpBonus = mapOf(Skill.ORCHARD to 0.40), efficiencyBonus = mapOf(Skill.ORCHARD to 300)),
+
+    // ── Set poutníka časem (docs/adr/0153): suroviny z Pralese Prastarého ──
+    TIME_HAT("gear_time_hat", 121, GearSlot.HELMET, "Klobouk z palmového listí",
+        "Klobouk spletený z listů palmy u chýše – v Pralese stín, v hrobce o dva tisíce let později už jen vzpomínka na stín. +35 % XP za archeologii, +100 k efektivitě lopatky.", 0,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.35), efficiencyBonus = mapOf(Skill.ARCHAEOLOGY to 100)),
+    TIME_CLOAK("gear_time_cloak", 122, GearSlot.CHEST, "Plášť s pečetěmi",
+        "Lněný plášť barvy říčního jílu, na lemu otisky pečetních válečků – kdo ho vidí, ví, že jsi byl v Arhu, když ještě stál. +35 % XP za archeologii, +12 % šance na dvojitý kus.", 0,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.35), multiBonus = mapOf(Skill.ARCHAEOLOGY to 0.12)),
+    TIME_PANTS("gear_time_pants", 123, GearSlot.LEGS, "Kalhoty od říční hlíny",
+        "Kalhoty s koleny ztvrdlými od jílu z břehu řeky. Klečí se v nich celý den a nic nebolí. +35 % XP za archeologii, kope o 5 h déle bez tebe.", 0,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.35), afkHours = mapOf(Skill.ARCHAEOLOGY to 5)),
+    TIME_SANDALS("gear_time_sandals", 124, GearSlot.BOOTS, "Sandály s hvězdným sklem",
+        "Sandály z Arhu, na přezkách kapky hvězdného skla – svítí, když se blížíš k něčemu, co čeká v hlíně. +300 k efektivitě lopatky a +40 % XP za archeologii.", 0,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 0.40), efficiencyBonus = mapOf(Skill.ARCHAEOLOGY to 300));
 
     /** Dá se vyrobit u pracovního stolu. */
     val craftable: Boolean get() = GearCrafting.recipe(this) != null
@@ -542,7 +556,11 @@ enum class GatherSpot(
     // Sadařství v Hlubině (docs/adr/0152): stromy kreslí aplikace (Gather3Art.orchardTree), ovoce na nich OrchardFruitView
     MIST_PLUM_TREE(54, "sad_svestka", Skill.ORCHARD, "Mlžný švestkovník", Resource.FRUIT_MISTPLUM, 300, 1440, 200, "ROOT_SLOPECAMP"),
     ROOT_PEAR_TREE(55, "sad_vyhon", Skill.ORCHARD, "Výhon Spící", Resource.FRUIT_ROOTPEAR, 380, 1620, 240, "ROOT_BRIDGE"),
-    LANTERN_TREE(56, "sad_lucernovnik", Skill.ORCHARD, "Lucernovník", Resource.FRUIT_LANTERN, 460, 1800, 285, "ROOT_FOREST");
+    LANTERN_TREE(56, "sad_lucernovnik", Skill.ORCHARD, "Lucernovník", Resource.FRUIT_LANTERN, 460, 1800, 285, "ROOT_FOREST"),
+    // Prales Prastarého (docs/adr/0153): naleziště za portálem v hrobce, navazují na Srdce hrobky
+    DIG_RIVERBANK(57, "dig_9", Skill.ARCHAEOLOGY, "Břeh řeky", Resource.DIG_CLAY, 300, 960, 140, "ANCIENT_JUNGLE"),
+    DIG_OFFERING(58, "dig_10", Skill.ARCHAEOLOGY, "Obětní jáma u chrámu", Resource.DIG_SEAL, 380, 1080, 170, "ANCIENT_JUNGLE"),
+    DIG_FLANK(59, "dig_11", Skill.ARCHAEOLOGY, "Pod bokem Prastarého", Resource.DIG_STARGLASS, 460, 1200, 205, "ANCIENT_JUNGLE");
 
     /**
      * Co se tu dá ulovit a s jakou šancí v procentech (součet 100). Rybářská místa mají tři ryby (docs/adr/0120),
@@ -563,6 +581,10 @@ enum class GatherSpot(
         DIG_RAVINE -> listOf(Resource.DIG_SHARD to 50, Resource.DIG_BONE to 28, Resource.DIG_VERTEBRA to 10, Resource.DIG_AMBER to 6, Resource.DIG_COIN to 6)
         DIG_CHAMBER -> listOf(Resource.DIG_SHARD to 46, Resource.DIG_BONE to 26, Resource.DIG_VERTEBRA to 12, Resource.DIG_AMBER to 8, Resource.DIG_COIN to 8)
         DIG_HEART -> listOf(Resource.DIG_SHARD to 40, Resource.DIG_BONE to 26, Resource.DIG_VERTEBRA to 14, Resource.DIG_AMBER to 12, Resource.DIG_COIN to 8)
+        // Prales (docs/adr/0153): čerstvá hlína tabulek, pečetě z obětí a sklo z jeho dechu
+        DIG_RIVERBANK -> listOf(Resource.DIG_CLAY to 60, Resource.DIG_SHARD to 20, Resource.DIG_BONE to 12, Resource.DIG_AMBER to 5, Resource.DIG_COIN to 3)
+        DIG_OFFERING -> listOf(Resource.DIG_SEAL to 50, Resource.DIG_CLAY to 20, Resource.DIG_COIN to 12, Resource.DIG_AMBER to 10, Resource.DIG_SHARD to 8)
+        DIG_FLANK -> listOf(Resource.DIG_STARGLASS to 45, Resource.DIG_SEAL to 15, Resource.DIG_VERTEBRA to 15, Resource.DIG_AMBER to 15, Resource.DIG_CLAY to 10)
         // trsy v bažině (docs/adr/0144): každé místo má i trochu sousedních bylin
         PEAT_BOG -> listOf(Resource.HERB_PEATMOSS to 85, Resource.HERB_MARIGOLD to 15)
         MARIGOLD_BANK -> listOf(Resource.HERB_PEATMOSS to 30, Resource.HERB_MARIGOLD to 60, Resource.HERB_GLOWCAP to 10)
@@ -594,6 +616,9 @@ enum class GatherSpot(
 
     /** Kde to na mapě je (pro cedule a deník). */
     val placeLabel: String get() = when (this) {
+        DIG_RIVERBANK -> "Prales Prastarého – břeh řeky vlevo od mostu"
+        DIG_OFFERING -> "Prales Prastarého – obětní jáma pod chrámovými schody"
+        DIG_FLANK -> "Prales Prastarého – v mechu u boku spícího Prastarého"
         ASH_TREE -> "Popelavá pláň – trávník u lampy pod duny"
         MOTHS -> "Popelavá pláň – levá lampa u cesty ke Ztichlému sadu"
         CYPRESS -> "Bludná bažina – vpravo od věže Charmirry"
@@ -633,6 +658,7 @@ enum class GatherSpot(
         "OZVENA" -> "Ozvěna – rybník v parku vlevo dole, lávka od uličky"
         "MISTY_LAKE" -> "Mlžné jezero – konec mola (schody od výtahu v Ozvěně)"
         "SAND_TOMB" -> "Písečná hrobka (štěrbinou ve skále u kostí v Ozvěnovém kaňonu)"
+        "ANCIENT_JUNGLE" -> "Prales Prastarého (vírem písku nad lebkou v Písečné hrobce, od Archeologie lv 60)"
         "SWAMP" -> "Bludná bažina (Merrinovou loďkou z Mlžného jezera)"
         "ORE_SHAFT" -> "Rudná štola (jeskyňkou v pravé stěně Ozvěnového kaňonu)"
         "ROOT_QUARRY" -> "Ražba Řádu (dveřmi Pozorovatelny B)"
@@ -798,7 +824,10 @@ enum class GearSet(
     DEEP_FISHER("Set tichého rybáře", listOf(Gear.DFISH_HAT, Gear.DFISH_COAT, Gear.DFISH_PANTS, Gear.DFISH_BOOTS),
         xp = mapOf(Skill.FISHING to 0.15), multi = mapOf(Skill.FISHING to 0.08), afkHours = mapOf(Skill.FISHING to 3)),
     DEEP_ORCHARD("Set nočního sadaře", listOf(Gear.DORCH_HAT, Gear.DORCH_APRON, Gear.DORCH_PANTS, Gear.DORCH_BOOTS),
-        xp = mapOf(Skill.ORCHARD to 0.15), multi = mapOf(Skill.ORCHARD to 0.08), afkHours = mapOf(Skill.ORCHARD to 3));
+        xp = mapOf(Skill.ORCHARD to 0.15), multi = mapOf(Skill.ORCHARD to 0.08), afkHours = mapOf(Skill.ORCHARD to 3)),
+    // Prales Prastarého (docs/adr/0153): archeologický set o stupeň silnější než Archeologův
+    TIME_WANDERER("Set poutníka časem", listOf(Gear.TIME_HAT, Gear.TIME_CLOAK, Gear.TIME_PANTS, Gear.TIME_SANDALS),
+        xp = mapOf(Skill.ARCHAEOLOGY to 0.15), multi = mapOf(Skill.ARCHAEOLOGY to 0.08), afkHours = mapOf(Skill.ARCHAEOLOGY to 3));
 
     val hasBonus: Boolean get() = xp.isNotEmpty() || multi.isNotEmpty() || afkHours.isNotEmpty()
 
@@ -844,6 +873,7 @@ object GearCrafting {
     val GLOWBUG_SET = GearSet.GLOWBUG.pieces
     val DEEP_FISHER_SET = GearSet.DEEP_FISHER.pieces
     val DEEP_ORCHARD_SET = GearSet.DEEP_ORCHARD.pieces
+    val TIME_SET = GearSet.TIME_WANDERER.pieces
     val ACCESSORIES = listOf(Gear.GRASS_RING, Gear.FIRE_RING, Gear.ADV_NECKLACE, Gear.FIRE_SOUL)
     val TOOLS = listOf(Gear.COPPER_AXE, Gear.COPPER_PICKAXE, Gear.COPPER_NET, Gear.SILVER_AXE, Gear.SILVER_PICKAXE, Gear.SILVER_NET,
         Gear.GOLD_AXE, Gear.GOLD_PICKAXE, Gear.GOLD_NET, Gear.COPPER_PICKER, Gear.SILVER_PICKER, Gear.GOLD_PICKER,
@@ -940,6 +970,11 @@ object GearCrafting {
         Gear.DORCH_APRON -> linkedMapOf(Resource.FRUIT_MISTPLUM.itemId to 40, Resource.FRUIT_ROOTPEAR.itemId to 30, Resource.FISH_INKFISH.itemId to 20, Resource.ROOT_HAIR.itemId to 40)
         Gear.DORCH_PANTS -> linkedMapOf(Resource.FRUIT_ROOTPEAR.itemId to 40, Resource.ORE_SILENT.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
         Gear.DORCH_BOOTS -> linkedMapOf(Resource.FRUIT_LANTERN.itemId to 25, Resource.FRUIT_BANANA.itemId to 30, Resource.BUG_GLOWFLY.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
+        // Set poutníka časem (docs/adr/0153): suroviny z Pralese + hrobka + Hlubina
+        Gear.TIME_HAT -> linkedMapOf(Resource.DIG_CLAY.itemId to 60, Resource.DIG_AMBER.itemId to 15, Resource.ROOT_GLOWTUBER.itemId to 10)
+        Gear.TIME_CLOAK -> linkedMapOf(Resource.DIG_CLAY.itemId to 40, Resource.DIG_SEAL.itemId to 30, Resource.DIG_BONE.itemId to 40, Resource.ROOT_HAIR.itemId to 40)
+        Gear.TIME_PANTS -> linkedMapOf(Resource.DIG_SEAL.itemId to 40, Resource.DIG_VERTEBRA.itemId to 20, Resource.ROOT_SLEEPER.itemId to 20)
+        Gear.TIME_SANDALS -> linkedMapOf(Resource.DIG_STARGLASS.itemId to 25, Resource.DIG_AMBER.itemId to 30, Resource.ORE_LUMENITE.itemId to 15, Resource.ROOT_HEARTSHOOT.itemId to 8)
         // Kořenářův set: kořeny z Hlubiny + suroviny z regionu 2 + region 1
         Gear.ROOT_HOOD -> linkedMapOf(Resource.ROOT_HAIR.itemId to 60, Resource.HERB_GLOWCAP.itemId to 15, Resource.LEAF_DRY.itemId to 8)
         Gear.ROOT_APRON -> linkedMapOf(Resource.ROOT_HAIR.itemId to 40, Resource.ROOT_GLOWTUBER.itemId to 30, Resource.LOG_CYPRESS.itemId to 20, Resource.FISH_TROUT.itemId to 20)
@@ -1020,6 +1055,7 @@ object GearCrafting {
         Gear.DMINER_PANTS, Gear.FOGLOG_PANTS, Gear.GLOWBUG_PANTS -> 700; Gear.DMINER_BOOTS, Gear.FOGLOG_BOOTS, Gear.GLOWBUG_BOOTS -> 860
         Gear.DFISH_HAT -> 520; Gear.DFISH_COAT -> 600; Gear.DFISH_PANTS -> 700; Gear.DFISH_BOOTS -> 860
         Gear.DORCH_HAT -> 520; Gear.DORCH_APRON -> 600; Gear.DORCH_PANTS -> 700; Gear.DORCH_BOOTS -> 860
+        Gear.TIME_HAT -> 520; Gear.TIME_CLOAK -> 600; Gear.TIME_PANTS -> 700; Gear.TIME_SANDALS -> 860
         else -> 0
     }
 

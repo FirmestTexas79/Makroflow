@@ -552,7 +552,7 @@ class MakromonMapActivity : AppCompatActivity() {
         // AFK těžba / kácení: po návratu ukázat, co se za tu dobu udělalo (docs/adr/0035)
         mapWorld.postDelayed({ reportAfk() }, 700)
         // návrat z vykopávky (Archeologie): naleziště a nálezy znovu
-        if (currentBiome == BiomeType.SAND_TOMB) mapWorld.postDelayed({ if (!isFinishing) refreshDigSites() }, 300)
+        if (currentBiome == BiomeType.SAND_TOMB || currentBiome == BiomeType.ANCIENT_JUNGLE) mapWorld.postDelayed({ if (!isFinishing) refreshDigSites() }, 300)
         // návrat z Výhně: po přetavení se na podstavci objeví nová relikvie
         if (currentBiome == BiomeType.SMITHY && worldScale > 0) placeSmithyRelics()
         // návrat z Alchymie: po transmutaci vyletí z kotle nová relikvie
@@ -1276,7 +1276,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 // Rudná štola – Těžba v regionu 2 (docs/adr/0146)
                 cz.uhk.macroflow.pokemon.cave.EchoCanyon.SHAFT_NODE -> walkInto(BiomeType.ORE_SHAFT, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, MapTransition.CAVE_IN)
                 cz.uhk.macroflow.pokemon.cave.EchoCanyon.TOMB_NODE -> walkInto(BiomeType.SAND_TOMB, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, MapTransition.FADE)
-                in cz.uhk.macroflow.pokemon.cave.SandTomb.DIG_NODES -> onDigSite(nodeName)
+                in cz.uhk.macroflow.pokemon.cave.SandTomb.DIG_NODES, in cz.uhk.macroflow.pokemon.cave.AncientJungle.DIG_NODES -> onDigSite(nodeName)
                 cz.uhk.macroflow.pokemon.cave.SandTomb.SARIA_NODE -> onSaria()
                 cz.uhk.macroflow.pokemon.cave.SandTomb.TABLE_NODE -> openArchCollection()
                 cz.uhk.macroflow.pokemon.cave.SandTomb.SKULL_NODE -> onColossusSkull()
@@ -1916,7 +1916,8 @@ class MakromonMapActivity : AppCompatActivity() {
                     })
                     placeVortex(AJ.PORTAL_X, AJ.PORTAL_Y)
                     placePrastary()
-                    placeGatherSpots()
+                    placeGatherSpots()                                  // naleziště Archeologie (docs/adr/0153)
+                    startDigTicker()
                 }
                 currentBiome == BiomeType.SWAMP -> if (worldScale > 0) {
                     val SW = cz.uhk.macroflow.pokemon.cave.Swamp
@@ -4446,7 +4447,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
     private val digTicker = object : Runnable {
         override fun run() {
-            if (isFinishing || currentBiome != BiomeType.SAND_TOMB) return
+            if (isFinishing || (currentBiome != BiomeType.SAND_TOMB && currentBiome != BiomeType.ANCIENT_JUNGLE)) return
             val ctx = applicationContext
             lifecycleScope.launch {
                 val r = kotlinx.coroutines.withContext(Dispatchers.IO) {
@@ -4494,6 +4495,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 !hasTools -> showMapToast("🐿️ Saria na tebe od stolu volá: „Holýma rukama ne! Pojď si pro lopatku a štětec.“")
                 revealed -> openGatherSpot(spot)
                 target == spot -> openProspect(spot)
+                spot.biome == "ANCIENT_JUNGLE" -> showMapToast("🌿 Jen kořeny a vlhká hlína. Bez stopy tu kopat nemá smysl – Saria v hrobce ti poradí, kde hledat.")
                 else -> showMapToast("🏜️ Jen písek a vítr. Bez stopy tu kopat nemá smysl – zeptej se Sarii.")
             }
         }
