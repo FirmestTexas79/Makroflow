@@ -4435,7 +4435,7 @@ class MakromonMapActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
             val d = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                DigState(AS.revealed(ctx).toSet(), AS.prospectTarget(ctx), AS.pending(ctx), cz.uhk.macroflow.pokemon.skills.SkillStore.activity(ctx)?.spot)
+                DigState(digRevealed(ctx).toSet(), AS.prospectTarget(ctx), AS.pending(ctx), cz.uhk.macroflow.pokemon.skills.SkillStore.activity(ctx)?.spot)
             }
             digSites.forEach { (spot, v) ->
                 v.state = when {
@@ -4492,7 +4492,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
             val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
             val (revealed, target, here) = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                Triple(AS.isRevealed(ctx, spot), AS.prospectTarget(ctx), AS.pending(ctx).filter { it.site == spot }.maxByOrNull { it.rarity.ordinal })
+                Triple(spot in digRevealed(ctx), AS.prospectTarget(ctx), AS.pending(ctx).filter { it.site == spot }.maxByOrNull { it.rarity.ordinal })
             }
             val hasTools = kotlinx.coroutines.withContext(Dispatchers.IO) { SS.count(ctx, cz.uhk.macroflow.pokemon.skills.Gear.OLD_TROWEL.id) > 0 || SS.equipped(ctx, cz.uhk.macroflow.pokemon.skills.GearSlot.TROWEL) != null }
             when {
@@ -4880,7 +4880,7 @@ class MakromonMapActivity : AppCompatActivity() {
         val ctx = applicationContext
         lifecycleScope.launch {
             val AS = cz.uhk.macroflow.pokemon.skills.ArchStore
-            val (finds, rev) = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.finds(ctx) to AS.revealed(ctx).toSet() }
+            val (finds, rev) = kotlinx.coroutines.withContext(Dispatchers.IO) { AS.finds(ctx) to digRevealed(ctx).toSet() }
             cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.collection(findViewById(R.id.mapRootContainer), finds, rev)
         }
     }
@@ -5043,6 +5043,10 @@ class MakromonMapActivity : AppCompatActivity() {
     // ── Ladění příběhu (jen debug build) ──
 
     /** Dev keycard (jen debug build): otevře zámky zóny 3, které jinak hlídá příběh. Zlatý kupón ji zahrnuje. */
+    /** Naleziště odkrytá hráči; s debug klíčenkou (nebo kupónem) všechna – bez stopy a prospekce. */
+    private fun digRevealed(ctx: android.content.Context): List<cz.uhk.macroflow.pokemon.skills.GatherSpot> =
+        if (devKeycard()) cz.uhk.macroflow.pokemon.skills.DigSites.ALL else cz.uhk.macroflow.pokemon.skills.ArchStore.revealed(ctx)
+
     private fun devKeycard() = BuildConfig.DEBUG && gamePrefs.getBoolean(DEBUG_KEYCARD_KEY, false) || coupon()
 
     /** Zlatý kupón (jen debug build, zapínatelný): otevře každou lokaci zamčenou postupem, kroky i výdrží. */
