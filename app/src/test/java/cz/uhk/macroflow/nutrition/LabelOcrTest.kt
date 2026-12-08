@@ -59,6 +59,30 @@ class LabelOcrTest {
         assertEquals(60f, r.carbs!!, 0f); assertEquals(21f, r.sugar!!, 0f); assertEquals(10f, r.protein!!, 0f)
     }
 
+    /** Skutečný výstup ML Kit z fotky tabulky na emulátoru (nakřivo, „g“ čtené jako „9“, „Sůl“ jako „Sůi“). */
+    @Test fun skutecnyVystupMlKit() {
+        fun l(t: String, a: Int, b: Int, c: Int, d: Int, ang: Float) = Line(t, a, b, c, d, ang)
+        val lines = listOf(
+            l("výživové údaje", 49, 54, 303, 99, -1.62f), l("Energetická hodnota", 51, 121, 359, 167, -2.06f),
+            l("Tuky", 52, 214, 124, 245, 0f), l("z toho nasycené mastné kyseliny", 74, 275, 571, 326, -1.72f),
+            l("Sacharidy", 59, 370, 208, 402, 0f), l("z toho cukry", 81, 447, 259, 483, -0.86f),
+            l("Vláknina", 64, 532, 193, 559, 0f), l("Bilkoviny", 68, 611, 202, 643, 0f), l("Sůi", 69, 689, 115, 720, -4.09f),
+            l("na 100g", 627, 40, 767, 77, -2.2f), l("1590 kJ/378 kcb36 kJ l 151 kcal", 630, 95, 1141, 140, -1.99f),
+            l("8,19", 632, 192, 706, 224, 1.84f), l("1,4 g", 636, 273, 709, 303, 0.94f), l("60g", 637, 353, 702, 384, 5.17f),
+            l("219", 640, 433, 704, 464, 3.26f), l("7,8 g", 643, 513, 716, 543, 1.08f), l("10 g", 646, 592, 710, 624, 2.55f),
+            l("na porci 40 g", 887, 27, 1079, 66, -1.64f), l("0,35 g", 648, 671, 742, 705, 3.03f),
+            l("3,2 g", 893, 186, 966, 215, 0f), l("0,6g", 894, 264, 968, 294, 1.23f), l("24 g", 898, 346, 961, 376, 0f),
+            l("8,4 g", 900, 423, 974, 455, 2.72f), l("3,1 9", 903, 503, 977, 534, 1.61f), l("4,0 g", 906, 586, 980, 615, 0f),
+            l("0,14 g", 908, 662, 1001, 695, 1.26f)
+        )
+        val r = LabelOcr.parse(lines)
+        assertEquals(378f, r.kcal!!, 0f)
+        assertEquals(8.1f, r.fat!!, 0.001f); assertEquals(1.4f, r.satFat!!, 0f)
+        assertEquals(60f, r.carbs!!, 0f); assertEquals(21f, r.sugar!!, 0f)
+        assertEquals(7.8f, r.fiber!!, 0f); assertEquals(10f, r.protein!!, 0f); assertEquals(0.35f, r.salt!!, 0f)
+        assertEquals(8, r.found)
+    }
+
     @Test fun jenKilojouly() {
         val r = LabelOcr.parseText("Energy 1674 kJ\nFat 20 g\nCarbohydrate 50 g\nof which sugars 30 g\nProtein 6 g\nSalt 0.5 g")
         assertEquals(400f, r.kcal!!, 0.2f)

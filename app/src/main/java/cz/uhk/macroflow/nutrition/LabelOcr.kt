@@ -47,7 +47,7 @@ object LabelOcr {
         Key.FIBER to Regex("vlaknin|fibre|fiber|ballaststoff"),
         Key.CARBS to Regex("sacharid|carbohydrat|kohlenhydrat|uhlohydr|glycid"),
         Key.PROTEIN to Regex("bilkovin|bielkovin|protein|eiweiss|eiweis"),
-        Key.SALT to Regex("\\b(sul|sol|salt|salz|sel)\\b"),
+        Key.SALT to Regex("\\b(sul|su[il1]|sol|salt|salz|sel)\\b"),   // OCR čte „Sůl“ i jako „Sůi“
         Key.FAT to Regex("\\b(tuky?|fat|fett|tuku|lipidy)\\b"),
     )
 
@@ -62,14 +62,30 @@ object LabelOcr {
         return KEYS.firstOrNull { (_, re) -> re.find(n)?.let { it.range.first <= 16 } == true }?.first
     }
 
-    private val NUM = Regex("(<\\s*)?(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kcal|kj|mg|g|%)?", RegexOption.IGNORE_CASE)
+    private val NUM = Regex("(<\\s*)?(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kcal|kc[a-z]{0,2}|kj|mg|g|%)?", RegexOption.IGNORE_CASE)
 
-    private data class Num(val value: Float, val unit: String)
+    private data class Num(val value: Float, val unit: String, val raw: String)
 
     private fun numbers(text: String): List<Num> = NUM.findAll(text).mapNotNull { m ->
         val v = m.groupValues[2].replace(',', '.').toFloatOrNull() ?: return@mapNotNull null
-        Num(v, m.groupValues[3].lowercase(Locale.ROOT))
+        val unit = m.groupValues[3].lowercase(Locale.ROOT).let { if (it.startsWith("kc")) "kcal" else it }   // „378 kcb“
+        Num(v, unit, m.groupValues[2])
     }.toList()
+
+    /**
+     * OCR často čte „g“ jako „9“: „8,1 g“ → „8,19“, „21 g“ → „219“. Číslo bez jednotky, které končí
+     * devítkou, se opraví, když dává smysl jen bez ní: nad 100 g, nebo dvě desetinná místa (kromě soli).
+     */
+    private fun fixTrailing9(n: Num, key: Key): Float {
+        if (n.unit.isNotEmpty() || !n.raw.endsWith("9") || n.raw.length < 2) return n.value
+        val cut = n.raw.dropLast(1).trimEnd(',', '.').replace(',', '.').toFloatOrNull() ?: return n.value
+        val decimals = n.raw.substringAfter(',', n.raw.substringAfter('.', "")).length
+        return when {
+            n.value > 100f -> cut
+            decimals == 2 && key != Key.SALT -> cut
+            else -> n.value
+        }
+    }
 
     /** Text za názvem údaje (aby se nepočítala čísla v názvu, např. „omega 3“). */
     private fun afterLabel(text: String): String {
@@ -93,7 +109,9 @@ object LabelOcr {
 
     fun parse(lines: List<Line>): Result {
         val found = mutableMapOf<Key, Float>()
-        val angles = lines.map { it.angle }.sorted()
+        // sklon fotky: medián sklonu dlouhých řádků (krátká slova mají sklon nespolehlivý, často 0)
+        val long = lines.filter { it.right - it.left >= it.h * 4 }
+        val angles = (long.ifEmpty { lines }).map { it.angle }.sorted()
         val slope = if (angles.isEmpty()) 0f else kotlin.math.tan(Math.toRadians(angles[angles.size / 2].toDouble())).toFloat()
         for (l in lines) {
             val key = keyOf(l.text) ?: continue
@@ -114,7 +132,7 @@ object LabelOcr {
                 continue
             }
             val v = nums.firstOrNull { it.unit != "%" && it.unit != "kcal" && it.unit != "kj" } ?: continue
-            found[key] = if (v.unit == "mg") v.value / 1000f else v.value
+            found[key] = if (v.unit == "mg") v.value / 1000f else fixTrailing9(v, key)
         }
         // nesmysly pryč (OCR spletl čárku: „52“ místo „5,2“ u soli apod.)
         fun ok(k: Key, max: Float) = found[k]?.takeIf { it in 0f..max }
