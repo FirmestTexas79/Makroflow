@@ -95,6 +95,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.7.0")
 
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // Čtení nutriční tabulky z fotky (docs/adr/0156) – model přes Play služby, APK nezvětší
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     val camerax_version = "1.3.1"

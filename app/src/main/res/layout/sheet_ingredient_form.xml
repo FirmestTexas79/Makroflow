@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Vlastní surovina do „Složit jídlo“ (docs/adr/0156): když potravina není ve špajzce ani v katalogu,
+    hodnoty na 100 g se opíšou ručně, nebo se vyfotí nutriční tabulka a vyplní se samy (ML Kit + LabelOcr).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_cream"
+    android:orientation="vertical">
+
+    <include layout="@layout/include_sheet_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="12dp">
+
+            <!-- Vyfotit tabulku -->
+            <LinearLayout
+                android:id="@+id/btnPhotoLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_icon_tile"
+                android:backgroundTint="@color/brand_dark"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:backgroundTint="@color/brand_accent_warm"
+                    android:importantForAccessibility="no"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_line_camera"
+                    app:tint="@color/brand_dark" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:text="Vyfotit nutriční tabulku"
+                        android:textColor="@color/brand_cream"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvOcrStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.75"
+                        android:text="Hodnoty na 100 g se vyplní samy"
+                        android:textColor="@color/brand_cream"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Název suroviny">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngName"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Kolik dáváš do jídla" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngGrams"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <TextView style="@style/ProfileSection" android:layout_marginTop="18dp" android:text="HODNOTY NA 100 G" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Energie" app:suffixText="kcal">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngKcal"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Bílkoviny" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngP"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Sacharidy" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngC"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Tuky" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngF"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Vláknina" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngFiber"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="z toho cukry" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngSugar"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llIngDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Nasycené tuky" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngSat"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ProfileField"
+                    android:layout_marginHorizontal="4dp"
+                    android:hint="Sůl" app:suffixText="g">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIngSalt"
+                        style="@style/ProfileFieldInput"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvIngHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="4dp"
+                android:alpha="0.65"
+                android:text="Energii nemusíš vyplňovat – dopočítá se z maker."
+                android:textColor="@color/brand_dark"
+                android:textSize="12sp" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cbIngSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:checked="true"
+                android:text="Uložit i do špajzky (příště ji najdeš)"
+                android:textColor="@color/brand_dark"
+                app:buttonTint="@color/brand_primary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnIngAdd"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp"
+        android:backgroundTint="@color/brand_dark"
+        android:fontFamily="sans-serif-black"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Přidat do jídla"
+        android:textAllCaps="false"
+        android:textColor="@color/brand_cream"
+        android:textSize="16sp"
+        app:cornerRadius="30dp"
+        app:icon="@drawable/ic_line_plus"
+        app:iconGravity="textStart"
+        app:iconTint="@color/brand_cream" />
+</LinearLayout>

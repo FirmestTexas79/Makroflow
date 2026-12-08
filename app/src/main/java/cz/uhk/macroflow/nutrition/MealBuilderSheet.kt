@@ -164,8 +164,25 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         }
         etSearch.addTextChangedListener { t ->
             val q = t.toString().trim()
-            pantryAdapter.updateList(if (q.isEmpty()) allPantrySnacks else allPantrySnacks.filter { it.name.contains(q, ignoreCase = true) })
+            val pantryHits = if (q.isEmpty()) allPantrySnacks else allPantrySnacks.filter { SnackCatalog.matches(it, q) }
+            pantryAdapter.updateList(pantryHits)
+            // pod špajzkou katalog potravin (docs/adr/0155) – s krátkou prodlevou
+            catalogJob?.cancel()
+            if (FoodCatalog.tokens(q).isEmpty()) return@addTextChangedListener
+            val app = requireContext().applicationContext
+            catalogJob = viewLifecycleOwner.lifecycleScope.launch {
+                kotlinx.coroutines.delay(180)
+                val found = withContext(Dispatchers.IO) { FoodCatalogDb.search(app, q) }
+                if (etSearch.text.toString().trim() != q) return@launch
+                val fresh = FoodCatalog.withoutPantry(found, pantryHits.map { it.name }).map { FoodCatalog.toSnack(it) }
+                pantryAdapter.updateList(pantryHits + fresh)
+            }
         }
+        view.findViewById<View>(R.id.btnCustomIngredient).setOnClickListener { openCustom(null) }
+        view.findViewById<View>(R.id.btnSearchCustom).setOnClickListener {
+            openCustom(etSearch.text.toString().trim().takeIf { it.isNotEmpty() })
+        }
+        childFragmentManager.setFragmentResultListener(IngredientFormSheet.RESULT, viewLifecycleOwner) { _, b -> addCustom(b) }
         view.findViewById<View>(R.id.btnClosePantry).setOnClickListener {
             showPantry(false); etSearch.setText("")
         }
@@ -324,8 +341,40 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
 
     // ── Suroviny ────────────────────────────────────────────────────────────
 
+    private var catalogJob: kotlinx.coroutines.Job? = null
+
+    /** Vlastní surovina – ručně nebo z fotky nutriční tabulky (docs/adr/0156). */
+    private fun openCustom(name: String?) {
+        if (childFragmentManager.findFragmentByTag(IngredientFormSheet.TAG) != null) return
+        IngredientFormSheet.newInstance(name).show(childFragmentManager, IngredientFormSheet.TAG)
+    }
+
+    private fun addCustom(b: Bundle) {
+        val name = b.getString(IngredientFormSheet.NAME) ?: return
+        val grams = b.getFloat(IngredientFormSheet.GRAMS)
+        val v = b.getFloatArray(IngredientFormSheet.PER100) ?: return
+        fun opt(i: Int) = v[i].takeIf { !it.isNaN() }
+        val kj = v[0] * FoodEnergy.KJ_PER_KCAL.toFloat()
+        ingredients += Ingredient(name, grams, v[1] / 100f, v[2] / 100f, v[3] / 100f, v[4] / 100f, kj / 100f,
+            listOf(opt(5), opt(6), opt(7)).map { it?.div(100f) })
+        showPantry(false)
+        view?.findViewById<EditText>(R.id.etPantrySearch)?.setText("")
+        renderIngredients()
+        if (b.getBoolean(IngredientFormSheet.SAVE)) {
+            val snack = SnackEntity(name = name, weight = "100g", p = v[1], s = v[2], t = v[3], isPre = isPreSelected,
+                energyKj = kj, fiber = v[4], sugar = opt(5), satFat = opt(6), salt = opt(7))
+            val app = requireContext().applicationContext
+            lifecycleScope.launch(Dispatchers.IO) {
+                val id = db.snackDao().insertSnackGetId(snack).toInt()
+                runCatching { cz.uhk.macroflow.data.FirebaseRepository.uploadCustomSnack(snack.copy(id = id)) }
+                allPantrySnacks = db.snackDao().getAllSnacks().first()
+                withContext(Dispatchers.Main) { Toast.makeText(app, "$name je i ve špajzce", Toast.LENGTH_SHORT).show() }
+            }
+        }
+    }
+
     private fun addSnackAsIngredient(snack: SnackEntity) {
-        val grams = snack.weight.filter { it.isDigit() }.toFloatOrNull()?.takeIf { it > 0 } ?: 100f
+        val grams = SnackCatalog.portionGrams(snack.weight).takeIf { it > 0f } ?: 100f
         val kjPerGram = if (snack.energyKj > 0.1f) snack.energyKj / grams
             else FoodEnergy.kj(snack.p, snack.s, snack.t, snack.fiber) / grams
         ingredients += Ingredient(snack.name, grams, snack.p / grams, snack.s / grams, snack.t / grams, snack.fiber / grams, kjPerGram,
