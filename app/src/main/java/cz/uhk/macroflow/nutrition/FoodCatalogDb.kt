@@ -16,7 +16,7 @@ object FoodCatalogDb {
 
     private const val TAG = "FoodCatalogDb"
     private const val ASSET = "foods.db"
-    const val VERSION = 1
+    const val VERSION = 2
 
     @Volatile private var db: SQLiteDatabase? = null
 

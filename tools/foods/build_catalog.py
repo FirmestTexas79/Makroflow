@@ -15,7 +15,7 @@ Použití: build_catalog.py usda.tsv off_cz.tsv out_dir [--max-off N]
 import csv, glob, json, os, re, sqlite3, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 1
+VERSION = 2  # = FoodCatalogDb.VERSION
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s.lower())
@@ -68,6 +68,9 @@ def portion_cs(desc, grams):
             return g, cz if q == "1" else "%s× %s" % (q, cz)
     return g, "porce"
 
+# Okrajové položky (tuk, kůže, vnitřnosti, sušené prášky) až za běžnými – „kuře“ má najít prsa, ne tuk
+NICHE = re.compile(r"\b(tuk|kuze|jatra|jatrova|srdce|zaludk\w*|drobky|krk|kost\w*|mozek|ledvin\w*|jazyk|prasek|susen\w*|dehydr\w*)\b")
+
 # ---- OFF ----
 FOREIGN = re.compile(r"[äöüßľĺŕôąęłńśźżőűà-åèêëìîïòóõøùûñçăâșşțţ\u0370-\u03ff\u0400-\u04ff]")
 GERMAN = re.compile(r"\b(mit|und|für|fur|aus|ohne|vom|geschmack|vollmilch|schokolade|nudeln|brot|käse|wurst|getränk)\b")
@@ -112,7 +115,8 @@ def main():
         seen.add(key)
         pg, pn = portion_cs(r["portion_en"], r["portion_g"])
         mic = r["micros"] or None
-        rows.append((name, None, None, 0, *v, mic, pg, pn, 1000))
+        rank = 800 if NICHE.search(key) else 1000
+        rows.append((name, None, None, 0, *v, mic, pg, pn, rank))
     n_usda = len(rows)
 
     cand = []
