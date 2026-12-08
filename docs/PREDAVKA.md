@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 913 testů, 0 chyb.**
+**Naposledy: 935 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -177,15 +177,11 @@ Další drobnosti z 3. 12.:
 - Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
 
-## 6d. Úkol od Samuela (8. 12.) – čas tréninku nemusí být přesný
-**Zadání:** ne každý chodí do posilovny přesně v danou hodinu. Při plánování dne nejdřív **velká volba**
-„V určitý čas“ / „Někdy během dne“, hodina až u první z nich.
-**Rozhodnuto (Samuel 8. 12.):**
-- „Někdy během dne“ → **večerní připomínka „Ještě jsi necvičil“** (jen když ten den trénink ještě nebyl).
-- Na stránce Plán místo hodiny **štítek „Během dne“**.
-- Nové dny výchozí **„Během dne“**; dny s už nastaveným časem zůstávají „V určitý čas“.
-- Kód: `training/plan/DayPlanSheet.kt`, `PlanFragment.kt` (~ř. 982, i kardio), `QuickWorkoutSheet.kt` (~ř. 326),
-  připomínky `settings/Reminders.kt`, `common/Reminders.kt`, `MakroflowNotifications.kt`.
+## 6d. Trénink „během dne“ (ADR 0154) – hotovo 8. 12.
+- Plán dne: otázka „Kdy?“ s volbami 🌤 Během dne (výchozí = žádná hodina) / 🕐 V určitý čas (otevře výběr hodiny).
+- Štítek „🌤 BĚHEM DNE“ v týdnu, kardio pilulka „🌤 Během dne“.
+- Večerní připomínka `Reminder.NOT_TRAINED` „Ještě jsi necvičil“ (19:00, v Nastavení), `ReminderSchedule.notTrainedNudge`.
+- Opraven i `SandTombTest` (naleziště Pralesa dig_9–11 patří do mapy Pralesa). Testy: 935, 0 chyb.
 
 ## 6e. Úkoly od Samuela (8. 12.) – zapisování jídla (Samuel si teď jídlo opravdu zapisuje)
 1. **Sůl a ještě jedna hodnota** u jídla (např. cukry / nasycené tuky – vybrat se Samuelem). Připravit „gate“,
@@ -196,7 +192,7 @@ Další drobnosti z 3. 12.:
    OpenFoodFacts – ODbL, české produkty; česká NutriDatabáze – ověřit licenci), české názvy, hledání bez diakritiky.
 3. **Rychlé přidání jídla odkudkoli** – dnes jde přidat jen na stránce jídelního plánu. Návrh: tlačítko na hlavní
    stránce nebo plovoucí overlay dostupný všude.
-- Stav: **zapsáno, nezačato** – začne se po 6d (jedna věc naráz); zdroj dat a druhou hodnotu probrat se Samuelem.
+- Stav: **zapsáno, nezačato** – na řadě po 6d; zdroj dat a druhou hodnotu probrat se Samuelem.
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
