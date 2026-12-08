@@ -19,13 +19,16 @@ class SandTombTest {
     }
 
     @Test fun everyDigSiteHasNodeTapAreaAndPlace() {
-        assertEquals(DigSites.ALL.map { it.node }.toSet(), SandTomb.DIG_NODES)
+        // naleziště jsou v hrobce (dig_1–8) a od ADR 0153 i v Pralese Prastarého (dig_9–11)
+        assertEquals(DigSites.ALL.map { it.node }.toSet(), SandTomb.DIG_NODES + AncientJungle.DIG_NODES)
         for (s in DigSites.ALL) {
-            val n = m.node(s.node)!!
+            val inTomb = s.node in SandTomb.DIG_NODES
+            val map = if (inTomb) m else AncientJungle.MAP
+            val n = map.node(s.node)!!
             val p = GatherLayout.PLACES.getValue(s)
             assertEquals(n.x, p.baseX); assertEquals(n.y - SandTomb.PIT_DY, p.baseY)
-            assertTrue(m.tapAreas.containsKey(s.node))
-            assertTrue(s.node in SandTomb.ACTION_NODES)
+            assertTrue(map.tapAreas.containsKey(s.node))
+            assertTrue(s.node in (if (inTomb) SandTomb.ACTION_NODES else AncientJungle.ACTION_NODES))
         }
         assertTrue(SandTomb.sariaLine(1) != SandTomb.sariaLine(2))
     }
