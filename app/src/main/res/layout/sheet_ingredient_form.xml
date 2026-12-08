@@ -75,7 +75,19 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+            <TextView
+                android:id="@+id/btnPickLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_gravity="end"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:text="nebo vybrat fotku z galerie ›"
+                android:textColor="@color/brand_primary"
+                android:textSize="12.5sp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/ProfileField"
                     android:layout_marginHorizontal="4dp"

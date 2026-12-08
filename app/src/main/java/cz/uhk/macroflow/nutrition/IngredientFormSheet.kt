@@ -49,6 +49,9 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
         val uri = photoUri
         if (ok && uri != null) recognize(uri) else status("Fotka se nepořídila – zkus to znovu")
     }
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) recognize(uri, temp = false)
+    }
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) launchCamera() else status("Fotoaparát není povolený – povol ho v nastavení telefonu")
     }
@@ -69,6 +72,9 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
             (et(R.id.etIngSugar).parent?.parent as? View)?.visibility = View.GONE
         }
         view.findViewById<View>(R.id.btnPhotoLabel).setOnClickListener { photo() }
+        view.findViewById<View>(R.id.btnPickLabel).setOnClickListener {
+            pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         view.findViewById<View>(R.id.btnIngAdd).setOnClickListener { submit() }
     }
 
@@ -96,7 +102,7 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
         }
     }
 
-    private fun recognize(uri: Uri) {
+    private fun recognize(uri: Uri, temp: Boolean = true) {
         status("Čtu tabulku…")
         val image = try { InputImage.fromFilePath(requireContext(), uri) } catch (e: Exception) { status("Fotku nejde načíst"); return }
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
@@ -109,7 +115,7 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
                 fill(LabelOcr.parse(lines))
             }
             .addOnFailureListener { if (isAdded) status("Tabulku se nepodařilo přečíst – zkus ostřejší fotku") }
-            .addOnCompleteListener { runCatching { uri.path?.let { File(requireContext().cacheDir, File(it).name).delete() } } }
+            .addOnCompleteListener { if (temp) runCatching { uri.path?.let { File(requireContext().cacheDir, File(it).name).delete() } } }
     }
 
     private fun fill(r: LabelOcr.Result) {
