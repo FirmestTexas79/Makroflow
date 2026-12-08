@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 972 testů, 0 chyb.**
+**Naposledy: 976 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -201,6 +201,11 @@ Další drobnosti z 3. 12.:
   Složit jídlo nejde zavřít tahem, nová nabídka Přidat, Zopakovat jídlo s úpravou surovin a vah (`RepeatEditSheet`,
   DB v46: `consumed_snacks.grams/parts`), vlastní surovina ručně nebo z fotky nutriční tabulky (ML Kit + `LabelOcr`).
 - **ADR 0157 (8. 12.)**: Historie předělaná (tečky dnů, karta dne, jídla po skupinách, trénink, projekce, rok, symetrie dole).
+- **ADR 0158**: Profil – barevné dlaždice cíle s vysvětlením, tělo v panelu, ukládání hned (bez FAB Uložit).
+- **ADR 0159**: Trénink – aktivní trénink, zápis série, editor šablony a „Jdu na trénink“ nejdou zavřít tahem;
+  tip v Plánu počítá z modelu (`PlanTip`); 1RM na půl kila.
+- **ADR 0160**: Snacky – formulář potraviny jen křížkem, „Co jsem snědl“ po jídlech; horní lišta se při scrollu schová.
+- Zásada panelů: rozdělaná práce = bez madla, `isDraggable=false`, křížek; výběr/prohlížení = tah smí zůstat.
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
