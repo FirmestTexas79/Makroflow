@@ -203,9 +203,11 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
             setTextColor(c(R.color.brand_dark)); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         })
         info.addView(TextView(ctx).apply {
-            val grams = e.grams?.let { "${it.roundToInt()} g · " }.orEmpty()
-            val salt = e.salt?.takeIf { Premium.has(Premium.Feature.LABEL_DETAIL) }?.let { " · sůl ${LabelDetail.grams(it)}" }.orEmpty()
-            text = "$grams B ${e.p.roundToInt()} · S ${e.s.roundToInt()} · T ${e.t.roundToInt()}$salt"
+            text = listOfNotNull(
+                e.grams?.let { "${it.roundToInt()} g" },
+                "B ${e.p.roundToInt()} · S ${e.s.roundToInt()} · T ${e.t.roundToInt()}",
+                e.salt?.takeIf { Premium.has(Premium.Feature.LABEL_DETAIL) }?.let { "sůl ${LabelDetail.grams(it)}" }
+            ).joinToString(" · ")
             textSize = 12f; alpha = 0.65f; setTextColor(c(R.color.brand_dark))
         })
         row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
