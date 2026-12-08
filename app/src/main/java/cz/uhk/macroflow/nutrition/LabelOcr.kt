@@ -16,8 +16,10 @@ import kotlin.math.abs
 object LabelOcr {
 
     /** Řádek textu z OCR s obdélníkem v pixelech fotky. */
-    data class Line(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    /** [angle] = sklon řádku ve stupních (kladný = pravý konec níž, jako v ML Kit). */
+    data class Line(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int, val angle: Float = 0f) {
         val cy: Float get() = (top + bottom) / 2f
+        val cx: Float get() = (left + right) / 2f
         val h: Int get() = (bottom - top).coerceAtLeast(1)
     }
 
@@ -75,17 +77,28 @@ object LabelOcr {
         return if (m.range.first == 0) text.substring(m.range.last + 1) else text
     }
 
-    /** Řádky ve stejné výšce napravo od [l] (sloupce tabulky), zleva doprava. */
-    private fun rowOf(l: Line, all: List<Line>): List<Line> = all.filter { o ->
-        o !== l && o.left >= l.left + l.h / 2 && abs(o.cy - l.cy) < l.h * 0.6f
-    }.sortedBy { it.left }
+    /**
+     * Řádky ve stejné výšce napravo od [l] (sloupce tabulky), zleva doprava. Fotka bývá nakřivo,
+     * proto se výška porovnává po vyrovnání sklonu ([slope] = tan průměrného sklonu řádků).
+     * Z každého sloupce se bere jen nejbližší řádek, aby se nechytil sousední údaj.
+     */
+    private fun rowOf(l: Line, all: List<Line>, slope: Float): List<Line> {
+        fun y(o: Line) = o.cy - o.cx * slope
+        val ly = y(l)
+        return all.filter { o -> o !== l && o.left >= l.left + l.h / 2 && abs(y(o) - ly) < l.h * 0.7f }
+            .groupBy { (it.left / (l.h * 3)) }                        // hrubě podle sloupce
+            .values.map { col -> col.minBy { abs(y(it) - ly) } }
+            .sortedBy { it.left }
+    }
 
     fun parse(lines: List<Line>): Result {
         val found = mutableMapOf<Key, Float>()
+        val angles = lines.map { it.angle }.sorted()
+        val slope = if (angles.isEmpty()) 0f else kotlin.math.tan(Math.toRadians(angles[angles.size / 2].toDouble())).toFloat()
         for (l in lines) {
             val key = keyOf(l.text) ?: continue
             if (key in found && key != Key.ENERGY) continue
-            val rowTexts = listOf(afterLabel(l.text)) + rowOf(l, lines).map { it.text }
+            val rowTexts = listOf(afterLabel(l.text)) + rowOf(l, lines, slope).map { it.text }
             val nums = rowTexts.flatMap { numbers(it) }
             if (key == Key.ENERGY) {
                 val joined = (listOf(l.text) + rowTexts.drop(1)).joinToString(" ")

@@ -46,6 +46,19 @@ class LabelOcrTest {
         assertNull(r.fiber)
     }
 
+    @Test fun fotkaNakrivo() {
+        // pravý konec řádků o 3° výš: hodnoty 600 px vpravo jsou o ~31 px výš než název (řádky po 45 px)
+        val tilt = -3f
+        val k = kotlin.math.tan(Math.toRadians(tilt.toDouble())).toFloat()
+        val labels = listOf("Tuky", "z toho nasycené mastné kyseliny", "Sacharidy", "z toho cukry", "Bílkoviny")
+        val values = listOf("8,1 g", "1,4 g", "60 g", "21 g", "10 g")
+        val lines = labels.mapIndexed { i, t -> val y = 100 + i * 45; LabelOcr.Line(t, 40, y, 400, y + 32, tilt) } +
+            values.mapIndexed { i, t -> val y = (100 + i * 45 + 640 * k).toInt(); LabelOcr.Line(t, 620, y, 720, y + 32, tilt) }
+        val r = LabelOcr.parse(lines)
+        assertEquals(8.1f, r.fat!!, 0f); assertEquals(1.4f, r.satFat!!, 0f)
+        assertEquals(60f, r.carbs!!, 0f); assertEquals(21f, r.sugar!!, 0f); assertEquals(10f, r.protein!!, 0f)
+    }
+
     @Test fun jenKilojouly() {
         val r = LabelOcr.parseText("Energy 1674 kJ\nFat 20 g\nCarbohydrate 50 g\nof which sugars 30 g\nProtein 6 g\nSalt 0.5 g")
         assertEquals(400f, r.kcal!!, 0.2f)
