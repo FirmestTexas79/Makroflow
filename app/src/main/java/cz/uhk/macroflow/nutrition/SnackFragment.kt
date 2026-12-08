@@ -89,6 +89,9 @@ class SnackFragment : Fragment() {
     private var railCounts: Map<FoodCategory, Int>? = null
     private var snacks: List<SnackEntity> = emptyList()
     private var usage: Map<String, Int> = emptyMap()
+    /** Výsledky hledání v katalogu potravin pro aktuální dotaz (docs/adr/0155). */
+    private var catalog: List<FoodCatalog.Food> = emptyList()
+    private var catalogJob: kotlinx.coroutines.Job? = null
 
     /** Předvyplnění formuláře po návratu z fotoaparátu (AI). */
     private var photoUri: android.net.Uri? = null
@@ -136,6 +139,7 @@ class SnackFragment : Fragment() {
             query = text?.toString()?.trim().orEmpty()
             ivClear.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
             render()
+            searchCatalog()
         }
 
         root.findViewById<MaterialButtonToggleGroup>(R.id.toggleSnackTiming).addOnButtonCheckedListener { _, id, checked ->
@@ -194,9 +198,28 @@ class SnackFragment : Fragment() {
         }
     }
 
+    /** Hledání v katalogu s krátkou prodlevou, ať se nedotazuje po každém písmenu. */
+    private fun searchCatalog() {
+        catalogJob?.cancel()
+        val q = query
+        if (FoodCatalog.tokens(q).isEmpty()) {
+            if (catalog.isNotEmpty()) { catalog = emptyList(); render() }
+            return
+        }
+        val app = requireContext().applicationContext
+        catalogJob = viewLifecycleOwner.lifecycleScope.launch {
+            kotlinx.coroutines.delay(180)
+            val found = withContext(Dispatchers.IO) { FoodCatalogDb.search(app, q) }
+            if (q != query) return@launch
+            catalog = found
+            render()
+        }
+    }
+
     private fun render(scrollToTop: Boolean = false) {
         renderRail()
-        val rows = SnackCatalog.rows(snacks, query, timing, usage, category)
+        val pantryRows = SnackCatalog.rows(snacks, query, timing, usage, category)
+        val rows = if (query.isEmpty()) pantryRows else SnackCatalog.withCatalog(pantryRows, catalog, snacks, category)
         adapter.submitList(rows) { if (scrollToTop) rv.scrollToPosition(0) }
         val empty = rows.isEmpty() && snacks.isNotEmpty()
         emptyView.visibility = if (empty) View.VISIBLE else View.GONE
@@ -204,7 +227,7 @@ class SnackFragment : Fragment() {
             root.findViewById<TextView>(R.id.tvSnackEmpty).text =
                 when {
                     query.isNotEmpty() && category != null -> "„$query“ v kategorii ${category!!.label} není."
-                    query.isNotEmpty() -> "„$query“ ve špajzce není."
+                    query.isNotEmpty() -> "„$query“ ve špajzce ani v katalogu není."
                     else -> "V téhle kategorii zatím nic není."
                 }
             root.findViewById<TextView>(R.id.btnEmptyCreate).text =
@@ -294,13 +317,28 @@ class SnackFragment : Fragment() {
         override fun areItemsTheSame(a: Row, b: Row) = when {
             a is Row.Header && b is Row.Header -> a.category == b.category
             a is Row.Item && b is Row.Item -> a.snack.id == b.snack.id && a.category == b.category
+            a is Row.CatalogHeader && b is Row.CatalogHeader -> true
+            a is Row.CatalogItem && b is Row.CatalogItem -> a.food.id == b.food.id
+            a is Row.CatalogFooter && b is Row.CatalogFooter -> true
             else -> false
         }
         override fun areContentsTheSame(a: Row, b: Row) = a == b
     }) {
-        override fun getItemViewType(position: Int) = if (getItem(position) is Row.Header) 0 else 1
+        override fun getItemViewType(position: Int) = when (getItem(position)) {
+            is Row.Header, is Row.CatalogHeader -> 0
+            is Row.CatalogFooter -> 2
+            else -> 1
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            if (viewType == 2) return object : RecyclerView.ViewHolder(TextView(parent.context).apply {
+                layoutParams = RecyclerView.LayoutParams(-1, -2)
+                setPadding(dp(20), dp(10), dp(20), dp(90))
+                gravity = android.view.Gravity.CENTER
+                textSize = 10.5f; alpha = 0.55f
+                setTextColor(ContextCompat.getColor(parent.context, R.color.brand_dark))
+                text = FoodCatalog.ATTRIBUTION
+            }) {}
             val layout = if (viewType == 0) R.layout.item_snack_header else R.layout.item_snack_row
             return object : RecyclerView.ViewHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false)) {}
         }
@@ -314,6 +352,14 @@ class SnackFragment : Fragment() {
                     onQuickAdd = { quickAdd(it) },
                     onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showActions(it) }
                 )
+                is Row.CatalogHeader -> bindCatalogHeader(holder.itemView, row)
+                is Row.CatalogItem -> SnackRowBinder.bind(
+                    holder.itemView, row.snack,
+                    onClick = { showConsumeSheet(it, row.food) },
+                    onQuickAdd = { quickAdd(it) },
+                    onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showConsumeSheet(it, row.food) }
+                )
+                is Row.CatalogFooter -> Unit
             }
         }
     }
@@ -329,6 +375,18 @@ class SnackFragment : Fragment() {
         v.findViewById<TextView>(R.id.tvHeaderCount).text = row.count.toString()
         v.findViewById<View>(R.id.headerLine).backgroundTintList = android.content.res.ColorStateList.valueOf((0x40 shl 24) or (color and 0xFFFFFF))
         v.contentDescription = "${c?.label ?: "Oblíbené"}, ${row.count} potravin"
+    }
+
+    private fun bindCatalogHeader(v: View, row: Row.CatalogHeader) {
+        val color = ContextCompat.getColor(requireContext(), R.color.brand_primary)
+        v.findViewById<TextView>(R.id.tvHeaderEmoji).apply {
+            text = "📖"
+            backgroundTintList = android.content.res.ColorStateList.valueOf((0x2E shl 24) or (color and 0xFFFFFF))
+        }
+        v.findViewById<TextView>(R.id.tvSnackHeader).text = "Z katalogu"
+        v.findViewById<TextView>(R.id.tvHeaderCount).text = row.count.toString()
+        v.findViewById<View>(R.id.headerLine).backgroundTintList = android.content.res.ColorStateList.valueOf((0x40 shl 24) or (color and 0xFFFFFF))
+        v.contentDescription = "Z katalogu potravin, ${row.count} výsledků"
     }
 
     // ── Zápis do deníku ─────────────────────────────────────────────────────
@@ -357,7 +415,8 @@ class SnackFragment : Fragment() {
 
     // ── Detail porce ────────────────────────────────────────────────────────
 
-    private fun showConsumeSheet(snack: SnackEntity) {
+    /** [catalogFood] = položka z katalogu: ukáže zdroj a nabídne uložení do špajzky. */
+    private fun showConsumeSheet(snack: SnackEntity, catalogFood: FoodCatalog.Food? = null) {
         val ctx = requireContext()
         val dialog = BottomSheetDialog(ctx)
         val v = layoutInflater.inflate(R.layout.sheet_snack_consume, null)
@@ -372,8 +431,9 @@ class SnackFragment : Fragment() {
             backgroundTintList = android.content.res.ColorStateList.valueOf(cat.color.toInt())
         }
         v.findViewById<TextView>(R.id.tvConsumeName).text = snack.name
+        val portionName = catalogFood?.portionName?.takeIf { it.isNotBlank() && it != "porce" }?.let { " ($it)" }.orEmpty()
         v.findViewById<TextView>(R.id.tvConsumePortion).text =
-            "Porce ${SnackRowBinder.grams(base)} $unit · ${SnackCatalog.scale(snack, base).kcal} kcal"
+            "Porce ${SnackRowBinder.grams(base)} $unit$portionName · ${SnackCatalog.scale(snack, base).kcal} kcal"
         v.findViewById<TextView>(R.id.tvConsumeUnit).text = unit
 
         val et = v.findViewById<EditText>(R.id.etConsumeWeight)
@@ -478,6 +538,20 @@ class SnackFragment : Fragment() {
             val g = grams() ?: return@setOnClickListener
             dialog.dismiss()
             logAndConfirm(snack.name, SnackCatalog.scale(snack, g))
+        }
+        if (catalogFood != null) {
+            v.findViewById<TextView>(R.id.tvConsumeSource).apply {
+                visibility = View.VISIBLE
+                text = if (catalogFood.packaged) "Z katalogu · Open Food Facts (ODbL)" else "Z katalogu · USDA FoodData Central"
+            }
+            v.findViewById<View>(R.id.btnConsumeSave).apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    dialog.dismiss()
+                    saveSnack(snack.copy(isPre = timing == Timing.PRE), isNew = true)
+                    toast("${snack.name} je ve špajzce")
+                }
+            }
         }
         dialog.show()
     }
@@ -738,7 +812,7 @@ class SnackFragment : Fragment() {
         GmsBarcodeScanning.getClient(requireContext()).startScan().addOnSuccessListener { barcode ->
             val code = barcode.rawValue ?: return@addOnSuccessListener
             viewLifecycleOwner.lifecycleScope.launch {
-                val product = BarcodeProductLookup.lookup(db, code)
+                val product = BarcodeProductLookup.lookup(db, code, context?.applicationContext)
                 if (product == null) { toast("Produkt $code se nepodařilo dohledat"); return@launch }
                 val pg = floatArrayOf(product.proteins100g / 100f, product.carbs100g / 100f, product.fat100g / 100f, product.fiber100g / 100f)
                 onFound(Prefill(

@@ -1390,7 +1390,7 @@ class MakromonMapActivity : AppCompatActivity() {
         GmsBarcodeScanning.getClient(this).startScan().addOnSuccessListener { barcode ->
             val code = barcode.rawValue ?: return@addOnSuccessListener
             lifecycleScope.launch {
-                val product = BarcodeProductLookup.lookup(AppDatabase.getDatabase(this@MakromonMapActivity), code)
+                val product = BarcodeProductLookup.lookup(AppDatabase.getDatabase(this@MakromonMapActivity), code, applicationContext)
                 val text = if (product == null) {
                     "V dole jsi nic nevytěžil – produkt $code neznám."
                 } else {

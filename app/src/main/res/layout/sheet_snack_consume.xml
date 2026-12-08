@@ -179,4 +179,31 @@
         app:icon="@drawable/ic_line_plus"
         app:iconGravity="textStart"
         app:iconTint="@color/brand_cream" />
+
+    <!-- Jen u položky z katalogu (docs/adr/0155) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConsumeSave"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="Uložit do špajzky"
+        android:textAllCaps="false"
+        android:textColor="@color/brand_dark"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:icon="@drawable/ic_line_plus"
+        app:iconGravity="textStart"
+        app:iconTint="@color/brand_dark" />
+
+    <TextView
+        android:id="@+id/tvConsumeSource"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0.55"
+        android:gravity="center"
+        android:textColor="@color/brand_dark"
+        android:textSize="10.5sp"
+        android:visibility="gone" />
 </LinearLayout>

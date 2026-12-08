@@ -39,14 +39,18 @@ object BarcodeProductLookup {
     // OpenFoodFacts vyžaduje identifikaci klienta, jinak může požadavky omezovat.
     private const val USER_AGENT = "Macroflow-Android/1.0 (https://macroflow-web-six.vercel.app)"
 
-    suspend fun lookup(db: AppDatabase, barcode: String): ScannedProduct? {
+    /**
+     * Nejdřív OpenFoodFacts (nejčerstvější data), když neodpoví nebo produkt nezná, tak offline
+     * katalog potravin v aplikaci (docs/adr/0155) – funguje i bez signálu v obchodě.
+     */
+    suspend fun lookup(db: AppDatabase, barcode: String, ctx: android.content.Context? = null): ScannedProduct? {
         val product = withContext(Dispatchers.IO) {
             try {
                 parse(fetch(barcode), barcode)
             } catch (e: Exception) {
                 Log.w(TAG, "Dohledání $barcode selhalo", e)
                 null
-            }
+            } ?: ctx?.let { c -> FoodCatalogDb.byBarcode(c, barcode)?.let { FoodCatalog.toScanned(it).copy(barcode = barcode) } }
         } ?: return null
 
         GameEvents.record(db, GameEventType.BARCODE_SCANNED, payload = barcode)

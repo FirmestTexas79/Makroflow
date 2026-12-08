@@ -308,7 +308,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         GmsBarcodeScanning.getClient(requireContext()).startScan().addOnSuccessListener { barcode ->
             val code = barcode.rawValue ?: return@addOnSuccessListener
             lifecycleScope.launch {
-                val product = BarcodeProductLookup.lookup(db, code)
+                val product = BarcodeProductLookup.lookup(db, code, context?.applicationContext)
                 if (product == null) {
                     context?.let { Toast.makeText(it, "Produkt $code se nepodařilo dohledat", Toast.LENGTH_SHORT).show() }
                     return@launch

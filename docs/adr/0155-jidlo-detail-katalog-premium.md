@@ -52,3 +52,18 @@ po zaplacení jsou vidět i zpětně.
 2. **Katalog:** stažení a zpracování USDA + OFF, překlad, `foods.db`, hledání v přidávání jídla, uvedení zdrojů.
 3. **Rychlé přidání odkudkoli** (tlačítko na hlavní stránce / plovoucí overlay).
 4. *(později, Premium)* Mikroživiny.
+
+## Stav fáze 2 – katalog (hotovo)
+- `assets/foods.db` (2,8 MB): **16 633 potravin** – 2 468 obecných z USDA s ručními českými názvy
+  (`tools/foods/cs/*.tsv`, mléčné, maso, ryby, zelenina, ovoce, pečivo, přílohy, sladkosti, nápoje, polévky …)
+  a 14 165 balených výrobků z OFF prodávaných v ČR (značka, čárový kód; sůl má ~14 500 položek, cukry ~15 000).
+- OFF se nestahuje po stránkách přes API (503 a limity), ale z celého CSV exportu → `off_filter.py`.
+  Postup a pravidla v `tools/foods/README.md`; výtah pod ODbL v `tools/foods/foods_off_odbl.tsv`.
+- **Snacky:** od 2 písmen se pod špajzkou ukáže oddíl **„Z katalogu“** (jen co ve špajzce ještě není,
+  respektuje vybranou kategorii). Klepnutí = dialog porce jako u špajzky (+ zdroj a „Uložit do špajzky“),
+  „+“ = rovnou výchozí porce do deníku. Dole uvedení zdrojů (ODbL).
+- Hledání bez diakritiky, všechna slova, koncová samohláska delších slov se ignoruje („chleba“ → Chléb);
+  řazení: začíná dotazem → slovo začíná dotazem → obecné před balenými → oblíbenost (skeny) → kratší název.
+- **Čárový kód offline:** když OpenFoodFacts neodpoví, sken se dohledá v katalogu.
+- Mikroživiny (USDA) se při uložení/zápisu přenášejí do `micros` – pro fázi 4.
+- Testy `FoodCatalogTest` spouštějí skutečné SQL nad `foods.db` (sqlite-jdbc jen pro testy).

@@ -79,6 +79,8 @@ dependencies {
     testImplementation(libs.junit)
     // Skutečná implementace org.json pro JVM unit testy (android.jar má jen stuby)
     testImplementation("org.json:json:20240303")
+    // Katalog potravin: testy spouštějí skutečné SQL nad assets/foods.db (docs/adr/0155)
+    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 

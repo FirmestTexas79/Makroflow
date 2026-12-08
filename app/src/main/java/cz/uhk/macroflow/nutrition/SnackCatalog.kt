@@ -31,6 +31,23 @@ object SnackCatalog {
     sealed interface Row {
         data class Header(val category: FoodCategory?, val count: Int) : Row
         data class Item(val snack: SnackEntity, val category: FoodCategory?) : Row
+        /** Oddíl „Z katalogu“ pod špajzkou při hledání (docs/adr/0155). */
+        data class CatalogHeader(val count: Int) : Row
+        data class CatalogItem(val food: FoodCatalog.Food, val snack: SnackEntity) : Row
+        /** Řádek s uvedením zdrojů katalogu (ODbL). */
+        object CatalogFooter : Row
+    }
+
+    /**
+     * Přidá pod řádky špajzky výsledky z katalogu – bez těch, které už ve špajzce jsou,
+     * a jen z vybrané kategorie. Bez výsledků se řádky nemění.
+     */
+    fun withCatalog(rows: List<Row>, foods: List<FoodCatalog.Food>, pantry: List<SnackEntity>, filter: FoodCategory? = null): List<Row> {
+        val fresh = FoodCatalog.withoutPantry(foods, pantry.map { it.name })
+            .map { it to FoodCatalog.toSnack(it) }
+            .filter { (_, s) -> filter == null || categoryOf(s) == filter }
+        if (fresh.isEmpty()) return rows
+        return rows + Row.CatalogHeader(fresh.size) + fresh.map { (f, s) -> Row.CatalogItem(f, s) } + Row.CatalogFooter
     }
 
     private val categoryCache = java.util.concurrent.ConcurrentHashMap<String, FoodCategory>()
