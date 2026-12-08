@@ -297,6 +297,43 @@ class MainActivity : AppCompatActivity() {
      * Přidá fragment do nav_host_fragment s fade animací.
      * Při odchodu z Dashboardu zastaví Ghost Plate efekt.
      */
+    /**
+     * Horní lišta (účet, přidat jídlo) plave nad obsahem – při posouvání dolů se schová, při posunu
+     * nahoru nebo u horního okraje se vrátí, ať nepřekrývá čísla v kartách (docs/adr/0160).
+     */
+    private fun hookTopBarScroll(root: View) {
+        val bar = findViewById<View>(R.id.topBar) ?: return
+        bar.animate().cancel(); bar.alpha = 1f; bar.translationY = 0f; bar.visibility = View.VISIBLE
+        fun show(visible: Boolean) {
+            val shown = bar.tag != "hidden"
+            if (visible == shown) return
+            bar.tag = if (visible) null else "hidden"
+            bar.animate().alpha(if (visible) 1f else 0f).translationY(if (visible) 0f else -bar.height.toFloat() / 2)
+                .setDuration(180).withStartAction { if (visible) bar.visibility = View.VISIBLE }
+                .withEndAction { if (!visible) bar.visibility = View.INVISIBLE }.start()
+        }
+        val slop = (8 * resources.displayMetrics.density)
+        fun onScroll(y: Int, dy: Int) = when {
+            y < slop * 4 -> show(true)
+            dy > slop -> show(false)
+            dy < -slop -> show(true)
+            else -> Unit
+        }
+        fun find(v: View): View? {
+            if (v is androidx.core.widget.NestedScrollView || v is androidx.recyclerview.widget.RecyclerView) return v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        when (val s = find(root)) {
+            is androidx.core.widget.NestedScrollView -> s.setOnScrollChangeListener(
+                androidx.core.widget.NestedScrollView.OnScrollChangeListener { _, _, y, _, oldY -> onScroll(y, y - oldY) })
+            is androidx.recyclerview.widget.RecyclerView -> s.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                override fun onScrolled(rv: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) = onScroll(rv.computeVerticalScrollOffset(), dy)
+            })
+        }
+        bar.tag = null
+    }
+
     /** Rozložení horní lišty: [home] = hlavní stránka (velké „Přidat jídlo“ pod účtem). */
     private fun layoutTopBar(home: Boolean) {
         val bar = findViewById<android.widget.LinearLayout>(R.id.topBar) ?: return
@@ -455,7 +492,10 @@ class MainActivity : AppCompatActivity() {
         // Na hlavní stránce velké tlačítko pod účtem, jinde malé vedle něj (docs/adr/0155)
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentResumed(fm: androidx.fragment.app.FragmentManager, f: androidx.fragment.app.Fragment) {
-                if (f.id == R.id.nav_host_fragment) layoutTopBar(f is DashboardFragment)
+                if (f.id == R.id.nav_host_fragment) {
+                    layoutTopBar(f is DashboardFragment)
+                    f.view?.let { hookTopBarScroll(it) }
+                }
             }
         }, false)
         // Vývojářské nástroje a mazání úspěchů jen v debug buildu
