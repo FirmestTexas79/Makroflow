@@ -489,7 +489,8 @@ class SnackFragment : Fragment() {
         val dialog = BottomSheetDialog(requireContext())
         val v = layoutInflater.inflate(R.layout.sheet_snack_add, null)
         dialog.setContentView(v)
-        transparentSheet(dialog)
+        cz.uhk.macroflow.common.SheetChrome.expand(dialog)
+        cz.uhk.macroflow.common.SheetChrome.header(v, "Přidat jídlo", "Jak chceš jídlo zadat?") { dialog.dismiss() }
         v.findViewById<View>(R.id.addManual).setOnClickListener { dialog.dismiss(); showEditSheet(null, null) }
         v.findViewById<View>(R.id.addBarcode).setOnClickListener { dialog.dismiss(); scanBarcode { showEditSheet(null, it) } }
         v.findViewById<View>(R.id.addPhoto).setOnClickListener { dialog.dismiss(); startPhoto() }
