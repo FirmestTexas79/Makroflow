@@ -163,7 +163,7 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
                 text = t.kind.label; textSize = 14f; setTextColor(dark); setTypeface(typeface, android.graphics.Typeface.BOLD)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(TextView(ctx).apply {
-                text = "${LabelDetail.grams(t.grams)} / ${LabelDetail.grams(t.limit)}"; textSize = 14f
+                text = (if (t.unknown) "neznámé" else LabelDetail.grams(t.grams)) + " / ${LabelDetail.grams(t.limit)}"; textSize = 14f
                 setTextColor(if (t.over) Color.parseColor("#C0392B") else dark)
             })
             card.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8f) })

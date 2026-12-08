@@ -24,6 +24,7 @@ class LabelDetailTest {
         assertEquals(5.5f, salt.grams, 0.001f); assertEquals(1, salt.unknownItems); assertTrue(salt.over)
         assertEquals(2, t.first { it.kind == LabelDetail.Kind.SUGAR }.unknownItems)
         assertEquals(0f, t.first { it.kind == LabelDetail.Kind.SAT_FAT }.grams, 0f)
+        assertTrue(t.first { it.kind == LabelDetail.Kind.SAT_FAT }.unknown)
     }
 
     @Test fun solZeSodiku() {

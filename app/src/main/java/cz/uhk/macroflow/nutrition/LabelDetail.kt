@@ -21,7 +21,9 @@ object LabelDetail {
         Kind.SAT_FAT -> targetKcal * 0.10f / 9f
     }
 
-    data class Total(val kind: Kind, val grams: Float, val limit: Float, val unknownItems: Int) {
+    data class Total(val kind: Kind, val grams: Float, val limit: Float, val unknownItems: Int, val knownItems: Int = 1) {
+        /** Žádný záznam dne hodnotu nezná – „0 g“ by lhalo. */
+        val unknown: Boolean get() = knownItems == 0
         val ratio: Float get() = if (limit > 0f) grams / limit else 0f
         val over: Boolean get() = grams > limit
     }
@@ -35,7 +37,7 @@ object LabelDetail {
     /** Součty dne; [unknownItems] = kolik záznamů hodnotu nezná (aby součet „0 g“ netvrdil víc, než víme). */
     fun totals(items: List<ConsumedSnackEntity>, targetKcal: Float): List<Total> = Kind.entries.map { k ->
         val known = items.mapNotNull { value(it, k) }
-        Total(k, known.sum(), limit(k, targetKcal), items.size - known.size)
+        Total(k, known.sum(), limit(k, targetKcal), items.size - known.size, known.size)
     }
 
     /** Sůl z etikety, jinak ze sodíku (sůl = sodík × 2,5). */
