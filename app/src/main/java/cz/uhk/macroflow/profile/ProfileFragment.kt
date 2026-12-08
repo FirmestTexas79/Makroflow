@@ -123,7 +123,7 @@ class ProfileFragment : Fragment() {
         mapOf("CUT" to btnCut, "MAINTAIN" to btnMaintain, "BULK" to btnBulk).forEach { (key, tile) ->
             val sel = key == selectedGoal
             tile.isSelected = sel
-            tile.backgroundTintList = android.content.res.ColorStateList.valueOf(c(if (sel) fill.getValue(key) else R.color.profile_card))
+            tile.backgroundTintList = android.content.res.ColorStateList.valueOf(c(if (sel) fill.getValue(key) else R.color.brand_dark_alpha05))
             val onFill = if (key == "BULK") c(R.color.brand_dark) else c(R.color.brand_cream)
             (tile.getChildAt(1) as? TextView)?.setTextColor(if (sel) onFill else c(R.color.brand_dark))
             (tile.getChildAt(0) as? ImageView)?.apply {
