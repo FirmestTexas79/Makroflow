@@ -35,7 +35,7 @@ object MealRepeatRepository {
 
     private fun db(ctx: Context) = AppDatabase.getDatabase(ctx)
 
-    fun toItem(e: ConsumedSnackEntity) = Item(e.name, e.p, e.s, e.t, e.calories, e.energyKj, e.fiber, e.time)
+    fun toItem(e: ConsumedSnackEntity) = Item(e.name, e.p, e.s, e.t, e.calories, e.energyKj, e.fiber, e.time, e.sugar, e.satFat, e.salt)
 
     suspend fun itemsFor(ctx: Context, date: LocalDate): List<Item> = withContext(Dispatchers.IO) {
         db(ctx).consumedSnackDao().getConsumedByDateSync(date.toString()).map(::toItem)
@@ -49,7 +49,8 @@ object MealRepeatRepository {
         MealRepeat.relog(items, nowTime, keepTimes).mapIndexed { i, it ->
             val e = ConsumedSnackEntity(
                 timestamp = base + i, date = LocalDate.now().toString(), time = it.time, name = it.name,
-                p = it.p, s = it.s, t = it.t, calories = it.calories, energyKj = it.energyKj, fiber = it.fiber
+                p = it.p, s = it.s, t = it.t, calories = it.calories, energyKj = it.energyKj, fiber = it.fiber,
+                sugar = it.sugar, satFat = it.satFat, salt = it.salt
             )
             FoodLog.insert(ctx, e)
             e.timestamp

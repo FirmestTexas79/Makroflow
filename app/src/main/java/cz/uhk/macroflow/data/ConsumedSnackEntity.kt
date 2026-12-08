@@ -24,5 +24,10 @@ data class ConsumedSnackEntity(
     val calories: Int,
     val mealContext: String = "NO_TRAINING",
     val energyKj: Float,
-    val fiber: Float
+    val fiber: Float,
+    // Detail z etikety (docs/adr/0155): gramy ve snědeném množství, null = neznámé
+    val sugar: Float? = null,
+    val satFat: Float? = null,
+    val salt: Float? = null,
+    val micros: String? = null
 )

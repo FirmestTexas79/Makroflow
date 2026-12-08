@@ -18,7 +18,9 @@ object MealRepeat {
         val name: String,
         val p: Float, val s: Float, val t: Float,
         val calories: Int, val energyKj: Float, val fiber: Float,
-        val time: String          // HH:mm
+        val time: String,         // HH:mm
+        // detail z etikety (docs/adr/0155), null = neznámé
+        val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null
     )
 
     data class Meal(val label: String, val time: String, val items: List<Item>) {
@@ -95,7 +97,8 @@ object MealRepeat {
         listOf(
             i.name.filterNot { it == FIELD || it == RECORD },
             i.p.toString(), i.s.toString(), i.t.toString(), i.calories.toString(),
-            i.energyKj.toString(), i.fiber.toString(), i.time
+            i.energyKj.toString(), i.fiber.toString(), i.time,
+            i.sugar?.toString() ?: "", i.satFat?.toString() ?: "", i.salt?.toString() ?: ""
         ).joinToString(FIELD.toString())
     }
 
@@ -113,7 +116,9 @@ object MealRepeat {
                 calories = f[4].toIntOrNull() ?: return@mapNotNull null,
                 energyKj = f[5].toFloatOrNull() ?: 0f,
                 fiber = f[6].toFloatOrNull() ?: 0f,
-                time = f[7]
+                time = f[7],
+                // starší šablony mají jen 8 polí
+                sugar = f.getOrNull(8)?.toFloatOrNull(), satFat = f.getOrNull(9)?.toFloatOrNull(), salt = f.getOrNull(10)?.toFloatOrNull()
             )
         }
     }

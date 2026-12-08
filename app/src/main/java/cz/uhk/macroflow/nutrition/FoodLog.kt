@@ -33,7 +33,8 @@ object FoodLog {
             time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now),
             name = name,
             p = scaled.p, s = scaled.s, t = scaled.t,
-            calories = scaled.kcal, energyKj = scaled.kj, fiber = scaled.fiber
+            calories = scaled.kcal, energyKj = scaled.kj, fiber = scaled.fiber,
+            sugar = scaled.sugar, satFat = scaled.satFat, salt = scaled.salt
         )
         insert(context, entity)
         countUsageOf?.let { incrementUsage(context, it) }

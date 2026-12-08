@@ -576,7 +576,9 @@ class SnackFragment : Fragment() {
         val p: Float = 0f, val s: Float = 0f, val t: Float = 0f, val fiber: Float = 0f,
         val perGram: FloatArray? = null,
         val labelKjPerGram: Float? = null,
-        val isPre: Boolean? = null
+        val isPre: Boolean? = null,
+        /** Cukry, nasycené tuky a sůl na 1 g (docs/adr/0155); null položka = neznámé. */
+        val detailPerGram: List<Float?>? = null
     )
 
     private fun showEditSheet(existing: SnackEntity?, prefill: Prefill?) {
@@ -599,6 +601,12 @@ class SnackFragment : Fragment() {
         val etS = v.findViewById<TextInputEditText>(R.id.etCarbs)
         val etT = v.findViewById<TextInputEditText>(R.id.etFat)
         val etF = v.findViewById<TextInputEditText>(R.id.etFiber)
+        val etSugar = v.findViewById<TextInputEditText>(R.id.etSugar)
+        val etSat = v.findViewById<TextInputEditText>(R.id.etSatFat)
+        val etSalt = v.findViewById<TextInputEditText>(R.id.etSalt)
+        val details = listOf(etSugar, etSat, etSalt)
+        v.findViewById<View>(R.id.llLabelDetail).visibility =
+            if (cz.uhk.macroflow.common.Premium.has(cz.uhk.macroflow.common.Premium.Feature.LABEL_DETAIL)) View.VISIBLE else View.GONE
         val tvKcal = v.findViewById<TextView>(R.id.tvEditKcal)
         val donut = v.findViewById<MacroDonutView>(R.id.donutEdit)
         val toggle = v.findViewById<MaterialButtonToggleGroup>(R.id.toggleEditTiming)
@@ -606,6 +614,7 @@ class SnackFragment : Fragment() {
         v.findViewById<TextInputLayout>(R.id.tilPortion).suffixText = unit
 
         var perGram: FloatArray? = prefill?.perGram
+        var detailPerGram: List<Float?>? = prefill?.detailPerGram
         var labelKjPerGram: Float? = prefill?.labelKjPerGram ?: existing?.takeIf { it.energyKj > 0f }?.let { it.energyKj / SnackCatalog.portionGrams(it.weight) }
         var programmatic = false
 
@@ -616,6 +625,15 @@ class SnackFragment : Fragment() {
             etP.setText(fmt(p)); etS.setText(fmt(s)); etT.setText(fmt(t)); etF.setText(fmt(f))
             programmatic = false
         }
+
+        /** Prázdné pole = neznámé (null), ne nula. */
+        fun numOrNull(e: EditText) = e.text.toString().replace(',', '.').trim().takeIf { it.isNotEmpty() }?.toFloatOrNull()
+        fun setDetails(vals: List<Float?>) {
+            programmatic = true
+            details.zip(vals).forEach { (e, x) -> e.setText(x?.let { String.format(java.util.Locale.US, if (it < 1f) "%.2f" else "%.1f", it) } ?: "") }
+            programmatic = false
+        }
+        details.forEach { e -> e.addTextChangedListener { if (!programmatic) detailPerGram = null } }
 
         fun energyKj(): Float {
             val g = num(etPortion)
@@ -642,17 +660,20 @@ class SnackFragment : Fragment() {
         etPortion.addTextChangedListener {
             val g = num(etPortion)
             perGram?.let { pg -> if (g > 0f) setAll(pg[0] * g, pg[1] * g, pg[2] * g, pg[3] * g) }
+            detailPerGram?.let { d -> if (g > 0f) setDetails(d.map { it?.times(g) }) }
             refresh()
         }
 
         fun apply(pf: Prefill) {
             perGram = pf.perGram
+            detailPerGram = pf.detailPerGram
             labelKjPerGram = pf.labelKjPerGram
             if (pf.name.isNotBlank()) etName.setText(pf.name)
             programmatic = true
             pf.grams?.let { etPortion.setText(fmt(it)) }
             programmatic = false
             setAll(pf.p, pf.s, pf.t, pf.fiber)
+            pf.detailPerGram?.let { d -> val g = pf.grams ?: 100f; setDetails(d.map { it?.times(g) }) }
             pf.isPre?.let { toggle.check(if (it) R.id.btnEditPre else R.id.btnEditPost) }
             refresh()
         }
@@ -665,6 +686,7 @@ class SnackFragment : Fragment() {
             etPortion.setText(fmt(SnackCatalog.portionGrams(existing.weight)))
             programmatic = false
             setAll(existing.p, existing.s, existing.t, existing.fiber)
+            setDetails(listOf(existing.sugar, existing.satFat, existing.salt))
             toggle.check(if (existing.isPre) R.id.btnEditPre else R.id.btnEditPost)
         } else {
             toggle.check(if (timing == Timing.PRE) R.id.btnEditPre else R.id.btnEditPost)
@@ -689,7 +711,9 @@ class SnackFragment : Fragment() {
                 weight = "${fmt(grams)}$unit",
                 p = num(etP), s = num(etS), t = num(etT), fiber = num(etF),
                 isPre = toggle.checkedButtonId == R.id.btnEditPre,
-                energyKj = energyKj()
+                energyKj = energyKj(),
+                sugar = numOrNull(etSugar), satFat = numOrNull(etSat), salt = numOrNull(etSalt),
+                micros = existing?.micros
             )
             dialog.dismiss()
             saveSnack(entity, isNew = existing == null)
@@ -721,7 +745,8 @@ class SnackFragment : Fragment() {
                     name = product.name, grams = 100f,
                     p = product.proteins100g, s = product.carbs100g, t = product.fat100g, fiber = product.fiber100g,
                     perGram = pg,
-                    labelKjPerGram = product.energyKj100g.takeIf { it > 0f }?.div(100f)
+                    labelKjPerGram = product.energyKj100g.takeIf { it > 0f }?.div(100f),
+                    detailPerGram = listOf(product.sugars100g, product.satFat100g, product.salt100g).map { it?.div(100f) }
                 ))
             }
         }

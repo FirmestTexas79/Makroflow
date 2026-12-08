@@ -1,0 +1,54 @@
+# 0155 – Jídlo: sůl, cukry a nasycené tuky, katalog ~10 000 potravin, příprava na Premium
+
+Stav: **přijato, v práci** · 8. 12. 2026
+
+## Kontext
+Samuel si jídlo začal opravdu zapisovat a narazil na tři věci:
+1. Chybí **sůl** a další hodnota. Mají jít později dát **za paywall**, zatím pro všechny.
+2. Potravin je jen ~188 (`nutrition/SnackSeed.kt`), chce **~10 000 potravin a surovin**.
+3. Jídlo jde přidat jen na stránce jídelního plánu – chce **rychlé přidání odkudkoli**.
+
+Databáze (`snacks`, `consumed_snacks`, Firestore `custom_snacks` a `consumed_history`) zná jen energii,
+bílkoviny, sacharidy, tuky a vlákninu, takže ji musíme rozšířit.
+
+## Rozhodnutí: co bude zdarma a co Premium (Samuel: „urči ty“)
+Za co lidi platí v podobných aplikacích (MyFitnessPal Premium, Cronometer Gold, Yazio PRO): **víc hodnot
+než makra**, **cíle a varování** k nim a **přehledy v čase**. Základ zapisování placený být nemá – bez něj
+by aplikaci nikdo nepoužíval.
+
+**Zdarma navždy:** energie, bílkoviny, sacharidy, tuky, vláknina; celý katalog, skenování kódů, rychlé přidání.
+
+**Premium – „Detail z etikety“** (první placená vrstva, data jsou na každé etiketě v EU, takže budou úplná):
+- **Sůl** – limit 5 g denně (WHO), varování nad limitem.
+- **Cukry** – vodítko ≤ 10 % energie (WHO).
+- **Nasycené tuky** – ≤ 10 % energie (WHO / EFSA).
+
+**Premium později – „Mikroživiny“** (z USDA, jen u základních surovin): vitamín D, B12, železo, vápník, hořčík,
+draslík – „tenhle týden ti chybí hořčík“. Data se ukládají už teď, zobrazí se v pozdější fázi.
+
+**Technicky:** jediné místo `common/Premium.kt` (`Premium.has(Feature)`), zatím vrací pro všechno `true`.
+Zamčená hodnota se později ukáže s visacím zámkem a nabídkou – data se ale počítají a ukládají vždy, takže
+po zaplacení jsou vidět i zpětně.
+
+## Rozhodnutí: datový model
+- `snacks` a `consumed_snacks` dostanou sloupce **`sugar`, `satFat`, `salt`** (gramy na porci, **nullable** – null =
+  neznámé, ne nula; staré záznamy tak nebudou tvrdit „0 g soli“) a **`micros`** (text JSON pro mikroživiny,
+  zatím nevyužité). Migrace Room 44 → 45, Firestore pole stejného jména (chybějící pole = null).
+- Sken čárového kódu čte z OpenFoodFacts i `sugars_100g`, `saturated-fat_100g`, `salt_100g` (případně sodík × 2,5).
+
+## Rozhodnutí: katalog ~10 000 potravin (Samuel: „kombinace obou“)
+- **USDA FoodData Central** (SR Legacy + Foundation, public domain/CC0): základní suroviny se všemi hodnotami
+  i mikroživinami, **přeložené do češtiny** (vybraných ~4 000 smysluplných položek).
+- **OpenFoodFacts** (ODbL): **české balené výrobky** se značkou a čárovým kódem, jen s úplnými makry (~6 000).
+  Podmínka licence: uvést zdroj v aplikaci a extrakt zveřejnit pod ODbL (soubor v repu).
+- Katalog je **samostatná přibalená databáze jen pro čtení** (`assets/foods.db`, hodnoty na 100 g, výchozí porce,
+  kategorie, hledání bez diakritiky). Do „špajzky“ (`snacks`) se potravina přidá až výběrem – 10 000 řádků
+  nezaplaví seznam ani cloud.
+- Data se stahují na PC (kontejner na USDA/OFF nedosáhne), zpracovávají skripty v `tools/foods/`.
+
+## Postup (každá část dotažená, než začne další)
+1. **Datový model + Premium brána:** migrace, Firestore, sken, formulář vlastní potraviny, denní součty
+   s limity (sůl / cukry / nasycené).
+2. **Katalog:** stažení a zpracování USDA + OFF, překlad, `foods.db`, hledání v přidávání jídla, uvedení zdrojů.
+3. **Rychlé přidání odkudkoli** (tlačítko na hlavní stránce / plovoucí overlay).
+4. *(později, Premium)* Mikroživiny.

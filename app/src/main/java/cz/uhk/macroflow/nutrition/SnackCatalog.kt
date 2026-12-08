@@ -151,7 +151,8 @@ object SnackCatalog {
         return list.distinctBy { it.grams.roundToInt() }.sortedBy { it.grams }
     }
 
-    data class Scaled(val grams: Float, val p: Float, val s: Float, val t: Float, val fiber: Float, val kcal: Int, val kj: Float)
+    data class Scaled(val grams: Float, val p: Float, val s: Float, val t: Float, val fiber: Float, val kcal: Int, val kj: Float,
+                      val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null)
 
     /**
      * Hodnoty pro [grams]. Energie: když má potravina energii z etikety, škáluje se ta (je přesnější než
@@ -163,6 +164,7 @@ object SnackCatalog {
         val p = snack.p * f; val s = snack.s * f; val t = snack.t * f; val fiber = snack.fiber * f
         val kcal = FoodEnergy.kcalPreferLabel(snack.energyKj, snack.p, snack.s, snack.t, snack.fiber) * f
         val kj = kcal * FoodEnergy.KJ_PER_KCAL
-        return Scaled(grams, p, s, t, fiber, kcal.roundToInt(), kj.toFloat())
+        return Scaled(grams, p, s, t, fiber, kcal.roundToInt(), kj.toFloat(),
+            snack.sugar?.times(f), snack.satFat?.times(f), snack.salt?.times(f))
     }
 }

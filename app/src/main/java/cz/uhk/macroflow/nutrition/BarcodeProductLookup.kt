@@ -18,7 +18,11 @@ data class ScannedProduct(
     val carbs100g: Float,
     val fat100g: Float,
     val fiber100g: Float,
-    val energyKj100g: Float
+    val energyKj100g: Float,
+    // Detail z etikety (docs/adr/0155), null = produkt hodnotu neuvádí
+    val sugars100g: Float? = null,
+    val satFat100g: Float? = null,
+    val salt100g: Float? = null
 )
 
 /**
@@ -83,7 +87,12 @@ object BarcodeProductLookup {
             carbs100g = n.optDouble("carbohydrates_100g", 0.0).toFloat(),
             fat100g = n.optDouble("fat_100g", 0.0).toFloat(),
             fiber100g = n.optDouble("fiber_100g", 0.0).toFloat(),
-            energyKj100g = kj.toFloat()
+            energyKj100g = kj.toFloat(),
+            sugars100g = n.opt("sugars_100g")?.let { n.optDouble("sugars_100g") }?.takeIf { !it.isNaN() }?.toFloat(),
+            satFat100g = n.opt("saturated-fat_100g")?.let { n.optDouble("saturated-fat_100g") }?.takeIf { !it.isNaN() }?.toFloat(),
+            salt100g = LabelDetail.saltOf(
+                n.opt("salt_100g")?.let { n.optDouble("salt_100g") }?.takeIf { !it.isNaN() },
+                n.opt("sodium_100g")?.let { n.optDouble("sodium_100g") }?.takeIf { !it.isNaN() })
         )
     }
 }

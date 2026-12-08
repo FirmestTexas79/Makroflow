@@ -50,8 +50,9 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
         val tvEmpty = view.findViewById<TextView>(R.id.tvSheetEmpty)
 
         lifecycleScope.launch {
-            val items = withContext(Dispatchers.IO) {
-                db.consumedSnackDao().getConsumedByDate(today).first()
+            val (items, targetKcal) = withContext(Dispatchers.IO) {
+                db.consumedSnackDao().getConsumedByDate(today).first() to
+                    runCatching { cz.uhk.macroflow.dashboard.MacroCalculator.calculateForDate(requireContext().applicationContext, Date()).calories.toFloat() }.getOrDefault(2000f)
             }
 
             container.removeAllViews()
@@ -67,6 +68,9 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
             // Výpočet celkových kalorií (Makra v hlavičce tvé XML teď nemá, tak je nepřiřazujeme)
             val totalKcal = items.sumOf { it.calories }
             tvTotalKcal.text = "$totalKcal kcal"
+
+            if (cz.uhk.macroflow.common.Premium.has(cz.uhk.macroflow.common.Premium.Feature.LABEL_DETAIL))
+                container.addView(labelDetailCard(LabelDetail.totals(items, targetKcal)))
 
             items.sortedByDescending { it.time }.forEach { consumed ->
                 container.addView(buildFoodRow(consumed, container, view))
@@ -87,7 +91,9 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
         view.findViewById<TextView>(R.id.tvItemTime).text = consumed.time
         view.findViewById<TextView>(R.id.tvItemKcal).text = "${consumed.calories} kcal"
         view.findViewById<TextView>(R.id.tvItemSub).text =
-            "B: ${consumed.p.toInt()}g  •  S: ${consumed.s.toInt()}g  •  T: ${consumed.t.toInt()}g"
+            "B: ${consumed.p.toInt()}g  •  S: ${consumed.s.toInt()}g  •  T: ${consumed.t.toInt()}g" +
+                (consumed.salt?.takeIf { cz.uhk.macroflow.common.Premium.has(cz.uhk.macroflow.common.Premium.Feature.LABEL_DETAIL) }
+                    ?.let { "  •  sůl ${LabelDetail.grams(it)}" } ?: "")
 
         var startX = 0f
         val deleteThreshold = -350f
@@ -130,6 +136,50 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
             }
         }
         return view
+    }
+
+    /** Detail z etikety (docs/adr/0155): sůl, cukry a nasycené tuky dne proti limitům WHO. */
+    private fun labelDetailCard(totals: List<LabelDetail.Total>): View {
+        val ctx = requireContext()
+        val d = resources.displayMetrics.density
+        fun px(v: Float) = (v * d).toInt()
+        val dark = ctx.getColor(R.color.brand_dark)
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16f), px(12f), px(16f), px(12f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 18 * d; setColor(Color.WHITE); setStroke(px(1f), ctx.getColor(R.color.brand_dark_alpha10))
+            }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = px(12f)
+            }
+        }
+        card.addView(TextView(ctx).apply {
+            text = "DETAIL Z ETIKETY"; textSize = 10.5f; letterSpacing = 0.12f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(dark); alpha = 0.7f
+        })
+        totals.forEach { t ->
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            row.addView(TextView(ctx).apply {
+                text = t.kind.label; textSize = 14f; setTextColor(dark); setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(ctx).apply {
+                text = "${LabelDetail.grams(t.grams)} / ${LabelDetail.grams(t.limit)}"; textSize = 14f
+                setTextColor(if (t.over) Color.parseColor("#C0392B") else dark)
+            })
+            card.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8f) })
+            card.addView(IntakeBarView(ctx).apply {
+                color = Color.parseColor("#606C38"); trackColor = ctx.getColor(R.color.brand_dark_alpha10)
+                set(0f, t.ratio)
+                contentDescription = "${t.kind.label}: ${LabelDetail.grams(t.grams)} z ${LabelDetail.grams(t.limit)}"
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(6f)).apply { topMargin = px(4f) })
+        }
+        val unknown = totals.maxOf { it.unknownItems }
+        if (unknown > 0) card.addView(TextView(ctx).apply {
+            text = "U $unknown ${if (unknown == 1) "položky" else "položek"} údaj chybí – součet může být vyšší."
+            textSize = 11.5f; alpha = 0.6f; setTextColor(dark)
+            setPadding(0, px(8f), 0, 0)
+        })
+        return card
     }
 
     private fun animateDelete(card: View, consumed: ConsumedSnackEntity, container: LinearLayout, rootView: View) {

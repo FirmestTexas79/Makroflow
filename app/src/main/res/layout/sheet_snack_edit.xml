@@ -153,6 +153,47 @@
             </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
+    <!-- Detail z etikety (docs/adr/0155) – nepovinné, prázdné = neznámé -->
+    <LinearLayout
+        android:id="@+id/llLabelDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView style="@style/ProfileSection" android:layout_marginTop="18dp" android:text="DETAIL Z ETIKETY · NEPOVINNÉ" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/ProfileField"
+                android:layout_marginHorizontal="4dp"
+                android:hint="Cukry"
+                app:suffixText="g">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSugar"
+                    style="@style/ProfileFieldInput"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/ProfileField"
+                android:layout_marginHorizontal="4dp"
+                android:hint="Nasycené"
+                app:suffixText="g">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSatFat"
+                    style="@style/ProfileFieldInput"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/ProfileField"
+                android:layout_marginHorizontal="4dp"
+                android:hint="Sůl"
+                app:suffixText="g">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSalt"
+                    style="@style/ProfileFieldInput"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </LinearLayout>
+
     <!-- Živý výpočet -->
     <LinearLayout
         android:layout_width="match_parent"

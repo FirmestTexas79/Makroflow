@@ -55,7 +55,9 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val perGramS: Float,
         val perGramT: Float,
         val perGramFiber: Float,
-        val perGramKj: Float
+        val perGramKj: Float,
+        /** Cukry, nasycené tuky, sůl na 1 g (docs/adr/0155); null = neznámé. */
+        val perGramDetail: List<Float?> = listOf(null, null, null)
     ) {
         val kcal: Int get() = (perGramKj * weight / 4.184f).roundToInt()
     }
@@ -243,7 +245,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         }
     }
 
-    private data class Totals(val g: Float, val p: Float, val s: Float, val t: Float, val fiber: Float, val kj: Float) {
+    private data class Totals(val g: Float, val p: Float, val s: Float, val t: Float, val fiber: Float, val kj: Float,
+                              val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null) {
         val kcal: Int get() = FoodEnergy.kjToKcal(kj.toDouble()).roundToInt()
     }
 
@@ -253,8 +256,15 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         ingredients.sumOf { (it.perGramS * it.weight).toDouble() }.toFloat() * k,
         ingredients.sumOf { (it.perGramT * it.weight).toDouble() }.toFloat() * k,
         ingredients.sumOf { (it.perGramFiber * it.weight).toDouble() }.toFloat() * k,
-        ingredients.sumOf { (it.perGramKj * it.weight).toDouble() }.toFloat() * k
+        ingredients.sumOf { (it.perGramKj * it.weight).toDouble() }.toFloat() * k,
+        detailSum(0, k), detailSum(1, k), detailSum(2, k)
     )
+
+    /** Součet známých hodnot detailu (surovina bez údaje se nepočítá); null, když ji nezná žádná surovina. */
+    private fun detailSum(i: Int, k: Float): Float? {
+        val known = ingredients.mapNotNull { ing -> ing.perGramDetail[i]?.let { it * ing.weight } }
+        return if (known.isEmpty()) null else known.sum() * k
+    }
 
     private fun renderTotals() {
         val v = view ?: return
@@ -289,7 +299,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val grams = snack.weight.filter { it.isDigit() }.toFloatOrNull()?.takeIf { it > 0 } ?: 100f
         val kjPerGram = if (snack.energyKj > 0.1f) snack.energyKj / grams
             else FoodEnergy.kj(snack.p, snack.s, snack.t, snack.fiber) / grams
-        ingredients += Ingredient(snack.name, grams, snack.p / grams, snack.s / grams, snack.t / grams, snack.fiber / grams, kjPerGram)
+        ingredients += Ingredient(snack.name, grams, snack.p / grams, snack.s / grams, snack.t / grams, snack.fiber / grams, kjPerGram,
+            listOf(snack.sugar, snack.satFat, snack.salt).map { it?.div(grams) })
         renderIngredients()
     }
 
@@ -303,7 +314,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
                     return@launch
                 }
                 ingredients += Ingredient(product.name, 100f, product.proteins100g / 100f, product.carbs100g / 100f,
-                    product.fat100g / 100f, product.fiber100g / 100f, product.energyKj100g / 100f)
+                    product.fat100g / 100f, product.fiber100g / 100f, product.energyKj100g / 100f,
+                    listOf(product.sugars100g, product.satFat100g, product.salt100g).map { it?.div(100f) })
                 renderIngredients()
             }
         }
@@ -316,7 +328,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val t = totals()
         if (staple) {
             cz.uhk.macroflow.nutrition.plan.DailyStaples.add(requireContext(),
-                MealRepeat.Item(mealName, t.p, t.s, t.t, t.kcal, t.kj, t.fiber, ""))
+                MealRepeat.Item(mealName, t.p, t.s, t.t, t.kcal, t.kj, t.fiber, "", t.sugar, t.satFat, t.salt))
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             parentFragmentManager.setFragmentResult(cz.uhk.macroflow.nutrition.plan.DayPlanSheet.REFRESH, Bundle())
             dismiss(); return
@@ -326,7 +338,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()),
             name = mealName,
             p = t.p, s = t.s, t = t.t, fiber = t.fiber, energyKj = t.kj,
-            calories = t.kcal,
+            calories = t.kcal, sugar = t.sugar, satFat = t.satFat, salt = t.salt,
             mealContext = if (isPreSelected) "PRE_WORKOUT" else "POST_WORKOUT"
         )
         root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)

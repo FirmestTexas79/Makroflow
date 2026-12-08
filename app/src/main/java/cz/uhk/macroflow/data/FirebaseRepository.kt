@@ -219,7 +219,9 @@ object FirebaseRepository {
             "t" to snack.t,
             "isPre" to snack.isPre,
             "energyKj" to snack.energyKj,    // PŘIDÁNO
-            "fiber" to snack.fiber      // PŘIDÁNO
+            "fiber" to snack.fiber,     // PŘIDÁNO
+            // detail z etikety (docs/adr/0155) – null se ukládá jako null = neznámé
+            "sugar" to snack.sugar, "satFat" to snack.satFat, "salt" to snack.salt, "micros" to snack.micros
         )
         userDoc().collection("custom_snacks").document(snack.id.toString()).set(data, SetOptions.merge()).await()
     }
@@ -242,7 +244,9 @@ object FirebaseRepository {
                 t = (doc.getDouble("t") ?: 0.0).toFloat(),
                 isPre = doc.getBoolean("isPre") ?: false,
                 energyKj = (doc.getDouble("energyKj") ?: 0.0).toFloat(),    // PŘIDÁNO
-                fiber = (doc.getDouble("fiber") ?: 0.0).toFloat()        // PŘIDÁNO
+                fiber = (doc.getDouble("fiber") ?: 0.0).toFloat(),       // PŘIDÁNO
+                sugar = doc.getDouble("sugar")?.toFloat(), satFat = doc.getDouble("satFat")?.toFloat(),
+                salt = doc.getDouble("salt")?.toFloat(), micros = doc.getString("micros")
             )
         }
     }
@@ -360,6 +364,7 @@ object FirebaseRepository {
             "calories" to consumed.calories,
             "energyKj" to consumed.energyKj,    // PŘIDÁNO
             "fiber" to consumed.fiber,          // PŘIDÁNO
+            "sugar" to consumed.sugar, "satFat" to consumed.satFat, "salt" to consumed.salt, "micros" to consumed.micros,
             "mealContext" to consumed.mealContext,
             "timestamp" to consumed.timestamp
         )
@@ -382,6 +387,8 @@ object FirebaseRepository {
                 calories    = (doc.getLong("calories") ?: 0L).toInt(),
                 energyKj    = (doc.getDouble("energyKj") ?: 0.0).toFloat(),    // PŘIDÁNO
                 fiber       = (doc.getDouble("fiber") ?: 0.0).toFloat(),       // PŘIDÁNO
+                sugar = doc.getDouble("sugar")?.toFloat(), satFat = doc.getDouble("satFat")?.toFloat(),
+                salt = doc.getDouble("salt")?.toFloat(), micros = doc.getString("micros"),
                 mealContext = doc.getString("mealContext") ?: "NO_TRAINING"
             )
         }

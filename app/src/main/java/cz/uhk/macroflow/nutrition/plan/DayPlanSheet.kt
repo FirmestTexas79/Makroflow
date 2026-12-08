@@ -233,7 +233,8 @@ class DayPlanSheet : BottomSheetDialogFragment() {
                 date = LocalDate.now().toString(),
                 time = java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(now),
                 name = item.name, p = item.p, s = item.s, t = item.t, calories = item.calories,
-                mealContext = if (isPre) "PRE_WORKOUT" else "POST_WORKOUT", energyKj = item.energyKj, fiber = item.fiber
+                mealContext = if (isPre) "PRE_WORKOUT" else "POST_WORKOUT", energyKj = item.energyKj, fiber = item.fiber,
+                sugar = item.sugar, satFat = item.satFat, salt = item.salt
             ))
             load()
         }

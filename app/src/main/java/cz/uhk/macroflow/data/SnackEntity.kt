@@ -13,5 +13,11 @@ data class SnackEntity(
     val t: Float,
     val isPre: Boolean,
     val energyKj: Float,
-    val fiber: Float
+    val fiber: Float,
+    // Detail z etikety (docs/adr/0155): gramy na porci, null = neznámé
+    val sugar: Float? = null,
+    val satFat: Float? = null,
+    val salt: Float? = null,
+    /** Mikroživiny na porci jako JSON {"ca_mg":120,…} – zatím jen ukládané (docs/adr/0155). */
+    val micros: String? = null
 )
