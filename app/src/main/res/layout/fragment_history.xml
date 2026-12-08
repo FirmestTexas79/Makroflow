@@ -204,60 +204,328 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp">
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/brand_dark_alpha12" />
-
-                <TextView
-                    android:id="@+id/tvSelectedDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:background="@drawable/bg_status_pill"
-                    android:backgroundTint="@color/brand_dark"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="7dp"
-                    android:text="@string/history_today_label"
-                    android:textColor="@color/brand_cream"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.1" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/brand_dark_alpha12" />
-
-            </LinearLayout>
-
-            <!-- ═══ VÁHA A TREND – biologická projekce (docs/adr/0020, 0022) ═══ -->
+            <!-- ═══ DEN – souhrn vybraného dne (docs/adr/0157) ═══ -->
 
             <TextView
                 style="@style/ProfileSection"
                 android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="22dp"
+                android:text="DEN" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="@color/brand_dark"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSelectedDate"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:text="Dnes"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryTraining"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_status_pill"
+                            android:backgroundTint="@color/brand_cream_alpha20"
+                            android:letterSpacing="0.08"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Energie -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvHistoryKcal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-black"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/brand_accent_warm"
+                            android:textSize="34sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryKcalTarget"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginBottom="4dp"
+                            android:layout_weight="1"
+                            android:alpha="0.75"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryKcalVerdict"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <cz.uhk.macroflow.nutrition.IntakeBarView
+                        android:id="@+id/barHistoryKcal"
+                        android:layout_width="match_parent"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="8dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@color/brand_cream_alpha10" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                                android:text="Bílkoviny" android:textColor="#B5C47A" android:textSize="12.5sp" />
+                            <TextView android:id="@+id/tvHistoryProtein" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium" android:textColor="@color/brand_cream" android:textSize="12.5sp" />
+                        </LinearLayout>
+                        <cz.uhk.macroflow.nutrition.IntakeBarView
+                            android:id="@+id/barHistoryProtein"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                                android:text="Sacharidy" android:textColor="#E9B072" android:textSize="12.5sp" />
+                            <TextView android:id="@+id/tvHistoryCarbs" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium" android:textColor="@color/brand_cream" android:textSize="12.5sp" />
+                        </LinearLayout>
+                        <cz.uhk.macroflow.nutrition.IntakeBarView
+                            android:id="@+id/barHistoryCarbs"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                                android:text="Tuky" android:textColor="#E8955A" android:textSize="12.5sp" />
+                            <TextView android:id="@+id/tvHistoryFat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium" android:textColor="@color/brand_cream" android:textSize="12.5sp" />
+                        </LinearLayout>
+                        <cz.uhk.macroflow.nutrition.IntakeBarView
+                            android:id="@+id/barHistoryFat"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                                android:text="Vláknina" android:textColor="#D9D3B0" android:textSize="12.5sp" />
+                            <TextView android:id="@+id/tvHistoryFiber" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium" android:textColor="@color/brand_cream" android:textSize="12.5sp" />
+                        </LinearLayout>
+                        <cz.uhk.macroflow.nutrition.IntakeBarView
+                            android:id="@+id/barHistoryFiber"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@color/brand_cream_alpha10" />
+
+                    <!-- Pohyb -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_icon_tile"
+                            android:backgroundTint="@color/brand_cream_alpha10"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:text="👟"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryStepsCount"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryStepsBurned"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/brand_accent_warm"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ═══ CO JSI JEDL – jídla dne po skupinách (docs/adr/0157) ═══ -->
+
+            <TextView
+                style="@style/ProfileSection"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="26dp"
+                android:text="CO JSI JEDL" />
+
+            <LinearLayout
+                android:id="@+id/llHistoryMeals"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
+            <!-- ═══ TRÉNINK – jen když je zapsaný ═══ -->
+            <LinearLayout
+                android:id="@+id/llHistoryWorkoutSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+            <TextView
+                style="@style/ProfileSection"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="26dp"
+                android:text="TRÉNINK" />
+                <LinearLayout
+                    android:id="@+id/llHistoryWorkout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:backgroundTint="@color/profile_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:backgroundTint="@color/brand_primary"
+                        android:importantForAccessibility="no"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_ls_lift"
+                        app:tint="@color/brand_cream" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvHistoryWorkoutTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@color/brand_dark"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/tvHistoryWorkoutSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:alpha="0.65"
+                            android:textColor="@color/brand_dark"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/brand_dark_alpha40" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ═══ VÁHA A TREND – biologická projekce (docs/adr/0020, 0022) ═══ -->
+            <TextView
+                style="@style/ProfileSection"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="26dp"
                 android:text="VÁHA A TREND" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardProjection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
+                android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="0dp"
-                app:cardCornerRadius="28dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/brand_dark_alpha12"
@@ -314,697 +582,226 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <cz.uhk.macroflow.history.WeightProjectionView
-                        android:id="@+id/projectionChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="250dp"
-                        android:layout_marginTop="12dp"
-                        android:contentDescription="Graf hmotnosti a projekce na 7 dní" />
-
-                    <!-- Legenda -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-                        <View android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/shape_circle_primary" android:alpha="0.6" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:text="Vážení"
-                            android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
-
-                        <View android:layout_width="14dp" android:layout_height="3dp" android:layout_marginStart="14dp" android:background="@color/brand_primary" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:text="Trend"
-                            android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
-
-                        <View android:layout_width="16dp" android:layout_height="4dp" android:layout_marginStart="14dp" android:background="@drawable/legend_dash" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:text="Projekce"
-                            android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
-
-                        <View android:layout_width="12dp" android:layout_height="10dp" android:layout_marginStart="14dp" android:background="@color/brand_accent_deep_alpha20" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp" android:text="95 %"
-                            android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
-
-                    </LinearLayout>
-
-                    <!-- Tři čísla -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="-3dp"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal">
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginHorizontal="3dp"
-                            android:background="@drawable/bg_stat_tile"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="10dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.1"
-                                android:text="TEĎ · TREND"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-                            <TextView
-                                android:id="@+id/tvProjNow"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:fontFamily="sans-serif-black"
-                                android:text="–"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="18sp" />
-                            <TextView
-                                android:id="@+id/tvProjNowSub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:alpha="0.6"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginHorizontal="3dp"
-                            android:background="@drawable/bg_stat_tile"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="10dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.1"
-                                android:text="TEMPO"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-                            <TextView
-                                android:id="@+id/tvProjPace"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:fontFamily="sans-serif-black"
-                                android:text="–"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="18sp" />
-                            <TextView
-                                android:id="@+id/tvProjPaceSub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:alpha="0.6"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginHorizontal="3dp"
-                            android:background="@drawable/bg_stat_tile"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="10dp">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.1"
-                                android:text="ZA 7 DNÍ"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-                            <TextView
-                                android:id="@+id/tvProjEnd"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:fontFamily="sans-serif-black"
-                                android:text="–"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="18sp" />
-                            <TextView
-                                android:id="@+id/tvProjEndSub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:alpha="0.6"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- Hodnocení tempa vůči cíli -->
-                    <LinearLayout
-                        android:id="@+id/llProjVerdict"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_stat_tile"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="12dp">
-                        <View
-                            android:id="@+id/vProjVerdictDot"
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
-                            android:background="@drawable/bg_status_pill"
-                            android:backgroundTint="@color/brand_primary" />
-                        <TextView
-                            android:id="@+id/tvProjVerdict"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:lineSpacingExtra="1dp"
-                            android:textColor="@color/brand_dark"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
-
-                    <!-- U minulého dne: jak projekce dopadla -->
+                    <!-- Bez vážení jen krátká výzva místo prázdného grafu -->
                     <TextView
-                        android:id="@+id/tvProjCheck"
+                        android:id="@+id/tvProjEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_stat_tile"
-                        android:backgroundTint="@color/brand_accent_deep_alpha20"
-                        android:padding="12dp"
+                        android:alpha="0.7"
+                        android:text="Zatím žádné vážení. Ranní check-in (váha) spustí projekci – stačí pár dní."
                         android:textColor="@color/brand_dark"
                         android:textSize="12.5sp"
                         android:visibility="gone" />
 
-                    <!-- Z čeho je projekce složená -->
-                    <TextView
-                        android:id="@+id/tvProjSource"
+                    <LinearLayout
+                        android:id="@+id/llProjBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:alpha="0.6"
-                        android:lineSpacingExtra="1dp"
-                        android:textColor="@color/brand_dark"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        android:orientation="vertical">
+                        <cz.uhk.macroflow.history.WeightProjectionView
+                            android:id="@+id/projectionChart"
+                            android:layout_width="match_parent"
+                            android:layout_height="250dp"
+                            android:layout_marginTop="12dp"
+                            android:contentDescription="Graf hmotnosti a projekce na 7 dní" />
 
-            <TextView
-                style="@style/ProfileSection"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="26dp"
-                android:text="JÍDLO A POHYB" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="4dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardBackgroundColor="@color/brand_dark"
-                    app:cardElevation="0dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:padding="16dp">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/history_label_kcal_plan"
-                            android:textColor="@color/brand_cream"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:letterSpacing="0.1" />
-                        <TextView
-                            android:id="@+id/tvHistoryKcal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/brand_accent_warm"
-                            android:textSize="20sp"
-                            android:fontFamily="sans-serif-black" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="20dp"
-                    app:cardBackgroundColor="@color/brand_primary"
-                    app:cardElevation="0dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:padding="16dp">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/history_label_day_type"
-                            android:textColor="@color/brand_cream"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:letterSpacing="0.1" />
-                        <TextView
-                            android:id="@+id/tvHistoryTraining"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/brand_cream"
-                            android:textSize="18sp"
-                            android:fontFamily="sans-serif-black" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="20dp"
-                app:cardBackgroundColor="@color/brand_cream"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/brand_dark_alpha12"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="center">
-                        <TextView
-                            android:id="@+id/tvHistoryProtein"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="18sp"
-                            android:fontFamily="sans-serif-black" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_protein"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="9sp"
-                            android:textStyle="bold"
-                            android:alpha="0.7"
-                            android:letterSpacing="0.08" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="32dp"
-                        android:layout_gravity="center_vertical"
-                        android:background="@color/brand_dark_alpha12" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="center">
-                        <TextView
-                            android:id="@+id/tvHistoryCarbs"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/brand_accent_warm"
-                            android:textSize="18sp"
-                            android:fontFamily="sans-serif-black" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_carbs"
-                            android:textColor="@color/brand_accent_warm"
-                            android:textSize="9sp"
-                            android:textStyle="bold"
-                            android:alpha="0.8"
-                            android:letterSpacing="0.08" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="32dp"
-                        android:layout_gravity="center_vertical"
-                        android:background="@color/brand_dark_alpha12" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="center">
-                        <TextView
-                            android:id="@+id/tvHistoryFat"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/brand_accent_deep"
-                            android:textSize="18sp"
-                            android:fontFamily="sans-serif-black" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_fats"
-                            android:textColor="@color/brand_accent_deep"
-                            android:textSize="9sp"
-                            android:textStyle="bold"
-                            android:alpha="0.8"
-                            android:letterSpacing="0.08" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="20dp"
-                app:cardBackgroundColor="@color/brand_cream"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/brand_dark_alpha12"
-                app:strokeWidth="1dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvHistoryFiberIcon"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_status_pill"
-                        android:backgroundTint="@color/brand_primary_alpha10"
-                        android:gravity="center"
-                        android:text="🌾"
-                        android:textSize="18sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/tvHistoryFiberIcon"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <TextView
-                            android:id="@+id/tvHistoryFiber"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
-                            android:text="0 / 0 g"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="18sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:alpha="0.6"
-                            android:letterSpacing="0.05"
-                            android:text="VLÁKNINA"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="9sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="24dp"
-                app:cardBackgroundColor="@color/brand_cream"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/brand_dark_alpha12"
-                app:strokeWidth="1dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvHistoryStepsIcon"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_status_pill"
-                        android:backgroundTint="@color/brand_dark_alpha5"
-                        android:gravity="center"
-                        android:text="👟"
-                        android:textSize="18sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/llStepsKcal"
-                        app:layout_constraintStart_toEndOf="@id/tvHistoryStepsIcon"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <TextView
-                            android:id="@+id/tvHistoryStepsCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
-                            android:text="0"
-                            android:textColor="@color/brand_dark"
-                            android:textSize="20sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:alpha="0.6"
-                            android:letterSpacing="0.05"
-                            android:text="@string/history_label_steps_per_day"
-                            android:textColor="@color/brand_dark"
-                            android:textSize="9sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/llStepsKcal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <TextView
-                            android:id="@+id/tvHistoryStepsBurned"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
-                            android:text="+0 kcal"
-                            android:textColor="@color/brand_accent_warm"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:alpha="0.8"
-                            android:text="@string/history_label_extra_energy"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="9sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                style="@style/ProfileSection"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="26dp"
-                android:text="TĚLO" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardHistoryMetrics"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="24dp"
-                app:cardBackgroundColor="@color/brand_cream"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/brand_dark_alpha12"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
+                        <!-- Legenda -->
                         <LinearLayout
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+                            <View android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/shape_circle_primary" android:alpha="0.6" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp" android:text="Vážení"
+                                android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/history_title_symmetry"
-                                android:textColor="@color/brand_dark"
-                                android:textSize="16sp"
-                                android:fontFamily="sans-serif-black" />
+                            <View android:layout_width="14dp" android:layout_height="3dp" android:layout_marginStart="14dp" android:background="@color/brand_primary" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp" android:text="Trend"
+                                android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/history_hint_metrics"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="11sp"
-                                android:alpha="0.7" />
+                            <View android:layout_width="16dp" android:layout_height="4dp" android:layout_marginStart="14dp" android:background="@drawable/legend_dash" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp" android:text="Projekce"
+                                android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
+
+                            <View android:layout_width="12dp" android:layout_height="10dp" android:layout_marginStart="14dp" android:background="@color/brand_accent_deep_alpha20" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp" android:text="95 %"
+                                android:textSize="10.5sp" android:textColor="@color/brand_dark" android:alpha="0.6" />
+
                         </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/tvSymmetryStatus"
-                            android:layout_width="wrap_content"
+                        <!-- Tři čísla -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_status_pill"
-                            android:backgroundTint="@color/brand_accent_warm"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="5dp"
-                            android:text="@string/history_status_no_data"
-                            android:textColor="@color/brand_cream"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:letterSpacing="0.08" />
-                    </LinearLayout>
+                            android:layout_marginHorizontal="-3dp"
+                            android:layout_marginTop="16dp"
+                            android:orientation="horizontal">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginHorizontal="3dp"
+                                android:background="@drawable/bg_stat_tile"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:letterSpacing="0.1"
+                                    android:text="TEĎ · TREND"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tvProjNow"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="sans-serif-black"
+                                    android:text="–"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="18sp" />
+                                <TextView
+                                    android:id="@+id/tvProjNowSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:alpha="0.6"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginHorizontal="3dp"
+                                android:background="@drawable/bg_stat_tile"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:letterSpacing="0.1"
+                                    android:text="TEMPO"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tvProjPace"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="sans-serif-black"
+                                    android:text="–"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="18sp" />
+                                <TextView
+                                    android:id="@+id/tvProjPaceSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:alpha="0.6"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginHorizontal="3dp"
+                                android:background="@drawable/bg_stat_tile"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:letterSpacing="0.1"
+                                    android:text="ZA 7 DNÍ"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tvProjEnd"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="sans-serif-black"
+                                    android:text="–"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="18sp" />
+                                <TextView
+                                    android:id="@+id/tvProjEndSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:alpha="0.6"
+                                    android:textColor="@color/brand_dark"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
 
-                    <cz.uhk.macroflow.history.SymmetryGraphView
-                        android:id="@+id/historySymmetryGraph"
-                        android:layout_width="match_parent"
-                        android:layout_height="300dp"
-                        android:layout_marginTop="12dp"
-                        android:visibility="invisible" />
-
-                    <LinearLayout
-                        android:id="@+id/layoutNoMetrics"
-                        android:layout_width="match_parent"
-                        android:layout_height="120dp"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:visibility="visible">
-
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <!-- Hodnocení tempa vůči cíli -->
+                        <LinearLayout
+                            android:id="@+id/llProjVerdict"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="📏"
-                            android:textSize="32sp" />
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_stat_tile"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="12dp">
+                            <View
+                                android:id="@+id/vProjVerdictDot"
+                                android:layout_width="10dp"
+                                android:layout_height="10dp"
+                                android:background="@drawable/bg_status_pill"
+                                android:backgroundTint="@color/brand_primary" />
+                            <TextView
+                                android:id="@+id/tvProjVerdict"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:lineSpacingExtra="1dp"
+                                android:textColor="@color/brand_dark"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
 
+                        <!-- U minulého dne: jak projekce dopadla -->
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvProjCheck"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/history_no_metrics_msg"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_stat_tile"
+                            android:backgroundTint="@color/brand_accent_deep_alpha20"
+                            android:padding="12dp"
                             android:textColor="@color/brand_dark"
-                            android:textSize="13sp"
-                            android:alpha="0.5"
-                            android:gravity="center" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardBackgroundColor="@color/brand_dark"
-                app:cardElevation="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="18dp"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:layout_width="36dp"
-                        android:layout_height="wrap_content"
-                        android:text="📐"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="12dp"
-                        android:orientation="vertical">
-
+                        <!-- Z čeho je projekce složená -->
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvProjSource"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/history_tip_title"
-                            android:textColor="@color/brand_accent_warm"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="12dp"
+                            android:alpha="0.6"
+                            android:lineSpacingExtra="1dp"
+                            android:textColor="@color/brand_dark"
+                            android:textSize="11sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/history_tip_desc"
-                            android:textColor="@color/brand_cream"
-                            android:textSize="12sp"
-                            android:alpha="0.75" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- ═══ CELÝ ROK – heatmapa aktivity (docs/adr/0007) ═══ -->
-
             <TextView
                 style="@style/ProfileSection"
                 android:layout_marginHorizontal="24dp"
@@ -1019,7 +816,7 @@
                 app:cardCornerRadius="24dp"
                 app:cardBackgroundColor="@color/brand_dark"
                 app:cardElevation="0dp"
-                android:layout_marginBottom="32dp">
+                android:layout_marginBottom="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1070,7 +867,125 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- ═══ TĚLO – symetrie, na konci (docs/adr/0157) ═══ -->
+
+            <TextView
+                style="@style/ProfileSection"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="26dp"
+                android:text="TĚLO" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHistoryMetrics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="32dp"
+                app:cardBackgroundColor="@color/profile_card"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/brand_dark_alpha12"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-black"
+                                android:text="@string/history_title_symmetry"
+                                android:textColor="@color/brand_dark"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/tvSymmetryHint"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:alpha="0.7"
+                                android:text="@string/history_hint_metrics"
+                                android:textColor="@color/brand_primary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvSymmetryStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_status_pill"
+                            android:backgroundTint="@color/brand_accent_warm"
+                            android:letterSpacing="0.08"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:text="@string/history_status_no_data"
+                            android:textColor="@color/brand_cream"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <cz.uhk.macroflow.history.SymmetryGraphView
+                        android:id="@+id/historySymmetryGraph"
+                        android:layout_width="match_parent"
+                        android:layout_height="280dp"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone" />
+
+                    <!-- Jak číst – jen když je graf -->
+                    <TextView
+                        android:id="@+id/tvSymmetryTip"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:alpha="0.7"
+                        android:text="@string/history_tip_desc"
+                        android:textColor="@color/brand_dark"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutNoMetrics"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="📏"
+                            android:textSize="20sp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:alpha="0.6"
+                            android:text="@string/history_no_metrics_msg"
+                            android:textColor="@color/brand_dark"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

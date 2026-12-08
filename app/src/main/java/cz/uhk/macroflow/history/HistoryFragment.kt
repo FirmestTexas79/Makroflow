@@ -138,7 +138,7 @@ class HistoryFragment : Fragment() {
     private var btnNextMonth: View? = null
     private var weekAnchor: LocalDate = LocalDate.now()
 
-    private fun renderCalendar() {
+    private fun renderCalendar(loadMissing: Boolean = true) {
         calGrid.removeAllViews()
         val today = dateKeySdf.format(Date())
         tvCalToggle?.text = if (calExpanded) "JEN TÝDEN  ▴" else "CELÝ MĚSÍC  ▾"
@@ -151,6 +151,7 @@ class HistoryFragment : Fragment() {
                 calGrid.addView(makeDayCell(d.dayOfMonth.toString(), key, key == today, key == selectedDateKey,
                     isFuture = d.isAfter(now), isWeekend = d.dayOfWeek.value >= 6))
             }
+            if (loadMissing) loadMarks(CalendarWeek.days(weekAnchor))
             return
         }
         btnNextMonth?.alpha = 1f
@@ -170,12 +171,36 @@ class HistoryFragment : Fragment() {
             val isWeekend = displayCal.get(Calendar.DAY_OF_WEEK) in listOf(Calendar.SATURDAY, Calendar.SUNDAY)
             calGrid.addView(makeDayCell(day.toString(), dateKey, isToday, isSelected, isFuture, isWeekend))
         }
+        if (loadMissing) {
+            val first = LocalDate.parse(dateKeySdf.format(calendar.time)).withDayOfMonth(1)
+            loadMarks((0 until first.lengthOfMonth()).map { first.plusDays(it.toLong()) })
+        }
     }
 
+    /** Značky dnů pro tečky v kalendáři (docs/adr/0157) – počítají se na pozadí. */
+    private val marks = mutableMapOf<String, HistoryDay.Mark>()
+
     private fun makeDayCell(label: String, dateKey: String?, isToday: Boolean, isSelected: Boolean, isFuture: Boolean = false, isWeekend: Boolean = false): View {
-        val cell = TextView(requireContext())
         val size = (resources.displayMetrics.widthPixels - dpToPx(20*2 + 4*2 + 8*2 + 4*7)) / 7
-        cell.layoutParams = GridLayout.LayoutParams().apply { width = size; height = size; setMargins(2, 2, 2, 2) }
+        val wrap = FrameLayout(requireContext()).apply {
+            layoutParams = GridLayout.LayoutParams().apply { width = size; height = size + dpToPx(8); setMargins(2, 2, 2, 2) }
+        }
+        val cell = TextView(requireContext())
+        cell.layoutParams = FrameLayout.LayoutParams(size, size, Gravity.TOP)
+        wrap.addView(cell)
+        // tečka: zelená = v cíli, oranžová = zapsáno mimo pásmo, červená = výrazně nad cílem
+        val mark = dateKey?.let { marks[it] } ?: HistoryDay.Mark.NONE
+        if (mark != HistoryDay.Mark.NONE && !isSelected) {
+            wrap.addView(View(requireContext()).apply {
+                setBackgroundResource(R.drawable.bg_status_pill)
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor(when (mark) {
+                    HistoryDay.Mark.ON_TARGET -> "#B5C47A"
+                    HistoryDay.Mark.OVER -> "#E07A5F"
+                    else -> "#E9B072"
+                }))
+                layoutParams = FrameLayout.LayoutParams(dpToPx(6), dpToPx(6), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dpToPx(2) }
+            })
+        }
         cell.gravity = Gravity.CENTER
         cell.text = label
         cell.textSize = 13f
@@ -199,8 +224,38 @@ class HistoryFragment : Fragment() {
         }
         if (dateKey != null && !isFuture) {
             cell.setOnClickListener { selectDate(dateKey) }
+            cell.contentDescription = HistoryDay.label(LocalDate.parse(dateKey)) + when (mark) {
+                HistoryDay.Mark.ON_TARGET -> ", v cíli"
+                HistoryDay.Mark.OVER -> ", nad cílem"
+                HistoryDay.Mark.LOGGED -> ", zapsáno"
+                HistoryDay.Mark.NONE -> ""
+            }
         }
-        return cell
+        return wrap
+    }
+
+    /** Spočítá značky pro dny v kalendáři (týden nebo měsíc) a kalendář překreslí. */
+    private fun loadMarks(days: List<LocalDate>) {
+        val now = LocalDate.now()
+        val missing = days.filter { !it.isAfter(now) && (it.toString() !in marks || it == now) }
+        if (missing.isEmpty()) return
+        val ctx = requireContext().applicationContext
+        lifecycleScope.launch {
+            val computed = withContext(Dispatchers.IO) {
+                val db = AppDatabase.getDatabase(ctx)
+                missing.associate { d ->
+                    val key = d.toString()
+                    val eaten = db.consumedSnackDao().getConsumedByDateSync(key)
+                    key to if (eaten.isEmpty()) HistoryDay.Mark.NONE else {
+                        val st = MacroFlowEngine.calculateDailyStatusForDate(ctx, Date.from(d.atStartOfDay(ZoneId.systemDefault()).toInstant()), eaten)
+                        HistoryDay.mark(eaten.size, st.eatenCal, st.target.calories, st.eatenP, st.target.protein)
+                    }
+                }
+            }
+            if (!isAdded) return@launch
+            marks.putAll(computed)
+            renderCalendar(loadMissing = false)
+        }
     }
 
     private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
@@ -270,56 +325,114 @@ class HistoryFragment : Fragment() {
 
     private fun loadData(dateKey: String) {
         val parsed = dateKeySdf.parse(dateKey) ?: Date()
-        val isToday = dateKey == dateKeySdf.format(Date())
-        tvDate.text = if (isToday) "DNES" else dateKey
+        val day = LocalDate.parse(dateKey)
+        val isToday = day == LocalDate.now()
+        tvDate.text = HistoryDay.label(day)
 
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
-
-            // Snědené za den
-            val consumedList = withContext(Dispatchers.IO) {
-                db.consumedSnackDao().getConsumedByDateSync(dateKey)
-            }
+            val consumedList = withContext(Dispatchers.IO) { db.consumedSnackDao().getConsumedByDateSync(dateKey) }
 
             // Cíle i výdej pro ten den ze stejného modelu jako dashboard
             // (kroky dne jsou už započtené v cíli – nic dalšího nepřičítat)
             val ctx = requireContext().applicationContext
-            val status = withContext(Dispatchers.IO) {
-                MacroFlowEngine.calculateDailyStatusForDate(ctx, parsed, consumedList)
+            val status = withContext(Dispatchers.IO) { MacroFlowEngine.calculateDailyStatusForDate(ctx, parsed, consumedList) }
+            if (!isAdded) return@launch
+            val t = status.target
+            val root = view ?: return@launch
+
+            // ── Energie a makra ──
+            tvKcal.text = HistoryDay.fmt(status.eatenCal.roundToInt())
+            root.findViewById<TextView>(R.id.tvHistoryKcalTarget).text = "z ${HistoryDay.fmt(t.calories.roundToInt())} kcal"
+            root.findViewById<TextView>(R.id.tvHistoryKcalVerdict).text = HistoryDay.kcalVerdict(status.eatenCal, t.calories, isToday)
+            fun bar(id: Int, eaten: Double, target: Double, color: String) {
+                root.findViewById<cz.uhk.macroflow.nutrition.IntakeBarView>(id).apply {
+                    this.color = Color.parseColor(color)
+                    set(0f, if (target > 0) (eaten / target).toFloat() else 0f)
+                }
             }
-            val targetData = status.target
+            bar(R.id.barHistoryKcal, status.eatenCal, t.calories, "#E9B072")
+            bar(R.id.barHistoryProtein, status.eatenP, t.protein, "#B5C47A")
+            bar(R.id.barHistoryCarbs, status.eatenS, t.carbs, "#E9B072")
+            bar(R.id.barHistoryFat, status.eatenT, t.fat, "#E8955A")
+            bar(R.id.barHistoryFiber, status.eatenFiber, t.fiber, "#D9D3B0")
+            tvProtein.text = "${status.eatenP.roundToInt()} / ${t.protein.roundToInt()} g"
+            tvCarbs.text = "${status.eatenS.roundToInt()} / ${t.carbs.roundToInt()} g"
+            tvFat.text = "${status.eatenT.roundToInt()} / ${t.fat.roundToInt()} g"
+            tvFiber.text = "${String.format(Locale("cs"), "%.1f", status.eatenFiber)} / ${t.fiber.roundToInt()} g"
+            tvStepsCount.text = "${HistoryDay.fmt(status.stepsCount)} kroků"
+            tvStepsBurned.text = "+${status.stepsCalories.roundToInt()} kcal"
 
-            tvStepsCount.text = String.format("%,d", status.stepsCount).replace(',', ' ')
-            tvStepsBurned.text = "+${status.stepsCalories.toInt()} kcal"
-
-            // Formát: "Snědeno / Cíl"
-            tvKcal.text = "${status.eatenCal.toInt()} / ${targetData.calories.toInt()} kcal"
-            tvProtein.text = "${status.eatenP.toInt()} / ${targetData.protein.toInt()} g"
-            tvCarbs.text = "${status.eatenS.toInt()} / ${targetData.carbs.toInt()} g"
-            tvFat.text = "${status.eatenT.toInt()} / ${targetData.fat.toInt()} g"
-            tvFiber.text = "${String.format("%.1f", status.eatenFiber)} / ${targetData.fiber.toInt()} g"
-
-            tvTraining.text = targetData.trainingType
-
-            // Den s tréninkem: klepnutí na řádek otevře výpis
+            // ── Typ dne / trénink ──
+            tvTraining.text = when (t.trainingType.uppercase()) { "REST", "" -> "VOLNO"; else -> t.trainingType.uppercase() }
             val daySets = withContext(Dispatchers.IO) {
                 runCatching { db.workoutDao().betweenSync(dateKey, dateKey) }.getOrDefault(emptyList())
             }
+            val workoutSection = root.findViewById<View>(R.id.llHistoryWorkoutSection)
             if (daySets.isNotEmpty()) {
                 val tpl = daySets.groupBy { it.template }.maxByOrNull { it.value.size }?.key
                 val title = tpl?.let { runCatching { cz.uhk.macroflow.training.log.WorkoutTemplates.label(it) }.getOrNull() } ?: "Trénink"
-                tvTraining.text = "${targetData.trainingType} · výpis ›"
-                tvTraining.setOnClickListener {
+                val work = daySets.filter { it.kind == "WORK" }
+                val volume = work.sumOf { it.weightKg * it.reps }
+                workoutSection.visibility = View.VISIBLE
+                root.findViewById<TextView>(R.id.tvHistoryWorkoutTitle).text = title
+                root.findViewById<TextView>(R.id.tvHistoryWorkoutSub).text =
+                    HistoryDay.workoutSummary(daySets.size, daySets.map { it.exerciseId }.distinct().size, volume) + " · výpis ›"
+                root.findViewById<View>(R.id.llHistoryWorkout).setOnClickListener {
                     cz.uhk.macroflow.training.log.WorkoutSummarySheet.show(childFragmentManager, title, tpl ?: "", 0L, false, dateKey)
                 }
-            } else {
-                tvTraining.setOnClickListener(null); tvTraining.isClickable = false
-            }
+            } else workoutSection.visibility = View.GONE
 
-            // 7. BIOLOGICKÁ PROJEKCE A SYMETRIE
+            // ── Co jsi jedl ──
+            bindMeals(root.findViewById(R.id.llHistoryMeals), consumedList, isToday)
+
+            // ── Projekce a symetrie ──
             updateProjection(dateKey)
             updateSymmetry(dateKey)
         }
+    }
+
+    /** Jídla dne po skupinách (snídaně, oběd …) v jedné kartě – stejné dělení jako „Zopakovat jídlo“. */
+    private fun bindMeals(box: LinearLayout, consumed: List<cz.uhk.macroflow.data.ConsumedSnackEntity>, isToday: Boolean) {
+        box.removeAllViews()
+        val ctx = requireContext()
+        fun c(id: Int) = ContextCompat.getColor(ctx, id)
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dpToPx(22).toFloat(); setColor(c(R.color.profile_card)); setStroke(dpToPx(1), c(R.color.brand_dark_alpha12))
+            }
+        }
+        val meals = cz.uhk.macroflow.nutrition.MealRepeat.meals(consumed.map(cz.uhk.macroflow.nutrition.MealRepeatRepository::toItem))
+        if (meals.isEmpty()) {
+            card.addView(TextView(ctx).apply {
+                text = if (isToday) "Dnes zatím nic zapsaného. Jídlo přidáš tlačítkem s miskou nahoře." else "Tento den nic zapsaného."
+                textSize = 13f; alpha = 0.65f; setTextColor(c(R.color.brand_dark))
+                setPadding(dpToPx(18), dpToPx(16), dpToPx(18), dpToPx(16))
+            })
+        }
+        val inflater = LayoutInflater.from(ctx)
+        meals.forEachIndexed { i, meal ->
+            if (i > 0) card.addView(View(ctx).apply {
+                setBackgroundColor(c(R.color.brand_dark_alpha10))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(1)).apply { marginStart = dpToPx(74) }
+            })
+            val r = inflater.inflate(R.layout.item_repeat_meal, card, false)
+            r.isClickable = false; r.background = null
+            r.findViewById<TextView>(R.id.tvRepeatBadge).apply {
+                text = meal.time.ifEmpty { "–" }
+                backgroundTintList = ColorStateList.valueOf(c(R.color.brand_primary_alpha20))
+            }
+            r.findViewById<TextView>(R.id.tvRepeatTitle).text = meal.label
+            r.findViewById<TextView>(R.id.tvRepeatItems).apply {
+                text = meal.items.joinToString(", ") { it.name }; maxLines = 3
+            }
+            r.findViewById<TextView>(R.id.tvRepeatStats).text = "${meal.kcal} kcal · ${meal.protein.roundToInt()} g bílkovin"
+            r.findViewById<View>(R.id.btnRepeatSave).visibility = View.GONE
+            (r as ViewGroup).getChildAt(r.childCount - 1).visibility = View.GONE   // šipka – řádek není klikací
+            card.addView(r)
+        }
+        box.addView(card)
     }
 
     // ── Biologická projekce (docs/adr/0020) ─────────────────────────────────
@@ -355,6 +468,8 @@ class HistoryFragment : Fragment() {
         val source = root.findViewById<TextView>(R.id.tvProjSource)
 
         projectionChart.setData(r?.chart)
+        root.findViewById<View>(R.id.llProjBody).visibility = if (r == null) View.GONE else View.VISIBLE
+        root.findViewById<View>(R.id.tvProjEmpty).visibility = if (r == null) View.VISIBLE else View.GONE
         if (r == null) {
             tag.text = "BEZ DAT"
             tag.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.brand_dark_alpha40))
@@ -427,14 +542,17 @@ class HistoryFragment : Fragment() {
         lifecycleScope.launch {
             val db = AppDatabase.getDatabase(requireContext())
             val metrics = withContext(Dispatchers.IO) { db.bodyMetricsDao().getByDateSync(dateKey) }
+            val tip = view?.findViewById<View>(R.id.tvSymmetryTip)
             if (metrics == null || metrics.neck <= 0f) {
-                graph.visibility = View.INVISIBLE
+                graph.visibility = View.GONE
+                tip?.visibility = View.GONE
                 layoutNoMetrics.visibility = View.VISIBLE
                 tvSymmetryStatus.text = "BEZ DAT"
                 tvSymmetryStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#30283618"))
                 return@launch
             }
             graph.visibility = View.VISIBLE
+            tip?.visibility = View.VISIBLE
             layoutNoMetrics.visibility = View.GONE
             tvSymmetryStatus.text = "AKTIVNÍ"
             tvSymmetryStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#606C38"))
