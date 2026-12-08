@@ -60,6 +60,7 @@ object MakroflowNotifications {
     const val ID_STREAK_RISK     = 1006
     const val ID_WEEKLY          = 1007
     const val ID_REST            = 1008
+    const val ID_NOT_TRAINED     = 1009
 
     // ── Request codes pro PendingIntent ──────────────────────────────
     const val REQ_MORNING_RITUAL = 2001
@@ -70,6 +71,7 @@ object MakroflowNotifications {
     const val REQ_STREAK_RISK    = 2006
     const val REQ_WEEKLY         = 2007
     const val REQ_REST           = 2008
+    const val REQ_NOT_TRAINED    = 2009
 
     // ── STICKY ───────────────────────────────────
 
@@ -84,6 +86,7 @@ object MakroflowNotifications {
     const val ACTION_STREAK_RISK    = "cz.uhk.macroflow.STREAK_RISK"
     const val ACTION_WEEKLY         = "cz.uhk.macroflow.WEEKLY_REPORT"
     const val ACTION_REST           = "cz.uhk.macroflow.REST_DAY"
+    const val ACTION_NOT_TRAINED    = "cz.uhk.macroflow.NOT_TRAINED"
 
     const val CHANNEL_STICKY = "makroflow_ongoing"
 
@@ -130,6 +133,9 @@ object MakroflowNotifications {
         if (on(Reminder.STREAK)) scheduleStreakRisk(context) else cancelAlarm(context, REQ_STREAK_RISK, ACTION_STREAK_RISK)
         if (on(Reminder.WEEKLY)) scheduleWeekly(context) else cancelAlarm(context, REQ_WEEKLY, ACTION_WEEKLY)
         if (on(Reminder.REST)) scheduleRest(context) else cancelAlarm(context, REQ_REST, ACTION_REST)
+        if (on(Reminder.NOT_TRAINED)) setRepeatingAlarm(context, nextDailyMs(context, Reminder.NOT_TRAINED),
+            AlarmManager.INTERVAL_DAY, REQ_NOT_TRAINED, ACTION_NOT_TRAINED)
+        else cancelAlarm(context, REQ_NOT_TRAINED, ACTION_NOT_TRAINED)
     }
 
     /** Čas denního upozornění v ms podle nastavení. */
@@ -283,6 +289,7 @@ class NotificationReceiver : BroadcastReceiver() {
             MakroflowNotifications.ACTION_STREAK_RISK -> Reminder.STREAK
             MakroflowNotifications.ACTION_WEEKLY -> Reminder.WEEKLY
             MakroflowNotifications.ACTION_REST -> Reminder.REST
+            MakroflowNotifications.ACTION_NOT_TRAINED -> Reminder.NOT_TRAINED
             else -> null
         }
         if (reminder != null && !AppSettings.isOn(context, reminder)) return
@@ -295,6 +302,7 @@ class NotificationReceiver : BroadcastReceiver() {
             MakroflowNotifications.ACTION_STREAK_RISK    -> handleStreakRisk(context)
             MakroflowNotifications.ACTION_WEEKLY         -> handleWeekly(context)
             MakroflowNotifications.ACTION_REST           -> handleRest(context)
+            MakroflowNotifications.ACTION_NOT_TRAINED    -> handleNotTrained(context)
             // Obnoví alarmy po restartu telefonu
             Intent.ACTION_BOOT_COMPLETED                 -> MakroflowNotifications.scheduleAll(context)
         }
@@ -330,6 +338,25 @@ class NotificationReceiver : BroadcastReceiver() {
             title   = "⚡ $type trénink za 30 minut!",
             text    = "Čas na PRE jídlo — otevři Makroflow pro doporučení sacharidů.",
             priority = NotificationCompat.PRIORITY_HIGH
+        )
+    }
+
+    // 2b. Večer v den „během dne“: ještě jsi necvičil
+    private fun handleNotTrained(context: Context) {
+        val dayName = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
+        val type = context.getSharedPreferences("TrainingPrefs", Context.MODE_PRIVATE).getString("type_$dayName", "rest")
+        val today = java.time.LocalDate.now().toString()
+        val sets = AppDatabase.Companion.getDatabase(context).workoutDao().betweenSync(today, today).count { it.kind != "WARMUP" }
+        val quick = cz.uhk.macroflow.training.QuickWorkout.today(context) != null
+        val fixed = if (quick) null else TrainingTimeManager.getTrainingTime(context, dayName)
+        if (!ReminderSchedule.notTrainedNudge(type, fixed, quick, sets)) return
+        val label = cz.uhk.macroflow.training.plan.PowerWeek.type(type ?: "rest").label
+        showNotification(context,
+            id      = MakroflowNotifications.ID_NOT_TRAINED,
+            channel = MakroflowNotifications.CHANNEL_WORKOUT,
+            title   = "💪 Ještě jsi necvičil",
+            text    = "Dnes máš v plánu $label. Večer je ještě čas – i kratší trénink se počítá.",
+            priority = NotificationCompat.PRIORITY_DEFAULT
         )
     }
 

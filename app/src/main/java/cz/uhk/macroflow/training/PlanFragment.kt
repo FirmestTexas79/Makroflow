@@ -945,7 +945,7 @@ class PlanFragment : Fragment() {
                     Color.argb(35, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
                 )
             } else {
-                pill.text = "🕐 ČAS"
+                pill.text = "🌤 Během dne"   // bez pevné hodiny – klepnutím se nastaví (docs/adr/0154)
                 pill.setTextColor(colorDarkGreen)
                 pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#1A283618"))
             }

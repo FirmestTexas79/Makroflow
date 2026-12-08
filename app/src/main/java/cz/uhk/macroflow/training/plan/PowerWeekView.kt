@@ -99,7 +99,7 @@ object PowerWeekView {
             }
             alpha = if (past && d.doneSets == 0 && !isToday) 0.62f else 1f
             isClickable = true; isFocusable = true
-            contentDescription = "${PowerWeek.DAY_LONG[d.index]}: ${t.label}" + (d.time?.let { ", $it" } ?: "")
+            contentDescription = "${PowerWeek.DAY_LONG[d.index]}: ${t.label}" + (d.time?.let { ", $it" } ?: if (t.key != "rest") ", během dne" else "")
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 it.animate().scaleX(0.97f).scaleY(0.97f).setDuration(60).withEndAction {
@@ -134,6 +134,8 @@ object PowerWeekView {
         })
         val tags = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         if (!rest && d.time != null) tags.addView(tag(ctx, "🕐 ${d.time}", c(R.color.brand_dark_alpha12), dark, start = false))
+        // bez pevné hodiny = „někdy během dne“ (večer přijde připomínka, pokud ještě nic není odcvičeno)
+        if (!rest && d.time == null && d.doneSets == 0) tags.addView(tag(ctx, "🌤 BĚHEM DNE", c(R.color.brand_dark_alpha12), dark, start = false))
         if (d.doneSets > 0) tags.addView(tag(ctx, "✓ ODCVIČENO · ${d.doneSets} " + when (d.doneSets) { 1 -> "SÉRIE"; in 2..4 -> "SÉRIE"; else -> "SÉRIÍ" },
             c(R.color.brand_primary), c(R.color.brand_cream), start = tags.childCount > 0))
         if (tags.childCount > 0) info.addView(tags, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(5) })

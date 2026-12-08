@@ -21,7 +21,8 @@ enum class Reminder(
     EVENING("n_evening", "Večerní přehled", "Shrnutí dne, nebo připomínka zapsat jídlo", 20 * 60),
     STREAK("n_streak", "Série v ohrožení", "Když ti chybí dnešní check-in a máš rozjetou sérii", 21 * 60),
     WEEKLY("n_weekly", "Týdenní report", "V neděli večer: jak se ti tenhle týden dařilo", 19 * 60),
-    REST("n_rest", "Upozornění na odpočinek", "Když hodinky a rituál ukážou slabou regeneraci, navrhne klidnější den", 9 * 60)
+    REST("n_rest", "Upozornění na odpočinek", "Když hodinky a rituál ukážou slabou regeneraci, navrhne klidnější den", 9 * 60),
+    NOT_TRAINED("n_not_trained", "Ještě jsi necvičil", "Večer v tréninkový den „během dne“, když ještě nemáš nic odcvičeno", 19 * 60)
 }
 
 object ReminderSchedule {
@@ -60,6 +61,13 @@ object ReminderSchedule {
         while (d in checkInDays) { n++; d = d.minusDays(1) }
         return n
     }
+
+    /**
+     * Večerní „Ještě jsi necvičil“: jen v silový den bez pevné hodiny („někdy během dne“), bez dnešního rychlého
+     * tréninku a bez odcvičené série. Den s pevným časem má vlastní připomínky před a po tréninku.
+     */
+    fun notTrainedNudge(type: String?, fixedTime: String?, quickToday: Boolean, setsToday: Int): Boolean =
+        !type.isNullOrBlank() && !type.equals("rest", ignoreCase = true) && fixedTime == null && !quickToday && setsToday == 0
 
     /** „8:05“ */
     fun format(minutesOfDay: Int): String = "%d:%02d".format(minutesOfDay / 60, minutesOfDay % 60)

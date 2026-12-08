@@ -69,7 +69,8 @@ class AppSettingsFragment : Fragment() {
         Reminder.EVENING to R.drawable.ic_line_moon,
         Reminder.STREAK to R.drawable.ic_line_flame,
         Reminder.WEEKLY to R.drawable.ic_line_repeat,
-        Reminder.REST to R.drawable.ic_line_moon
+        Reminder.REST to R.drawable.ic_line_moon,
+        Reminder.NOT_TRAINED to R.drawable.ic_ls_lift
     )
 
     private fun buildNotifications(box: LinearLayout) {

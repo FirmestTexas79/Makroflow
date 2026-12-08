@@ -23,14 +23,14 @@ import java.time.LocalDate
 
 /**
  * „Co budeš cvičit?“ pro jeden den (docs/adr/0143): velké dlaždice Push / Pull / Nohy / Celé tělo s postavou
- * a partiemi, přes celou šířku Volno, pod tím čas tréninku. Volba se ukládá hned; [onChange] překreslí stránku.
+ * a partiemi, přes celou šířku Volno, pod tím kdy – během dne, nebo v určitou hodinu. Volba se ukládá hned; [onChange] překreslí stránku.
  */
 object DayPlanSheet {
 
     fun show(
         ctx: Context, fm: FragmentManager, dayIndex: Int, date: LocalDate,
         currentType: String, currentTime: String?,
-        onType: (String) -> Unit, onTime: (String) -> Unit
+        onType: (String) -> Unit, onTime: (String?) -> Unit
     ) {
         val dp = ctx.resources.displayMetrics.density
         fun c(id: Int) = ContextCompat.getColor(ctx, id)
@@ -127,35 +127,41 @@ object DayPlanSheet {
             grid.addView(tile(PowerWeek.TYPES.last(), wide = true),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(10) })
 
-            // čas tréninku (jen u silového dne) – podle něj chodí připomínka
+            // kdy (jen u silového dne): nejdřív velká volba „Během dne“ / „V určitý čas“, hodina až u druhé (docs/adr/0154)
             timeBox.removeAllViews()
             if (type != "rest") {
-                val row = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    setPadding(px(14), px(12), px(12), px(12))
-                    background = GradientDrawable().apply { cornerRadius = 18 * dp; setColor(Color.WHITE); setStroke(px(1), c(R.color.brand_dark_alpha12)) }
-                }
-                val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-                col.addView(TextView(ctx).apply { text = "Čas tréninku"; typeface = black; textSize = 16f; setTextColor(dark) })
-                col.addView(TextView(ctx).apply {
-                    text = if (time == null) "Bez času – připomínka nepřijde" else "Půl hodiny předem ti přijde připomínka"
-                    textSize = 11.5f; alpha = 0.65f; setTextColor(dark)
-                })
-                row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                row.addView(TextView(ctx).apply {
-                    text = time?.let { "🕐 $it" } ?: "Nastavit"
-                    typeface = black; textSize = 16f; setTextColor(if (time == null) cream else dark)
-                    background = GradientDrawable().apply { cornerRadius = 100 * dp; setColor(if (time == null) c(R.color.brand_primary) else c(R.color.brand_dark_alpha12)) }
-                    setPadding(px(16), px(8), px(16), px(8))
-                    setOnClickListener {
-                        val h = time?.substringBefore(':')?.toIntOrNull() ?: 7
-                        val m = time?.substringAfter(':')?.toIntOrNull() ?: 0
-                        MakroflowTimePicker.show(fm, h, m, "Čas tréninku — ${PowerWeek.DAY_LONG[dayIndex]}") { hh, mm ->
-                            time = String.format("%02d:%02d", hh, mm); onTime(time!!); render()
+                timeBox.addView(TextView(ctx).apply { text = "Kdy?"; typeface = black; textSize = 18f; setTextColor(dark) })
+                val choice = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                fun option(icon: String, title: String, sub: String, sel: Boolean, desc: String, onClick: () -> Unit): View =
+                    LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                        setPadding(px(12), px(14), px(12), px(14))
+                        background = GradientDrawable().apply {
+                            cornerRadius = 22 * dp
+                            if (sel) setColor(dark) else { setColor(Color.WHITE); setStroke(px(1.5f), c(R.color.brand_dark_alpha12)) }
                         }
+                        isClickable = true; contentDescription = desc + if (sel) ", vybráno" else ""
+                        setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onClick() }
+                        addView(TextView(ctx).apply { text = icon; textSize = 26f; gravity = Gravity.CENTER })
+                        addView(TextView(ctx).apply { text = title; typeface = black; textSize = 16f; gravity = Gravity.CENTER; setTextColor(if (sel) cream else dark) })
+                        addView(TextView(ctx).apply { text = sub; textSize = 11.5f; gravity = Gravity.CENTER; alpha = 0.75f; setTextColor(if (sel) cream else dark) })
                     }
-                })
-                timeBox.addView(row)
+                fun pick() {
+                    val h = time?.substringBefore(':')?.toIntOrNull() ?: 17
+                    val m = time?.substringAfter(':')?.toIntOrNull() ?: 0
+                    MakroflowTimePicker.show(fm, h, m, "Čas tréninku — ${PowerWeek.DAY_LONG[dayIndex]}") { hh, mm ->
+                        time = String.format("%02d:%02d", hh, mm); onTime(time); render()
+                    }
+                }
+                choice.addView(option("🌤", "Během dne", "Kdy se ti to hodí. Večer připomenu, pokud ještě nebudeš mít odcvičeno.",
+                    time == null, "Někdy během dne") {
+                    if (time != null) { time = null; onTime(null); render() }
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+                choice.addView(option("🕐", if (time != null) "V $time" else "V určitý čas",
+                    if (time != null) "Půl hodiny předem přijde připomínka. Klepnutím změníš." else "Vybereš hodinu a půl hodiny předem přijde připomínka.",
+                    time != null, if (time != null) "V určitý čas, $time" else "V určitý čas") { pick() },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = px(10) })
+                timeBox.addView(choice, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) })
             }
         }
         render()
