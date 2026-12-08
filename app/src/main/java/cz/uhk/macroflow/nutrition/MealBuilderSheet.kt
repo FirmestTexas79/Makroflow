@@ -120,7 +120,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         }
         val named = v.findViewById<EditText>(R.id.etMealName).text.isNotBlank() && prefillName == null
         if (ingredients.isEmpty() && !named) { dismiss(); return }
-        android.app.AlertDialog.Builder(requireContext())
+        android.app.AlertDialog.Builder(requireContext(), R.style.CustomAlertDialog)
             .setTitle("Zahodit rozdělané jídlo?")
             .setMessage("Suroviny, které jsi přidal, se neuloží.")
             .setPositiveButton("Zahodit") { _, _ -> dismiss() }
