@@ -177,6 +177,18 @@ Další drobnosti z 3. 12.:
 - Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
 
+## 6d. Úkol od Samuela (8. 12.) – čas tréninku nemusí být přesný
+**Zadání:** ne každý chodí do posilovny přesně v danou hodinu. Při plánování dne má být nejdřív **velká volba**
+„V určitý čas“ / „Někdy během dne“ a teprve u první z nich výběr hodiny.
+- Dnes: `training/plan/DayPlanSheet.kt` (řádek „Čas tréninku“ → `MakroflowTimePicker`, bez času „připomínka nepřijde“),
+  dále čas v `PlanFragment.kt` (~ř. 982, i u kardia) a `QuickWorkoutSheet.kt` (~ř. 326). Připomínky: `settings/Reminders.kt`,
+  `common/Reminders.kt`, `MakroflowNotifications.kt`.
+- K domyšlení (probrat se Samuelem před stavbou): co dělá připomínka u „Někdy během dne“ (např. jedna ranní/denní
+  připomínka v nastavitelnou hodinu, nebo večerní „ještě jsi necvičil“), jak to vypadá na stránce Plán (místo hodiny
+  štítek „Během dne“) a výchozí volba pro nové dny (asi „Během dne“). Uložení: hodnota času = null + příznak, nebo
+  zvláštní hodnota; počítat se synchronizací do Firestore a starými daty (stávající čas = „V určitý čas“).
+- Stav: **zapsáno, nezačato.**
+
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
 - Report na konci: co je hotové, co je potřeba od něj, jestli je to v telefonu. Bez dlouhých výčtů kroků.
