@@ -368,6 +368,14 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             name = mealName,
             p = t.p, s = t.s, t = t.t, fiber = t.fiber, energyKj = t.kj,
             calories = t.kcal, sugar = t.sugar, satFat = t.satFat, salt = t.salt,
+            grams = t.g,
+            // suroviny ve snědeném množství – „Zopakovat jídlo“ je pak ukáže a dovolí upravit (docs/adr/0156)
+            parts = MealRepeat.encodeParts(ingredients.map { ing ->
+                val g = ing.weight * portion
+                MealRepeat.Part(ing.name, g, ing.perGramP * g, ing.perGramS * g, ing.perGramT * g, ing.perGramFiber * g,
+                    ing.perGramKj * g, ing.perGramKj * g / 4.184f,
+                    ing.perGramDetail[0]?.times(g), ing.perGramDetail[1]?.times(g), ing.perGramDetail[2]?.times(g))
+            }),
             mealContext = if (isPreSelected) "PRE_WORKOUT" else "POST_WORKOUT"
         )
         root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)

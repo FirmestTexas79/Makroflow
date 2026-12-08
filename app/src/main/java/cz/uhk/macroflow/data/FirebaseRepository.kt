@@ -365,6 +365,7 @@ object FirebaseRepository {
             "energyKj" to consumed.energyKj,    // PŘIDÁNO
             "fiber" to consumed.fiber,          // PŘIDÁNO
             "sugar" to consumed.sugar, "satFat" to consumed.satFat, "salt" to consumed.salt, "micros" to consumed.micros,
+            "grams" to consumed.grams, "parts" to consumed.parts,
             "mealContext" to consumed.mealContext,
             "timestamp" to consumed.timestamp
         )
@@ -389,6 +390,7 @@ object FirebaseRepository {
                 fiber       = (doc.getDouble("fiber") ?: 0.0).toFloat(),       // PŘIDÁNO
                 sugar = doc.getDouble("sugar")?.toFloat(), satFat = doc.getDouble("satFat")?.toFloat(),
                 salt = doc.getDouble("salt")?.toFloat(), micros = doc.getString("micros"),
+                grams = doc.getDouble("grams")?.toFloat(), parts = doc.getString("parts"),
                 mealContext = doc.getString("mealContext") ?: "NO_TRAINING"
             )
         }

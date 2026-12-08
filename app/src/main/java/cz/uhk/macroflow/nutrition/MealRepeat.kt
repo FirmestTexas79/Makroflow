@@ -20,8 +20,83 @@ object MealRepeat {
         val calories: Int, val energyKj: Float, val fiber: Float,
         val time: String,         // HH:mm
         // detail z etikety (docs/adr/0155), null = neznámé
-        val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null
+        val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null,
+        // docs/adr/0156: snědené gramy (null = neznámé) a suroviny složeného jídla ([encodeParts])
+        val grams: Float? = null, val parts: String? = null
     )
+
+    // ── Suroviny a úprava před zopakováním (docs/adr/0156) ──────────────────
+
+    /** Surovina (nebo celá položka) s hodnotami za snědené množství [grams]. */
+    data class Part(
+        val name: String, val grams: Float,
+        val p: Float, val s: Float, val t: Float, val fiber: Float, val kj: Float, val kcal: Float,
+        val sugar: Float? = null, val satFat: Float? = null, val salt: Float? = null
+    ) {
+        /** Stejná surovina v jiném množství – hodnoty se přepočtou poměrem. */
+        fun scaledTo(g: Float): Part {
+            if (grams <= 0f) return this
+            val k = g / grams
+            return copy(grams = g, p = p * k, s = s * k, t = t * k, fiber = fiber * k, kj = kj * k, kcal = kcal * k,
+                sugar = sugar?.times(k), satFat = satFat?.times(k), salt = salt?.times(k))
+        }
+    }
+
+    /**
+     * Skupina v editoru = jedna zapsaná položka. Složené jídlo ([composite]) má víc surovin,
+     * jednoduchá položka jednu. Bez známých gramů ([gramsKnown] = false) je množství v porcích:
+     * `grams` pak znamená procenta porce (100 = 1 porce).
+     */
+    data class Group(val name: String, val time: String, val composite: Boolean, val gramsKnown: Boolean, val parts: List<Part>) {
+        val kcal: Int get() = parts.sumOf { it.kcal.toDouble() }.roundToInt()
+    }
+
+    private fun partOf(i: Item): Part = Part(
+        i.name, i.grams?.takeIf { it > 0f } ?: 100f,
+        i.p, i.s, i.t, i.fiber, i.energyKj, i.calories.toFloat(), i.sugar, i.satFat, i.salt
+    )
+
+    /** Položky → skupiny pro editor (složená jídla se rozloží na suroviny). */
+    fun groups(items: List<Item>): List<Group> = items.map { i ->
+        val parts = decodeParts(i.parts)
+        if (parts.isNotEmpty()) Group(i.name, i.time, composite = true, gramsKnown = true, parts = parts)
+        else Group(i.name, i.time, composite = false, gramsKnown = i.grams != null && i.grams > 0f, parts = listOf(partOf(i)))
+    }
+
+    /** Skupiny z editoru → položky k zápisu (složené jídlo zase jako jeden záznam se surovinami). */
+    fun items(groups: List<Group>): List<Item> = groups.filter { it.parts.isNotEmpty() }.map { g ->
+        fun sum(f: (Part) -> Float) = g.parts.sumOf { f(it).toDouble() }.toFloat()
+        fun known(f: (Part) -> Float?) = g.parts.mapNotNull(f).takeIf { it.isNotEmpty() }?.sum()
+        val name = if (g.composite) g.name else g.parts.first().name
+        Item(
+            name = name, p = sum { it.p }, s = sum { it.s }, t = sum { it.t },
+            calories = g.kcal, energyKj = sum { it.kj }, fiber = sum { it.fiber }, time = g.time,
+            sugar = known { it.sugar }, satFat = known { it.satFat }, salt = known { it.salt },
+            grams = if (g.gramsKnown) sum { it.grams } else null,
+            parts = if (g.composite) encodeParts(g.parts) else null
+        )
+    }
+
+    private const val P_FIELD = ''   // oddělovače surovin – jiné než u položek šablony,
+    private const val P_RECORD = ''  // aby šly suroviny uložit uvnitř položky
+
+    fun encodeParts(parts: List<Part>): String = parts.joinToString(P_RECORD.toString()) { p ->
+        listOf(
+            p.name.filterNot { it == P_FIELD || it == P_RECORD || it == FIELD || it == RECORD },
+            p.grams, p.p, p.s, p.t, p.fiber, p.kj, p.kcal
+        ).joinToString(P_FIELD.toString()) + P_FIELD + listOf(p.sugar, p.satFat, p.salt).joinToString(P_FIELD.toString()) { it?.toString() ?: "" }
+    }
+
+    fun decodeParts(text: String?): List<Part> {
+        if (text.isNullOrEmpty()) return emptyList()
+        return text.split(P_RECORD).mapNotNull { rec ->
+            val f = rec.split(P_FIELD)
+            if (f.size < 8) return@mapNotNull null
+            val n = f.subList(1, 8).map { it.toFloatOrNull() ?: return@mapNotNull null }
+            Part(f[0], n[0], n[1], n[2], n[3], n[4], n[5], n[6],
+                f.getOrNull(8)?.toFloatOrNull(), f.getOrNull(9)?.toFloatOrNull(), f.getOrNull(10)?.toFloatOrNull())
+        }
+    }
 
     data class Meal(val label: String, val time: String, val items: List<Item>) {
         val kcal: Int get() = items.sumOf { it.calories }
@@ -98,7 +173,8 @@ object MealRepeat {
             i.name.filterNot { it == FIELD || it == RECORD },
             i.p.toString(), i.s.toString(), i.t.toString(), i.calories.toString(),
             i.energyKj.toString(), i.fiber.toString(), i.time,
-            i.sugar?.toString() ?: "", i.satFat?.toString() ?: "", i.salt?.toString() ?: ""
+            i.sugar?.toString() ?: "", i.satFat?.toString() ?: "", i.salt?.toString() ?: "",
+            i.grams?.toString() ?: "", i.parts ?: ""
         ).joinToString(FIELD.toString())
     }
 
@@ -118,7 +194,8 @@ object MealRepeat {
                 fiber = f[6].toFloatOrNull() ?: 0f,
                 time = f[7],
                 // starší šablony mají jen 8 polí
-                sugar = f.getOrNull(8)?.toFloatOrNull(), satFat = f.getOrNull(9)?.toFloatOrNull(), salt = f.getOrNull(10)?.toFloatOrNull()
+                sugar = f.getOrNull(8)?.toFloatOrNull(), satFat = f.getOrNull(9)?.toFloatOrNull(), salt = f.getOrNull(10)?.toFloatOrNull(),
+                grams = f.getOrNull(11)?.toFloatOrNull(), parts = f.getOrNull(12)?.takeIf { it.isNotEmpty() }
             )
         }
     }

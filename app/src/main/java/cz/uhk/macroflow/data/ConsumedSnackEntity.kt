@@ -29,5 +29,9 @@ data class ConsumedSnackEntity(
     val sugar: Float? = null,
     val satFat: Float? = null,
     val salt: Float? = null,
-    val micros: String? = null
+    val micros: String? = null,
+    // Zopakovat jídlo s úpravou (docs/adr/0156): snědené gramy (null = neznámé, staré záznamy)
+    // a u složeného jídla jeho suroviny (MealRepeat.encodeParts), aby šly upravit
+    val grams: Float? = null,
+    val parts: String? = null
 )

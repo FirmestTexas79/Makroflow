@@ -41,7 +41,7 @@ import kotlin.concurrent.thread
         cz.uhk.macroflow.wearable.WearableDayEntity::class,
         cz.uhk.macroflow.wearable.WearableActivityEntity::class
     ],
-    version = 45,
+    version = 46,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -85,6 +85,14 @@ abstract class AppDatabase : RoomDatabase() {
         /** v41: stálé ID chyceného Makromona (docs/adr/0076, stávající dostanou náhodné) a původní trenér (0077). */
         /** v43: druh série v deníku – pracovní / rozehřívací / dojížděcí (docs/adr/0105). */
         /** v45: detail z etikety u potravin a záznamů – cukry, nasycené tuky, sůl, mikroživiny (docs/adr/0155); null = neznámé. */
+        /** v46: gramy a suroviny snědeného jídla – úprava při opakování (docs/adr/0156). */
+        val MIGRATION_45_46 = object : Migration(45, 46) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `consumed_snacks` ADD COLUMN `grams` REAL")
+                db.execSQL("ALTER TABLE `consumed_snacks` ADD COLUMN `parts` TEXT")
+            }
+        }
+
         val MIGRATION_44_45 = object : Migration(44, 45) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 for (t in listOf("snacks", "consumed_snacks")) {
@@ -229,7 +237,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "macroflow_database"
                 )
-                    .addMigrations(MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45)
+                    .addMigrations(MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46)
                     // Destruktivní fallback jen pro verze PŘED zavedením migrací.
                     // Od v33 se lokální data uživatelů už nikdy nesmažou potichu:
                     // chybějící migrace = pád při vývoji, ne ztráta dat v produkci.
