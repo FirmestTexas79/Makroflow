@@ -297,6 +297,26 @@ class MainActivity : AppCompatActivity() {
      * Přidá fragment do nav_host_fragment s fade animací.
      * Při odchodu z Dashboardu zastaví Ghost Plate efekt.
      */
+    /** Rozložení horní lišty: [home] = hlavní stránka (velké „Přidat jídlo“ pod účtem). */
+    private fun layoutTopBar(home: Boolean) {
+        val bar = findViewById<android.widget.LinearLayout>(R.id.topBar) ?: return
+        val quick = findViewById<View>(R.id.btnQuickFood)
+        val account = findViewById<View>(R.id.btnOpenDrawer)
+        val d = resources.displayMetrics.density
+        fun px(v: Int) = (v * d).toInt()
+        bar.removeAllViews()
+        bar.orientation = if (home) android.widget.LinearLayout.VERTICAL else android.widget.LinearLayout.HORIZONTAL
+        bar.gravity = android.view.Gravity.END
+        val size = if (home) 60 else 44
+        quick.setPadding(px(if (home) 14 else 10), px(if (home) 14 else 10), px(if (home) 14 else 10), px(if (home) 14 else 10))
+        val qp = android.widget.LinearLayout.LayoutParams(px(size), px(size)).apply {
+            if (home) topMargin = px(10) else marginEnd = px(8)
+        }
+        val ap = android.widget.LinearLayout.LayoutParams(px(44), px(44)).apply { if (home) gravity = android.view.Gravity.END }
+        if (home) { bar.addView(account, ap); bar.addView(quick, qp) }
+        else { bar.addView(quick, qp); bar.addView(account, ap) }
+    }
+
     fun replaceFragment(fragment: Fragment) {
         // Ghost Plate efekt patří jen k Dashboardu
         if (fragment !is DashboardFragment) lureSmokeController.stop()
@@ -432,6 +452,12 @@ class MainActivity : AppCompatActivity() {
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             cz.uhk.macroflow.nutrition.QuickFoodSheet.show(supportFragmentManager)
         }
+        // Na hlavní stránce velké tlačítko pod účtem, jinde malé vedle něj (docs/adr/0155)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentResumed(fm: androidx.fragment.app.FragmentManager, f: androidx.fragment.app.Fragment) {
+                if (f.id == R.id.nav_host_fragment) layoutTopBar(f is DashboardFragment)
+            }
+        }, false)
         // Vývojářské nástroje a mazání úspěchů jen v debug buildu
         navigationView.menu.setGroupVisible(R.id.groupDebug, cz.uhk.macroflow.BuildConfig.DEBUG)
 
