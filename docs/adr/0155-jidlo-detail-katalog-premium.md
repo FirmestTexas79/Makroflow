@@ -67,3 +67,13 @@ po zaplacení jsou vidět i zpětně.
 - **Čárový kód offline:** když OpenFoodFacts neodpoví, sken se dohledá v katalogu.
 - Mikroživiny (USDA) se při uložení/zápisu přenášejí do `micros` – pro fázi 4.
 - Testy `FoodCatalogTest` spouštějí skutečné SQL nad `foods.db` (sqlite-jdbc jen pro testy).
+
+## Stav fáze 3 – rychlé přidání odkudkoli (hotovo)
+- **Tlačítko s miskou a „+“** nahoře vpravo vedle profilu – na všech hlavních obrazovkách (přehled, plán,
+  Snacky, historie, profil). Samuel chtěl „něco na hlavní stránce, nebo overlay vidět všude“ – lišta nahoře
+  je obojí a nepřekáží spodní navigaci ani tlačítkům na jednotlivých stránkách.
+- Otevře **„Přidat jídlo“** (`QuickFoodSheet`): hledání s klávesnicí hned připravenou, bez dotazu
+  nejčastěji zapisované potraviny, s dotazem špajzka + katalog, ikonka **čárového kódu** v poli hledání.
+- **„+“ zapíše výchozí porci a sheet zůstane otevřený** (snídaně z několika položek bez zavírání), se „Zpět“;
+  klepnutí = dialog porce. Dialog porce je teď sdílený (`PortionSheet`) – Snacky i rychlé přidání.
+- Dole odkaz na celou špajzku (recepty, složit jídlo, zopakovat …).

@@ -84,14 +84,29 @@
             android:focusable="false"
             android:elevation="10dp" />
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
             android:layout_marginTop="48dp"
-            android:layout_marginEnd="20dp">
+            android:layout_marginEnd="20dp"
+            android:orientation="horizontal">
+
+            <!-- Rychlé přidání jídla odkudkoli (docs/adr/0155) -->
+            <ImageButton
+                android:id="@+id/btnQuickFood"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_status_pill"
+                android:backgroundTint="@color/brand_dark"
+                android:contentDescription="Přidat jídlo"
+                android:elevation="4dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_line_bowl_plus"
+                app:tint="@color/brand_cream" />
 
             <ImageButton
                 android:id="@+id/btnOpenDrawer"
@@ -102,7 +117,7 @@
                 android:src="@drawable/ic_drawer_user"
                 android:contentDescription="@string/menu_open_desc"
                 android:padding="10dp" />
-        </FrameLayout>
+        </LinearLayout>
     </RelativeLayout>
 
     <com.google.android.material.navigation.NavigationView

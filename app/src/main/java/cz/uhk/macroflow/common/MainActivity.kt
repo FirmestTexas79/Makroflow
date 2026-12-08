@@ -428,6 +428,10 @@ class MainActivity : AppCompatActivity() {
      */
     private fun setupDrawerNav(btnOpenDrawer: ImageButton) {
         btnOpenDrawer.setOnClickListener { openDrawer() }
+        findViewById<View>(R.id.btnQuickFood).setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            cz.uhk.macroflow.nutrition.QuickFoodSheet.show(supportFragmentManager)
+        }
         // Vývojářské nástroje a mazání úspěchů jen v debug buildu
         navigationView.menu.setGroupVisible(R.id.groupDebug, cz.uhk.macroflow.BuildConfig.DEBUG)
 

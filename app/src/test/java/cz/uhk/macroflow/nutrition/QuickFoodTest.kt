@@ -1,0 +1,53 @@
+package cz.uhk.macroflow.nutrition
+
+import cz.uhk.macroflow.data.SnackEntity
+import cz.uhk.macroflow.nutrition.QuickFood.Kind
+import cz.uhk.macroflow.nutrition.QuickFood.Row
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Rychlé přidání jídla odkudkoli (docs/adr/0155, fáze 3). */
+class QuickFoodTest {
+
+    private fun s(name: String, id: Int) = SnackEntity(id = id, name = name, weight = "100g", p = 10f, s = 10f, t = 5f, isPre = false, energyKj = 0f, fiber = 0f)
+    private fun f(name: String, id: Long) = FoodCatalog.Food(id, name, null, null, false, 100f, 5f, 10f, 2f, null, null, null, null, null, null, null)
+
+    private val pantry = listOf(s("Rohlík", 1), s("Tvaroh", 2), s("Banán", 3), s("Rohlík", 4))
+
+    @Test fun bezDotazuNejcastejsi() {
+        val rows = QuickFood.rows(pantry, mapOf("Banán" to 5, "Tvaroh" to 2), "", emptyList())
+        assertEquals(Row.Header(Kind.FREQUENT, 3), rows[0])          // duplicitní rohlík jednou
+        assertEquals(listOf("Banán", "Tvaroh", "Rohlík"), rows.drop(1).map { (it as Row.Item).snack.name })
+    }
+
+    @Test fun bezHistorieSpajzka() {
+        val rows = QuickFood.rows(pantry, emptyMap(), "", emptyList())
+        assertEquals(Row.Header(Kind.PANTRY, 3), rows[0])
+    }
+
+    @Test fun sDotazemSpajzkaPakKatalog() {
+        val rows = QuickFood.rows(pantry, emptyMap(), "rohl", listOf(f("Rohlík", 10), f("Rohlík celozrnný", 11)))
+        assertEquals(Row.Header(Kind.PANTRY, 1), rows[0])
+        assertEquals(Row.Header(Kind.CATALOG, 1), rows[2])               // „Rohlík“ už ve špajzce je
+        val item = rows[3] as Row.Item
+        assertEquals("Rohlík celozrnný", item.snack.name)
+        assertEquals(11L, item.food!!.id)
+        assertEquals(Row.Footer, rows.last())
+    }
+
+    @Test fun nicNenalezeno() {
+        assertTrue(QuickFood.rows(pantry, emptyMap(), "xyz", emptyList()).isEmpty())
+    }
+
+    @Test fun skenNa100g() {
+        val p = ScannedProduct("8590000000000", "Jogurt", 4f, 6f, 3f, 0f, 280f, sugars100g = 5f, satFat100g = null, salt100g = 0.1f)
+        val snack = QuickFood.fromScan(p)
+        assertEquals("100g", snack.weight)
+        assertEquals(280f, snack.energyKj, 0f)
+        assertEquals(5f, snack.sugar!!, 0f); assertNull(snack.satFat)
+        // bez energie z etikety → z maker
+        assertTrue(QuickFood.fromScan(p.copy(energyKj100g = 0f)).energyKj > 0f)
+    }
+}
