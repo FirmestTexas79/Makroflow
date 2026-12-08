@@ -14,16 +14,10 @@
         android:id="@+id/viewMealBuilder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="12dp">
 
-        <View
-            android:layout_width="40dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_status_pill"
-            android:backgroundTint="@color/brand_dark_alpha20" />
-
+        <!-- Bez „madla“: sheet nejde stáhnout tahem (smazalo by to rozdělané jídlo), zavírá se křížkem -->
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -261,4 +255,19 @@
             android:clipToPadding="false"
             android:paddingBottom="24dp" />
     </LinearLayout>
+
+    <!-- Zavřít celé skládání (s potvrzením, když už jsou suroviny) -->
+    <ImageButton
+        android:id="@+id/btnCloseMeal"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_status_pill"
+        android:backgroundTint="@color/brand_dark_alpha20"
+        android:contentDescription="Zavřít skládání jídla"
+        android:padding="10dp"
+        android:src="@drawable/ic_close"
+        app:tint="@color/brand_dark" />
 </FrameLayout>

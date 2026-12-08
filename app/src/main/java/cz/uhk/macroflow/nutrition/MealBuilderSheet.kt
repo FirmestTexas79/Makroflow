@@ -16,6 +16,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
@@ -96,12 +97,38 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             }
             d.behavior.skipCollapsed = true
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            // Žádné zavření tahem ani klepnutím vedle – smazalo by rozdělané jídlo. Zavírá se křížkem.
+            d.behavior.isDraggable = false
+            d.setCanceledOnTouchOutside(false)
         }
     }
 
+    /** Přepnutí mezi skládáním a výběrem ze špajzky (ta má vlastní křížek = zpět). */
+    private fun showPantry(show: Boolean) {
+        val v = view ?: return
+        v.findViewById<View>(R.id.viewMealBuilder).visibility = if (show) View.GONE else View.VISIBLE
+        v.findViewById<View>(R.id.viewPantrySearch).visibility = if (show) View.VISIBLE else View.GONE
+        v.findViewById<View>(R.id.btnCloseMeal).visibility = if (show) View.GONE else View.VISIBLE
+    }
+
+    /** Křížek / tlačítko zpět: ze špajzky zpátky na skládání, jinak zavřít – s potvrzením, je-li co ztratit. */
+    private fun requestClose() {
+        val v = view ?: return
+        if (v.findViewById<View>(R.id.viewPantrySearch).visibility == View.VISIBLE) {
+            v.findViewById<EditText>(R.id.etPantrySearch).setText("")
+            showPantry(false); return
+        }
+        val named = v.findViewById<EditText>(R.id.etMealName).text.isNotBlank() && prefillName == null
+        if (ingredients.isEmpty() && !named) { dismiss(); return }
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Zahodit rozdělané jídlo?")
+            .setMessage("Suroviny, které jsi přidal, se neuloží.")
+            .setPositiveButton("Zahodit") { _, _ -> dismiss() }
+            .setNegativeButton("Pokračovat", null)
+            .show()
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val builder = view.findViewById<View>(R.id.viewMealBuilder)
-        val pantry = view.findViewById<View>(R.id.viewPantrySearch)
         val etSearch = view.findViewById<EditText>(R.id.etPantrySearch)
 
         prefillName?.let { view.findViewById<EditText>(R.id.etMealName).setText(it) }
@@ -120,7 +147,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
 
         pantryAdapter = PantryAdapter { snack ->
             addSnackAsIngredient(snack)
-            pantry.visibility = View.GONE; builder.visibility = View.VISIBLE
+            showPantry(false)
             etSearch.setText("")
         }
         view.findViewById<RecyclerView>(R.id.rvPantryResults).apply {
@@ -131,7 +158,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         }
 
         view.findViewById<View>(R.id.btnAddFromPantry).setOnClickListener {
-            builder.visibility = View.GONE; pantry.visibility = View.VISIBLE
+            showPantry(true)
             pantryAdapter.updateList(allPantrySnacks)
             etSearch.requestFocus()
         }
@@ -140,9 +167,11 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             pantryAdapter.updateList(if (q.isEmpty()) allPantrySnacks else allPantrySnacks.filter { it.name.contains(q, ignoreCase = true) })
         }
         view.findViewById<View>(R.id.btnClosePantry).setOnClickListener {
-            pantry.visibility = View.GONE; builder.visibility = View.VISIBLE; etSearch.setText("")
+            showPantry(false); etSearch.setText("")
         }
         view.findViewById<View>(R.id.btnScanIngredient).setOnClickListener { scan() }
+        view.findViewById<View>(R.id.btnCloseMeal).setOnClickListener { requestClose() }
+        (dialog as? androidx.activity.ComponentDialog)?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner) { requestClose() }
         view.findViewById<View>(R.id.btnSaveMeal).setOnClickListener { saveFinalMeal(view) }
 
         renderPortions()
