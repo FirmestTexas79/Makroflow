@@ -66,7 +66,7 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
             tvTotalKcal.text = "$totalKcal kcal"
             fun g(v: Double) = v.toInt()
             cz.uhk.macroflow.common.SheetChrome.header(view, "Co jsem snědl",
-                "$totalKcal z ${targetKcal.toInt()} kcal · B ${g(items.sumOf { it.p.toDouble() })} g · S ${g(items.sumOf { it.s.toDouble() })} g · T ${g(items.sumOf { it.t.toDouble() })} g",
+                "${cz.uhk.macroflow.history.HistoryDay.fmt(totalKcal)} z ${cz.uhk.macroflow.history.HistoryDay.fmt(targetKcal.toInt())} kcal · B ${g(items.sumOf { it.p.toDouble() })} g · S ${g(items.sumOf { it.s.toDouble() })} g · T ${g(items.sumOf { it.t.toDouble() })} g",
                 "DNES") { dismiss() }
 
             if (cz.uhk.macroflow.common.Premium.has(cz.uhk.macroflow.common.Premium.Feature.LABEL_DETAIL))
