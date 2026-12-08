@@ -1,50 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!--
+    Co jsem snědl (docs/adr/0161): souhrn dne v tmavé kartě (energie a makra s pruhy), detail z etikety
+    a jídla po skupinách v kartách – u každé položky koš (se „Zpět“). Celé se posouvá.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/bg_sheet_cream">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_sheet_cream"
+    android:orientation="vertical">
 
-    <!-- Jednotná hlavička (docs/adr/0156, 0160): DNES · Co jsem snědl · souhrn maker -->
     <include layout="@layout/include_sheet_header" />
 
-    <!-- celkem (plní kód; ponecháno kvůli id) -->
-    <TextView
-        android:id="@+id/tvSheetTotalKcal"
-        android:layout_width="0dp"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollConsumed"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:visibility="gone" />
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="28dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:layout_marginEnd="20dp"
-        android:layout_marginTop="6dp"
-        android:text="@string/sheet_hint_swipe"
-        android:textColor="@color/brand_dark_alpha40"
-        android:textSize="10sp" />
-
-    <TextView
-        android:id="@+id/tvSheetEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="32dp"
-        android:gravity="center"
-        android:text="@string/sheet_empty_state"
-        android:textColor="@color/brand_dark_alpha40"
-        android:textSize="14sp"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/sheetFoodList"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="32dp" />
-
+        <LinearLayout
+            android:id="@+id/sheetFoodList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp" />
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>
