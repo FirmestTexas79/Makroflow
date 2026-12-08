@@ -112,7 +112,6 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
                     val b = l.boundingBox ?: return@mapNotNull null
                     LabelOcr.Line(l.text, b.left, b.top, b.right, b.bottom, l.angle)
                 }
-                lines.forEach { android.util.Log.d("LabelOcr", "${it.left},${it.top},${it.right},${it.bottom} ∠${it.angle} ${it.text}") }
                 fill(LabelOcr.parse(lines))
             }
             .addOnFailureListener { if (isAdded) status("Tabulku se nepodařilo přečíst – zkus ostřejší fotku") }
