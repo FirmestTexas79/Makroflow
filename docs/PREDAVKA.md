@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 953 testů, 0 chyb.**
+**Naposledy: 972 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -197,6 +197,10 @@ Další drobnosti z 3. 12.:
   hledání ve Snackách v oddílu „Z katalogu“, offline čárové kódy; postup v `tools/foods/README.md`),
   **3 hotovo** (tlačítko s miskou nahoře vpravo na všech hlavních obrazovkách → `QuickFoodSheet`; dialog porce
   sdílený v `PortionSheet`). Fáze 4 (mikroživiny, Premium) později – jen se Samuelovým souhlasem.
+- **ADR 0156 (8. 12.)**: jednotná hlavička panelů (`include_sheet_header` + `common/SheetChrome`, křížek místo tahu),
+  Složit jídlo nejde zavřít tahem, nová nabídka Přidat, Zopakovat jídlo s úpravou surovin a vah (`RepeatEditSheet`,
+  DB v46: `consumed_snacks.grams/parts`), vlastní surovina ručně nebo z fotky nutriční tabulky (ML Kit + `LabelOcr`).
+- **ADR 0157 (8. 12.)**: Historie předělaná (tečky dnů, karta dne, jídla po skupinách, trénink, projekce, rok, symetrie dole).
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
