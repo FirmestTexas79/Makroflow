@@ -17,7 +17,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import cz.uhk.macroflow.data.AppDatabase
@@ -41,22 +40,23 @@ class ProfileFragment : Fragment() {
     }
 
     private var selectedMultiplier: Float = 1.2f
-    private var selectedGoal: String = "MAINTAIN" // ✅ Logika stavu cíle
+    private var selectedGoal: String = "MAINTAIN"
 
-    private lateinit var etWeight: EditText
-    private lateinit var etHeight: EditText
-    private lateinit var etAge: EditText
-    private lateinit var toggleGender: MaterialButtonToggleGroup
+    // Tělo – drží se v paměti, upravuje se v panelu (docs/adr/0158)
+    private var bWeight = 75.0
+    private var bHeight = 175.0
+    private var bAge = 22
+    private var bGender = "male"
+    private var loaded = false
+
     /** Řádky životního stylu (sedavá / v pohybu / náročná) a jejich zaškrtnutí. */
     private lateinit var lifestyleRows: List<View>
     private lateinit var lifestyleChecks: List<ImageView>
     private val lifestyleValues = listOf(1.2f, 1.4f, 1.6f)
 
-    // 👣 Reference na UI prvky slideru
     private lateinit var sliderStepGoal: Slider
     private lateinit var tvStepGoalValue: TextView
 
-    // 🎯 Tlačítka pro cíle
     private lateinit var btnCut: ViewGroup
     private lateinit var btnMaintain: ViewGroup
     private lateinit var btnBulk: ViewGroup
@@ -66,41 +66,28 @@ class ProfileFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.activity_setup, container, false)
 
-        // Inicializace polí
-        etWeight = view.findViewById(R.id.etWeight)
-        etHeight = view.findViewById(R.id.etHeight)
-        etAge    = view.findViewById(R.id.etAge)
-        toggleGender = view.findViewById(R.id.toggleGender)
-
-        // 🎯 Cíle (Tlačítka)
         btnCut = view.findViewById(R.id.btnCut)
         btnMaintain = view.findViewById(R.id.btnMaintain)
         btnBulk = view.findViewById(R.id.btnBulk)
-
         btnCut.setOnClickListener { selectGoal("CUT") }
         btnMaintain.setOnClickListener { selectGoal("MAINTAIN") }
         btnBulk.setOnClickListener { selectGoal("BULK") }
 
-        // 👣 Slider kroků
         sliderStepGoal = view.findViewById(R.id.sliderStepGoal)
         tvStepGoalValue = view.findViewById(R.id.tvStepGoalValue)
+        sliderStepGoal.addOnChangeListener { _, value, _ -> tvStepGoalValue.text = "${value.toInt()} kroků" }
+        sliderStepGoal.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {}
+            override fun onStopTrackingTouch(slider: Slider) { save { it.copy(stepGoal = slider.value.toInt()) } }
+        })
 
-        sliderStepGoal.addOnChangeListener { _, value, _ ->
-            tvStepGoalValue.text = "${value.toInt()} kroků"
-        }
-
-        // Životní styl: tři srozumitelné volby (dřív kruh s ikonami bez popisu)
         lifestyleRows = listOf(R.id.clickLezerni, R.id.clickAktivni, R.id.clickSportovec).map { view.findViewById(it) }
         lifestyleChecks = listOf(R.id.checkLezerni, R.id.checkAktivni, R.id.checkSportovec).map { view.findViewById(it) }
         lifestyleRows.forEachIndexed { i, row -> row.setOnClickListener { selectMode(lifestyleValues[i]) } }
 
-        // míry v souhrnné kartě se mění rovnou při psaní
-        listOf(etWeight, etHeight, etAge).forEach { it.doAfterTextChanged { updateStats() } }
         view.findViewById<TextView>(R.id.tvAppVersion).text = "Makroflow · verze ${cz.uhk.macroflow.BuildConfig.VERSION_NAME}"
-
-        loadUserData()
-
-        view.findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { saveAllData() }
+        view.findViewById<View>(R.id.llHeroStats).setOnClickListener { showBodySheet() }
+        view.findViewById<View>(R.id.tvHeroEditHint).setOnClickListener { showBodySheet() }
         view.findViewById<View>(R.id.cardOptionalMetrics).setOnClickListener { showMetricsBottomSheet() }
         view.findViewById<View>(R.id.cardLearning).setOnClickListener { cz.uhk.macroflow.learning.LearningSheet.show(childFragmentManager) }
         view.findViewById<View>(R.id.cardWeekly).setOnClickListener { cz.uhk.macroflow.report.WeeklyReportSheet.show(childFragmentManager) }
@@ -116,38 +103,50 @@ class ProfileFragment : Fragment() {
         }.start()
 
         setupAccountSection(view)
-
         return view
     }
 
-    // --- LOGIKA PRO CÍLE ---
+    // ── Cíl ─────────────────────────────────────────────────────────────────
+
     private fun selectGoal(goal: String) {
+        if (goal == selectedGoal) return
         selectedGoal = goal
+        view?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
         updateGoalVisuals()
+        save { it.copy(goal = goal) }
     }
 
     private fun updateGoalVisuals() {
-        val tiles = mapOf("CUT" to btnCut, "MAINTAIN" to btnMaintain, "BULK" to btnBulk)
-        tiles.forEach { (key, tile) ->
+        val ctx = context ?: return
+        fun c(id: Int) = androidx.core.content.ContextCompat.getColor(ctx, id)
+        val fill = mapOf("CUT" to R.color.brand_accent_deep, "MAINTAIN" to R.color.brand_primary, "BULK" to R.color.brand_accent_warm)
+        mapOf("CUT" to btnCut, "MAINTAIN" to btnMaintain, "BULK" to btnBulk).forEach { (key, tile) ->
             val sel = key == selectedGoal
             tile.isSelected = sel
-            val text = if (sel) Color.parseColor("#FEFAE0") else Color.parseColor("#283618")
-            for (i in 0 until tile.childCount) (tile.getChildAt(i) as? TextView)?.setTextColor(text)
+            tile.backgroundTintList = android.content.res.ColorStateList.valueOf(c(if (sel) fill.getValue(key) else R.color.profile_card))
+            val onFill = if (key == "BULK") c(R.color.brand_dark) else c(R.color.brand_cream)
+            (tile.getChildAt(1) as? TextView)?.setTextColor(if (sel) onFill else c(R.color.brand_dark))
+            (tile.getChildAt(0) as? ImageView)?.apply {
+                backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    if (sel) android.graphics.Color.argb(51, 254, 250, 224) else c(when (key) {
+                        "CUT" -> R.color.brand_accent_deep_light; "BULK" -> R.color.brand_accent_warm_light; else -> R.color.brand_primary_alpha30
+                    }))
+                imageTintList = android.content.res.ColorStateList.valueOf(if (sel) onFill else c(R.color.brand_dark))
+            }
+            tile.contentDescription = (tile.getChildAt(1) as? TextView)?.text.toString() + if (sel) ", vybráno" else ""
         }
         view?.findViewById<TextView>(R.id.tvHeroGoal)?.text = GOAL_LABELS[selectedGoal] ?: selectedGoal
+        view?.findViewById<TextView>(R.id.tvGoalExplain)?.text = ProfileText.goalExplain(selectedGoal, bWeight)
     }
 
-    /** Váha, výška, věk a BMI v souhrnné kartě podle toho, co je právě vyplněné. */
+    /** Váha, výška, věk a BMI v souhrnné kartě. */
     private fun updateStats() {
         val v = view ?: return
-        fun clean(t: CharSequence?) = t.toString().trim().removeSuffix(".0").ifEmpty { "—" }   // 70.0 → 70
-        v.findViewById<TextView>(R.id.tvHeroWeight).text = clean(etWeight.text)
-        v.findViewById<TextView>(R.id.tvHeroHeight).text = clean(etHeight.text)
-        v.findViewById<TextView>(R.id.tvHeroAge).text = clean(etAge.text)
-        val w = etWeight.text.toString().replace(',', '.').toDoubleOrNull()
-        val h = etHeight.text.toString().replace(',', '.').toDoubleOrNull()?.div(100)
-        v.findViewById<TextView>(R.id.tvHeroBmi).text =
-            if (w != null && h != null && h > 0.5) "%.1f".format(Locale("cs", "CZ"), w / (h * h)) else "—"
+        v.findViewById<TextView>(R.id.tvHeroWeight).text = ProfileText.num(bWeight)
+        v.findViewById<TextView>(R.id.tvHeroHeight).text = ProfileText.num(bHeight)
+        v.findViewById<TextView>(R.id.tvHeroAge).text = bAge.toString()
+        val h = bHeight / 100
+        v.findViewById<TextView>(R.id.tvHeroBmi).text = if (h > 0.5) "%.1f".format(Locale("cs", "CZ"), bWeight / (h * h)) else "—"
     }
 
     private fun setupAccountSection(view: View) {
@@ -159,7 +158,7 @@ class ProfileFragment : Fragment() {
         val tvSync = view.findViewById<TextView>(R.id.tvSyncStatus)
         if (user != null) {
             tvEmail?.text = user.email ?: user.displayName ?: "Přihlášený uživatel"
-            tvSync?.text = "☁ Data se zálohují do cloudu"
+            tvSync?.text = "Data se zálohují do cloudu"
             tvSignOut?.text = "Odhlásit se"
         } else {
             tvEmail?.text = "Offline režim"
@@ -174,8 +173,7 @@ class ProfileFragment : Fragment() {
         }
 
         // Tlačítko smazání účtu — požadavek Google Play pro publikaci
-        val btnDeleteAccount = view.findViewById<View>(R.id.btnDeleteAccount)
-        btnDeleteAccount?.setOnClickListener {
+        view.findViewById<View>(R.id.btnDeleteAccount)?.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle("Smazat účet")
                 .setMessage("Tato akce je nevratná. Všechna tvá data (profil, check-iny, Makromoni) budou trvale smazána.")
@@ -185,41 +183,28 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // --- NAČÍTÁNÍ (Profil určuje pravdu) ---
+    // ── Načtení ─────────────────────────────────────────────────────────────
+
     private fun loadUserData() {
         lifecycleScope.launch {
-            val appContext = requireContext().applicationContext
-            val db = AppDatabase.getDatabase(appContext)
-
-            // Bereme čistě data z profilu, ranní rituál nás při načítání profilu nezajímá
+            val db = AppDatabase.getDatabase(requireContext().applicationContext)
             val profile = withContext(Dispatchers.IO) { db.userProfileDao().getProfileSync() }
-
             if (profile != null) {
-                etWeight.setText(profile.weight.toString())
-                etHeight.setText(profile.height.toString())
-                etAge.setText(profile.age.toString())
-                toggleGender.check(if (profile.gender == "male") R.id.btnMale else R.id.btnFemale)
+                bWeight = profile.weight; bHeight = profile.height; bAge = profile.age; bGender = profile.gender
                 selectedMultiplier = profile.activityMultiplier
-                sliderStepGoal.value = profile.stepGoal.toFloat()
+                sliderStepGoal.value = profile.stepGoal.toFloat().coerceIn(sliderStepGoal.valueFrom, sliderStepGoal.valueTo)
                 tvStepGoalValue.text = "${profile.stepGoal} kroků"
                 selectedGoal = profile.goal
-                updateGoalVisuals()
-            } else {
-                // Totální fallback pro nové uživatele
-                etWeight.setText("83.0")
-                etHeight.setText("175")
-                etAge.setText("22")
-                selectedGoal = "MAINTAIN"
-                updateGoalVisuals()
             }
-
+            loaded = true
+            updateGoalVisuals()
             updateLifestyleVisuals(selectedMultiplier)
             refreshHero()
         }
     }
 
     /**
-     * Tmavá souhrnná karta nahoře: jméno, základní údaje, cíl a dnešní cíl příjmu
+     * Tmavá souhrnná karta nahoře: jméno, míry, cíl a dnešní cíl příjmu
      * (stejný výpočet jako Dashboard – MacroCalculator).
      */
     private fun refreshHero() {
@@ -242,7 +227,6 @@ class ProfileFragment : Fragment() {
             root.findViewById<TextView>(R.id.tvHeroProtein).text = "Bílkoviny ${t.protein.toInt()} g"
             root.findViewById<TextView>(R.id.tvHeroCarbs).text = "Sacharidy ${t.carbs.toInt()} g"
             root.findViewById<TextView>(R.id.tvHeroFat).text = "Tuky ${t.fat.toInt()} g"
-            // pruh: podíl energie z každého makra
             val kcal = listOf(t.protein * 4, t.carbs * 4, t.fat * 9).map { it.toFloat().coerceAtLeast(0.01f) }
             listOf(R.id.heroBarProtein, R.id.heroBarCarbs, R.id.heroBarFat).forEachIndexed { i, id ->
                 val bar = root.findViewById<View>(id)
@@ -251,68 +235,60 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // --- UKLÁDÁNÍ (Profil přepisuje rituál, pokud existuje) ---
-    private fun saveAllData() {
-        val btnSave = view?.findViewById<MaterialButton>(R.id.btnSave)
-        val weight = etWeight.text.toString().toDoubleOrNull()
-        val height = etHeight.text.toString().toDoubleOrNull()
-        val age    = etAge.text.toString().toIntOrNull()
-        val stepGoal = sliderStepGoal.value.toInt()
+    // ── Ukládání: hned po změně (docs/adr/0158) ─────────────────────────────
 
-        if (weight == null || height == null || age == null) {
-            Toast.makeText(context, "Doplň prosím všechny údaje", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        btnSave?.isEnabled = false // Prevence proti "zběsilému klikání"
-        val gender = if (toggleGender.checkedButtonId == R.id.btnMale) "male" else "female"
+    /** Uloží změnu profilu (lokálně, do dnešního check-inu při změně váhy a do cloudu) a obnoví souhrn. */
+    private fun save(change: (UserProfileEntity) -> UserProfileEntity) {
+        if (!loaded) return
         val appContext = requireContext().applicationContext
-
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     val db = AppDatabase.getDatabase(appContext)
-                    val currentProfile = db.userProfileDao().getProfileSync() ?: UserProfileEntity(id = 1)
-
-                    val profileToSave = currentProfile.copy(
-                        weight = weight,
-                        height = height,
-                        age = age,
-                        gender = gender,
-                        activityMultiplier = selectedMultiplier,
-                        stepGoal = stepGoal,
-                        goal = selectedGoal
-                    )
-
-                    // 1. Uložíme do Profilu (Hlavní pravda)
-                    db.userProfileDao().saveProfile(profileToSave)
-
-                    // 2. Synchronizace váhy do dnešního check-inu (pokud už existuje)
-                    val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-                    val todayCheckIn = db.checkInDao().getCheckInByDateSync(today)
-                    if (todayCheckIn != null) {
-                        db.checkInDao().insertCheckIn(todayCheckIn.copy(weight = weight))
+                    val current = db.userProfileDao().getProfileSync() ?: UserProfileEntity(id = 1)
+                    val updated = change(current)
+                    db.userProfileDao().saveProfile(updated)
+                    if (updated.weight != current.weight) {
+                        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+                        db.checkInDao().getCheckInByDateSync(today)?.let { db.checkInDao().insertCheckIn(it.copy(weight = updated.weight)) }
+                        appContext.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
+                            .edit().putString("weightAkt", updated.weight.toString()).apply()
                     }
-
-                    // 3. SharedPrefs pro rychlý přístup jinde
-                    appContext.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
-                        .edit().putString("weightAkt", weight.toString()).apply()
-
-                    // 4. Firebase (v samostatném launch, aby neblokoval UI)
-                    if (FirebaseRepository.isLoggedIn) {
-                        try { FirebaseRepository.uploadProfile(profileToSave) } catch (e: Exception) { e.printStackTrace() }
-                    }
+                    if (FirebaseRepository.isLoggedIn) runCatching { FirebaseRepository.uploadProfile(updated) }
                 }
-
-                Toast.makeText(appContext, if (FirebaseRepository.isLoggedIn) "Synchronizováno ☁️" else "Uloženo lokálně 💪", Toast.LENGTH_SHORT).show()
                 refreshHero()
-
             } catch (e: Exception) {
-                Toast.makeText(appContext, "Chyba: ${e.message}", Toast.LENGTH_LONG).show()
-            } finally {
-                btnSave?.isEnabled = true
+                Toast.makeText(appContext, "Uložení se nepovedlo: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /** Panel „Tělo“: pohlaví, váha, výška, věk (otevírá se z mír v souhrnné kartě). */
+    private fun showBodySheet() {
+        val dialog = BottomSheetDialog(requireContext())
+        val v = layoutInflater.inflate(R.layout.sheet_profile_body, null)
+        dialog.setContentView(v)
+        cz.uhk.macroflow.common.SheetChrome.expand(dialog)
+        cz.uhk.macroflow.common.SheetChrome.header(v, "Tělo", "Z těchto údajů se počítá bazál a denní cíl.") { dialog.dismiss() }
+        val etW = v.findViewById<EditText>(R.id.etWeight)
+        val etH = v.findViewById<EditText>(R.id.etHeight)
+        val etA = v.findViewById<EditText>(R.id.etAge)
+        val toggle = v.findViewById<MaterialButtonToggleGroup>(R.id.toggleGender)
+        etW.setText(ProfileText.num(bWeight)); etH.setText(ProfileText.num(bHeight)); etA.setText(bAge.toString())
+        toggle.check(if (bGender == "male") R.id.btnMale else R.id.btnFemale)
+        v.findViewById<View>(R.id.btnBodySave).setOnClickListener {
+            val w = etW.text.toString().replace(',', '.').toDoubleOrNull()
+            val h = etH.text.toString().replace(',', '.').toDoubleOrNull()
+            val a = etA.text.toString().toIntOrNull()
+            val err = ProfileText.validateBody(w, h, a)
+            if (err != null) { Toast.makeText(requireContext(), err, Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            bWeight = w!!; bHeight = h!!; bAge = a!!
+            bGender = if (toggle.checkedButtonId == R.id.btnMale) "male" else "female"
+            dialog.dismiss()
+            updateGoalVisuals()
+            save { it.copy(weight = bWeight, height = bHeight, age = bAge, gender = bGender) }
+        }
+        dialog.show()
     }
 
     // --- METRIKY (Původní logika zůstává) ---
@@ -378,17 +354,27 @@ class ProfileFragment : Fragment() {
         dialog.show()
     }
 
-    // --- ŽIVOTNÍ STYL ---
+    // ── Životní styl ────────────────────────────────────────────────────────
+
     private fun selectMode(multiplier: Float) {
+        if (multiplier == selectedMultiplier) return
         selectedMultiplier = multiplier
+        view?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
         updateLifestyleVisuals(multiplier)
+        save { it.copy(activityMultiplier = multiplier) }
     }
 
     private fun updateLifestyleVisuals(m: Float) {
+        val ctx = context ?: return
+        fun c(id: Int) = androidx.core.content.ContextCompat.getColor(ctx, id)
         lifestyleValues.forEachIndexed { i, value ->
             val sel = value == m
-            lifestyleRows[i].setBackgroundResource(if (sel) R.drawable.bg_option_selected else R.drawable.bg_option_idle)
             lifestyleChecks[i].visibility = if (sel) View.VISIBLE else View.INVISIBLE
+            ((lifestyleRows[i] as ViewGroup).getChildAt(0) as? ImageView)?.apply {
+                backgroundTintList = android.content.res.ColorStateList.valueOf(c(if (sel) R.color.brand_primary else R.color.brand_primary_alpha20))
+                imageTintList = android.content.res.ColorStateList.valueOf(c(if (sel) R.color.brand_cream else R.color.brand_dark))
+            }
+            lifestyleRows[i].contentDescription = if (sel) "vybráno" else null
         }
     }
 

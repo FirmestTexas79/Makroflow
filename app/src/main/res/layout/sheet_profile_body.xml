@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Úprava těla z profilu (docs/adr/0158): pohlaví, váha, výška, věk. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_cream"
+    android:orientation="vertical">
+
+    <include layout="@layout/include_sheet_header" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="20dp">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggleGender"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMale"
+                style="@style/ProfileToggleButton"
+                android:text="@string/man" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFemale"
+                style="@style/ProfileToggleButton"
+                android:text="@string/woman" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/DashMetricBox">
+                <TextView style="@style/DashMetricLabel" android:text="VÁHA" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+                    <EditText android:id="@+id/etWeight" style="@style/ProfMetricInput" android:hint="0" />
+                    <TextView style="@style/DashMetricUnit" android:text="kg" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/DashMetricBox" android:layout_marginHorizontal="8dp">
+                <TextView style="@style/DashMetricLabel" android:text="VÝŠKA" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+                    <EditText android:id="@+id/etHeight" style="@style/ProfMetricInput" android:hint="0" />
+                    <TextView style="@style/DashMetricUnit" android:text="cm" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/DashMetricBox">
+                <TextView style="@style/DashMetricLabel" android:text="VĚK" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+                    <EditText android:id="@+id/etAge" style="@style/ProfMetricInput" android:hint="0" android:inputType="number" android:maxLength="3" />
+                    <TextView style="@style/DashMetricUnit" android:text="let" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBodySave"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/brand_dark"
+            android:fontFamily="sans-serif-black"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Uložit"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_cream"
+            android:textSize="16sp"
+            app:cornerRadius="30dp" />
+    </LinearLayout>
+</LinearLayout>
