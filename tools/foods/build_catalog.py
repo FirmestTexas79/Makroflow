@@ -15,7 +15,7 @@ Použití: build_catalog.py usda.tsv off_cz.tsv out_dir [--max-off N]
 import csv, glob, json, os, re, sqlite3, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 2  # = FoodCatalogDb.VERSION
+VERSION = 3  # = FoodCatalogDb.VERSION
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s.lower())
@@ -81,6 +81,8 @@ SKIP_NAME = re.compile(r"\b(test|unknown|neznám|xxx)\b", re.I)
 
 def clean_name(s):
     s = re.sub(r"\s+", " ", s.replace("\\", " ")).strip(" -,.;")
+    # název obchodu na začátku („Rohlík.cz Segedínský guláš“) mate hledání – „rohlík“ má najít rohlíky
+    s = re.sub(r"^(rohl[ií]k\.cz|rohlik cz)\s*[-:]?\s*", "", s, flags=re.I)
     if s.isupper() and len(s) > 3: s = s.capitalize()
     return s[:1].upper() + s[1:] if s else s
 
