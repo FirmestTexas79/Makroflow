@@ -106,6 +106,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
             d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(Color.TRANSPARENT)
             d.behavior.skipCollapsed = true
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            d.behavior.isDraggable = false   // jen křížkem (docs/adr/0159)
         }
     }
 

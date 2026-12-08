@@ -53,7 +53,9 @@ object LogSetSheet {
         dialog.setOnShowListener {
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(Color.TRANSPARENT)
             dialog.behavior.skipCollapsed = true; dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            dialog.behavior.isDraggable = false   // posouvání formuláře ho nezavře (docs/adr/0159)
         }
+        v.findViewById<View>(R.id.btnLogSetClose).setOnClickListener { dialog.dismiss() }
 
         val range = Progression.repRange(exercise)
         val inc = Progression.increment(exercise)
@@ -144,8 +146,8 @@ object LogSetSheet {
                 w() <= 0.0 && !bodyweight -> "Zadej váhu – obrázek ukáže, co naložit"
                 w() <= 0.0 -> "${r()} opakování s vlastní vahou"
                 e1 == null -> "Přes ${StrengthModel.MAX_REPS} opakování – do odhadu 1RM se nepočítá"
-                kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest) -> "Odhad 1RM ${kg(e1)} kg – nový rekord 🏆"
-                else -> "Odhad 1RM ${kg(e1)} kg"
+                kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest) -> "Odhad 1RM ${rm(e1)} kg – nový rekord 🏆"
+                else -> "Odhad 1RM ${rm(e1)} kg"
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
             tvUnit.text = if (swLbs.isChecked) "lb" else "kg"
             v.findViewById<View>(R.id.btnLogSetSave).isEnabled = r() > 0
@@ -226,7 +228,7 @@ object LogSetSheet {
             v.rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             scope.launch {
                 WorkoutRepository.log(ctx.applicationContext, entity)
-                if (isPr) Toast.makeText(ctx, "Nový rekord: odhad 1RM ${kg(e1!!)} kg 🏆", Toast.LENGTH_LONG).show()
+                if (isPr) Toast.makeText(ctx, "Nový rekord: odhad 1RM ${rm(e1!!)} kg 🏆", Toast.LENGTH_LONG).show()
             }
         }
         dialog.show()
@@ -239,5 +241,8 @@ object LogSetSheet {
 
     /** Kilogramy pro výpisy: nejvýš dvě desetinná místa, nuly na konci pryč (80 · 82,5 · 20,41). */
     fun kg(v: Double) = plain(v).replace('.', ',')
+
+    /** Odhad 1RM na půl kila – „106,67 kg“ předstíralo přesnost, kterou odhad nemá. */
+    fun rm(v: Double) = kg(Math.round(v * 2) / 2.0)
     private fun plain(v: Double) = String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
 }

@@ -10,13 +10,8 @@
     android:background="@drawable/bg_sheet_cream"
     android:orientation="vertical">
 
-    <View
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_status_pill"
-        android:backgroundTint="@color/brand_dark_alpha20" />
+    <!-- Bez madla: nejde zavřít tahem (docs/adr/0159), jen křížkem -->
+    <Space android:layout_width="match_parent" android:layout_height="8dp" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"

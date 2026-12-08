@@ -171,10 +171,10 @@
     <string name="training_schedule_subtitle">Nastav svůj týden. Makra se přizpůsobí.</string>
     <string name="label_setup_days">TVŮJ TÝDEN · KLEPNI NA DEN</string>
     <string name="tip_macros_adapt_title">Makra se přizpůsobí každému dni</string>
-    <string name="tip_push_desc">🏋️ PUSH  +300 kcal · standardní bílkoviny</string>
-    <string name="tip_pull_desc">💪 PULL  +350 kcal · vyšší bílkoviny</string>
-    <string name="tip_legs_desc">🦵 LEGS  +600 kcal · více bílkovin · více vody</string>
-    <string name="tip_off_desc">😴 OFF    základní TDEE · žádné bonusy</string>
+    <string name="tip_push_desc">🏋️ PUSH / PULL  víc kcal za hodinu tréninku</string>
+    <string name="tip_pull_desc">🦵 NOHY / CELÉ TĚLO  ještě o něco víc</string>
+    <string name="tip_legs_desc">💧 Tréninkový den +0,5 l vody · bílkoviny stejné každý den</string>
+    <string name="tip_off_desc">😴 VOLNO  bez bonusu – počítají se jen kroky</string>
 
     <string name="settings_badge">KONFIGURACE</string>
     <string name="settings_title">Nastavení</string>

@@ -227,7 +227,7 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
             }
             if (records.isNotEmpty() && args.getBoolean("fresh")) {
                 cz.uhk.macroflow.learning.LearningData.setPendingPr(requireContext(),
-                    records.joinToString(", ") { (name, _, e) -> "$name (1RM ≈ ${LogSetSheet.kg(e)} kg)" })
+                    records.joinToString(", ") { (name, _, e) -> "$name (1RM ≈ ${LogSetSheet.rm(e)} kg)" })
             }
             // vlastní váha (0 kg) nejtěžší sérií není
             val heaviest = mine.filter { it.weightKg > 0.0 }.maxWithOrNull(compareBy<WorkoutSetEntity>({ it.weightKg }, { it.reps }))

@@ -131,6 +131,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             }
             d.behavior.skipCollapsed = true
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            // tahem při scrollování se trénink zavíral – jen křížkem / zpět (docs/adr/0159)
+            d.behavior.isDraggable = false
         }
     }
 
@@ -261,7 +263,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             row.findViewById<TextView>(R.id.tvSxModel).text = insight.estimate?.let { est ->
                 val pm = ((est.upper - est.lower) / 2).roundToInt()
                 val trend = est.weeklyChangePct.let { t -> (if (t >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(t)).replace('.', ',') }
-                "1RM ≈ ${LogSetSheet.kg(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno"
+                "1RM ≈ ${LogSetSheet.rm(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno"
             } ?: ("Rozsah ${range.min}–${range.max} opakování · " +
                 if (todaySets.isEmpty()) "zatím bez zápisu" else "první zápis dnes, odhad 1RM od příště")
             row.findViewById<View>(R.id.rowExHeader).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }

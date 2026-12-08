@@ -174,6 +174,9 @@ class PlanFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val profile    = withContext(Dispatchers.IO) { db.userProfileDao().getProfileSync() }
             val stepGoal   = profile?.stepGoal ?: 6000
+            // tip s čísly ze stejného modelu jako cíle (docs/adr/0159)
+            PlanTip.lines(profile?.weight ?: 75.0).zip(listOf(R.id.tvTipLine1, R.id.tvTipLine2, R.id.tvTipLine3, R.id.tvTipLine4))
+                .forEach { (text, id) -> view.findViewById<TextView>(id)?.text = text }
 
             db.stepsDao().getStepsForDateFlow(todayStr).collect { stepsEntity ->
                 val stepsToday    = stepsEntity?.count ?: 0

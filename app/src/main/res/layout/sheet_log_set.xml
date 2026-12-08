@@ -9,19 +9,26 @@
     android:paddingHorizontal="20dp"
     android:paddingBottom="24dp">
 
-    <View
+    <!-- Bez madla: panel nejde stáhnout tahem (docs/adr/0159), zavírá se křížkem -->
+    <ImageButton
+        android:id="@+id/btnLogSetClose"
         android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
+        android:layout_height="40dp"
+        android:layout_gravity="end"
+        android:layout_marginTop="14dp"
         android:background="@drawable/bg_status_pill"
-        android:backgroundTint="@color/brand_dark_alpha20" />
+        android:backgroundTint="@color/brand_dark_alpha10"
+        android:contentDescription="Zavřít"
+        android:padding="10dp"
+        android:src="@drawable/ic_close"
+        app:tint="@color/brand_dark" />
 
     <TextView
         android:id="@+id/tvLogSetTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="-34dp"
+        android:paddingEnd="48dp"
         android:fontFamily="sans-serif-black"
         android:maxLines="2"
         android:textColor="@color/brand_dark"

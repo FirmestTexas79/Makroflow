@@ -68,6 +68,7 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
             renderRows()
         }
         view.findViewById<View>(R.id.btnEditorAdd).setOnClickListener { pickExercise() }
+        view.findViewById<View>(R.id.btnEditorClose).setOnClickListener { dismiss() }
         view.findViewById<View>(R.id.btnEditorReset).setOnClickListener {
             ids.clear(); ids += defaults; renderRows()
         }
@@ -87,6 +88,7 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
             }
             d.behavior.skipCollapsed = true
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            d.behavior.isDraggable = false   // rozdělané úpravy se tahem neztratí (docs/adr/0159)
         }
     }
 
