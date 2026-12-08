@@ -530,7 +530,8 @@ class SnackFragment : Fragment() {
         val dialog = BottomSheetDialog(ctx)
         val v = layoutInflater.inflate(R.layout.sheet_snack_edit, null)
         dialog.setContentView(v)
-        transparentSheet(dialog, expanded = true)
+        cz.uhk.macroflow.common.SheetChrome.expand(dialog, draggable = false)
+        v.findViewById<View>(R.id.btnEditClose).setOnClickListener { dialog.dismiss() }
 
         val etName = v.findViewById<TextInputEditText>(R.id.etName)
         // kategorie se určí sama z názvu – jen ukážeme, kam potravina padne (docs/adr/0073)

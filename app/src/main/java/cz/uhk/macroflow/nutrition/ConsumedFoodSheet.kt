@@ -33,12 +33,8 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val sheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        sheet?.let {
-            val behavior = BottomSheetBehavior.from(it)
-            behavior.peekHeight = (resources.displayMetrics.heightPixels * 0.85f).toInt()
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        }
+        (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.let { cz.uhk.macroflow.common.SheetChrome.expand(it) }
+        cz.uhk.macroflow.common.SheetChrome.header(view, "Co jsem snědl", null, "DNES") { dismiss() }
 
         loadAndDisplay(view)
     }
@@ -68,12 +64,31 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
             // Výpočet celkových kalorií (Makra v hlavičce tvé XML teď nemá, tak je nepřiřazujeme)
             val totalKcal = items.sumOf { it.calories }
             tvTotalKcal.text = "$totalKcal kcal"
+            fun g(v: Double) = v.toInt()
+            cz.uhk.macroflow.common.SheetChrome.header(view, "Co jsem snědl",
+                "$totalKcal z ${targetKcal.toInt()} kcal · B ${g(items.sumOf { it.p.toDouble() })} g · S ${g(items.sumOf { it.s.toDouble() })} g · T ${g(items.sumOf { it.t.toDouble() })} g",
+                "DNES") { dismiss() }
 
             if (cz.uhk.macroflow.common.Premium.has(cz.uhk.macroflow.common.Premium.Feature.LABEL_DETAIL))
                 container.addView(labelDetailCard(LabelDetail.totals(items, targetKcal)))
 
-            items.sortedByDescending { it.time }.forEach { consumed ->
-                container.addView(buildFoodRow(consumed, container, view))
+            // po jídlech (snídaně, oběd …), nejnovější nahoře – stejné dělení jako Historie
+            val byTs = items.groupBy { it.time }
+            MealRepeat.meals(items.map(MealRepeatRepository::toItem)).reversed().forEach { meal ->
+                container.addView(TextView(requireContext()).apply {
+                    text = "${meal.label.uppercase(java.util.Locale("cs"))}  ·  ${meal.time.ifEmpty { "–" }}  ·  ${meal.kcal} kcal"
+                    textSize = 10.5f; letterSpacing = 0.12f
+                    setTextColor(requireContext().getColor(R.color.brand_accent_deep))
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    val d = resources.displayMetrics.density
+                    setPadding((24 * d).toInt(), (14 * d).toInt(), (24 * d).toInt(), (2 * d).toInt())
+                })
+                val used = mutableSetOf<Long>()
+                meal.items.sortedByDescending { it.time }.forEach { item ->
+                    val e = byTs[item.time]?.firstOrNull { it.timestamp !in used && it.name == item.name } ?: return@forEach
+                    used += e.timestamp
+                    container.addView(buildFoodRow(e, container, view))
+                }
             }
         }
     }
