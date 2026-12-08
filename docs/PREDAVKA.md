@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 935 testů, 0 chyb.**
+**Naposledy: 948 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -192,7 +192,10 @@ Další drobnosti z 3. 12.:
    OpenFoodFacts – ODbL, české produkty; česká NutriDatabáze – ověřit licenci), české názvy, hledání bez diakritiky.
 3. **Rychlé přidání jídla odkudkoli** – dnes jde přidat jen na stránce jídelního plánu. Návrh: tlačítko na hlavní
    stránce nebo plovoucí overlay dostupný všude.
-- Stav: **zapsáno, nezačato** – na řadě po 6d; zdroj dat a druhou hodnotu probrat se Samuelem.
+- Stav (ADR 0155): **1 hotovo** (sůl + cukry + nasycené tuky, brána `common/Premium.kt`, zatím zdarma),
+  **2 hotovo** (katalog `assets/foods.db`, 16 633 potravin = USDA s ručními českými názvy + Open Food Facts ČR;
+  hledání ve Snackách v oddílu „Z katalogu“, offline čárové kódy; postup v `tools/foods/README.md`),
+  **3 na řadě** – rychlé přidání odkudkoli. Fáze 4 (mikroživiny, Premium) později.
 
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
