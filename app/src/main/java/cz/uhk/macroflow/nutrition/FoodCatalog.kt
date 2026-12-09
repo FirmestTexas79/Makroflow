@@ -35,7 +35,11 @@ object FoodCatalog {
         /** Mikroživiny na 100 g jako JSON {"ca_mg":120,…}. */
         val micros: String?,
         val portionG: Float?,
-        val portionName: String?
+        val portionName: String?,
+        /** Velikost balení (jeden kus u multipacku) v g nebo ml; null = neznámá (docs/adr/0165). */
+        val packageG: Float? = null,
+        /** Nápoj / tekutina – výchozí 100 ml a volby v ml. */
+        val liquid: Boolean = false
     )
 
     /** Malá písmena bez diakritiky, jen písmena a čísla – stejně jako sloupec `norm` v databázi. */
@@ -72,7 +76,7 @@ object FoodCatalog {
         return sql to args.toTypedArray()
     }
 
-    const val COLUMNS = "id, name, brand, barcode, src, kcal, protein, carbs, fat, fiber, sugar, sat_fat, salt, micros, portion_g, portion_name"
+    const val COLUMNS = "id, name, brand, barcode, src, kcal, protein, carbs, fat, fiber, sugar, sat_fat, salt, micros, portion_g, portion_name, package_g, liquid"
 
     private fun escapeLike(s: String) = s.replace("%", "").replace("_", "")
 
@@ -83,8 +87,11 @@ object FoodCatalog {
         return "${food.name} ($b)"
     }
 
-    /** Výchozí porce v gramech: porce z katalogu, jinak 100 g. */
-    fun portionGrams(food: Food): Float = food.portionG?.takeIf { it in 1f..1000f } ?: 100f
+    /** Výchozí množství (docs/adr/0165): tekutiny 100 ml, malé balení celé, jinak porce / 100 g – [Amounts.default]. */
+    fun portionGrams(food: Food): Float = Amounts.default(food.packageG, food.liquid, food.portionG)
+
+    /** Jednotka katalogové potraviny. */
+    fun unit(food: Food) = if (food.liquid) "ml" else "g"
 
     /** Položka ve tvaru špajzky (hodnoty na výchozí porci, id 0 = zatím neuložená). */
     fun toSnack(food: Food): SnackEntity {
@@ -93,7 +100,7 @@ object FoodCatalog {
         return SnackEntity(
             id = 0,
             name = displayName(food),
-            weight = "${plain(g)}g",
+            weight = "${plain(g)}${unit(food)}",
             p = food.p * k, s = food.c * k, t = food.f * k,
             isPre = false,
             energyKj = (food.kcal * k * FoodEnergy.KJ_PER_KCAL).toFloat(),
@@ -128,6 +135,7 @@ object FoodCatalog {
         name = displayName(food),
         proteins100g = food.p, carbs100g = food.c, fat100g = food.f, fiber100g = food.fiber ?: 0f,
         energyKj100g = (food.kcal * FoodEnergy.KJ_PER_KCAL).toFloat(),
-        sugars100g = food.sugar, satFat100g = food.satFat, salt100g = food.salt
+        sugars100g = food.sugar, satFat100g = food.satFat, salt100g = food.salt,
+        packageG = food.packageG, liquid = food.liquid
     )
 }

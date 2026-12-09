@@ -58,12 +58,17 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val perGramFiber: Float,
         val perGramKj: Float,
         /** Cukry, nasycené tuky, sůl na 1 g (docs/adr/0155); null = neznámé. */
-        val perGramDetail: List<Float?> = listOf(null, null, null)
+        val perGramDetail: List<Float?> = listOf(null, null, null),
+        /** „g“ nebo „ml“ a rychlé volby množství (docs/adr/0165). */
+        val unit: String = "g",
+        val presets: List<Amounts.Preset> = emptyList()
     ) {
         val kcal: Int get() = (perGramKj * weight / 4.184f).roundToInt()
     }
 
     private val ingredients = mutableListOf<Ingredient>()
+    /** Potraviny z katalogu podle názvu – kvůli balení a tekutinám při přidání (docs/adr/0165). */
+    private val catalogFoods = mutableMapOf<String, FoodCatalog.Food>()
     private var allPantrySnacks: List<SnackEntity> = emptyList()
     private lateinit var pantryAdapter: PantryAdapter
     private var portion = 1f
@@ -175,7 +180,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
                 kotlinx.coroutines.delay(180)
                 val found = withContext(Dispatchers.IO) { FoodCatalogDb.search(app, q) }
                 if (etSearch.text.toString().trim() != q) return@launch
-                val fresh = FoodCatalog.withoutPantry(found, pantryHits.map { it.name }).map { FoodCatalog.toSnack(it) }
+                val freshFoods = FoodCatalog.withoutPantry(found, pantryHits.map { it.name })
+                val fresh = freshFoods.map { f -> FoodCatalog.toSnack(f).also { catalogFoods[it.name] = f } }
                 pantryAdapter.updateList(pantryHits + fresh)
             }
         }
@@ -209,16 +215,22 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
 
     private fun ingredientRow(ing: Ingredient, index: Int): View {
         val ctx = requireContext()
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(10), dp(6), dp(10))
+        // karta suroviny: řádek s názvem a množstvím, pod ním rychlé volby (docs/adr/0165)
+        val cardBox = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(4))
             background = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat(); setColor(c(R.color.brand_dark_alpha05)); setStroke(dp(1), c(R.color.brand_dark_alpha10))
             }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (index > 0) topMargin = dp(8) }
         }
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(6), dp(6))
+        }
+        cardBox.addView(row)
         val info = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         info.addView(TextView(ctx).apply {
             text = ing.name; textSize = 14.5f; maxLines = 2; setTextColor(c(R.color.brand_dark))
@@ -242,9 +254,17 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             setText(ing.weight.roundToInt().toString())
             setPadding(0, 0, 0, 0)
         }
+        val chips = mutableListOf<Pair<TextView, Float>>()
+        fun paintChips() = chips.forEach { (tv, amount) ->
+            val on = kotlin.math.abs(amount - ing.weight) < 0.5f
+            tv.background = GradientDrawable().apply {
+                cornerRadius = dp(100).toFloat(); setColor(c(if (on) R.color.brand_dark else R.color.brand_cream))
+            }
+            tv.setTextColor(c(if (on) R.color.brand_cream else R.color.brand_dark))
+        }
         fun setWeight(w: Float) {
             ing.weight = w.coerceAtLeast(0f)
-            macros.text = macroText(); renderTotals()
+            macros.text = macroText(); renderTotals(); paintChips()
         }
         et.addTextChangedListener { t -> t.toString().toFloatOrNull()?.let { if (it != ing.weight) setWeight(it) } }
         fun stepBtn(icon: Int, desc: String, delta: Float) = ImageButton(ctx).apply {
@@ -257,10 +277,10 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
                 et.setText(w.coerceAtLeast(0f).roundToInt().toString())
             }
         }
-        stepper.addView(stepBtn(R.drawable.ic_line_minus, "Ubrat 10 g", -10f), LinearLayout.LayoutParams(dp(34), dp(34)))
+        stepper.addView(stepBtn(R.drawable.ic_line_minus, "Ubrat 10 ${ing.unit}", -10f), LinearLayout.LayoutParams(dp(34), dp(34)))
         stepper.addView(et, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)))
-        stepper.addView(TextView(ctx).apply { text = "g"; textSize = 12f; setTextColor(c(R.color.brand_primary)) })
-        stepper.addView(stepBtn(R.drawable.ic_line_plus, "Přidat 10 g", 10f), LinearLayout.LayoutParams(dp(34), dp(34)))
+        stepper.addView(TextView(ctx).apply { text = ing.unit; textSize = 12f; setTextColor(c(R.color.brand_primary)) })
+        stepper.addView(stepBtn(R.drawable.ic_line_plus, "Přidat 10 ${ing.unit}", 10f), LinearLayout.LayoutParams(dp(34), dp(34)))
         row.addView(stepper, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { marginStart = dp(8) })
 
@@ -269,7 +289,32 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             background = null; setColorFilter(c(R.color.brand_accent_deep)); setPadding(dp(10), dp(10), dp(10), dp(10))
             setOnClickListener { ingredients.remove(ing); renderIngredients() }
         }, LinearLayout.LayoutParams(dp(40), dp(40)))
-        return row
+
+        if (ing.presets.isNotEmpty()) {
+            val strip = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), 0, dp(12), dp(6)) }
+            ing.presets.forEach { pr ->
+                val tv = TextView(ctx).apply {
+                    text = pr.label; textSize = 12.5f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setPadding(dp(12), dp(6), dp(12), dp(6))
+                    contentDescription = "Nastavit ${pr.label}"
+                    setOnClickListener {
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        et.setText(Amounts.fmt(pr.amount))
+                        setWeight(pr.amount)
+                    }
+                }
+                chips += tv to pr.amount
+                strip.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { marginEnd = dp(6) })
+            }
+            cardBox.addView(android.widget.HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(strip)
+            })
+            paintChips()
+        }
+        return cardBox
     }
 
     /** Volby „Kolik sníš“: celé jídlo nebo jeho část. */
@@ -357,7 +402,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         fun opt(i: Int) = v[i].takeIf { !it.isNaN() }
         val kj = v[0] * FoodEnergy.KJ_PER_KCAL.toFloat()
         ingredients += Ingredient(name, grams, v[1] / 100f, v[2] / 100f, v[3] / 100f, v[4] / 100f, kj / 100f,
-            listOf(opt(5), opt(6), opt(7)).map { it?.div(100f) })
+            listOf(opt(5), opt(6), opt(7)).map { it?.div(100f) },
+            presets = Amounts.presets(FoodCategory.of(name, "${grams}g"), "g", grams, "porce"))
         showPantry(false)
         view?.findViewById<EditText>(R.id.etPantrySearch)?.setText("")
         renderIngredients()
@@ -377,8 +423,13 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val grams = SnackCatalog.portionGrams(snack.weight).takeIf { it > 0f } ?: 100f
         val kjPerGram = if (snack.energyKj > 0.1f) snack.energyKj / grams
             else FoodEnergy.kj(snack.p, snack.s, snack.t, snack.fiber) / grams
+        // balení z katalogu („balení 140 g“), u špajzky uložená porce (docs/adr/0165)
+        val food = if (snack.id == 0) catalogFoods[snack.name] else null
+        val unit = SnackCatalog.unit(snack.weight)
+        val presets = if (food?.packageG != null) Amounts.presets(SnackCatalog.categoryOf(snack), unit, food.packageG, "balení")
+            else Amounts.presets(SnackCatalog.categoryOf(snack), unit, grams, if (food != null) "porce" else "balení")
         ingredients += Ingredient(snack.name, grams, snack.p / grams, snack.s / grams, snack.t / grams, snack.fiber / grams, kjPerGram,
-            listOf(snack.sugar, snack.satFat, snack.salt).map { it?.div(grams) })
+            listOf(snack.sugar, snack.satFat, snack.salt).map { it?.div(grams) }, unit, presets)
         renderIngredients()
     }
 
@@ -391,9 +442,12 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
                     context?.let { Toast.makeText(it, "Produkt $code se nepodařilo dohledat", Toast.LENGTH_SHORT).show() }
                     return@launch
                 }
-                ingredients += Ingredient(product.name, 100f, product.proteins100g / 100f, product.carbs100g / 100f,
+                val unit = if (product.liquid) "ml" else "g"
+                val amount = Amounts.default(product.packageG, product.liquid, null)
+                ingredients += Ingredient(product.name, amount, product.proteins100g / 100f, product.carbs100g / 100f,
                     product.fat100g / 100f, product.fiber100g / 100f, product.energyKj100g / 100f,
-                    listOf(product.sugars100g, product.satFat100g, product.salt100g).map { it?.div(100f) })
+                    listOf(product.sugars100g, product.satFat100g, product.salt100g).map { it?.div(100f) }, unit,
+                    Amounts.presets(FoodCategory.of(product.name, "100$unit"), unit, product.packageG, "balení"))
                 renderIngredients()
             }
         }

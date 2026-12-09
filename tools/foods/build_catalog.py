@@ -15,7 +15,7 @@ Použití: build_catalog.py usda.tsv off_cz.tsv out_dir [--max-off N]
 import csv, glob, json, os, re, sqlite3, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 4  # = FoodCatalogDb.VERSION
+VERSION = 5  # = FoodCatalogDb.VERSION
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s.lower())
@@ -82,6 +82,32 @@ SKIP_CATS = ("en:pet-food", "en:dog-food", "en:cat-food", "en:baby-food", "en:in
              "en:food-additives", "en:non-food")
 SKIP_NAME = re.compile(r"\b(test|unknown|neznám|xxx)\b", re.I)
 
+# ---- Balení a tekutiny (docs/adr/0165) ----
+# „140 g“, „4 x 125 g“ (= jeden kus 125 g), „0,5 l“, „33 cl“, „1kg“ → (množství v g nebo ml, je_tekutina)
+_Q_MULTI = re.compile(r"(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|dl|l)\b", re.I)
+_Q_ONE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|dl|l)\b", re.I)
+_Q_MUL = {"kg": 1000, "g": 1, "l": 1000, "dl": 100, "cl": 10, "ml": 1}
+
+def parse_quantity(q):
+    if not q: return None, None
+    q = q.replace("\u00a0", " ")
+    m = _Q_MULTI.search(q) or _Q_ONE.search(q)
+    if not m: return None, None
+    num, unit = (m.group(2), m.group(3)) if m.re is _Q_MULTI else (m.group(1), m.group(2))
+    try: v = float(num.replace(",", ".")) * _Q_MUL[unit.lower()]
+    except ValueError: return None, None
+    if not 5 <= v <= 2000: return None, None
+    return round(v, 1), unit.lower() in ("l", "dl", "cl", "ml")
+
+# Tekutiny podle názvu (USDA a OFF bez jednotky) – výchozí množství 100 ml místo balení
+LIQUID = re.compile(r"\b(mleko|mlecny napoj|napoj\w*|dzus\w*|stava|voda|vody|pivo|vino|kefir\w*|podmasli|limonada|cola|"
+                    r"smoothie|syrovatka|acidofil\w*|mosto?|ledovy caj|iced tea|ayran|kombucha)\b")
+NOT_LIQUID = re.compile(r"\b(susen\w*|prasek|instant\w*|kondenzovan\w*|cokolad\w*|tycink\w*|susenk\w*|zmrzlin\w*|pudink\w*)\b")
+
+def is_liquid_name(n):
+    k = norm(n)
+    return bool(LIQUID.search(k)) and not NOT_LIQUID.search(k)
+
 def clean_name(s):
     s = re.sub(r"\s+", " ", s.replace("\\", " ")).strip(" -,.;")
     # název obchodu na začátku („Rohlík.cz Segedínský guláš“) mate hledání – „rohlík“ má najít rohlíky
@@ -121,7 +147,7 @@ def main():
         pg, pn = portion_cs(r["portion_en"], r["portion_g"])
         mic = r["micros"] or None
         rank = 800 if NICHE.search(key) else 1000
-        rows.append((name, None, None, 0, *v, mic, pg, pn, rank))
+        rows.append((name, None, None, 0, *v, mic, pg, pn, rank, None, 1 if is_liquid_name(name) else 0))
     n_usda = len(rows)
 
     cand = []
@@ -146,17 +172,19 @@ def main():
         brand = (r.get("brands") or "").split(",")[0].strip() or None
         sq = fnum(r.get("serving_q"))
         pg, pn = (round(sq, 1), "porce") if sq and 1 <= sq <= 1000 else (None, None)
-        cand.append((score, name, brand, code, v, micros_off(r.get("micros")), pg, pn))
+        pkg, liq = parse_quantity(r.get("quantity"))
+        liquid = 1 if (liq or is_liquid_name(name)) else 0   # „Kefír 500 g“ je pořád nápoj
+        cand.append((score, name, brand, code, v, micros_off(r.get("micros")), pg, pn, pkg, liquid))
     cand.sort(key=lambda t: -t[0])
     n_off = 0
     off_rows = []
     codes = set()
-    for score, name, brand, code, v, mic, pg, pn in cand:
+    for score, name, brand, code, v, mic, pg, pn, pkg, liquid in cand:
         key = norm(name) + "|" + norm(brand or "")
         if key in seen or (code and code in codes): continue
         seen.add(key)
         if code: codes.add(code)
-        rows.append((name, brand, code, 1, *v, mic, pg, pn, min(score, 999)))
+        rows.append((name, brand, code, 1, *v, mic, pg, pn, min(score, 999), pkg, liquid))
         off_rows.append((code, name, brand, *v))
         n_off += 1
         if n_off >= max_off: break
@@ -168,15 +196,16 @@ def main():
       PRAGMA page_size=4096;
       CREATE TABLE foods(id INTEGER PRIMARY KEY, name TEXT NOT NULL, norm TEXT NOT NULL, brand TEXT, barcode TEXT,
         src INTEGER NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL, fat REAL NOT NULL,
-        fiber REAL, sugar REAL, sat_fat REAL, salt REAL, micros TEXT, portion_g REAL, portion_name TEXT, rank INTEGER NOT NULL);
+        fiber REAL, sugar REAL, sat_fat REAL, salt REAL, micros TEXT, portion_g REAL, portion_name TEXT, rank INTEGER NOT NULL,
+        package_g REAL, liquid INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
     """)
     def r2(x): return None if x is None else round(x, 2)
-    db.executemany("INSERT INTO foods(name,norm,brand,barcode,src,kcal,protein,carbs,fat,fiber,sugar,sat_fat,salt,micros,portion_g,portion_name,rank) "
-                   "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   [(n, norm(n + " " + (b or "")), b, bc, s, *[r2(x) for x in v4], mic, pg, pn, rk)
+    db.executemany("INSERT INTO foods(name,norm,brand,barcode,src,kcal,protein,carbs,fat,fiber,sugar,sat_fat,salt,micros,portion_g,portion_name,rank,package_g,liquid) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   [(n, norm(n + " " + (b or "")), b, bc, s, *[r2(x) for x in v4], mic, pg, pn, rk, pkg, liq)
                     for (n, b, bc, s, *rest) in rows
-                    for v4, mic, pg, pn, rk in [(rest[0:8], rest[8], rest[9], rest[10], rest[11])]])
+                    for v4, mic, pg, pn, rk, pkg, liq in [(rest[0:8], rest[8], rest[9], rest[10], rest[11], rest[12], rest[13])]])
     db.execute("CREATE INDEX foods_barcode ON foods(barcode) WHERE barcode IS NOT NULL")
     db.executemany("INSERT INTO meta VALUES(?,?)", [
         ("version", str(VERSION)),

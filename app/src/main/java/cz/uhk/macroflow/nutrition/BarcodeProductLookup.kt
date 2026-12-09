@@ -22,7 +22,10 @@ data class ScannedProduct(
     // Detail z etikety (docs/adr/0155), null = produkt hodnotu neuvádí
     val sugars100g: Float? = null,
     val satFat100g: Float? = null,
-    val salt100g: Float? = null
+    val salt100g: Float? = null,
+    /** Velikost balení v g / ml a tekutina (docs/adr/0165), null = neznámé. */
+    val packageG: Float? = null,
+    val liquid: Boolean = false
 )
 
 /**
@@ -81,6 +84,7 @@ object BarcodeProductLookup {
             .ifBlank { product.optString("product_name") }
             .ifBlank { "Neznámý" }
 
+        val qty = Amounts.parseQuantity(product.optString("quantity"))
         val kj = n.optDouble("energy-kj_100g", 0.0).takeIf { it > 0.0 }
             ?: (n.optDouble("energy-kcal_100g", 0.0) * 4.184)
 
@@ -96,7 +100,8 @@ object BarcodeProductLookup {
             satFat100g = n.opt("saturated-fat_100g")?.let { n.optDouble("saturated-fat_100g") }?.takeIf { !it.isNaN() }?.toFloat(),
             salt100g = LabelDetail.saltOf(
                 n.opt("salt_100g")?.let { n.optDouble("salt_100g") }?.takeIf { !it.isNaN() },
-                n.opt("sodium_100g")?.let { n.optDouble("sodium_100g") }?.takeIf { !it.isNaN() })
+                n.opt("sodium_100g")?.let { n.optDouble("sodium_100g") }?.takeIf { !it.isNaN() }),
+            packageG = qty?.first, liquid = qty?.second ?: false
         )
     }
 }

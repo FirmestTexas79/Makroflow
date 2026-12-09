@@ -16,7 +16,7 @@ object FoodCatalogDb {
 
     private const val TAG = "FoodCatalogDb"
     private const val ASSET = "foods.db"
-    const val VERSION = 4
+    const val VERSION = 5
 
     @Volatile private var db: SQLiteDatabase? = null
 
@@ -75,7 +75,8 @@ object FoodCatalogDb {
             id = c.getLong(0), name = c.getString(1), brand = st(2), barcode = st(3), packaged = c.getInt(4) == 1,
             kcal = c.getFloat(5), p = c.getFloat(6), c = c.getFloat(7), f = c.getFloat(8),
             fiber = fl(9), sugar = fl(10), satFat = fl(11), salt = fl(12),
-            micros = st(13), portionG = fl(14), portionName = st(15)
+            micros = st(13), portionG = fl(14), portionName = st(15),
+            packageG = fl(16), liquid = !c.isNull(17) && c.getInt(17) == 1
         )
     }
 }
