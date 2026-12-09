@@ -120,6 +120,7 @@ class MainActivity : AppCompatActivity() {
         val bottomNav     = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         val fabHome       = findViewById<FloatingActionButton>(R.id.fabHome)
         val btnOpenDrawer = findViewById<ImageButton>(R.id.btnOpenDrawer)
+        mainTopBar = findViewById(R.id.topBar)
 
         bottomNav.itemActiveIndicatorColor = null
 
@@ -305,7 +306,7 @@ class MainActivity : AppCompatActivity() {
      * nahoru nebo u horního okraje se vrátí, ať nepřekrývá čísla v kartách (docs/adr/0160).
      */
     private fun hookTopBarScroll(root: View) {
-        val bar = findViewById<View>(R.id.topBar) ?: return
+        val bar = mainTopBar ?: return
         bar.animate().cancel(); bar.alpha = 1f; bar.translationY = 0f; bar.visibility = View.VISIBLE
         fun show(visible: Boolean) {
             val shown = bar.tag != "hidden"
@@ -337,9 +338,15 @@ class MainActivity : AppCompatActivity() {
         bar.tag = null
     }
 
+    /**
+     * Horní lišta aktivity, zachycená v onCreate dřív, než se vloží fragment. Trenér s kamerou má vlastní
+     * `topBar` (ConstraintLayout) a findViewById vracel jeho – pád ClassCastException při otevření Trenéra.
+     */
+    private var mainTopBar: android.widget.LinearLayout? = null
+
     /** Rozložení horní lišty: [home] = hlavní stránka (velké „Přidat jídlo“ pod účtem). */
     private fun layoutTopBar(home: Boolean) {
-        val bar = findViewById<android.widget.LinearLayout>(R.id.topBar) ?: return
+        val bar = mainTopBar ?: return
         val quick = findViewById<View>(R.id.btnQuickFood)
         val account = findViewById<View>(R.id.btnOpenDrawer)
         val d = resources.displayMetrics.density
