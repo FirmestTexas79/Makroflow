@@ -6,23 +6,27 @@ import cz.uhk.macroflow.energy.FoodEnergy
 /**
  * Rychlé přidání jídla odkudkoli (docs/adr/0155, fáze 3) – logika bez Androidu.
  *
- * Bez dotazu: oblíbené (hvězdička, docs/adr/0162), pod nimi nejčastěji zapisované (bez oblíbených).
- * S dotazem: shody ve špajzce (oblíbené první), pod nimi katalog (bez toho, co už ve špajzce je).
+ * Bez dotazu: oblíbené (hvězdička, docs/adr/0162), moje složená jídla (docs/adr/0164), nejčastěji zapisované.
+ * S dotazem: shody v mých jídlech, ve špajzce (oblíbené první), pod nimi katalog (bez toho, co už ve špajzce je).
  */
 object QuickFood {
 
     const val FREQUENT = 8
     const val PANTRY_HITS = 12
+    const val MEALS = 5
 
     sealed interface Row {
         data class Header(val kind: Kind, val count: Int) : Row
         /** [food] != null = položka z katalogu (ještě neuložená). */
         data class Item(val snack: SnackEntity, val food: FoodCatalog.Food? = null) : Row
         object Footer : Row
+        /** Moje složené jídlo – klepnutí otevře suroviny a váhy (docs/adr/0164). */
+        data class Meal(val meal: MealRepeat.MyMeal) : Row
     }
 
     enum class Kind(val emoji: String, val title: String) {
         FAVORITES("⭐", "Oblíbené"),
+        MEALS("🍲", "Moje jídla"),
         FREQUENT("🔥", "Nejčastěji"),
         PANTRY("🧺", "Ve špajzce"),
         CATALOG("📖", "Z katalogu")
@@ -32,15 +36,22 @@ object QuickFood {
      * [pantry] už seřazená podle oblíbenosti (DAO „smart“ dotaz), [usage] = kolikrát byla potravina zapsaná.
      * Duplicitní názvy ze špajzky se ukážou jednou.
      */
-    fun rows(pantry: List<SnackEntity>, usage: Map<String, Int>, query: String, catalog: List<FoodCatalog.Food>): List<Row> {
+    fun rows(pantry: List<SnackEntity>, usage: Map<String, Int>, query: String, catalog: List<FoodCatalog.Food>,
+             meals: List<MealRepeat.MyMeal> = emptyList()): List<Row> {
         val unique = pantry.distinctBy { SnackCatalog.normalize(it.name) to it.weight }
         val out = mutableListOf<Row>()
+        fun addMeals(list: List<MealRepeat.MyMeal>) {
+            if (list.isEmpty()) return
+            out += Row.Header(Kind.MEALS, list.size)
+            list.forEach { out += Row.Meal(it) }
+        }
         if (query.isBlank()) {
             val favs = unique.filter { it.isFavorite }
             if (favs.isNotEmpty()) {
                 out += Row.Header(Kind.FAVORITES, favs.size)
                 favs.forEach { out += Row.Item(it) }
             }
+            addMeals(meals.take(MEALS))
             val rest = unique.filter { !it.isFavorite }
             val used = rest.filter { (usage[it.name] ?: 0) > 0 }.sortedByDescending { usage[it.name] ?: 0 }
             val top = (used + if (favs.isEmpty()) rest.filter { it !in used } else emptyList()).take(FREQUENT)
@@ -50,6 +61,8 @@ object QuickFood {
             }
             return out
         }
+        addMeals(meals.filter { m -> SnackCatalog.normalize(query).split(' ').filter { it.isNotBlank() }
+            .all { SnackCatalog.normalize(m.item.name).contains(it) } })
         val hits = unique.filter { SnackCatalog.matches(it, query) }.sortedByDescending { it.isFavorite }.take(PANTRY_HITS)
         if (hits.isNotEmpty()) {
             out += Row.Header(Kind.PANTRY, hits.size)
@@ -63,6 +76,13 @@ object QuickFood {
         }
         return out
     }
+
+    /** Složené jídlo jako řádek seznamu (jen k zobrazení – hodnoty za celé jídlo, id −1). */
+    fun mealSnack(m: MealRepeat.MyMeal): SnackEntity = SnackEntity(
+        id = -1, name = m.item.name, weight = "${(m.item.grams ?: 100f).toInt()}g",
+        p = m.item.p, s = m.item.s, t = m.item.t, isPre = false, energyKj = m.item.energyKj, fiber = m.item.fiber,
+        sugar = m.item.sugar, satFat = m.item.satFat, salt = m.item.salt
+    )
 
     /** Naskenovaný produkt jako položka na 100 g (k zápisu nebo uložení do špajzky). */
     fun fromScan(p: ScannedProduct): SnackEntity = SnackEntity(

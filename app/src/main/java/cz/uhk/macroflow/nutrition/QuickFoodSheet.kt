@@ -69,6 +69,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
     private var pantry: List<SnackEntity> = emptyList()
     private var usage: Map<String, Int> = emptyMap()
     private var catalog: List<FoodCatalog.Food> = emptyList()
+    private var meals: List<MealRepeat.MyMeal> = emptyList()
     private var query = ""
     private var catalogJob: Job? = null
 
@@ -105,6 +106,22 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         }
         etSearch.setOnEditorActionListener { _, _, _ -> hideKeyboard(); true }
         view.findViewById<View>(R.id.ivQuickScan).setOnClickListener { scan() }
+        // složená jídla a cesty k nim – rychlé přidání nesmí umět jen jednotlivé potraviny (docs/adr/0164)
+        view.findViewById<View>(R.id.btnQuickCompose).setOnClickListener {
+            hideKeyboard()
+            MealBuilderSheet().show(parentFragmentManager, "MealBuilder")
+            dismiss()
+        }
+        view.findViewById<View>(R.id.btnQuickRepeat).setOnClickListener {
+            hideKeyboard()
+            MealRepeatSheet(this) { label, kcal, timestamps -> loggedMeal(label, kcal, timestamps) }.show()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            db.consumedSnackDao().composedMeals().collect { rows ->
+                meals = MealRepeat.myMeals(rows.map { it.date to MealRepeatRepository.toItem(it) })
+                render()
+            }
+        }
         view.findViewById<View>(R.id.btnQuickOpenSnacks).setOnClickListener {
             dismiss()
             activity?.findViewById<BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_snack
@@ -156,7 +173,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
     }
 
     private fun render() {
-        val rows = QuickFood.rows(pantry, usage, query, catalog)
+        val rows = QuickFood.rows(pantry, usage, query, catalog, meals)
         adapter.submitList(rows)
         tvEmpty.visibility = if (rows.isEmpty() && query.isNotEmpty()) View.VISIBLE else View.GONE
         if (rows.isEmpty() && query.isNotEmpty()) tvEmpty.text = "„$query“ ve špajzce ani v katalogu není."
@@ -177,6 +194,33 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                 .setAction("ZPĚT") { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(app, ts) } }
                 .show()
         }
+    }
+
+    /** Moje jídlo: suroviny a váhy k úpravě, pak zápis. */
+    private fun openMeal(m: MealRepeat.MyMeal) {
+        hideKeyboard()
+        RepeatEditSheet(requireContext(), m.item.name, listOf(m.item)) { edited -> logMeal(m.item.name, edited) }.show()
+    }
+
+    private fun logMeal(name: String, items: List<MealRepeat.Item>) {
+        val app = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ts = MealRepeatRepository.log(app, items, keepTimes = false)
+            loggedMeal(name, MealRepeat.totalKcal(items), ts)
+        }
+    }
+
+    private fun loggedMeal(label: String, kcal: Int, timestamps: List<Long>) {
+        val root = view ?: return
+        if (timestamps.isEmpty()) return
+        val app = requireContext().applicationContext
+        root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
+        Snackbar.make(root, "$label · $kcal kcal přidáno", Snackbar.LENGTH_LONG)
+            .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
+            .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
+            .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
+            .setAction("ZPĚT") { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(app, timestamps) } }
+            .show()
     }
 
     private fun quickAdd(snack: SnackEntity) =
@@ -232,6 +276,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
             a is Row.Header && b is Row.Header -> a.kind == b.kind
             a is Row.Item && b is Row.Item -> a.food?.id == b.food?.id && (a.food != null || a.snack.id == b.snack.id)
             a is Row.Footer && b is Row.Footer -> true
+            a is Row.Meal && b is Row.Meal -> a.meal.item.name == b.meal.item.name
             else -> false
         }
         override fun areContentsTheSame(a: Row, b: Row) = a == b
@@ -240,6 +285,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
             is Row.Header -> 0
             is Row.Item -> 1
             is Row.Footer -> 2
+            is Row.Meal -> 3
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -270,13 +316,24 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                     }
                 )
                 is Row.Footer -> Unit
+                is Row.Meal -> {
+                    SnackRowBinder.bind(holder.itemView, QuickFood.mealSnack(row.meal),
+                        onClick = { openMeal(row.meal) },
+                        onQuickAdd = {   // stejně jako minule, jedním klepnutím
+                            holder.itemView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            logMeal(row.meal.item.name, listOf(row.meal.item))
+                        },
+                        onLongClick = { openMeal(row.meal) })
+                    holder.itemView.findViewById<TextView>(R.id.tvSnackEmoji)?.text = "🍲"
+                }
             }
         }
     }
 
     private fun bindHeader(v: View, row: Row.Header) {
         val color = ContextCompat.getColor(requireContext(),
-            if (row.kind == QuickFood.Kind.FAVORITES || row.kind == QuickFood.Kind.FREQUENT) R.color.brand_accent_warm else R.color.brand_primary)
+            if (row.kind == QuickFood.Kind.FAVORITES || row.kind == QuickFood.Kind.FREQUENT) R.color.brand_accent_warm
+            else if (row.kind == QuickFood.Kind.MEALS) R.color.brand_dark else R.color.brand_primary)
         v.findViewById<TextView>(R.id.tvHeaderEmoji).apply {
             text = row.kind.emoji
             backgroundTintList = android.content.res.ColorStateList.valueOf((0x2E shl 24) or (color and 0xFFFFFF))

@@ -34,6 +34,20 @@ class QuickFoodTest {
         assertEquals("Tvaroh tučný", (q[1] as Row.Item).snack.name)
     }
 
+    @Test fun mojeJidlaVRychlemPridani() {
+        val part = MealRepeat.Part("Skyr", 140f, 16f, 5f, 0f, 0f, 350f, 84f)
+        val meal = MealRepeat.MyMeal(MealRepeat.Item("Shake bulk", 40f, 90f, 10f, 620, 2600f, 4f, "16:00",
+            grams = 500f, parts = MealRepeat.encodeParts(listOf(part))), "2026-12-09", 3)
+        val rows = QuickFood.rows(listOf(s("Rohlík", 1).copy(isFavorite = true)), emptyMap(), "", emptyList(), listOf(meal))
+        assertEquals(Row.Header(Kind.FAVORITES, 1), rows[0])
+        assertEquals(Row.Header(Kind.MEALS, 1), rows[2])                  // hned za oblíbenými
+        assertEquals(Row.Meal(meal), rows[3])
+        // hledání najde i jídlo
+        val q = QuickFood.rows(emptyList(), emptyMap(), "shake", emptyList(), listOf(meal))
+        assertEquals(listOf(Row.Header(Kind.MEALS, 1), Row.Meal(meal)), q)
+        assertEquals("500g", QuickFood.mealSnack(meal).weight)
+    }
+
     @Test fun bezHistorieSpajzka() {
         val rows = QuickFood.rows(pantry, emptyMap(), "", emptyList())
         assertEquals(Row.Header(Kind.PANTRY, 3), rows[0])

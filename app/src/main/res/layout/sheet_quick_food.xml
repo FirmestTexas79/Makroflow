@@ -95,6 +95,43 @@
             app:tint="@color/brand_dark" />
     </LinearLayout>
 
+    <!-- Složená jídla (docs/adr/0164): rychlé přidání nesmí umět jen jednotlivé potraviny -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnQuickCompose"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="@color/brand_dark"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="🍲  Složit jídlo"
+            android:textColor="@color/brand_cream"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnQuickRepeat"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="@color/brand_primary_alpha20"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="↻  Zopakovat jídlo"
+            android:textColor="@color/brand_dark"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvQuick"
         android:layout_width="match_parent"
