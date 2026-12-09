@@ -24,7 +24,8 @@ class EnergyModelTest {
     }
 
     @Test fun `energie z etikety má přednost`() {
-        assertEquals(100.0, FoodEnergy.kcalPreferLabel(418.4f, 50f, 50f, 50f), 0.01)
+        assertEquals(100.0, FoodEnergy.kcalPreferLabel(418.4f, 5f, 15f, 2f), 0.01)   // makra ~98 kcal – etiketa platí
+        assertEquals(850.0, FoodEnergy.kcalPreferLabel(418.4f, 50f, 50f, 50f), 0.01)  // etiketa pod polovinou maker = chyba (ADR 0167)
     }
 
     // ── BMR a složení těla ──────────────────────────────────────────────────
