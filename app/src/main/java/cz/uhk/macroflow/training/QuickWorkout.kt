@@ -102,6 +102,13 @@ object QuickWorkout {
 
     /** Výchozí pauza mezi sériemi; skutečnou určuje [cz.uhk.macroflow.common.AppSettings.restSecondsFor] (nastavení, cvik, Atlas). */
     const val REST_MS = 3L * 60 * 1000
+
+    /** Po poslední sérii se do tréninku počítá nejvýš tolik (protažení, sprcha už ne). */
+    const val AFTER_LAST_SET_MS = 10L * 60 * 1000
+
+    /** Konec tréninku: teď, ale nejpozději [AFTER_LAST_SET_MS] po poslední sérii. Bez sérií = teď. */
+    fun endOf(now: Long, lastSetAt: Long?): Long =
+        if (lastSetAt == null || lastSetAt <= 0L || lastSetAt > now) now else minOf(now, lastSetAt + AFTER_LAST_SET_MS)
     /** Aktivní trénink = série za posledních 45 min (docs/adr/0065, bod 5). */
     const val ACTIVE_WINDOW_MS = 45L * 60 * 1000
 
@@ -200,11 +207,15 @@ object QuickWorkout {
      */
     suspend fun finish(ctx: Context, done: Boolean): Int {
         val e = today(ctx) ?: return 0
-        val minutes = e.minutes()
         val now = System.currentTimeMillis()
-        if (!done) { prefs(ctx).edit().remove(K_DAY).putLong(K_ENDED, now).apply(); return minutes }
-        prefs(ctx).edit().putLong(K_FINISHED, now).putLong(K_ENDED, now).apply()
+        if (!done) { prefs(ctx).edit().remove(K_DAY).putLong(K_ENDED, now).apply(); return e.minutes() }
         val db = AppDatabase.getDatabase(ctx)
+        // posilování skončilo poslední sérií (+ chvíle) – pozdní „Hotovo“ nesmí natáhnout délku ani výdej v modelu
+        val lastSet = if (e.kind == CARDIO) null
+            else withContext(Dispatchers.IO) { db.workoutDao().lastSetAt(today()) }?.takeIf { it >= e.startedAt }
+        val end = endOf(now, lastSet)
+        val minutes = e.minutes(end)
+        prefs(ctx).edit().putLong(K_FINISHED, end).putLong(K_ENDED, now).apply()
         when {
             e.kind != CARDIO -> GameEvents.record(db, GameEventType.WORKOUT_DONE, payload = e.kind)
             minutes >= CARDIO_MIN -> GameEvents.record(db, GameEventType.CARDIO_DONE, payload = minutes.toString())

@@ -32,6 +32,12 @@ class FitnessPlanTest {
         assertEquals(WorkoutTemplates.Kind.FULL to 'B', WorkoutTemplates.parse("FULL_B"))
     }
 
+    @Test fun vlastniTreninkMaCeskyNazev() {
+        assertEquals("Vlastní trénink", WorkoutTemplates.label("OTHER"))
+        assertEquals("Vlastní trénink", WorkoutTemplates.label("OTHER:BACK,CHEST"))
+        assertEquals("${WorkoutTemplates.Kind.PUSH.label} A", WorkoutTemplates.label("PUSH_A"))
+    }
+
     @Test fun bestKindPrefersSplitDays() {
         assertEquals(WorkoutTemplates.Kind.PUSH, WorkoutTemplates.bestKind(listOf(Muscle.CHEST)))
         assertEquals(WorkoutTemplates.Kind.PULL, WorkoutTemplates.bestKind(listOf(Muscle.LATS, Muscle.BICEPS)))

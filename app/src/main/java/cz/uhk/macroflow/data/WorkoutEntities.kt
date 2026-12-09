@@ -59,6 +59,10 @@ abstract class WorkoutDao {
     @Delete
     abstract fun delete(set: WorkoutSetEntity)
 
+    /** Čas poslední série dne – konec tréninku, když „Hotovo“ přijde až dlouho po ní. */
+    @Query("SELECT MAX(createdAt) FROM workout_sets WHERE date = :date")
+    abstract fun lastSetAt(date: String): Long?
+
     @androidx.room.Update
     abstract fun update(sets: List<WorkoutSetEntity>)
 

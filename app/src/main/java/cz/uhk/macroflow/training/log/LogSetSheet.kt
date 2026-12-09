@@ -150,7 +150,8 @@ object LogSetSheet {
                 else -> "Odhad 1RM ${rm(e1)} kg"
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
             tvUnit.text = if (swLbs.isChecked) "lb" else "kg"
-            v.findViewById<View>(R.id.btnLogSetSave).isEnabled = r() > 0
+            // bez váhy jde uložit jen cvik s vlastní vahou – „0 kg“ u osy/stroje je skoro vždy nedopsané pole
+            v.findViewById<View>(R.id.btnLogSetSave).isEnabled = r() > 0 && (bodyweight || w() > 0.0)
             tvRir.text = if (rir >= StrengthModel.MAX_RIR) "${StrengthModel.MAX_RIR}+" else rir.toString()
             v.findViewById<View>(R.id.btnRirMinus).alpha = if (rir > 0) 1f else 0.35f
             v.findViewById<View>(R.id.btnRirPlus).alpha = if (rir < StrengthModel.MAX_RIR) 1f else 0.35f
@@ -216,7 +217,7 @@ object LogSetSheet {
 
         v.findViewById<View>(R.id.btnLogSetSave).setOnClickListener {
             val weight = w(); val reps = r()
-            if (reps <= 0) return@setOnClickListener
+            if (reps <= 0 || (!bodyweight && weight <= 0.0)) return@setOnClickListener
             val entity = WorkoutSetEntity(
                 date = LocalDate.now().toString(), createdAt = System.currentTimeMillis(),
                 exerciseId = exercise.id, weightKg = weight, reps = reps,

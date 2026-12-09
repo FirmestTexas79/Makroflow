@@ -26,6 +26,15 @@ class QuickWorkoutTest {
         assert(QuickWorkout.exercisesFor(emptyList()).isEmpty())
     }
 
+    @Test fun `konec treninku nejpozdeji chvili po posledni serii`() {
+        val last = 1_000_000_000L
+        val after = QuickWorkout.AFTER_LAST_SET_MS
+        assertEquals(last + 5 * 60_000, QuickWorkout.endOf(last + 5 * 60_000, last))      // hned po → teď
+        assertEquals(last + after, QuickWorkout.endOf(last + 90 * 60_000, last))          // o hodinu a půl později → jen +10 min
+        assertEquals(last + 90 * 60_000, QuickWorkout.endOf(last + 90 * 60_000, null))   // bez sérií (kardio) → teď
+        assertEquals(last, QuickWorkout.endOf(last, last + 60_000))                       // série „z budoucnosti“ → teď
+    }
+
     @Test fun `pauza mezi seriemi`() {
         val t = 1_000_000_000L
         assertNull(QuickWorkout.restLeft(0, t))

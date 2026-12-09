@@ -180,7 +180,8 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
         val minutes = if (mine.isEmpty()) 0 else {
             // bez rychlého zápisu začátek = první série; právě dokončený trénink končí teď (docs/adr/0140)
             val start = if (startedAt > 0) startedAt else mine.first().createdAt
-            val end = if (startedAt > 0 || fresh) maxOf(System.currentTimeMillis(), mine.last().createdAt) else mine.last().createdAt
+            // „Dokončit“ hodinu po poslední sérii nesmí z tréninku udělat dvouhodinový (QuickWorkout.endOf)
+            val end = if (startedAt > 0 || fresh) cz.uhk.macroflow.training.QuickWorkout.endOf(System.currentTimeMillis(), mine.last().createdAt) else mine.last().createdAt
             ((end - start) / 60_000).toInt().coerceAtLeast(0)
         }
         val intensity = mine.groupBy { it.exerciseId }.flatMap { (id, sets) ->

@@ -288,7 +288,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                     chipBackgroundColor = ContextCompat.getColorStateList(requireContext(), R.color.brand_primary_alpha10)
                     setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_dark))
                     chipStrokeWidth = 0f
-                    setOnCloseIconClickListener { viewLifecycleOwner.lifecycleScope.launch { WorkoutRepository.delete(requireContext().applicationContext, s) } }
+                    setOnCloseIconClickListener { deleteWithUndo(s, e.name) }
                 })
             }
             row.findViewById<TextView>(R.id.btnSxLog).apply {
@@ -299,6 +299,23 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 }
             }
             box.addView(row)
+        }
+    }
+
+    /** Křížek u série je v posilovně snadné trefit omylem – smaže hned, ale dá se vrátit (jako „Co jsem snědl“). */
+    private fun deleteWithUndo(s: WorkoutSetEntity, exerciseName: String) {
+        val v = view ?: return
+        val app = requireContext().applicationContext
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        viewLifecycleOwner.lifecycleScope.launch {
+            WorkoutRepository.delete(app, s)
+            val bar = view ?: return@launch
+            com.google.android.material.snackbar.Snackbar.make(bar, "Série smazána · $exerciseName", com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction("ZPĚT") { viewLifecycleOwner.lifecycleScope.launch { WorkoutRepository.log(app, s) } }
+                .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
+                .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
+                .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
+                .show()
         }
     }
 
