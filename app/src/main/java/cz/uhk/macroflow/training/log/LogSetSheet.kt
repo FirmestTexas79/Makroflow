@@ -36,6 +36,12 @@ import java.util.Locale
  */
 object LogSetSheet {
 
+    /**
+     * Pauza z okna tréninku (docs/adr/0163): [left] = zbývá ms (≤ 0 = skončila, null = žádná),
+     * [total] = celková délka pauzy, [onMore] = +30 s. Vibraci na konci obstará okno tréninku pod panelem.
+     */
+    class RestLink(val left: () -> Long?, val total: () -> Long, val onMore: () -> Unit)
+
     fun show(
         ctx: Context,
         scope: LifecycleCoroutineScope,
@@ -44,7 +50,8 @@ object LogSetSheet {
         history: List<LoggedSet>,
         todaySets: List<WorkoutSetEntity>,
         prefillWeight: Double? = null,
-        prefillReps: Int? = null
+        prefillReps: Int? = null,
+        rest: RestLink? = null
     ) {
         val dialog = BottomSheetDialog(ctx)
         val v = View.inflate(ctx, R.layout.sheet_log_set, null)
@@ -56,6 +63,53 @@ object LogSetSheet {
             dialog.behavior.isDraggable = false   // posouvání formuláře ho nezavře (docs/adr/0159)
         }
         v.findViewById<View>(R.id.btnLogSetClose).setOnClickListener { dialog.dismiss() }
+
+        // ── Pauza: během ní se předvyplní další série, pak stačí uložit (docs/adr/0163) ──
+        val restPill = v.findViewById<View>(R.id.logRestPill)
+        val restLabel = v.findViewById<TextView>(R.id.tvLogRestLabel)
+        val restTime = v.findViewById<TextView>(R.id.tvLogRestTime)
+        val restProgress = v.findViewById<View>(R.id.logRestProgress)
+        val restMore = v.findViewById<TextView>(R.id.btnLogRestMore)
+        val saveBtn = v.findViewById<TextView>(R.id.btnLogSetSave)
+        val saveText = saveBtn.text.toString()
+        var restAlive = rest != null
+        fun mmss(ms: Long) = ((ms + 999) / 1000).let { s -> "${s / 60}:${String.format(Locale.US, "%02d", s % 60)}" }
+        fun renderRest() {
+            val link = rest
+            val left = link?.left?.invoke()
+            if (link == null || left == null) { restPill.visibility = View.GONE; saveBtn.text = saveText; return }
+            restPill.visibility = View.VISIBLE
+            if (left > 0) {
+                restLabel.text = "PAUZA · PŘEDVYPLŇ A ULOŽ"
+                restTime.text = mmss(left)
+                restPill.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.brand_dark))
+                restLabel.setTextColor(ctx.getColor(R.color.brand_accent_warm))
+                restTime.setTextColor(ctx.getColor(R.color.brand_cream))
+                restProgress.scaleX = (1f - left.toFloat() / link.total().coerceAtLeast(1L)).coerceIn(0f, 1f)
+                restMore.visibility = View.VISIBLE
+                restPill.contentDescription = "Pauza, zbývá ${mmss(left)}"
+                saveBtn.text = "$saveText · ${mmss(left)}"
+            } else {
+                restLabel.text = "PAUZA SKONČILA"
+                restTime.text = "Jdi na to"
+                restPill.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.brand_accent_warm))
+                restLabel.setTextColor(ctx.getColor(R.color.brand_dark))
+                restTime.setTextColor(ctx.getColor(R.color.brand_dark))
+                restProgress.scaleX = 1f
+                restMore.visibility = View.GONE
+                restPill.contentDescription = "Pauza skončila"
+                saveBtn.text = saveText
+            }
+        }
+        val restTick = object : Runnable {
+            override fun run() { if (!restAlive) return; renderRest(); v.postDelayed(this, 500) }
+        }
+        restMore.setOnClickListener {
+            rest?.onMore?.invoke()
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            renderRest()
+        }
+        dialog.setOnDismissListener { restAlive = false; v.removeCallbacks(restTick) }
 
         val range = Progression.repRange(exercise)
         val inc = Progression.increment(exercise)
@@ -233,6 +287,7 @@ object LogSetSheet {
             }
         }
         dialog.show()
+        if (rest != null) v.post(restTick)
     }
 
     private const val RIG_PREFS = "EquipmentPrefs"

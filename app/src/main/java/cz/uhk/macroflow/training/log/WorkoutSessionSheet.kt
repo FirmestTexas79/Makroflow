@@ -295,7 +295,9 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 text = if (todaySets.isEmpty()) "Zapsat sérii" else "Zapsat ${todaySets.size + 1}. sérii"
                 setOnClickListener {
                     LogSetSheet.show(requireContext(), viewLifecycleOwner.lifecycleScope, e, key(), history, todaySets,
-                        prefillWeight = readyW ?: insight.suggestion?.weightKg, prefillReps = insight.readyReps)
+                        prefillWeight = readyW ?: insight.suggestion?.weightKg, prefillReps = insight.readyReps,
+                        rest = LogSetSheet.RestLink(left = { restLeftNow() }, total = { restTotalMs() },
+                            onMore = { restExtraMs += 30_000; renderRest() }))
                 }
             }
             box.addView(row)
@@ -317,6 +319,21 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
                 .show()
         }
+    }
+
+    /** Délka pauzy po poslední sérii včetně přidaných +30 s. */
+    private fun restTotalMs(): Long {
+        val ctx = context ?: return 1L
+        return cz.uhk.macroflow.common.AppSettings.restSecondsFor(ctx, lastSet?.exerciseId) * 1000L + restExtraMs
+    }
+
+    /** Kolik zbývá z pauzy (≤ 0 = skončila, ještě chvíli se ukazuje), null = žádná – stejně jako lišta dole. */
+    private fun restLeftNow(): Long? {
+        val ctx = context ?: return null
+        val set = lastSet?.takeIf { it.createdAt != restSkippedFor } ?: return null
+        val restMs = cz.uhk.macroflow.common.AppSettings.restSecondsFor(ctx, set.exerciseId) * 1000L
+        return cz.uhk.macroflow.training.QuickWorkout.restLeft(set.createdAt, System.currentTimeMillis(), restExtraMs,
+            cz.uhk.macroflow.training.QuickWorkout.endedAt(ctx), restMs)?.takeIf { it > -OVER_SHOWN_MS }
     }
 
     /** Odpočet pauzy dole v okně; po jejím konci zavibruje a nabídne další sérii. */
