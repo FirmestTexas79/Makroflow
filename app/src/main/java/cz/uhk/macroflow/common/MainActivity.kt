@@ -697,8 +697,6 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    }
-
     /**
      * Požádá o potřebná oprávnění a naplánuje notifikace.
      * Na Android 13+ (Tiramisu) žádá o POST_NOTIFICATIONS + ACTIVITY_RECOGNITION.
