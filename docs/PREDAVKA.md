@@ -211,6 +211,9 @@ Další drobnosti z 3. 12.:
   (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
   hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
   katalogová položka se hvězdičkou uloží do špajzky.
+- **9. 12. noc**: ADR 0166 – v rychlém přidání „＋ Nové“ (`IngredientFormSheet.forLog`: ručně / fotka tabulky, do deníku
+  i do špajzky s balením), Moje jídla i s uloženými jídly (šablony MEAL, `MealRepeatRepository.mine`), v editoru
+  „Kolik sníš: Celé/½/⅓/¼“ (`MealRepeat.scaleGroups`). 985 testů, ověřeno na emulátoru, v telefonu.
 - **9. 12. pozdě večer**: ADR 0165 katalog v5 (`package_g`, `liquid`), výchozí množství `Amounts.default`
   (tekutina 100 ml, balení ≤ 300 g celé, jinak porce/100 g), pilulky množství ve Složit jídlo (`Amounts.presets`);
   rychlé přidání má Moje jídla (`QuickFood.Row.Meal`) a tlačítka Složit jídlo / Zopakovat jídlo. 983 testů.
