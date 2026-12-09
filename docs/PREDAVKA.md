@@ -211,6 +211,8 @@ Další drobnosti z 3. 12.:
   (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
   hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
   katalogová položka se hvězdičkou uloží do špajzky.
+- **9. 12. 19:30**: ADR 0167 – energie z etikety pod 50 % maker se ignoruje (`FoodEnergy.labelPlausible`), sken OFF
+  vybírá kJ/kcal podle maker, `EnergyRepair` jednou opraví data (Samuelovo „Racio Cornies“ 20 → ~247 kcal). 989 testů.
 - **9. 12. noc**: ADR 0166 – v rychlém přidání „＋ Nové“ (`IngredientFormSheet.forLog`: ručně / fotka tabulky, do deníku
   i do špajzky s balením), Moje jídla i s uloženými jídly (šablony MEAL, `MealRepeatRepository.mine`), v editoru
   „Kolik sníš: Celé/½/⅓/¼“ (`MealRepeat.scaleGroups`). 985 testů, ověřeno na emulátoru, v telefonu.
