@@ -211,6 +211,9 @@ Další drobnosti z 3. 12.:
   (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
   hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
   katalogová položka se hvězdičkou uloží do špajzky.
+- **9. 12. pozdě večer**: ADR 0165 katalog v5 (`package_g`, `liquid`), výchozí množství `Amounts.default`
+  (tekutina 100 ml, balení ≤ 300 g celé, jinak porce/100 g), pilulky množství ve Složit jídlo (`Amounts.presets`);
+  rychlé přidání má Moje jídla (`QuickFood.Row.Meal`) a tlačítka Složit jídlo / Zopakovat jídlo. 983 testů.
 - **9. 12. večer – vše výše ověřeno buildem (978 testů) i na emulátoru a nahráno do telefonu.** Navíc: pád při otevření
   Trenéra s kamerou (findViewById bral `topBar` z fragment_trainer) opraven – `MainActivity.mainTopBar`;
   ADR 0163 pauza v „Zapsat sérii“ (+ čas na tlačítku Uložit); ADR 0164 **Moje jídla** (karta ve Snackách →

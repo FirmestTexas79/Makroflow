@@ -174,7 +174,10 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
 
     private fun render() {
         val rows = QuickFood.rows(pantry, usage, query, catalog, meals)
-        adapter.submitList(rows)
+        // byl-li seznam nahoře, zůstane nahoře – jinak by Moje jídla načtená později odsunula Oblíbené mimo záběr
+        val rv = view?.findViewById<RecyclerView>(R.id.rvQuick)
+        val atTop = (rv?.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()?.let { it <= 0 } ?: true
+        adapter.submitList(rows) { if (atTop) rv?.scrollToPosition(0) }
         tvEmpty.visibility = if (rows.isEmpty() && query.isNotEmpty()) View.VISIBLE else View.GONE
         if (rows.isEmpty() && query.isNotEmpty()) tvEmpty.text = "„$query“ ve špajzce ani v katalogu není."
     }
