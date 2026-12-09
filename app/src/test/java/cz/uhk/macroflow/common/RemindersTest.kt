@@ -7,6 +7,18 @@ import java.time.LocalDateTime
 
 class RemindersTest {
 
+    @Test
+    fun casyRanniRanoVecerniVecer() {
+        assertEquals(null, ReminderSchedule.validate(Reminder.MORNING, 7 * 60))
+        assertEquals(true, ReminderSchedule.validate(Reminder.MORNING, 19 * 60) != null)
+        assertEquals(null, ReminderSchedule.validate(Reminder.EVENING, 21 * 60))
+        assertEquals(true, ReminderSchedule.validate(Reminder.EVENING, 7 * 60) != null)
+        assertEquals(true, ReminderSchedule.validate(Reminder.STREAK, 9 * 60) != null)
+        assertEquals(null, ReminderSchedule.validate(Reminder.WATER, 3 * 60))
+        // výchozí časy musí projít
+        Reminder.entries.forEach { r -> r.defaultMinutes?.let { assertEquals(r.name, null, ReminderSchedule.validate(r, it)) } }
+    }
+
     private val day = LocalDate.of(2026, 9, 25)
 
     @Test

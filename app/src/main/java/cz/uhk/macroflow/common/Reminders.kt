@@ -71,4 +71,16 @@ object ReminderSchedule {
 
     /** „8:05“ */
     fun format(minutesOfDay: Int): String = "%d:%02d".format(minutesOfDay / 60, minutesOfDay % 60)
+
+    /**
+     * Ranní připomínky ráno, večerní večer – jinak by „večerní přehled“ v 7:00 hlásil prázdný den
+     * (docs/adr/0022; kontrola zmizela s přesunem Nastavení do common). Chybová hláška, nebo null.
+     */
+    fun validate(reminder: Reminder, minutesOfDay: Int): String? = when (reminder) {
+        Reminder.MORNING, Reminder.REST ->
+            if (minutesOfDay !in 4 * 60..12 * 60) "${reminder.title} nastav mezi 4:00 a 12:00." else null
+        Reminder.EVENING, Reminder.STREAK, Reminder.WEEKLY, Reminder.NOT_TRAINED ->
+            if (minutesOfDay !in 16 * 60..23 * 60 + 30) "${reminder.title} nastav mezi 16:00 a 23:30." else null
+        else -> null
+    }
 }

@@ -151,8 +151,11 @@ class MainActivity : AppCompatActivity() {
             if (drawerLayout.isDrawerOpen(GravityCompat.END)) {
                 drawerLayout.closeDrawer(GravityCompat.END)
             } else {
+                // dočasně vypnout, předat dál a zase zapnout – jinak by po prvním „zpět“ (např. z Tréninku)
+                // už zpět nezavíralo otevřené boční menu
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
             }
         }
 
@@ -362,6 +365,41 @@ class MainActivity : AppCompatActivity() {
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.nav_host_fragment, fragment)
             .commit()
+        syncBottomNav(fragment)
+    }
+
+    /**
+     * Spodní lišta ukazuje, kde uživatel je. Dashboard a obrazovky z bočního menu (Nastavení, Úspěchy,
+     * Makrodex …) nemají záložku → označí se prázdné místo pod tlačítkem domů. Dřív zůstávala označená
+     * předchozí záložka (po startu PLÁN) a klepnutí na ni nic neudělalo – výběr stejné položky se nehlásí.
+     * isChecked listener nespouští, takže tu nevzniká smyčka.
+     */
+    private fun syncBottomNav(fragment: Fragment) {
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation) ?: return
+        val id = when (fragment) {
+            is PlanFragment -> R.id.nav_plan
+            is SnackFragment -> R.id.nav_snack
+            is HistoryFragment -> R.id.nav_history
+            is ProfileFragment -> R.id.nav_profile
+            else -> R.id.nav_placeholder
+        }
+        if (bottomNav.selectedItemId != id) bottomNav.menu.findItem(id)?.isChecked = true
+        animateBottomNav(bottomNav, id)
+    }
+
+    /** Vybraná ikona nahoru a větší, ostatní zpět (prázdné místo = všechny zpět). */
+    private fun animateBottomNav(bottomNav: BottomNavigationView, selectedId: Int) {
+        for (i in 0 until bottomNav.menu.size()) {
+            val menuItem = bottomNav.menu.getItem(i)
+            val itemView = bottomNav.findViewById<View>(menuItem.itemId) ?: continue
+            val isSelected = menuItem.itemId == selectedId && selectedId != R.id.nav_placeholder
+            itemView.animate()
+                .scaleX(if (isSelected) 1.1f else 1.0f)
+                .scaleY(if (isSelected) 1.1f else 1.0f)
+                .translationY(if (isSelected) -(4.dp) else 0f)
+                .setDuration(if (isSelected) 250 else 200)
+                .start()
+        }
     }
 
     /**
@@ -415,9 +453,7 @@ class MainActivity : AppCompatActivity() {
         // Krátký klik — jen pokud neproběhl long press
         fabHome.setOnClickListener {
             if (!isLongPressTriggered) {
-                replaceFragment(DashboardFragment())
-                bottomNav.selectedItemId = R.id.nav_placeholder
-                resetBottomNavVisuals(bottomNav)
+                replaceFragment(DashboardFragment())   // lištu srovná syncBottomNav
             }
         }
 
@@ -463,20 +499,17 @@ class MainActivity : AppCompatActivity() {
             }
 
             bottomNav.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-
-            // Animace vybrané ikony nahoru, ostatní zpět na výchozí pozici
-            for (i in 0 until bottomNav.menu.size()) {
-                val menuItem = bottomNav.menu.getItem(i)
-                val itemView = bottomNav.findViewById<View>(menuItem.itemId) ?: continue
-                val isSelected = menuItem.itemId == item.itemId
-                itemView.animate()
-                    .scaleX(if (isSelected) 1.1f else 1.0f)
-                    .scaleY(if (isSelected) 1.1f else 1.0f)
-                    .translationY(if (isSelected) -(4.dp) else 0f)
-                    .setDuration(if (isSelected) 250 else 200)
-                    .start()
-            }
             true
+        }
+        // pojistka: klepnutí na už označenou záložku, když je na obrazovce něco jiného (např. otevřené z menu)
+        bottomNav.setOnItemReselectedListener { item ->
+            val cur = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
+            when (item.itemId) {
+                R.id.nav_plan    -> if (cur !is PlanFragment) replaceFragment(PlanFragment())
+                R.id.nav_snack   -> if (cur !is SnackFragment) replaceFragment(SnackFragment())
+                R.id.nav_history -> if (cur !is HistoryFragment) replaceFragment(HistoryFragment())
+                R.id.nav_profile -> if (cur !is ProfileFragment) replaceFragment(ProfileFragment())
+            }
         }
     }
 
@@ -511,11 +544,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_generate_report -> showReportSetupDialog()
 
                 // ── Profil & Nastavení ────────────────────────────────
-                R.id.drawerProfile -> {
-                    replaceFragment(ProfileFragment())
-                    findViewById<BottomNavigationView>(R.id.bottomNavigation)
-                        .selectedItemId = R.id.nav_profile
-                }
+                R.id.drawerProfile -> replaceFragment(ProfileFragment())
                 R.id.drawerAppSettings   -> replaceFragment(AppSettingsFragment())
                 R.id.drawerSettings      -> replaceFragment(SettingsFragment())
                 R.id.drawerAchievements  -> replaceFragment(AchievementsFragment())
@@ -668,16 +697,6 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    /**
-     * Vrátí všechny ikony spodní navigace do výchozí pozice.
-     * Volá se po kliknutí na FAB (Home), aby se odznačil předchozí výběr.
-     */
-    private fun resetBottomNavVisuals(bottomNav: BottomNavigationView) {
-        for (i in 0 until bottomNav.menu.size()) {
-            val menuItem = bottomNav.menu.getItem(i)
-            bottomNav.findViewById<View>(menuItem.itemId)?.animate()
-                ?.scaleX(1.0f)?.scaleY(1.0f)?.translationY(0f)?.setDuration(200)?.start()
-        }
     }
 
     /**

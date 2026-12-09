@@ -108,6 +108,10 @@ class AppSettingsFragment : Fragment() {
         val ctx = requireContext()
         val current = AppSettings.minutes(ctx, rem) ?: return
         MakroflowTimePicker.show(childFragmentManager, current / 60, current % 60, "Čas: ${rem.title}") { h, m ->
+            ReminderSchedule.validate(rem, h * 60 + m)?.let { err ->
+                android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
+                return@show
+            }
             AppSettings.setMinutes(ctx, rem, h * 60 + m)
             value.text = ReminderSchedule.format(h * 60 + m)
             reschedule()

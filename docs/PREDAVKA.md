@@ -211,6 +211,11 @@ Další drobnosti z 3. 12.:
   (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
   hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
   katalogová položka se hvězdičkou uloží do špajzky.
+- **9. 12. (bez PC, NEOVĚŘENO buildem)**: katalog v4 bez polských/islandských/maďarských názvů (`POLISH` v build_catalog);
+  spodní lišta vždy ukazuje aktuální obrazovku (`syncBottomNav` – dřív po startu svítil PLÁN a klepnutí na něj nic
+  nedělalo, totéž po otevření Nastavení/Úspěchů z menu); zpět znovu zavírá boční menu i po prvním „zpět“;
+  časy připomínek mají zase rozmezí (ranní 4–12, večerní 16–23:30); smazán mrtvý duplikát `settings/AppSettings` + starých připomínek.
+  Na PC: build + testy, projít Snacky/Složit jídlo (hvězdička), spodní lištu, Nastavení → čas připomínky, Makrosvět.
 - Zásada panelů: rozdělaná práce = bez madla, `isDraggable=false`, křížek; výběr/prohlížení = tah smí zůstat.
 
 ## 7. Kontakt se Samuelem
