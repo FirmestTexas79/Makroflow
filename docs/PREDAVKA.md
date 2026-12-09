@@ -46,7 +46,7 @@ Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug 
 # pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
 ```
 Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 976 testů, 0 chyb.**
+**Naposledy: 978 testů, 0 chyb.**
 
 ### Zařízení
 - adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
@@ -205,6 +205,12 @@ Další drobnosti z 3. 12.:
 - **ADR 0159**: Trénink – aktivní trénink, zápis série, editor šablony a „Jdu na trénink“ nejdou zavřít tahem;
   tip v Plánu počítá z modelu (`PlanTip`); 1RM na půl kila.
 - **ADR 0160**: Snacky – formulář potraviny jen křížkem, „Co jsem snědl“ po jídlech; horní lišta se při scrollu schová.
+- **ADR 0161**: „Co jsem snědl“ přepsané – 90 % výšky, scroll, souhrn, karty jídel, mazání se Zpět.
+- **ADR 0162 (9. 12.)**: Snacky = mřížka velkých karet (Oblíbené, Nejčastěji, kategorie) místo nekonečného seznamu,
+  klepnutí otevře oddíl, zpět vrací na karty; hledání zůstává seznam + katalog. Oblíbené = hvězdička
+  (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
+  hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
+  katalogová položka se hvězdičkou uloží do špajzky.
 - Zásada panelů: rozdělaná práce = bez madla, `isDraggable=false`, křížek; výběr/prohlížení = tah smí zůstat.
 
 ## 7. Kontakt se Samuelem
