@@ -32,9 +32,9 @@ class FitnessPlanTest {
         assertEquals(WorkoutTemplates.Kind.FULL to 'B', WorkoutTemplates.parse("FULL_B"))
     }
 
-    @Test fun vlastniTreninkMaCeskyNazev() {
-        assertEquals("Vlastní trénink", WorkoutTemplates.label("OTHER"))
-        assertEquals("Vlastní trénink", WorkoutTemplates.label("OTHER:BACK,CHEST"))
+    @Test fun jinyTreninkMaCeskyNazev() {
+        assertEquals("Jiný trénink", WorkoutTemplates.label("OTHER"))
+        assertEquals("Jiný trénink", WorkoutTemplates.label("OTHER:BACK,CHEST"))
         assertEquals("${WorkoutTemplates.Kind.PUSH.label} A", WorkoutTemplates.label("PUSH_A"))
     }
 

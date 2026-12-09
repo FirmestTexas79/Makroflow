@@ -215,7 +215,12 @@ Další drobnosti z 3. 12.:
   spodní lišta vždy ukazuje aktuální obrazovku (`syncBottomNav` – dřív po startu svítil PLÁN a klepnutí na něj nic
   nedělalo, totéž po otevření Nastavení/Úspěchů z menu); zpět znovu zavírá boční menu i po prvním „zpět“;
   časy připomínek mají zase rozmezí (ranní 4–12, večerní 16–23:30); smazán mrtvý duplikát `settings/AppSettings` + starých připomínek.
-  Na PC: build + testy, projít Snacky/Složit jídlo (hvězdička), spodní lištu, Nastavení → čas připomínky, Makrosvět.
+  Trénink (taky bez buildu): křížek u série v tréninku jde vrátit (Snackbar ZPĚT); série s osou/strojem bez váhy
+  nejde uložit; „OTHER“ se v deníku/reportu ukazuje jako „Jiný trénink“; konec tréninku nejvýš 10 min po poslední
+  sérii (`QuickWorkout.endOf` – pozdní „Hotovo“ natahovalo délku i výdej v energetickém modelu, `WorkoutDao.lastSetAt`);
+  editor cviků se při zavření se změnami zeptá; karta „Dnešní trénink“ v Plánu ukazuje, co se dnes opravdu cvičilo.
+  Na PC: build + testy, projít Snacky/Složit jídlo (hvězdička), spodní lištu, Nastavení → čas připomínky, trénink
+  (smazat sérii + ZPĚT, uložit bez váhy, editor → křížek, Plán s jinou šablonou než v plánu), Makrosvět.
 - Zásada panelů: rozdělaná práce = bez madla, `isDraggable=false`, křížek; výběr/prohlížení = tah smí zůstat.
 
 ## 7. Kontakt se Samuelem

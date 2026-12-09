@@ -446,18 +446,26 @@ class PlanFragment : Fragment() {
         val card = view.findViewById<View>(R.id.cardTodayWorkout) ?: return
         if (isKardioMode) { card.visibility = View.GONE; return }
         val dayName = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
-        val kind = WorkoutTemplates.Kind.fromPlanType(trainingPrefs.getString("type_$dayName", "rest"))
+        val planned = WorkoutTemplates.Kind.fromPlanType(trainingPrefs.getString("type_$dayName", "rest"))
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             // jen dny se šablonou, ne celý deník (docs/adr/0141)
             val history = withContext(Dispatchers.IO) { AppDatabase.getDatabase(ctx).workoutDao().templateDaysSync() }
             val todayDay = java.time.LocalDate.now().toEpochDay().toInt()
+            // Co se dnes opravdu cvičilo: jiná šablona než plán (nebo trénink ve volný den) má přednost –
+            // jinak karta hlásila „Začít trénink“ / „Dnes volno“ a souhrn dneška nešel otevřít.
+            val trainedToday = history.filter { it.day == todayDay }
+                .mapNotNull { d -> WorkoutTemplates.parse(d.template)?.let { it to d.sets } }
+                .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }
+            val plannedDone = planned != null && trainedToday.keys.any { it.first == planned }
+            val actual = if (plannedDone) null else trainedToday.maxByOrNull { it.value }?.key
+            val kind = actual?.first ?: planned
             card.visibility = View.VISIBLE
             val title = view.findViewById<TextView>(R.id.tvTodayWorkout)
             val sub = view.findViewById<TextView>(R.id.tvTodayWorkoutSub)
             val start = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnStartWorkout)
             if (kind != null) {
-                val variant = WorkoutTemplates.variantForDays(kind, history, todayDay)
+                val variant = actual?.second ?: WorkoutTemplates.variantForDays(kind, history, todayDay)
                 val key = WorkoutTemplates.key(kind, variant)
                 val count = WorkoutRepository.templateIds(ctx, key).size
                 val doneToday = history.filter { it.template == key && it.day == todayDay }.sumOf { it.sets }

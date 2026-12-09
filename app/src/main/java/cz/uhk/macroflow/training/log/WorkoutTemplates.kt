@@ -25,9 +25,9 @@ object WorkoutTemplates {
         val v = parts.getOrNull(1)?.singleOrNull()?.takeIf { it in VARIANTS } ?: return null
         return kind to v
     }
-    /** „Push A“; vlastní výběr cviků („OTHER“, „OTHER:hrudník,…“) česky – dřív prosakovalo „OTHER“ do deníku a reportu. */
+    /** „Push A“; vlastní výběr cviků („OTHER“, „OTHER:hrudník,…“) jako v „Jdu na trénink“ – dřív prosakovalo „OTHER“ do deníku a reportu. */
     fun label(key: String) = parse(key)?.let { (k, v) -> "${k.label} $v" }
-        ?: if (key == WorkoutSessionSheet.CUSTOM_TEMPLATE || key.startsWith(WorkoutSessionSheet.CUSTOM_TEMPLATE + ":")) "Vlastní trénink" else key
+        ?: if (key == WorkoutSessionSheet.CUSTOM_TEMPLATE || key.startsWith(WorkoutSessionSheet.CUSTOM_TEMPLATE + ":")) "Jiný trénink" else key
 
     // Výchozí cviky (id z ExerciseLibrary). A = Samuelův trénink, B = jiné cviky na stejné partie (jiný úhel,
     // jiné náčiní), docs/adr/0141 – střídáním A/B sval dostane pestřejší podnět.

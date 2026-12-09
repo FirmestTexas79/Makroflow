@@ -21,6 +21,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
@@ -53,6 +54,8 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
     private lateinit var key: String
     private val defaults get() = requireArguments().getStringArrayList(ARG_DEFAULTS) ?: WorkoutTemplates.DEFAULTS[key].orEmpty()
     private val ids = mutableListOf<String>()
+    /** Seznam při otevření – zavření se změnami se zeptá (jako Složit jídlo, docs/adr/0156). */
+    private var original: List<String>? = null
     private lateinit var rows: LinearLayout
     private val dp get() = resources.displayMetrics.density
 
@@ -65,10 +68,12 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
         view.findViewById<TextView>(R.id.tvEditorTitle).text = requireArguments().getString(ARG_TITLE) ?: WorkoutTemplates.label(key)
         viewLifecycleOwner.lifecycleScope.launch {
             ids.clear(); ids += WorkoutRepository.templateIds(requireContext().applicationContext, key).ifEmpty { defaults }
+            original = ids.toList()
             renderRows()
         }
         view.findViewById<View>(R.id.btnEditorAdd).setOnClickListener { pickExercise() }
-        view.findViewById<View>(R.id.btnEditorClose).setOnClickListener { dismiss() }
+        view.findViewById<View>(R.id.btnEditorClose).setOnClickListener { requestClose() }
+        (dialog as? androidx.activity.ComponentDialog)?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner) { requestClose() }
         view.findViewById<View>(R.id.btnEditorReset).setOnClickListener {
             ids.clear(); ids += defaults; renderRows()
         }
@@ -90,6 +95,17 @@ class TemplateEditorSheet : BottomSheetDialogFragment() {
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             d.behavior.isDraggable = false   // rozdělané úpravy se tahem neztratí (docs/adr/0159)
         }
+    }
+
+    private fun requestClose() {
+        val before = original
+        if (before == null || before == ids) { dismiss(); return }
+        android.app.AlertDialog.Builder(requireContext(), R.style.CustomAlertDialog)
+            .setTitle("Zahodit úpravy cviků?")
+            .setMessage("Změněné pořadí a přidané či odebrané cviky se neuloží.")
+            .setPositiveButton("Zahodit") { _, _ -> dismiss() }
+            .setNegativeButton("Pokračovat", null)
+            .show()
     }
 
     private fun c(res: Int) = ContextCompat.getColor(requireContext(), res)
