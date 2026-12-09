@@ -197,10 +197,11 @@ class SnackFragment : Fragment() {
         }
         // Moje jídla – karta se objeví, jakmile je složené jídlo se surovinami (docs/adr/0164)
         viewLifecycleOwner.lifecycleScope.launch {
-            db.consumedSnackDao().composedMeals().collect { rows ->
-                val names = MealRepeat.myMeals(rows.map { it.date to MealRepeatRepository.toItem(it) }).map { it.item.name }
-                if (names != myMeals) { myMeals = names; if (section == null && query.isEmpty()) render() }
-            }
+            kotlinx.coroutines.flow.combine(db.consumedSnackDao().composedMeals(), db.mealTemplateDao().all()) { c, t -> c to t }
+                .collect { (c, t) ->
+                    val names = MealRepeatRepository.mine(c, t).map { it.name }
+                    if (names != myMeals) { myMeals = names; if (section == null && query.isEmpty()) render() }
+                }
         }
         // Dnešní zůstatek v hlavičce – přepočítá se s každým zápisem
         viewLifecycleOwner.lifecycleScope.launch {

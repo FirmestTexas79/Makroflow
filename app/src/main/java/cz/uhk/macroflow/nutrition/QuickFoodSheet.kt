@@ -112,15 +112,21 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
             MealBuilderSheet().show(parentFragmentManager, "MealBuilder")
             dismiss()
         }
+        view.findViewById<View>(R.id.btnQuickNew).setOnClickListener {
+            hideKeyboard()
+            IngredientFormSheet.forLog(query.takeIf { it.isNotEmpty() }).show(childFragmentManager, IngredientFormSheet.TAG)
+        }
+        childFragmentManager.setFragmentResultListener(IngredientFormSheet.RESULT, viewLifecycleOwner) { _, b -> logNew(b) }
         view.findViewById<View>(R.id.btnQuickRepeat).setOnClickListener {
             hideKeyboard()
             MealRepeatSheet(this) { label, kcal, timestamps -> loggedMeal(label, kcal, timestamps) }.show()
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            db.consumedSnackDao().composedMeals().collect { rows ->
-                meals = MealRepeat.myMeals(rows.map { it.date to MealRepeatRepository.toItem(it) })
-                render()
-            }
+            kotlinx.coroutines.flow.combine(db.consumedSnackDao().composedMeals(), db.mealTemplateDao().all()) { c, t -> c to t }
+                .collect { (c, t) ->
+                    meals = withContext(Dispatchers.Default) { MealRepeatRepository.mine(c, t) }
+                    render()
+                }
         }
         view.findViewById<View>(R.id.btnQuickOpenSnacks).setOnClickListener {
             dismiss()
@@ -199,10 +205,27 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         }
     }
 
+    /** Nová potravina z formuláře: zápis snědeného množství, případně do špajzky s tímhle balením (docs/adr/0166). */
+    private fun logNew(b: Bundle) {
+        val name = b.getString(IngredientFormSheet.NAME) ?: return
+        val grams = b.getFloat(IngredientFormSheet.GRAMS)
+        val v = b.getFloatArray(IngredientFormSheet.PER100) ?: return
+        fun opt(i: Int) = v[i].takeIf { !it.isNaN() }
+        val per100 = SnackEntity(name = name, weight = "100g", p = v[1], s = v[2], t = v[3], isPre = false,
+            energyKj = v[0] * cz.uhk.macroflow.energy.FoodEnergy.KJ_PER_KCAL.toFloat(), fiber = v[4],
+            sugar = opt(5), satFat = opt(6), salt = opt(7))
+        val scaled = SnackCatalog.scale(per100, grams)
+        log(name, scaled)
+        if (b.getBoolean(IngredientFormSheet.SAVE)) {
+            saveToPantry(per100.copy(weight = "${Amounts.fmt(grams)}g", p = scaled.p, s = scaled.s, t = scaled.t,
+                fiber = scaled.fiber, energyKj = scaled.kj, sugar = scaled.sugar, satFat = scaled.satFat, salt = scaled.salt))
+        }
+    }
+
     /** Moje jídlo: suroviny a váhy k úpravě, pak zápis. */
     private fun openMeal(m: MealRepeat.MyMeal) {
         hideKeyboard()
-        RepeatEditSheet(requireContext(), m.item.name, listOf(m.item)) { edited -> logMeal(m.item.name, edited) }.show()
+        RepeatEditSheet(requireContext(), m.name, m.items) { edited -> logMeal(m.name, edited) }.show()
     }
 
     private fun logMeal(name: String, items: List<MealRepeat.Item>) {
@@ -279,7 +302,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
             a is Row.Header && b is Row.Header -> a.kind == b.kind
             a is Row.Item && b is Row.Item -> a.food?.id == b.food?.id && (a.food != null || a.snack.id == b.snack.id)
             a is Row.Footer && b is Row.Footer -> true
-            a is Row.Meal && b is Row.Meal -> a.meal.item.name == b.meal.item.name
+            a is Row.Meal && b is Row.Meal -> a.meal.name == b.meal.name
             else -> false
         }
         override fun areContentsTheSame(a: Row, b: Row) = a == b
@@ -324,7 +347,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                         onClick = { openMeal(row.meal) },
                         onQuickAdd = {   // stejně jako minule, jedním klepnutím
                             holder.itemView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            logMeal(row.meal.item.name, listOf(row.meal.item))
+                            logMeal(row.meal.name, row.meal.items)
                         },
                         onLongClick = { openMeal(row.meal) })
                     holder.itemView.findViewById<TextView>(R.id.tvSnackEmoji)?.text = "🍲"

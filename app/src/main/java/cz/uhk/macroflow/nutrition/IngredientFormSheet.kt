@@ -38,8 +38,12 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
         /** Pořadí hodnot v [PER100]: kcal, B, S, T, vláknina, cukry, nasycené, sůl (NaN = neznámé). */
         const val TAG = "IngredientForm"
         private const val ARG_NAME = "arg_name"
+        private const val ARG_LOG = "arg_log"
 
         fun newInstance(name: String? = null) = IngredientFormSheet().apply { arguments = bundleOf(ARG_NAME to name) }
+
+        /** Nová potravina rovnou do deníku (rychlé přidání – tyčinka koupená cestou z gymu, docs/adr/0166). */
+        fun forLog(name: String? = null) = IngredientFormSheet().apply { arguments = bundleOf(ARG_NAME to name, ARG_LOG to true) }
     }
 
     private var photoUri: Uri? = null
@@ -65,6 +69,13 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val forLog = arguments?.getBoolean(ARG_LOG) == true
+        if (forLog) {
+            SheetChrome.header(view, "Nová potravina", "Koupil jsi něco nového? Vyfoť tabulku nebo opiš hodnoty z obalu.", "PŘIDAT JÍDLO") { dismiss() }
+            (et(R.id.etIngGrams).parent?.parent as? com.google.android.material.textfield.TextInputLayout)?.hint = "Kolik jsi snědl (třeba celé balení)"
+            view.findViewById<MaterialCheckBox>(R.id.cbIngSave).apply { isChecked = true; text = "Uložit do špajzky – příště ji najdeš i s balením" }
+            view.findViewById<android.widget.TextView>(R.id.btnIngAdd).text = "Přidat do deníku"
+        } else
         SheetChrome.header(view, "Vlastní surovina", "Není ve špajzce ani v katalogu? Opiš ji z obalu.", "SLOŽIT JÍDLO") { dismiss() }
         arguments?.getString(ARG_NAME)?.let { et(R.id.etIngName).setText(it) }
         if (!Premium.has(Premium.Feature.LABEL_DETAIL)) {
@@ -138,7 +149,9 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
     private fun submit() {
         val name = et(R.id.etIngName).text?.toString()?.trim().orEmpty()
         if (name.isEmpty()) { toast("Napiš název suroviny"); return }
-        val grams = num(R.id.etIngGrams)?.takeIf { it > 0f } ?: run { toast("Kolik gramů dáváš do jídla?"); return }
+        val grams = num(R.id.etIngGrams)?.takeIf { it > 0f } ?: run {
+            toast(if (arguments?.getBoolean(ARG_LOG) == true) "Kolik gramů jsi snědl?" else "Kolik gramů dáváš do jídla?"); return
+        }
         val p = num(R.id.etIngP); val c = num(R.id.etIngC); val f = num(R.id.etIngF)
         var kcal = num(R.id.etIngKcal)
         if (kcal == null) {

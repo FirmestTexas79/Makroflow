@@ -158,22 +158,46 @@ object MealRepeat {
 
     // ── Moje jídla (docs/adr/0164) ──────────────────────────────────────────
 
-    /** Složené jídlo: poslední verze ([item]), kdy naposledy ([lastDate], yyyy-MM-dd) a kolikrát celkem. */
-    data class MyMeal(val item: Item, val lastDate: String, val times: Int)
+    /**
+     * Moje jídlo: složené jídlo v poslední podobě (jedna položka se surovinami) nebo uložené jídlo
+     * (šablona, může mít víc položek – [saved]); kdy naposledy ([lastDate], yyyy-MM-dd), kolikrát ze zápisů.
+     */
+    data class MyMeal(val name: String, val items: List<Item>, val lastDate: String, val times: Int, val saved: Boolean = false) {
+        val kcal: Int get() = totalKcal(items)
+    }
 
     /**
-     * Moje jídla ze zápisů [rows] (datum → položka, nejnovější první): jen složená (se surovinami),
-     * stejný název = jedno jídlo v poslední podobě. Bez diakritiky a velikosti písmen („Shake“ = „shake“).
+     * Moje jídla ze zápisů [rows] (datum → položka, nejnovější první) – jen složená (se surovinami) – a z uložených
+     * jídel [saved]. Stejný název = jedno jídlo (bez diakritiky a velikosti písmen), platí to novější. Nejnovější první.
      */
-    fun myMeals(rows: List<Pair<String, Item>>, max: Int = 40): List<MyMeal> =
-        rows.filter { decodeParts(it.second.parts).isNotEmpty() }
+    fun myMeals(rows: List<Pair<String, Item>>, saved: List<MyMeal> = emptyList(), max: Int = 40): List<MyMeal> {
+        val composed = rows.filter { decodeParts(it.second.parts).isNotEmpty() }
             .groupBy { FoodCatalog.normalize(it.second.name) }
-            .values.map { same -> MyMeal(same.first().second, same.first().first, same.size) }
+            .values.map { same -> MyMeal(same.first().second.name, listOf(same.first().second), same.first().first, same.size) }
+        return (composed + saved).groupBy { FoodCatalog.normalize(it.name) }
+            .values.map { same -> same.maxByOrNull { it.lastDate }!! }
+            .sortedByDescending { it.lastDate }
             .take(max)
+    }
+
+    /** Uložené jídlo (šablona MEAL) jako Moje jídlo; datum z posledního použití, jinak z vytvoření. */
+    fun savedMeal(name: String, items: List<Item>, lastUsedAt: Long, createdAt: Long): MyMeal {
+        val ms = if (lastUsedAt > 0) lastUsedAt else createdAt
+        val date = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+        return MyMeal(name, items, date, 0, saved = true)
+    }
 
     /** „Greek Jogurt 140 g, Vločky 40 g“ – suroviny složeného jídla. */
     fun partsText(item: Item): String =
         decodeParts(item.parts).joinToString(", ") { "${it.name} ${it.grams.roundToInt()} g" }
+
+    /** Co v jídle je: suroviny složeného jídla, jinak názvy položek. */
+    fun mealText(m: MyMeal): String =
+        m.items.singleOrNull()?.let { partsText(it) }?.takeIf { it.isNotEmpty() } ?: m.items.joinToString(", ") { it.name }
+
+    /** Část celého jídla (z lednice: ½ hrnce …) – všechny suroviny poměrem [f]. */
+    fun scaleGroups(groups: List<Group>, f: Float): List<Group> =
+        groups.map { g -> g.copy(parts = g.parts.map { it.scaledTo(it.grams * f) }) }
 
     // ── Šablony ─────────────────────────────────────────────────────────────
 

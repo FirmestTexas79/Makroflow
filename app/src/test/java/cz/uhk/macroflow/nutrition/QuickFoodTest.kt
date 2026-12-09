@@ -36,8 +36,8 @@ class QuickFoodTest {
 
     @Test fun mojeJidlaVRychlemPridani() {
         val part = MealRepeat.Part("Skyr", 140f, 16f, 5f, 0f, 0f, 350f, 84f)
-        val meal = MealRepeat.MyMeal(MealRepeat.Item("Shake bulk", 40f, 90f, 10f, 620, 2600f, 4f, "16:00",
-            grams = 500f, parts = MealRepeat.encodeParts(listOf(part))), "2026-12-09", 3)
+        val meal = MealRepeat.MyMeal("Shake bulk", listOf(MealRepeat.Item("Shake bulk", 40f, 90f, 10f, 620, 2600f, 4f, "16:00",
+            grams = 500f, parts = MealRepeat.encodeParts(listOf(part)))), "2026-12-09", 3)
         val rows = QuickFood.rows(listOf(s("Rohlík", 1).copy(isFavorite = true)), emptyMap(), "", emptyList(), listOf(meal))
         assertEquals(Row.Header(Kind.FAVORITES, 1), rows[0])
         assertEquals(Row.Header(Kind.MEALS, 1), rows[2])                  // hned za oblíbenými

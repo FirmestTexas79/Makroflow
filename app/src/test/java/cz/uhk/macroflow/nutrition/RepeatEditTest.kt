@@ -23,10 +23,30 @@ class RepeatEditTest {
             "2026-12-06" to Item("Kaše", 15f, 46f, 7f, 332, 1390f, 6f, "07:30", grams = 260f, parts = parts)
         )
         val mine = MealRepeat.myMeals(rows)
-        assertEquals(listOf("Shake", "Kaše"), mine.map { it.item.name })
+        assertEquals(listOf("Shake", "Kaše"), mine.map { it.name })
         assertEquals("2026-12-09", mine[0].lastDate); assertEquals(2, mine[0].times)
-        assertEquals(540, mine[0].item.calories)   // poslední podoba
-        assertEquals("${oats.name} ${oats.grams.toInt()} g, ${milk.name} ${milk.grams.toInt()} g", MealRepeat.partsText(mine[0].item))
+        assertEquals(540, mine[0].kcal)   // poslední podoba
+        assertEquals("${oats.name} ${oats.grams.toInt()} g, ${milk.name} ${milk.grams.toInt()} g", MealRepeat.mealText(mine[0]))
+    }
+
+    @Test fun mojeJidlaIUlozenaANovejsiVyhraje() {
+        val parts = MealRepeat.encodeParts(listOf(oats, milk))
+        val rows = listOf("2026-12-05" to Item("Rizoto", 30f, 90f, 20f, 650, 2720f, 5f, "13:00", grams = 650f, parts = parts))
+        val saved = listOf(
+            MealRepeat.MyMeal("Protein Shake", listOf(Item("Protein Shake", 64f, 62f, 36f, 827, 3458f, 4f, "22:29")), "2026-12-08", 0, saved = true),
+            MealRepeat.MyMeal("rizoto", listOf(Item("Rizoto", 1f, 1f, 1f, 10, 42f, 0f, "12:00")), "2026-11-01", 0, saved = true)   // starší
+        )
+        val mine = MealRepeat.myMeals(rows, saved)
+        assertEquals(listOf("Protein Shake", "Rizoto"), mine.map { it.name })   // nejnovější první, rizoto jednou
+        assertEquals(650, mine[1].kcal)
+        assertEquals("Protein Shake", MealRepeat.mealText(mine[0]))
+    }
+
+    @Test fun castJidlaZLednice() {
+        val g = MealRepeat.groups(listOf(Item("Kaše", 15f, 46f, 7f, 332, 1390f, 6f, "07:30", grams = 260f, parts = MealRepeat.encodeParts(listOf(oats, milk)))))
+        val half = MealRepeat.scaleGroups(g, 0.5f)
+        assertEquals(listOf(30f, 100f), half[0].parts.map { it.grams })
+        assertEquals((g[0].kcal / 2.0), half[0].kcal.toDouble(), 1.0)
     }
 
     @Test fun surovinySeUlozeniVrati() {

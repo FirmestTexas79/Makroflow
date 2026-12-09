@@ -41,8 +41,15 @@ object MealRepeatRepository {
 
     /** Moje jídla – složená jídla se surovinami, každé v poslední podobě (docs/adr/0164). */
     suspend fun myMeals(ctx: Context): List<MealRepeat.MyMeal> = withContext(Dispatchers.IO) {
-        MealRepeat.myMeals(db(ctx).consumedSnackDao().composedMeals().first().map { it.date to toItem(it) })
+        mine(db(ctx).consumedSnackDao().composedMeals().first(), db(ctx).mealTemplateDao().allSync())
     }
+
+    /** Moje jídla ze zápisů a uložených jídel (šablony MEAL, docs/adr/0166). */
+    fun mine(composed: List<ConsumedSnackEntity>, templates: List<MealTemplateEntity>): List<MealRepeat.MyMeal> =
+        MealRepeat.myMeals(composed.map { it.date to toItem(it) },
+            templates.filter { it.kind == Kind.MEAL.name }.map { t ->
+                MealRepeat.savedMeal(t.name, MealRepeat.decode(t.items), t.lastUsedAt, t.createdAt)
+            }.filter { it.items.isNotEmpty() })
 
     suspend fun itemsFor(ctx: Context, date: LocalDate): List<Item> = withContext(Dispatchers.IO) {
         db(ctx).consumedSnackDao().getConsumedByDateSync(date.toString()).map(::toItem)
@@ -183,20 +190,22 @@ class MealRepeatSheet(
         section(inflater, "SLOŽENÁ JÍDLA · ${meals.size}", null, null)
         val card = card()
         meals.forEachIndexed { i, m ->
-            val items = listOf(m.item)
+            val items = m.items
             val d = runCatching { LocalDate.parse(m.lastDate) }.getOrNull()
-            val last = d?.let { "naposledy ${dayLabel(it).lowercase(Locale("cs"))}" + if (m.times > 1) " · ${m.times}×" else "" }
-            val n = MealRepeat.decodeParts(m.item.parts).size
+            val last = d?.let { (if (m.saved) "uloženo " else "naposledy ") + dayLabel(it).lowercase(Locale("cs")) + if (m.times > 1) " · ${m.times}×" else "" }
+            val n = items.singleOrNull()?.let { MealRepeat.decodeParts(it.parts).size }?.takeIf { it > 0 } ?: items.size
             val stats = "$n " + (when (n) { 1 -> "surovina"; in 2..4 -> "suroviny"; else -> "surovin" }) +
-                " · ${m.item.calories} kcal · ${m.item.p.roundToInt()} g B" + (last?.let { " · $it" } ?: "")
-            row(inflater, card, i > 0, "🍲", R.color.brand_primary_alpha20, m.item.name, items,
-                onSave = { askName(Kind.MEAL, m.item.name, items) },
-                onClick = { edit(m.item.name, items, keepTimes = false) },
+                " · ${m.kcal} kcal · ${items.sumOf { it.p.toDouble() }.roundToInt()} g B" + (last?.let { " · $it" } ?: "")
+            row(inflater, card, i > 0, if (m.saved) "⭐" else "🍲", if (m.saved) R.color.brand_accent_warm_alpha30 else R.color.brand_primary_alpha20,
+                m.name, items,
+                onSave = if (m.saved) null else { { askName(Kind.MEAL, m.name, items) } },
+                onClick = { edit(m.name, items, keepTimes = false) },
                 onLongClick = null,
-                itemsText = MealRepeat.partsText(m.item), statsText = stats)
+                itemsText = MealRepeat.mealText(m), statsText = stats)
         }
         content.addView(card)
-        content.addView(note("Starší jídla zapsaná bez surovin tu nejsou – stačí je jednou složit znovu."))
+        content.addView(note("Jídlo z lednice (uvařené dopředu)? Otevři ho a nahoře zvol, kolik z něj sníš – celé, ½, ⅓, ¼. " +
+            "Starší jídla zapsaná bez surovin tu nejsou – stačí je jednou složit znovu nebo uložit záložkou."))
     }
 
     /** Barva dlaždice s časem podle denní doby (ráno světlá, večer tmavší). */

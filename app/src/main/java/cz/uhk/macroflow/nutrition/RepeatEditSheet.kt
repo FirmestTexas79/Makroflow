@@ -36,6 +36,9 @@ class RepeatEditSheet(
     private val onLog: (List<Item>) -> Unit
 ) {
     private val groups = MealRepeat.groups(items).toMutableList()
+    /** Jídlo, jak bylo uložené/zapsané – z něj se počítá „Kolik sníš“ (jídlo z lednice, docs/adr/0166). */
+    private val base = groups.toList()
+    private var fraction = 1f
     private lateinit var dialog: BottomSheetDialog
     private lateinit var box: LinearLayout
     private lateinit var root: View
@@ -68,6 +71,7 @@ class RepeatEditSheet(
 
     private fun render() {
         box.removeAllViews()
+        if (groups.isNotEmpty() || fraction != 1f) box.addView(portionRow())
         groups.forEachIndexed { gi, g -> box.addView(groupCard(gi, g)) }
         if (groups.isEmpty()) box.addView(TextView(ctx).apply {
             text = "Všechno jsi odebral. Zavři panel křížkem, nebo začni znovu."
@@ -88,6 +92,36 @@ class RepeatEditSheet(
             text = if (items.isEmpty()) "Není co přidat" else "Přidat do deníku · $kcal kcal"
             isEnabled = items.isNotEmpty(); alpha = if (items.isEmpty()) 0.5f else 1f
         }
+    }
+
+    /** Kolik z celého jídla: celé, ½, ⅓, ¼ – všechny suroviny poměrem (uvařené dopředu, kus z lednice). */
+    private fun portionRow(): View {
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(10) }
+        }
+        row.addView(TextView(ctx).apply {
+            text = "KOLIK SNÍŠ"; textSize = 11f; letterSpacing = 0.1f
+            setTextColor(c(R.color.brand_accent_deep)); typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
+        listOf(1f to "Celé", 0.5f to "½", 1f / 3 to "⅓", 0.25f to "¼").forEach { (f, label) ->
+            val on = kotlin.math.abs(f - fraction) < 0.01f
+            row.addView(TextView(ctx).apply {
+                text = label; textSize = 14f; gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(c(if (on) R.color.brand_cream else R.color.brand_dark))
+                background = GradientDrawable().apply { cornerRadius = dp(100).toFloat(); setColor(c(if (on) R.color.brand_dark else R.color.brand_dark_alpha05)) }
+                contentDescription = "Sníst $label"
+                setOnClickListener {
+                    performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    fraction = f
+                    groups.clear(); groups += MealRepeat.scaleGroups(base, f)
+                    render()
+                }
+            }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginStart = dp(6) })
+        }
+        return row
     }
 
     private fun groupCard(gi: Int, g: Group): View {

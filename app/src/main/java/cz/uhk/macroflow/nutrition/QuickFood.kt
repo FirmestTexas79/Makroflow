@@ -62,7 +62,7 @@ object QuickFood {
             return out
         }
         addMeals(meals.filter { m -> SnackCatalog.normalize(query).split(' ').filter { it.isNotBlank() }
-            .all { SnackCatalog.normalize(m.item.name).contains(it) } })
+            .all { SnackCatalog.normalize(m.name).contains(it) } })
         val hits = unique.filter { SnackCatalog.matches(it, query) }.sortedByDescending { it.isFavorite }.take(PANTRY_HITS)
         if (hits.isNotEmpty()) {
             out += Row.Header(Kind.PANTRY, hits.size)
@@ -78,11 +78,16 @@ object QuickFood {
     }
 
     /** Složené jídlo jako řádek seznamu (jen k zobrazení – hodnoty za celé jídlo, id −1). */
-    fun mealSnack(m: MealRepeat.MyMeal): SnackEntity = SnackEntity(
-        id = -1, name = m.item.name, weight = "${(m.item.grams ?: 100f).toInt()}g",
-        p = m.item.p, s = m.item.s, t = m.item.t, isPre = false, energyKj = m.item.energyKj, fiber = m.item.fiber,
-        sugar = m.item.sugar, satFat = m.item.satFat, salt = m.item.salt
-    )
+    fun mealSnack(m: MealRepeat.MyMeal): SnackEntity {
+        fun sum(f: (MealRepeat.Item) -> Float) = m.items.sumOf { f(it).toDouble() }.toFloat()
+        fun known(f: (MealRepeat.Item) -> Float?) = m.items.mapNotNull(f).takeIf { it.isNotEmpty() }?.sum()
+        val grams = m.items.mapNotNull { it.grams }.takeIf { it.size == m.items.size }?.sum() ?: 100f
+        return SnackEntity(
+            id = -1, name = m.name, weight = "${grams.toInt()}g",
+            p = sum { it.p }, s = sum { it.s }, t = sum { it.t }, isPre = false, energyKj = sum { it.energyKj }, fiber = sum { it.fiber },
+            sugar = known { it.sugar }, satFat = known { it.satFat }, salt = known { it.salt }
+        )
+    }
 
     /** Naskenovaný produkt jako položka na 100 g (k zápisu nebo uložení do špajzky). */
     fun fromScan(p: ScannedProduct): SnackEntity = SnackEntity(
