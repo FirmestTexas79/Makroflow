@@ -221,7 +221,10 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         val todayCount = entities.count { it.date == today.toString() }
         entities.filter { it.date == today.toString() }.maxByOrNull { it.createdAt }.let { newest ->
             if (newest?.createdAt != lastSet?.createdAt) {
+                // smazaná poslední série: pauza se vrací k předchozí – ta už doběhla, nevibrovat znovu
+                val older = newest != null && lastSet != null && newest.createdAt < lastSet!!.createdAt
                 lastSet = newest; restExtraMs = 0
+                if (older) restAlertedFor = newest!!.createdAt
                 // pauza, která skončila ještě před otevřením okna, už nevibruje
                 val restMs = cz.uhk.macroflow.common.AppSettings.restSecondsFor(requireContext(), newest?.exerciseId) * 1000L
                 if (newest != null && System.currentTimeMillis() >= newest.createdAt + restMs && lastTodayCount == null) restAlertedFor = newest.createdAt

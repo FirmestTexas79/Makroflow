@@ -205,7 +205,10 @@ object LogSetSheet {
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
             tvUnit.text = if (swLbs.isChecked) "lb" else "kg"
             // bez váhy jde uložit jen cvik s vlastní vahou – „0 kg“ u osy/stroje je skoro vždy nedopsané pole
-            v.findViewById<View>(R.id.btnLogSetSave).isEnabled = r() > 0 && (bodyweight || w() > 0.0)
+            v.findViewById<View>(R.id.btnLogSetSave).apply {
+                isEnabled = r() > 0 && (bodyweight || w() > 0.0)
+                alpha = if (isEnabled) 1f else 0.4f   // tmavé tlačítko jinak vypadá aktivně i bez váhy
+            }
             tvRir.text = if (rir >= StrengthModel.MAX_RIR) "${StrengthModel.MAX_RIR}+" else rir.toString()
             v.findViewById<View>(R.id.btnRirMinus).alpha = if (rir > 0) 1f else 0.35f
             v.findViewById<View>(R.id.btnRirPlus).alpha = if (rir < StrengthModel.MAX_RIR) 1f else 0.35f
