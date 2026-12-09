@@ -15,7 +15,7 @@ Použití: build_catalog.py usda.tsv off_cz.tsv out_dir [--max-off N]
 import csv, glob, json, os, re, sqlite3, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 3  # = FoodCatalogDb.VERSION
+VERSION = 4  # = FoodCatalogDb.VERSION
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s.lower())
@@ -75,6 +75,9 @@ NICHE = re.compile(r"\b(tuk|kuze|jatra|jatrova|srdce|zaludk\w*|drobky|krk|kost\w
 FOREIGN = re.compile(r"[äöüßľĺŕôąęłńśźżőűà-åèêëìîïòóõøùûñçăâșşțţ\u0370-\u03ff\u0400-\u04ff]")
 GERMAN = re.compile(r"\b(mit|und|für|fur|aus|ohne|vom|geschmack|vollmilch|schokolade|nudeln|brot|käse|wurst|getränk)\b")
 CZ_CHARS = re.compile(r"[ěščřžýáíéůúťďň]")
+# polština bez diakritiky („Skyr Wanilia Jogurt Typu Islandzkiego“, „o smaku“, -owy/-owe s „w“) – FOREIGN ji nechytí;
+# jen slova, která česky bez háčků neexistují (česká „mleko“, „typu“, „bez cukru“ zůstávají)
+POLISH = re.compile(r"\bo smaku\b|\bsmaku\b|waniliow|czekolad|ziemniaczan|wiejsk|\bptasie\b|mleczk|mleczn|swiderki|\btwarog|\bszynk|\bkurczak|\bnapoj|\bciastk|\bkielbas|wieprzow|islandzk|\bbialk|truskawk|\bz sosem\b|\bw czekoladzie\b|\blody\b|\w+ow(?:y|e|a|ego|ym|ych)\b|\bjogurt naturalny\b|\bplatki\b|\bslodk|\bgorzk|\bpieczyw|\bsalatk|\bzupa\b")
 SKIP_CATS = ("en:pet-food", "en:dog-food", "en:cat-food", "en:baby-food", "en:infant", "en:dietary-supplements",
              "en:food-additives", "en:non-food")
 SKIP_NAME = re.compile(r"\b(test|unknown|neznám|xxx)\b", re.I)
@@ -127,7 +130,8 @@ def main():
         if len(name) < 3 or len(name) > 90 or SKIP_NAME.search(name): continue
         low = name.lower()
         if re.search(r"[\u0370-\u03ff\u0400-\u04ff]", low): continue
-        if (FOREIGN.search(low) or GERMAN.search(low)) and not CZ_CHARS.search(low): continue
+        if re.search(r"[ðþæøåőű]", low): continue   # islandština, skandinávské jazyky, maďarština – i když mají á/í/ú
+        if (FOREIGN.search(low) or GERMAN.search(low) or POLISH.search(low)) and not CZ_CHARS.search(low): continue
         cats = r.get("cat") or ""
         if any(c in cats for c in SKIP_CATS): continue
         code = re.sub(r"\D", "", r.get("code") or "")

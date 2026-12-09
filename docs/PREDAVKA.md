@@ -193,7 +193,7 @@ Další drobnosti z 3. 12.:
 3. **Rychlé přidání jídla odkudkoli** – dnes jde přidat jen na stránce jídelního plánu. Návrh: tlačítko na hlavní
    stránce nebo plovoucí overlay dostupný všude.
 - Stav (ADR 0155): **1 hotovo** (sůl + cukry + nasycené tuky, brána `common/Premium.kt`, zatím zdarma),
-  **2 hotovo** (katalog `assets/foods.db`, 16 633 potravin = USDA s ručními českými názvy + Open Food Facts ČR;
+  **2 hotovo** (katalog `assets/foods.db`, 16 599 potravin = USDA s ručními českými názvy + Open Food Facts ČR;
   hledání ve Snackách v oddílu „Z katalogu“, offline čárové kódy; postup v `tools/foods/README.md`),
   **3 hotovo** (tlačítko s miskou nahoře vpravo na všech hlavních obrazovkách → `QuickFoodSheet`; dialog porce
   sdílený v `PortionSheet`). Fáze 4 (mikroživiny, Premium) později – jen se Samuelovým souhlasem.

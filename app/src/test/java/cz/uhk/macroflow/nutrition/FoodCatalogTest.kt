@@ -102,6 +102,9 @@ class FoodCatalogTest {
         assertTrue(search("chleba").any { it.startsWith("Chléb") })
         assertTrue(search("hermelin").isNotEmpty())
         assertTrue(search("xqzv").isEmpty())
+        // polština bez diakritiky je pryč (build_catalog.py POLISH), česká jména bez háčků zůstávají
+        assertTrue(search("skyr").none { "islandzk" in FoodCatalog.normalize(it) || "smaku" in FoodCatalog.normalize(it) })
+        assertEquals(0L, scalar("SELECT count(*) FROM foods WHERE norm LIKE '% o smaku %' OR norm LIKE '%waniliow%'"))
     }
 
     @Test fun kodyBezDuplicit() {
