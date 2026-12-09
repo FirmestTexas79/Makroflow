@@ -242,6 +242,8 @@ class SnackFragment : Fragment() {
 
     private fun openSection(s: SnackCatalog.Section?) {
         section = s
+        // nový oddíl začíná nahoře i s hlavičkou – jinak by sbalená hlavička zůstala schovaná pod horní lištou
+        root.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.snackAppBar).setExpanded(true, false)
         render(scrollToTop = true)
     }
 
