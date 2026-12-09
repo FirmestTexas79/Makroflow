@@ -14,6 +14,21 @@ class RepeatEditTest {
     private val oats = Part("Ovesné vločky", 60f, 8f, 36f, 4f, 6f, 950f, 227f, 0.6f, 0.7f, null)
     private val milk = Part("Mléko", 200f, 7f, 10f, 3f, 0f, 440f, 105f, 10f, 2f, 0.2f)
 
+    @Test fun mojeJidlaPosledniVerzeBezJednoduchych() {
+        val parts = MealRepeat.encodeParts(listOf(oats, milk))
+        val rows = listOf(   // nejnovější první
+            "2026-12-09" to Item("Shake", 30f, 80f, 10f, 540, 2260f, 5f, "16:00", grams = 500f, parts = parts),
+            "2026-12-09" to Item("Banán", 1f, 23f, 0f, 96, 400f, 2f, "10:00"),                       // jednoduchá – ne
+            "2026-12-07" to Item("shake", 25f, 70f, 8f, 470, 1960f, 4f, "16:00", grams = 450f, parts = parts),
+            "2026-12-06" to Item("Kaše", 15f, 46f, 7f, 332, 1390f, 6f, "07:30", grams = 260f, parts = parts)
+        )
+        val mine = MealRepeat.myMeals(rows)
+        assertEquals(listOf("Shake", "Kaše"), mine.map { it.item.name })
+        assertEquals("2026-12-09", mine[0].lastDate); assertEquals(2, mine[0].times)
+        assertEquals(540, mine[0].item.calories)   // poslední podoba
+        assertEquals("${oats.name} ${oats.grams.toInt()} g, ${milk.name} ${milk.grams.toInt()} g", MealRepeat.partsText(mine[0].item))
+    }
+
     @Test fun surovinySeUlozeniVrati() {
         val dec = MealRepeat.decodeParts(MealRepeat.encodeParts(listOf(oats, milk)))
         assertEquals(listOf(oats, milk), dec)

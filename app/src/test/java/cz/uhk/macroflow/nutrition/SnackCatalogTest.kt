@@ -80,6 +80,9 @@ class SnackCatalogTest {
         assertEquals(SnackCatalog.Section.Favorites, tiles[0].section); assertEquals(1, tiles[0].count)
         assertEquals(SnackCatalog.Section.Frequent, tiles[1].section); assertEquals(listOf("Skyr"), tiles[1].preview)
         assertEquals(listOf(SnackCatalog.Section.Cat(FoodCategory.DAIRY), SnackCatalog.Section.Cat(FoodCategory.FRUIT)), tiles.drop(2).map { it.section })
+        // Moje jídla hned za Oblíbenými, jen když nějaká jsou
+        val withMine = SnackCatalog.tiles(list, Timing.ALL, emptyMap(), listOf("Shake", "Kaše"))
+        assertEquals(SnackCatalog.Section.MyMeals, withMine[1].section); assertEquals(2, withMine[1].count)
         // Oblíbené jsou vidět i prázdné, Nejčastěji jen s historií
         val empty = SnackCatalog.tiles(listOf(skyr), Timing.ALL, emptyMap())
         assertEquals(listOf(SnackCatalog.Section.Favorites, SnackCatalog.Section.Cat(FoodCategory.DAIRY)), empty.map { it.section })

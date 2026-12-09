@@ -85,6 +85,9 @@ class SnackFragment : Fragment() {
 
     private var timing = Timing.ALL
     private var query = ""
+    /** Názvy složených jídel pro kartu Moje jídla (docs/adr/0164). */
+    private var myMeals: List<String> = emptyList()
+
     /** Otevřený oddíl; null = karty (docs/adr/0162). */
     private var section: SnackCatalog.Section? = null
     private val backToTiles = object : androidx.activity.OnBackPressedCallback(false) {
@@ -181,6 +184,13 @@ class SnackFragment : Fragment() {
                 render()
             }
         }
+        // Moje jídla – karta se objeví, jakmile je složené jídlo se surovinami (docs/adr/0164)
+        viewLifecycleOwner.lifecycleScope.launch {
+            db.consumedSnackDao().composedMeals().collect { rows ->
+                val names = MealRepeat.myMeals(rows.map { it.date to MealRepeatRepository.toItem(it) }).map { it.item.name }
+                if (names != myMeals) { myMeals = names; if (section == null && query.isEmpty()) render() }
+            }
+        }
         // Dnešní zůstatek v hlavičce – přepočítá se s každým zápisem
         viewLifecycleOwner.lifecycleScope.launch {
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
@@ -223,7 +233,7 @@ class SnackFragment : Fragment() {
     private fun render(scrollToTop: Boolean = false) {
         val rows: List<Row> = when {
             query.isNotEmpty() -> SnackCatalog.withCatalog(SnackCatalog.rows(snacks, query, timing, usage), catalog, snacks, null)
-            section == null -> SnackCatalog.tiles(snacks, timing, usage).map { Row.TileRow(it) }
+            section == null -> SnackCatalog.tiles(snacks, timing, usage, myMeals).map { Row.TileRow(it) }
             else -> {
                 val r = SnackCatalog.sectionRows(snacks, timing, usage, section!!)
                 if (r.size == 1 && section !is SnackCatalog.Section.Favorites) { section = null; return render(true) }
@@ -275,6 +285,7 @@ class SnackFragment : Fragment() {
     private fun look(s: SnackCatalog.Section): Look = when (s) {
         SnackCatalog.Section.Favorites -> Look("⭐", "Oblíbené", 0xFFDDA15E.toInt())
         SnackCatalog.Section.Frequent -> Look("🔥", "Nejčastěji", 0xFFBC6C25.toInt())
+        SnackCatalog.Section.MyMeals -> Look("🍲", "Moje jídla", 0xFF606C38.toInt())
         is SnackCatalog.Section.Cat -> Look(s.category.emoji, s.category.label, s.category.color.toInt())
     }
 
@@ -302,7 +313,11 @@ class SnackFragment : Fragment() {
         }
         v.findViewById<TextView>(R.id.tvTileTitle).apply { text = label; setTextColor(fg) }
         v.findViewById<TextView>(R.id.tvTileCount).apply {
-            text = if (fav && tile.count == 0) "zatím prázdné" else "${tile.count} ${potravin(tile.count)}"
+            text = when {
+                fav && tile.count == 0 -> "zatím prázdné"
+                tile.section == SnackCatalog.Section.MyMeals -> "${tile.count} " + when (tile.count) { 1 -> "jídlo"; in 2..4 -> "jídla"; else -> "jídel" }
+                else -> "${tile.count} ${potravin(tile.count)}"
+            }
             setTextColor(if (fav) color else androidx.core.graphics.ColorUtils.blendARGB(color, dark, 0.45f))
         }
         v.findViewById<TextView>(R.id.tvTilePreview).apply {
@@ -313,7 +328,7 @@ class SnackFragment : Fragment() {
         v.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             hideKeyboard()
-            openSection(tile.section)
+            if (tile.section == SnackCatalog.Section.MyMeals) showRepeat(mineOnly = true) else openSection(tile.section)
         }
     }
 
@@ -513,8 +528,8 @@ class SnackFragment : Fragment() {
 
     // ── Zopakovat jídlo (docs/adr/0027) ─────────────────────────────────────
 
-    private fun showRepeat() {
-        MealRepeatSheet(this) { label, kcal, timestamps ->
+    private fun showRepeat(mineOnly: Boolean = false) {
+        MealRepeatSheet(this, mineOnly) { label, kcal, timestamps ->
             if (!isAdded || timestamps.isEmpty()) return@MealRepeatSheet
             val ctx = requireContext().applicationContext
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)

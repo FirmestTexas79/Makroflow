@@ -48,6 +48,8 @@ object SnackCatalog {
     sealed interface Section {
         object Favorites : Section
         object Frequent : Section
+        /** Moje jídla – složená jídla se surovinami; otevře panel, ne seznam (docs/adr/0164). */
+        object MyMeals : Section
         data class Cat(val category: FoodCategory) : Section
     }
 
@@ -65,11 +67,13 @@ object SnackCatalog {
      * Karty hlavní obrazovky Snacků: Oblíbené (vždy – i prázdné, ať je vidět, že hvězdička existuje),
      * Nejčastěji (když je historie), pak kategorie, ve kterých něco je. Náhled = první tři názvy.
      */
-    fun tiles(snacks: List<SnackEntity>, timing: Timing, usage: Map<String, Int>): List<Tile> {
+    fun tiles(snacks: List<SnackEntity>, timing: Timing, usage: Map<String, Int>, myMeals: List<String> = emptyList()): List<Tile> {
         val v = visible(snacks, timing)
         val favs = v.filter { it.isFavorite }
         val freq = frequent(v, usage)
         val out = mutableListOf(Tile(Section.Favorites, favs.size, favs.take(3).map { it.name }))
+        // Moje jídla hned vedle Oblíbených – na Před/Po se nefiltrují
+        if (myMeals.isNotEmpty()) out += Tile(Section.MyMeals, myMeals.size, myMeals.take(3))
         if (freq.isNotEmpty()) out += Tile(Section.Frequent, freq.size, freq.take(3).map { it.name })
         val byCat = v.groupBy { categoryOf(it) }
         FoodCategory.entries.forEach { c ->
@@ -85,6 +89,7 @@ object SnackCatalog {
         val items = when (section) {
             Section.Favorites -> v.filter { it.isFavorite }
             Section.Frequent -> frequent(v, usage)
+            Section.MyMeals -> emptyList()   // otevírá se panel Moje jídla
             is Section.Cat -> v.filter { categoryOf(it) == section.category }.sortedByDescending { it.isFavorite }
         }
         val cat = (section as? Section.Cat)?.category

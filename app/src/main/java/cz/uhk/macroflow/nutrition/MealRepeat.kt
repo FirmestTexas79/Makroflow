@@ -156,6 +156,25 @@ object MealRepeat {
 
     fun totalKcal(items: List<Item>) = items.sumOf { it.calories }
 
+    // ── Moje jídla (docs/adr/0164) ──────────────────────────────────────────
+
+    /** Složené jídlo: poslední verze ([item]), kdy naposledy ([lastDate], yyyy-MM-dd) a kolikrát celkem. */
+    data class MyMeal(val item: Item, val lastDate: String, val times: Int)
+
+    /**
+     * Moje jídla ze zápisů [rows] (datum → položka, nejnovější první): jen složená (se surovinami),
+     * stejný název = jedno jídlo v poslední podobě. Bez diakritiky a velikosti písmen („Shake“ = „shake“).
+     */
+    fun myMeals(rows: List<Pair<String, Item>>, max: Int = 40): List<MyMeal> =
+        rows.filter { decodeParts(it.second.parts).isNotEmpty() }
+            .groupBy { FoodCatalog.normalize(it.second.name) }
+            .values.map { same -> MyMeal(same.first().second, same.first().first, same.size) }
+            .take(max)
+
+    /** „Greek Jogurt 140 g, Vločky 40 g“ – suroviny složeného jídla. */
+    fun partsText(item: Item): String =
+        decodeParts(item.parts).joinToString(", ") { "${it.name} ${it.grams.roundToInt()} g" }
+
     // ── Šablony ─────────────────────────────────────────────────────────────
 
     enum class Kind { MEAL, DAY }

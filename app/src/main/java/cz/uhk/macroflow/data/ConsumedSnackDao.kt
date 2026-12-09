@@ -14,6 +14,10 @@ interface ConsumedSnackDao {
     @Query("SELECT * FROM consumed_snacks WHERE date = :date")
     fun getConsumedByDateSync(date: String): List<ConsumedSnackEntity>
 
+    /** Složená jídla se surovinami (docs/adr/0164 „Moje jídla“), nejnovější první. */
+    @Query("SELECT * FROM consumed_snacks WHERE parts IS NOT NULL AND parts != '' ORDER BY timestamp DESC")
+    fun composedMeals(): Flow<List<ConsumedSnackEntity>>
+
     /** Jídla od data (yyyy-MM-dd, včetně) – snídaně v kapitole Ozvěna (docs/adr/0095). */
     @Query("SELECT * FROM consumed_snacks WHERE date >= :date")
     fun getConsumedSinceSync(date: String): List<ConsumedSnackEntity>

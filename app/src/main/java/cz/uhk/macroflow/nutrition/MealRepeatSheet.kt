@@ -22,6 +22,7 @@ import cz.uhk.macroflow.data.FirebaseRepository
 import cz.uhk.macroflow.data.MealTemplateEntity
 import cz.uhk.macroflow.nutrition.MealRepeat.Item
 import cz.uhk.macroflow.nutrition.MealRepeat.Kind
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,6 +37,11 @@ object MealRepeatRepository {
     private fun db(ctx: Context) = AppDatabase.getDatabase(ctx)
 
     fun toItem(e: ConsumedSnackEntity) = Item(e.name, e.p, e.s, e.t, e.calories, e.energyKj, e.fiber, e.time, e.sugar, e.satFat, e.salt, e.grams, e.parts)
+
+    /** Moje jídla – složená jídla se surovinami, každé v poslední podobě (docs/adr/0164). */
+    suspend fun myMeals(ctx: Context): List<MealRepeat.MyMeal> = withContext(Dispatchers.IO) {
+        MealRepeat.myMeals(db(ctx).consumedSnackDao().composedMeals().first().map { it.date to toItem(it) })
+    }
 
     suspend fun itemsFor(ctx: Context, date: LocalDate): List<Item> = withContext(Dispatchers.IO) {
         db(ctx).consumedSnackDao().getConsumedByDateSync(date.toString()).map(::toItem)
@@ -89,6 +95,8 @@ object MealRepeatRepository {
  */
 class MealRepeatSheet(
     private val fragment: Fragment,
+    /** true = jen „Moje jídla“ (karta ve Snackách, docs/adr/0164). */
+    private val mineOnly: Boolean = false,
     private val onLogged: (label: String, kcal: Int, timestamps: List<Long>) -> Unit
 ) {
     private val ctx: Context get() = fragment.requireContext()
@@ -102,13 +110,15 @@ class MealRepeatSheet(
         content = v.findViewById(R.id.llRepeatContent)
         dialog.setContentView(v)
         SheetChrome.expand(dialog)
-        SheetChrome.header(v, "Zopakovat jídlo", "Vyber jídlo – před přidáním ho můžeš upravit") { dialog.dismiss() }
+        if (mineOnly) SheetChrome.header(v, "Moje jídla", "Klepni na jídlo, uprav váhy surovin a přidej na dnešek") { dialog.dismiss() }
+        else SheetChrome.header(v, "Zopakovat jídlo", "Vyber jídlo – před přidáním ho můžeš upravit") { dialog.dismiss() }
         dialog.show()
         reload()
     }
 
     private fun reload() {
         fragment.viewLifecycleOwner.lifecycleScope.launch {
+            if (mineOnly) { renderMine(MealRepeatRepository.myMeals(app)); return@launch }
             val templates = MealRepeatRepository.templates(app)
             val today = LocalDate.now()
             val days = (0..7).map { today.minusDays(it.toLong()) }.map { it to MealRepeatRepository.itemsFor(app, it) }
@@ -160,6 +170,31 @@ class MealRepeatSheet(
         }
     }
 
+    /** Moje jídla: složená jídla se surovinami, klepnutí = úprava vah a zápis (docs/adr/0164). */
+    private fun renderMine(meals: List<MealRepeat.MyMeal>) {
+        content.removeAllViews()
+        val inflater = LayoutInflater.from(ctx)
+        if (meals.isEmpty()) {
+            content.addView(note("Zatím žádné. Jídlo složené ve „Složit jídlo“ se tu objeví i se surovinami a váhami – " +
+                "příště ho jen klepneš, upravíš a přidáš."))
+            return
+        }
+        section(inflater, "SLOŽENÁ JÍDLA · ${meals.size}", null, null)
+        val card = card()
+        meals.forEachIndexed { i, m ->
+            val items = listOf(m.item)
+            val d = runCatching { LocalDate.parse(m.lastDate) }.getOrNull()
+            val last = d?.let { "naposledy ${dayLabel(it).lowercase(Locale("cs"))}" + if (m.times > 1) " · ${m.times}×" else "" }
+            row(inflater, card, i > 0, "🍲", R.color.brand_primary_alpha20, m.item.name, items,
+                onSave = { askName(Kind.MEAL, m.item.name, items) },
+                onClick = { edit(m.item.name, items, keepTimes = false) },
+                onLongClick = null,
+                itemsText = listOfNotNull(MealRepeat.partsText(m.item), last).joinToString(" · "))
+        }
+        content.addView(card)
+        content.addView(note("Starší jídla zapsaná bez surovin tu nejsou – stačí je jednou složit znovu."))
+    }
+
     /** Barva dlaždice s časem podle denní doby (ráno světlá, večer tmavší). */
     private fun slotColor(time: String): Int {
         val m = MealRepeat.minutes(time) ?: return R.color.brand_dark_alpha10
@@ -201,7 +236,8 @@ class MealRepeatSheet(
     private fun row(
         inflater: LayoutInflater, card: LinearLayout, divider: Boolean, badge: String, badgeColor: Int,
         title: String, items: List<Item>,
-        onSave: (() -> Unit)?, onClick: () -> Unit, onLongClick: (() -> Unit)?
+        onSave: (() -> Unit)?, onClick: () -> Unit, onLongClick: (() -> Unit)?,
+        itemsText: String? = null
     ) {
         if (divider) card.addView(View(ctx).apply {
             setBackgroundColor(c(R.color.brand_dark_alpha10))
@@ -213,7 +249,7 @@ class MealRepeatSheet(
             backgroundTintList = android.content.res.ColorStateList.valueOf(c(badgeColor))
         }
         r.findViewById<TextView>(R.id.tvRepeatTitle).text = title
-        r.findViewById<TextView>(R.id.tvRepeatItems).text = items.joinToString(", ") { it.name }
+        r.findViewById<TextView>(R.id.tvRepeatItems).text = itemsText ?: items.joinToString(", ") { it.name }
         r.findViewById<TextView>(R.id.tvRepeatStats).text = MealRepeat.describe(items)
         r.findViewById<View>(R.id.btnRepeatSave).apply {
             visibility = if (onSave != null) View.VISIBLE else View.GONE
