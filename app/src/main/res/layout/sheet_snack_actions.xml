@@ -80,6 +80,34 @@
             android:textColor="@color/brand_dark"
             android:textSize="15sp" />
     </LinearLayout>
+    <!-- Oblíbená (docs/adr/0162) -->
+    <LinearLayout
+        android:id="@+id/actFavorite"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+        <ImageView
+            android:id="@+id/actFavoriteIcon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="@color/brand_primary_alpha10"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_line_star" />
+        <TextView
+            android:id="@+id/actFavoriteText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:text="Přidat do oblíbených"
+            android:textColor="@color/brand_dark"
+            android:textSize="15sp" />
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/actEdit"
         android:layout_width="match_parent"

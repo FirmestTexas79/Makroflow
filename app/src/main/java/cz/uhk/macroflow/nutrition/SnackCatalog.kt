@@ -36,6 +36,59 @@ object SnackCatalog {
         data class CatalogItem(val food: FoodCatalog.Food, val snack: SnackEntity) : Row
         /** Řádek s uvedením zdrojů katalogu (ODbL). */
         object CatalogFooter : Row
+        /** Velká karta v mřížce Snacků (docs/adr/0162). */
+        data class TileRow(val tile: Tile) : Row
+        /** Hlavička otevřeného oddílu se šipkou zpět na mřížku. */
+        data class Back(val section: Section, val count: Int) : Row
+    }
+
+    // ── Mřížka oddílů (docs/adr/0162) ───────────────────────────────────────
+
+    /** Oddíl, do kterého se z mřížky vstoupí. */
+    sealed interface Section {
+        object Favorites : Section
+        object Frequent : Section
+        data class Cat(val category: FoodCategory) : Section
+    }
+
+    data class Tile(val section: Section, val count: Int, val preview: List<String>)
+
+    const val FREQUENT_MAX = 12
+
+    private fun visible(snacks: List<SnackEntity>, timing: Timing) =
+        snacks.filter { matchesTiming(it, timing) }.distinctBy { normalize(it.name) to it.weight }
+
+    private fun frequent(visible: List<SnackEntity>, usage: Map<String, Int>) =
+        visible.filter { (usage[it.name] ?: 0) > 0 }.sortedByDescending { usage[it.name] ?: 0 }.take(FREQUENT_MAX)
+
+    /**
+     * Karty hlavní obrazovky Snacků: Oblíbené (vždy – i prázdné, ať je vidět, že hvězdička existuje),
+     * Nejčastěji (když je historie), pak kategorie, ve kterých něco je. Náhled = první tři názvy.
+     */
+    fun tiles(snacks: List<SnackEntity>, timing: Timing, usage: Map<String, Int>): List<Tile> {
+        val v = visible(snacks, timing)
+        val favs = v.filter { it.isFavorite }
+        val freq = frequent(v, usage)
+        val out = mutableListOf(Tile(Section.Favorites, favs.size, favs.take(3).map { it.name }))
+        if (freq.isNotEmpty()) out += Tile(Section.Frequent, freq.size, freq.take(3).map { it.name })
+        val byCat = v.groupBy { categoryOf(it) }
+        FoodCategory.entries.forEach { c ->
+            val items = byCat[c].orEmpty()
+            if (items.isNotEmpty()) out += Tile(Section.Cat(c), items.size, items.take(3).map { it.name })
+        }
+        return out
+    }
+
+    /** Obsah otevřeného oddílu: hlavička zpět + potraviny (oblíbené první – pořadí z DAO). */
+    fun sectionRows(snacks: List<SnackEntity>, timing: Timing, usage: Map<String, Int>, section: Section): List<Row> {
+        val v = visible(snacks, timing)
+        val items = when (section) {
+            Section.Favorites -> v.filter { it.isFavorite }
+            Section.Frequent -> frequent(v, usage)
+            is Section.Cat -> v.filter { categoryOf(it) == section.category }.sortedByDescending { it.isFavorite }
+        }
+        val cat = (section as? Section.Cat)?.category
+        return listOf(Row.Back(section, items.size)) + items.map { Row.Item(it, cat) }
     }
 
     /**
@@ -123,16 +176,14 @@ object SnackCatalog {
     }
 
     /**
-     * Řádky seznamu. [snacks] už jsou seřazené podle oblíbenosti (DAO „smart“ dotaz) – pořadí se zachová.
-     * Oblíbené (nejvýš [MAX_FAVOURITES] s [usage] > 0) jen bez hledání; v ostatních skupinách se neopakují.
+     * Řádky seznamu (hledání). [snacks] už jsou seřazené podle oblíbenosti (DAO „smart“ dotaz) – pořadí se zachová.
+     * Oblíbené (hvězdička, docs/adr/0162) jsou první ve vlastním oddílu; v ostatních skupinách se neopakují.
      * Duplicitní názvy (stejná potravina uložená dvakrát) se ukážou jednou.
      */
     fun rows(snacks: List<SnackEntity>, query: String, timing: Timing, usage: Map<String, Int>, filter: FoodCategory? = null): List<Row> {
         val visible = snacks.filter { matchesTiming(it, timing) && matches(it, query) && (filter == null || categoryOf(it) == filter) }
             .distinctBy { normalize(it.name) to it.weight }
-        val favourites = if (query.isBlank() && filter == null)
-            visible.filter { (usage[it.name] ?: 0) > 0 }.sortedByDescending { usage[it.name] ?: 0 }.take(MAX_FAVOURITES)
-        else emptyList()
+        val favourites = visible.filter { it.isFavorite }
         val favIds = favourites.map { it.id }.toSet()
 
         val out = mutableListOf<Row>()

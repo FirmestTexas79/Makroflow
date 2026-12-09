@@ -64,6 +64,23 @@ object PortionSheet {
             backgroundTintList = android.content.res.ColorStateList.valueOf(cat.color.toInt())
         }
         v.findViewById<TextView>(R.id.tvConsumeName).text = snack.name
+        // hvězdička (docs/adr/0162): u katalogu potravinu rovnou uloží do špajzky jako oblíbenou
+        var current = snack
+        v.findViewById<android.widget.ImageButton>(R.id.btnConsumeFavorite).apply {
+            SnackRowBinder.setStar(this, current.isFavorite)
+            setOnClickListener { star ->
+                star.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                SnackRowBinder.setStar(this, !current.isFavorite)
+                scope.launch {
+                    val wasCatalog = current.id == 0
+                    current = Favorites.toggle(ctx, current)
+                    if (wasCatalog) {
+                        v.findViewById<View>(R.id.btnConsumeSave).visibility = View.GONE
+                        android.widget.Toast.makeText(ctx, "${current.name} uloženo do špajzky jako oblíbené", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
         val portionName = catalogFood?.portionName?.takeIf { it.isNotBlank() && it != "porce" }?.let { " ($it)" }.orEmpty()
         v.findViewById<TextView>(R.id.tvConsumePortion).text =
             "Porce ${SnackRowBinder.grams(base)} $unit$portionName · ${SnackCatalog.scale(snack, base).kcal} kcal"

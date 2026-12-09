@@ -153,8 +153,9 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         view.findViewById<RecyclerView>(R.id.rvPantryResults).apply {
             layoutManager = LinearLayoutManager(requireContext()); adapter = pantryAdapter
         }
-        lifecycleScope.launch {
-            allPantrySnacks = withContext(Dispatchers.IO) { db.snackDao().getAllSnacks().first() }
+        // oblíbené první (docs/adr/0162); živě – hvězdička i nově uložené suroviny se hned projeví
+        viewLifecycleOwner.lifecycleScope.launch {
+            db.snackDao().getAllSnacksSmart(System.currentTimeMillis()).collect { allPantrySnacks = it }
         }
 
         view.findViewById<View>(R.id.btnAddFromPantry).setOnClickListener {
@@ -367,7 +368,6 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             lifecycleScope.launch(Dispatchers.IO) {
                 val id = db.snackDao().insertSnackGetId(snack).toInt()
                 runCatching { cz.uhk.macroflow.data.FirebaseRepository.uploadCustomSnack(snack.copy(id = id)) }
-                allPantrySnacks = db.snackDao().getAllSnacks().first()
                 withContext(Dispatchers.Main) { Toast.makeText(app, "$name je i ve špajzce", Toast.LENGTH_SHORT).show() }
             }
         }
@@ -448,7 +448,15 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             VH(LayoutInflater.from(parent.context).inflate(R.layout.item_snack_row, parent, false))
         override fun onBindViewHolder(h: VH, pos: Int) {
             // Stejný řádek jako ve Snacích; klepnutí i „+“ přidá surovinu do jídla
-            SnackRowBinder.bind(h.itemView, list[pos], onClick = onSelect, onQuickAdd = onSelect)
+            SnackRowBinder.bind(h.itemView, list[pos], onClick = onSelect, onQuickAdd = onSelect,
+                onFavorite = { s ->
+                    val app = requireContext().applicationContext
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val u = Favorites.toggle(app, s)
+                        val i = list.indexOf(s)
+                        if (i >= 0) { list[i] = u; notifyItemChanged(i) }
+                    }
+                })
         }
         override fun getItemCount() = list.size
     }

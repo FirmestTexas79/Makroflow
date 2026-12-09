@@ -19,5 +19,7 @@ data class SnackEntity(
     val satFat: Float? = null,
     val salt: Float? = null,
     /** Mikroživiny na porci jako JSON {"ca_mg":120,…} – zatím jen ukládané (docs/adr/0155). */
-    val micros: String? = null
+    val micros: String? = null,
+    /** Oblíbená – hvězdička (docs/adr/0162); oblíbené jsou všude první. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
 )

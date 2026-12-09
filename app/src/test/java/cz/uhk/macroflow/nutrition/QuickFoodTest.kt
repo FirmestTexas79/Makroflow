@@ -22,6 +22,18 @@ class QuickFoodTest {
         assertEquals(listOf("Banán", "Tvaroh", "Rohlík"), rows.drop(1).map { (it as Row.Item).snack.name })
     }
 
+    @Test fun oblibenePrvniANeopakujiSe() {
+        val withFav = listOf(s("Rohlík", 1), s("Tvaroh", 2).copy(isFavorite = true), s("Banán", 3))
+        val rows = QuickFood.rows(withFav, mapOf("Banán" to 5, "Tvaroh" to 9), "", emptyList())
+        assertEquals(Row.Header(Kind.FAVORITES, 1), rows[0])
+        assertEquals("Tvaroh", (rows[1] as Row.Item).snack.name)
+        assertEquals(Row.Header(Kind.FREQUENT, 1), rows[2])              // jen použité, bez oblíbených
+        assertEquals(listOf("Banán"), rows.drop(3).map { (it as Row.Item).snack.name })
+        // při hledání oblíbená shoda první
+        val q = QuickFood.rows(listOf(s("Tvaroh měkký", 1), s("Tvaroh tučný", 2).copy(isFavorite = true)), emptyMap(), "tvaroh", emptyList())
+        assertEquals("Tvaroh tučný", (q[1] as Row.Item).snack.name)
+    }
+
     @Test fun bezHistorieSpajzka() {
         val rows = QuickFood.rows(pantry, emptyMap(), "", emptyList())
         assertEquals(Row.Header(Kind.PANTRY, 3), rows[0])

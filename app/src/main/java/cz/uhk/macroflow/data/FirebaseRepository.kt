@@ -221,7 +221,8 @@ object FirebaseRepository {
             "energyKj" to snack.energyKj,    // PŘIDÁNO
             "fiber" to snack.fiber,     // PŘIDÁNO
             // detail z etikety (docs/adr/0155) – null se ukládá jako null = neznámé
-            "sugar" to snack.sugar, "satFat" to snack.satFat, "salt" to snack.salt, "micros" to snack.micros
+            "sugar" to snack.sugar, "satFat" to snack.satFat, "salt" to snack.salt, "micros" to snack.micros,
+            "isFavorite" to snack.isFavorite
         )
         userDoc().collection("custom_snacks").document(snack.id.toString()).set(data, SetOptions.merge()).await()
     }
@@ -246,7 +247,8 @@ object FirebaseRepository {
                 energyKj = (doc.getDouble("energyKj") ?: 0.0).toFloat(),    // PŘIDÁNO
                 fiber = (doc.getDouble("fiber") ?: 0.0).toFloat(),       // PŘIDÁNO
                 sugar = doc.getDouble("sugar")?.toFloat(), satFat = doc.getDouble("satFat")?.toFloat(),
-                salt = doc.getDouble("salt")?.toFloat(), micros = doc.getString("micros")
+                salt = doc.getDouble("salt")?.toFloat(), micros = doc.getString("micros"),
+                isFavorite = doc.getBoolean("isFavorite") ?: false
             )
         }
     }

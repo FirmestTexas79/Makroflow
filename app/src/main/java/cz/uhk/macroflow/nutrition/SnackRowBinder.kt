@@ -26,7 +26,8 @@ object SnackRowBinder {
         snack: SnackEntity,
         onClick: (SnackEntity) -> Unit,
         onQuickAdd: ((SnackEntity) -> Unit)?,
-        onLongClick: ((SnackEntity) -> Unit)? = null
+        onLongClick: ((SnackEntity) -> Unit)? = null,
+        onFavorite: ((SnackEntity) -> Unit)? = null
     ) {
         row.findViewById<TextView>(R.id.tvSnackName).text = snack.name
         row.findViewById<TextView>(R.id.tvSnackMeta).text = meta(snack)
@@ -45,7 +46,24 @@ object SnackRowBinder {
             setOnClickListener { onQuickAdd?.invoke(snack) }
             contentDescription = "Přidat porci ${snack.weight}: ${snack.name}"
         }
-        row.contentDescription = "${snack.name}, ${snack.weight}, ${cat.label}"
+        row.findViewById<android.widget.ImageButton>(R.id.btnFavorite)?.let { star ->
+            star.visibility = if (onFavorite != null) View.VISIBLE else View.GONE
+            setStar(star, snack.isFavorite)
+            star.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                setStar(star, !snack.isFavorite)   // hned, data dorazí za chvíli
+                onFavorite?.invoke(snack)
+            }
+        }
+        row.contentDescription = "${snack.name}, ${snack.weight}, ${cat.label}" + if (snack.isFavorite) ", oblíbená" else ""
+    }
+
+    /** Hvězdička: vyplněná oranžová = oblíbená, obrys = ne (docs/adr/0162). */
+    fun setStar(star: android.widget.ImageView, favorite: Boolean) {
+        star.setImageResource(if (favorite) R.drawable.ic_star_filled else R.drawable.ic_line_star)
+        star.imageTintList = if (favorite) null else android.content.res.ColorStateList.valueOf(Color.parseColor("#66283618"))
+        star.contentDescription = if (favorite) "Odebrat z oblíbených" else "Přidat do oblíbených"
+        star.scaleX = 1f; star.scaleY = 1f
     }
 
     /** Barva kategorie s průhledností [alpha] (0–1). */

@@ -19,7 +19,7 @@ interface SnackDao {
     @Query("""
         SELECT s.* FROM snacks s
         LEFT JOIN snack_usage_metadata m ON s.name = m.snackName
-        ORDER BY (CAST(m.usageCount AS REAL) * 1000000000 / (:now - m.lastUsedTimestamp + 86400000)) DESC, s.name ASC
+        ORDER BY s.isFavorite DESC, (CAST(m.usageCount AS REAL) * 1000000000 / (:now - m.lastUsedTimestamp + 86400000)) DESC, s.name ASC
     """)
     fun getAllSnacksSmart(now: Long): Flow<List<SnackEntity>>
 
@@ -34,6 +34,10 @@ interface SnackDao {
     /** Počty použití všech potravin – pro oddíl Oblíbené. */
     @Query("SELECT * FROM snack_usage_metadata")
     fun getAllUsage(): Flow<List<SnackUsageEntity>>
+
+    /** Hvězdička (docs/adr/0162). */
+    @Query("UPDATE snacks SET isFavorite = :favorite WHERE id = :id")
+    fun setFavorite(id: Int, favorite: Boolean)
 
     /** Vložení s vráceným ID (pro nahrání vlastní potraviny do cloudu). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)

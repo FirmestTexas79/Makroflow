@@ -6,8 +6,8 @@ import cz.uhk.macroflow.energy.FoodEnergy
 /**
  * Rychlé přidání jídla odkudkoli (docs/adr/0155, fáze 3) – logika bez Androidu.
  *
- * Bez dotazu: nejčastěji zapisované potraviny ze špajzky. S dotazem: shody ve špajzce,
- * pod nimi katalog (bez toho, co už ve špajzce je).
+ * Bez dotazu: oblíbené (hvězdička, docs/adr/0162), pod nimi nejčastěji zapisované (bez oblíbených).
+ * S dotazem: shody ve špajzce (oblíbené první), pod nimi katalog (bez toho, co už ve špajzce je).
  */
 object QuickFood {
 
@@ -22,7 +22,8 @@ object QuickFood {
     }
 
     enum class Kind(val emoji: String, val title: String) {
-        FREQUENT("⭐", "Nejčastěji"),
+        FAVORITES("⭐", "Oblíbené"),
+        FREQUENT("🔥", "Nejčastěji"),
         PANTRY("🧺", "Ve špajzce"),
         CATALOG("📖", "Z katalogu")
     }
@@ -35,15 +36,21 @@ object QuickFood {
         val unique = pantry.distinctBy { SnackCatalog.normalize(it.name) to it.weight }
         val out = mutableListOf<Row>()
         if (query.isBlank()) {
-            val used = unique.filter { (usage[it.name] ?: 0) > 0 }.sortedByDescending { usage[it.name] ?: 0 }
-            val top = (used + unique.filter { it !in used }).take(FREQUENT)
+            val favs = unique.filter { it.isFavorite }
+            if (favs.isNotEmpty()) {
+                out += Row.Header(Kind.FAVORITES, favs.size)
+                favs.forEach { out += Row.Item(it) }
+            }
+            val rest = unique.filter { !it.isFavorite }
+            val used = rest.filter { (usage[it.name] ?: 0) > 0 }.sortedByDescending { usage[it.name] ?: 0 }
+            val top = (used + if (favs.isEmpty()) rest.filter { it !in used } else emptyList()).take(FREQUENT)
             if (top.isNotEmpty()) {
                 out += Row.Header(if (used.isNotEmpty()) Kind.FREQUENT else Kind.PANTRY, top.size)
                 top.forEach { out += Row.Item(it) }
             }
             return out
         }
-        val hits = unique.filter { SnackCatalog.matches(it, query) }.take(PANTRY_HITS)
+        val hits = unique.filter { SnackCatalog.matches(it, query) }.sortedByDescending { it.isFavorite }.take(PANTRY_HITS)
         if (hits.isNotEmpty()) {
             out += Row.Header(Kind.PANTRY, hits.size)
             hits.forEach { out += Row.Item(it) }

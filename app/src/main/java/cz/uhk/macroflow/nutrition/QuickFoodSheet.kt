@@ -263,7 +263,11 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                     holder.itemView, row.snack,
                     onClick = { openPortion(it, row.food) },
                     onQuickAdd = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); quickAdd(it) },
-                    onLongClick = { openPortion(it, row.food) }
+                    onLongClick = { openPortion(it, row.food) },
+                    onFavorite = { snack ->
+                        val app = requireContext().applicationContext
+                        viewLifecycleOwner.lifecycleScope.launch { Favorites.toggle(app, snack) }
+                    }
                 )
                 is Row.Footer -> Unit
             }
@@ -272,7 +276,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
 
     private fun bindHeader(v: View, row: Row.Header) {
         val color = ContextCompat.getColor(requireContext(),
-            if (row.kind == QuickFood.Kind.FREQUENT) R.color.brand_accent_warm else R.color.brand_primary)
+            if (row.kind == QuickFood.Kind.FAVORITES || row.kind == QuickFood.Kind.FREQUENT) R.color.brand_accent_warm else R.color.brand_primary)
         v.findViewById<TextView>(R.id.tvHeaderEmoji).apply {
             text = row.kind.emoji
             backgroundTintList = android.content.res.ColorStateList.valueOf((0x2E shl 24) or (color and 0xFFFFFF))

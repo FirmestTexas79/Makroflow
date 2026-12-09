@@ -63,8 +63,9 @@ import kotlin.math.roundToInt
 /**
  * Snacky – špajzka potravin (docs/adr/0021).
  *
- *  - dlaždice kategorií nahoře (Maso, Ryby, Mléčné, Ovoce …) – potravina se zařadí sama podle názvu (docs/adr/0073),
- *  - seznam jako RecyclerView po kategoriích, nahoře Oblíbené,
+ *  - hlavní obrazovka = velké karty oddílů (Oblíbené, Nejčastěji, kategorie – docs/adr/0162), klepnutí otevře oddíl,
+ *    zpět (šipka i systémové) vrací na karty; hledání ukáže seznam napříč vším + katalog,
+ *  - hvězdička u každé potraviny (i z katalogu – uloží ji do špajzky) = oblíbená, oblíbené jsou všude první,
  *  - „+“ v řádku přidá porci hned (se Zpět), klepnutí = vlastní množství, podržení = nabídka,
  *  - jedno tlačítko „Přidat“ s nabídkou (ručně, čárový kód, fotka, složit jídlo, swipe),
  *  - hlavička ukazuje dnešní zůstatek kalorií a bílkovin.
@@ -84,9 +85,11 @@ class SnackFragment : Fragment() {
 
     private var timing = Timing.ALL
     private var query = ""
-    /** Vybraná kategorie; null = vše (docs/adr/0073). */
-    private var category: FoodCategory? = null
-    private var railCounts: Map<FoodCategory, Int>? = null
+    /** Otevřený oddíl; null = karty (docs/adr/0162). */
+    private var section: SnackCatalog.Section? = null
+    private val backToTiles = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = openSection(null)
+    }
     private var snacks: List<SnackEntity> = emptyList()
     private var usage: Map<String, Int> = emptyMap()
     /** Výsledky hledání v katalogu potravin pro aktuální dotaz (docs/adr/0155). */
@@ -122,7 +125,13 @@ class SnackFragment : Fragment() {
         tvSub = root.findViewById(R.id.tvSnackSub)
         emptyView = root.findViewById(R.id.snackEmpty)
 
-        rv.layoutManager = LinearLayoutManager(requireContext())
+        rv.layoutManager = androidx.recyclerview.widget.GridLayoutManager(requireContext(), 2).apply {
+            spanSizeLookup = object : androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int) =
+                    if (adapter.currentList.getOrNull(position) is Row.TileRow) 1 else 2
+            }
+        }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backToTiles)
         rv.adapter = adapter
         rv.itemAnimator = null   // filtrování po každém písmenu – bez přeskupovacích animací
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -145,16 +154,7 @@ class SnackFragment : Fragment() {
         root.findViewById<MaterialButtonToggleGroup>(R.id.toggleSnackTiming).addOnButtonCheckedListener { _, id, checked ->
             if (!checked) return@addOnButtonCheckedListener
             timing = when (id) { R.id.btnPreWorkout -> Timing.PRE; R.id.btnPostWorkout -> Timing.POST; else -> Timing.ALL }
-            railCounts = null
             render(scrollToTop = true)
-        }
-
-        // přechod vpravo zmizí, když je pás dojetý na konec
-        val hs = root.findViewById<android.widget.HorizontalScrollView>(R.id.hsCategories)
-        val fade = root.findViewById<View>(R.id.railFade)
-        hs.setOnScrollChangeListener { _, _, _, _, _ ->
-            val atEnd = !hs.canScrollHorizontally(1)
-            fade.animate().alpha(if (atEnd) 0f else 1f).setDuration(150).start()
         }
 
         fab.setOnClickListener { showAddMenu() }
@@ -216,100 +216,122 @@ class SnackFragment : Fragment() {
         }
     }
 
+    /**
+     * Tři režimy (docs/adr/0162): hledání = seznam napříč špajzkou + katalog; bez hledání karty oddílů,
+     * nebo obsah otevřeného oddílu. Oddíl, který se vyprázdní (třeba po změně Před/Po), zavře se.
+     */
     private fun render(scrollToTop: Boolean = false) {
-        renderRail()
-        val pantryRows = SnackCatalog.rows(snacks, query, timing, usage, category)
-        val rows = if (query.isEmpty()) pantryRows else SnackCatalog.withCatalog(pantryRows, catalog, snacks, category)
+        val rows: List<Row> = when {
+            query.isNotEmpty() -> SnackCatalog.withCatalog(SnackCatalog.rows(snacks, query, timing, usage), catalog, snacks, null)
+            section == null -> SnackCatalog.tiles(snacks, timing, usage).map { Row.TileRow(it) }
+            else -> {
+                val r = SnackCatalog.sectionRows(snacks, timing, usage, section!!)
+                if (r.size == 1 && section !is SnackCatalog.Section.Favorites) { section = null; return render(true) }
+                r
+            }
+        }
+        backToTiles.isEnabled = section != null && query.isEmpty()
         adapter.submitList(rows) { if (scrollToTop) rv.scrollToPosition(0) }
         val empty = rows.isEmpty() && snacks.isNotEmpty()
         emptyView.visibility = if (empty) View.VISIBLE else View.GONE
         if (empty) {
-            root.findViewById<TextView>(R.id.tvSnackEmpty).text =
-                when {
-                    query.isNotEmpty() && category != null -> "„$query“ v kategorii ${category!!.label} není."
-                    query.isNotEmpty() -> "„$query“ ve špajzce ani v katalogu není."
-                    else -> "V téhle kategorii zatím nic není."
-                }
-            root.findViewById<TextView>(R.id.btnEmptyCreate).text =
-                if (query.isNotEmpty()) "Vytvořit „$query“" else "Vytvořit potravinu"
+            root.findViewById<TextView>(R.id.tvSnackEmpty).text = "„$query“ ve špajzce ani v katalogu není."
+            root.findViewById<TextView>(R.id.btnEmptyCreate).text = "Vytvořit „$query“"
         }
     }
 
-    // ── Kategorie (docs/adr/0073) ───────────────────────────────────────────
-
-    /** Dlaždice „Vše“ + kategorie, ve kterých něco je. Přestaví se jen při změně počtů nebo výběru. */
-    private fun renderRail(force: Boolean = false) {
-        val counts = SnackCatalog.counts(snacks, timing)
-        if (!force && counts == railCounts) return
-        railCounts = counts
-        if (category != null && (counts[category] ?: 0) == 0) category = null
-        val rail = root.findViewById<LinearLayout>(R.id.llCategoryRail)
-        rail.removeAllViews()
-        rail.addView(categoryTile(null, "🧺", "Vše", counts.values.sum(), 0xFF283618.toInt()))
-        FoodCategory.entries.filter { (counts[it] ?: 0) > 0 }.forEach { c ->
-            rail.addView(categoryTile(c, c.emoji, c.label, counts[c] ?: 0, c.color.toInt()))
-        }
-        val hs = root.findViewById<android.widget.HorizontalScrollView>(R.id.hsCategories)
-        hs.post { root.findViewById<View>(R.id.railFade).alpha = if (hs.canScrollHorizontally(1)) 1f else 0f }
+    private fun openSection(s: SnackCatalog.Section?) {
+        section = s
+        render(scrollToTop = true)
     }
 
-    private fun categoryTile(c: FoodCategory?, emoji: String, label: String, count: Int, color: Int): View {
-        val ctx = requireContext()
-        val selected = c == category
-        val cream = ContextCompat.getColor(ctx, R.color.brand_cream)
+    // ── Oblíbené (docs/adr/0162) ────────────────────────────────────────────
+
+    private fun toggleFavorite(snack: SnackEntity) {
+        val app = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val updated = Favorites.toggle(app, snack)
+            val msg = when {
+                snack.id == 0 -> "${snack.name} uloženo do špajzky jako oblíbené ⭐"
+                updated.isFavorite -> "${snack.name} je v oblíbených ⭐"
+                else -> "${snack.name} odebráno z oblíbených"
+            }
+            Snackbar.make(root, msg, Snackbar.LENGTH_SHORT)
+                .setAnchorView(fab)
+                .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
+                .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
+                .show()
+        }
+    }
+
+    // ── Karty oddílů (docs/adr/0162) ────────────────────────────────────────
+
+    private data class Look(val emoji: String, val label: String, val color: Int)
+
+    private fun look(s: SnackCatalog.Section): Look = when (s) {
+        SnackCatalog.Section.Favorites -> Look("⭐", "Oblíbené", 0xFFDDA15E.toInt())
+        SnackCatalog.Section.Frequent -> Look("🔥", "Nejčastěji", 0xFFBC6C25.toInt())
+        is SnackCatalog.Section.Cat -> Look(s.category.emoji, s.category.label, s.category.color.toInt())
+    }
+
+    private fun bindTile(v: View, tile: SnackCatalog.Tile, position: Int) {
+        val ctx = v.context
+        val (emoji, label, color) = look(tile.section)
         val dark = ContextCompat.getColor(ctx, R.color.brand_dark)
-        val tile = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(dp(6), dp(10), dp(6), dp(10))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(22).toFloat()
-                if (selected) setColor(color)
-                else { setColor(ContextCompat.getColor(ctx, R.color.profile_card)); setStroke(dp(1), ContextCompat.getColor(ctx, R.color.brand_dark_alpha12)) }
-            }
-            isClickable = true; isFocusable = true
-            contentDescription = "$label, $count potravin" + if (selected) ", vybráno" else ""
-            setOnClickListener {
-                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                category = if (selected) null else c
-                renderRail(force = true)
-                render(scrollToTop = true)
-                // vybraná dlaždice pruží a dojede do záběru
-                val rail = root.findViewById<LinearLayout>(R.id.llCategoryRail)
-                rail.children().firstOrNull { v -> v.tag == category }?.let { v ->
-                    v.scaleX = 0.9f; v.scaleY = 0.9f
-                    v.animate().scaleX(1f).scaleY(1f).setInterpolator(android.view.animation.OvershootInterpolator(3f)).setDuration(320).start()
-                    root.findViewById<android.widget.HorizontalScrollView>(R.id.hsCategories).smoothScrollTo((v.left - dp(40)).coerceAtLeast(0), 0)
-                }
-            }
-            tag = c
+        val cream = ContextCompat.getColor(ctx, R.color.brand_cream)
+        val card = ContextCompat.getColor(ctx, R.color.profile_card)
+        val fav = tile.section == SnackCatalog.Section.Favorites
+        // Oblíbené tmavá karta (je hned poznat), ostatní pastel v barvě kategorie
+        val bg = if (fav) dark else androidx.core.graphics.ColorUtils.blendARGB(card, color, 0.22f)
+        val fg = if (fav) cream else dark
+        (v as com.google.android.material.card.MaterialCardView).setCardBackgroundColor(bg)
+        (v.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            val left = position % 2 == 0
+            marginStart = if (left) dp(16) else dp(5); marginEnd = if (left) dp(5) else dp(16)
         }
-        tile.addView(TextView(ctx).apply {
-            text = emoji; textSize = 22f; gravity = android.view.Gravity.CENTER; includeFontPadding = false
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(if (selected) (0x40 shl 24) or (cream and 0xFFFFFF) else (0x2E shl 24) or (color and 0xFFFFFF))
-            }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        tile.addView(TextView(ctx).apply {
-            text = label; textSize = 11f; maxLines = 2; gravity = android.view.Gravity.CENTER
-            setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL))
-            setTextColor(if (selected) cream else dark); setLineSpacing(0f, 0.9f)
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        tile.addView(TextView(ctx).apply {
-            text = count.toString(); textSize = 10f; gravity = android.view.Gravity.CENTER
-            setTextColor(if (selected) cream else dark); alpha = 0.65f
-        }, LinearLayout.LayoutParams(-1, -2))
-        return tile.apply { layoutParams = LinearLayout.LayoutParams(tileWidth(), -2).apply { marginEnd = dp(8) } }
+        v.findViewById<View>(R.id.vTileGlow).backgroundTintList =
+            android.content.res.ColorStateList.valueOf((if (fav) 0x33 else 0x40 shl 24) or (color and 0xFFFFFF))
+        v.findViewById<TextView>(R.id.tvTileIcon).apply {
+            text = emoji
+            backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (fav) (0x4D shl 24) or (color and 0xFFFFFF) else (0x59 shl 24) or (color and 0xFFFFFF))
+        }
+        v.findViewById<TextView>(R.id.tvTileTitle).apply { text = label; setTextColor(fg) }
+        v.findViewById<TextView>(R.id.tvTileCount).apply {
+            text = if (fav && tile.count == 0) "zatím prázdné" else "${tile.count} ${potravin(tile.count)}"
+            setTextColor(if (fav) color else androidx.core.graphics.ColorUtils.blendARGB(color, dark, 0.45f))
+        }
+        v.findViewById<TextView>(R.id.tvTilePreview).apply {
+            text = if (fav && tile.count == 0) "Klepni na ☆ u potraviny" else tile.preview.joinToString(" · ")
+            setTextColor(fg)
+        }
+        v.contentDescription = "$label, ${tile.count} ${potravin(tile.count)}"
+        v.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            hideKeyboard()
+            openSection(tile.section)
+        }
     }
 
-    /** Šířka dlaždice tak, aby na kraji byla vidět půlka další – je poznat, že pás jde posunout. */
-    private fun tileWidth(): Int {
-        val screen = resources.displayMetrics.widthPixels
-        return ((screen - dp(20) - 4 * dp(8)) / 4.5f).toInt()
+    private fun bindBack(v: View, row: Row.Back) {
+        val (emoji, label, color) = look(row.section)
+        v.findViewById<TextView>(R.id.tvBackIcon).apply {
+            text = emoji
+            backgroundTintList = android.content.res.ColorStateList.valueOf((0x4D shl 24) or (color and 0xFFFFFF))
+        }
+        v.findViewById<TextView>(R.id.tvBackTitle).text = label
+        v.findViewById<TextView>(R.id.tvBackSub).text = when {
+            row.section == SnackCatalog.Section.Favorites && row.count == 0 ->
+                "Zatím nic. Klepni na ☆ u potraviny a bude tady – i v rychlém přidání a Složit jídlo."
+            else -> "${row.count} ${potravin(row.count)} · zpět na kategorie"
+        }
+        v.backgroundTintList = android.content.res.ColorStateList.valueOf((0x2E shl 24) or (color and 0xFFFFFF))
+        v.contentDescription = "Zpět na kategorie, otevřeno $label"
+        v.setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); openSection(null) }
     }
 
-    private fun LinearLayout.children(): List<View> = (0 until childCount).map { getChildAt(it) }
+    private fun potravin(n: Int) = when { n == 1 -> "potravina"; n in 2..4 -> "potraviny"; else -> "potravin" }
+
 
     // ── Seznam ──────────────────────────────────────────────────────────────
 
@@ -320,6 +342,8 @@ class SnackFragment : Fragment() {
             a is Row.CatalogHeader && b is Row.CatalogHeader -> true
             a is Row.CatalogItem && b is Row.CatalogItem -> a.food.id == b.food.id
             a is Row.CatalogFooter && b is Row.CatalogFooter -> true
+            a is Row.TileRow && b is Row.TileRow -> a.tile.section == b.tile.section
+            a is Row.Back && b is Row.Back -> true
             else -> false
         }
         override fun areContentsTheSame(a: Row, b: Row) = a == b
@@ -327,6 +351,8 @@ class SnackFragment : Fragment() {
         override fun getItemViewType(position: Int) = when (getItem(position)) {
             is Row.Header, is Row.CatalogHeader -> 0
             is Row.CatalogFooter -> 2
+            is Row.TileRow -> 3
+            is Row.Back -> 4
             else -> 1
         }
 
@@ -339,7 +365,12 @@ class SnackFragment : Fragment() {
                 setTextColor(ContextCompat.getColor(parent.context, R.color.brand_dark))
                 text = FoodCatalog.ATTRIBUTION
             }) {}
-            val layout = if (viewType == 0) R.layout.item_snack_header else R.layout.item_snack_row
+            val layout = when (viewType) {
+                0 -> R.layout.item_snack_header
+                3 -> R.layout.item_snack_tile
+                4 -> R.layout.item_snack_back
+                else -> R.layout.item_snack_row
+            }
             return object : RecyclerView.ViewHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false)) {}
         }
 
@@ -350,16 +381,20 @@ class SnackFragment : Fragment() {
                     holder.itemView, row.snack,
                     onClick = { showConsumeSheet(it) },
                     onQuickAdd = { quickAdd(it) },
-                    onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showActions(it) }
+                    onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showActions(it) },
+                    onFavorite = { toggleFavorite(it) }
                 )
                 is Row.CatalogHeader -> bindCatalogHeader(holder.itemView, row)
                 is Row.CatalogItem -> SnackRowBinder.bind(
                     holder.itemView, row.snack,
                     onClick = { showConsumeSheet(it, row.food) },
                     onQuickAdd = { quickAdd(it) },
-                    onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showConsumeSheet(it, row.food) }
+                    onLongClick = { holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); showConsumeSheet(it, row.food) },
+                    onFavorite = { toggleFavorite(it) }
                 )
                 is Row.CatalogFooter -> Unit
+                is Row.TileRow -> bindTile(holder.itemView, row.tile, position)
+                is Row.Back -> bindBack(holder.itemView, row)
             }
         }
     }
@@ -438,6 +473,10 @@ class SnackFragment : Fragment() {
         v.findViewById<TextView>(R.id.actMoveText).text =
             if (snack.isPre) "Přesunout do „Po tréninku“" else "Přesunout do „Před tréninkem“"
 
+        v.findViewById<TextView>(R.id.actFavoriteText).text =
+            if (snack.isFavorite) "Odebrat z oblíbených" else "Přidat do oblíbených"
+        SnackRowBinder.setStar(v.findViewById(R.id.actFavoriteIcon), snack.isFavorite)
+        v.findViewById<View>(R.id.actFavorite).setOnClickListener { dialog.dismiss(); toggleFavorite(snack) }
         v.findViewById<View>(R.id.actConsume).setOnClickListener { dialog.dismiss(); showConsumeSheet(snack) }
         v.findViewById<View>(R.id.actEdit).setOnClickListener { dialog.dismiss(); showEditSheet(existing = snack, prefill = null) }
         v.findViewById<View>(R.id.actMove).setOnClickListener {
@@ -658,7 +697,8 @@ class SnackFragment : Fragment() {
                 isPre = toggle.checkedButtonId == R.id.btnEditPre,
                 energyKj = energyKj(),
                 sugar = numOrNull(etSugar), satFat = numOrNull(etSat), salt = numOrNull(etSalt),
-                micros = existing?.micros
+                micros = existing?.micros,
+                isFavorite = existing?.isFavorite ?: false   // úprava hvězdičku nesmaže (docs/adr/0162)
             )
             dialog.dismiss()
             saveSnack(entity, isNew = existing == null)

@@ -58,17 +58,37 @@ class SnackCatalogTest {
     @Test
     fun rowsHaveFavouritesThenGroups() {
         val a = snack("Skyr", "140g", 16f, 5f, 0f, pre = true)
-        val b = snack("Banán", "100g", 0.3f, 23f, 0.3f, pre = true)
+        val b = snack("Banán", "100g", 0.3f, 23f, 0.3f, pre = true).copy(isFavorite = true)
         val c = snack("Mandle", "30g", 5f, 6f, 16f)
-        val d = snack("Tuňák", "130g", 28f, 0f, 1f)
-        val rows = SnackCatalog.rows(listOf(a, b, c, d), "", Timing.ALL, mapOf("Banán" to 3, "Tuňák" to 7))
+        val d = snack("Tuňák", "130g", 28f, 0f, 1f).copy(isFavorite = true)
+        val rows = SnackCatalog.rows(listOf(d, b, a, c), "", Timing.ALL, mapOf("Skyr" to 30))
         val headers = rows.filterIsInstance<Row.Header>().map { it.category }
-        // Oblíbené (null), pak kategorie v pořadí enumu; Banán i Tuňák jsou v Oblíbených
+        // Oblíbené (hvězdička) první, pak kategorie v pořadí enumu – počet použití o oblíbenosti nerozhoduje
         assertEquals(listOf(null, FoodCategory.DAIRY, FoodCategory.NUTS), headers)
-        // Oblíbené podle počtu použití, v dalších skupinách se neopakují
         val items = rows.filterIsInstance<Row.Item>()
         assertEquals(listOf("Tuňák", "Banán"), items.take(2).map { it.snack.name })
         assertEquals(4, items.size)
+    }
+
+    @Test
+    fun tilesAndSections() {
+        val skyr = snack("Skyr", "140g", 16f, 5f, 0f)
+        val banan = snack("Banán", "100g", 0.3f, 23f, 0.3f).copy(isFavorite = true)
+        val jablko = snack("Jablko", "150g", 0.4f, 17f, 0.2f)
+        val list = listOf(banan, skyr, jablko)
+        val tiles = SnackCatalog.tiles(list, Timing.ALL, mapOf("Skyr" to 4))
+        assertEquals(SnackCatalog.Section.Favorites, tiles[0].section); assertEquals(1, tiles[0].count)
+        assertEquals(SnackCatalog.Section.Frequent, tiles[1].section); assertEquals(listOf("Skyr"), tiles[1].preview)
+        assertEquals(listOf(SnackCatalog.Section.Cat(FoodCategory.DAIRY), SnackCatalog.Section.Cat(FoodCategory.FRUIT)), tiles.drop(2).map { it.section })
+        // Oblíbené jsou vidět i prázdné, Nejčastěji jen s historií
+        val empty = SnackCatalog.tiles(listOf(skyr), Timing.ALL, emptyMap())
+        assertEquals(listOf(SnackCatalog.Section.Favorites, SnackCatalog.Section.Cat(FoodCategory.DAIRY)), empty.map { it.section })
+        // oddíl: hlavička zpět + položky, oblíbené první
+        val fruit = SnackCatalog.sectionRows(listOf(jablko, banan), Timing.ALL, emptyMap(), SnackCatalog.Section.Cat(FoodCategory.FRUIT))
+        assertEquals(Row.Back(SnackCatalog.Section.Cat(FoodCategory.FRUIT), 2), fruit[0])
+        assertEquals("Banán", (fruit[1] as Row.Item).snack.name)
+        val favs = SnackCatalog.sectionRows(list, Timing.ALL, emptyMap(), SnackCatalog.Section.Favorites)
+        assertEquals(listOf("Banán"), favs.filterIsInstance<Row.Item>().map { it.snack.name })
     }
 
     @Test
@@ -113,7 +133,7 @@ class SnackCatalogTest {
     fun categoryFilterAndCounts() {
         val list = listOf(snack("Skyr", "140g", 16f, 5f, 0f), snack("Banán", "100g", 0.3f, 23f, 0.3f), snack("Jablko", "150g", 0.4f, 17f, 0.2f))
         val fruit = SnackCatalog.rows(list, "", Timing.ALL, mapOf("Banán" to 9), FoodCategory.FRUIT)
-        assertEquals(listOf(FoodCategory.FRUIT), fruit.filterIsInstance<Row.Header>().map { it.category })   // ve filtru bez Oblíbených
+        assertEquals(listOf(FoodCategory.FRUIT), fruit.filterIsInstance<Row.Header>().map { it.category })   // bez hvězdičky žádné Oblíbené
         assertEquals(2, fruit.filterIsInstance<Row.Item>().size)
         assertEquals(mapOf(FoodCategory.DAIRY to 1, FoodCategory.FRUIT to 2), SnackCatalog.counts(list, Timing.ALL))
     }

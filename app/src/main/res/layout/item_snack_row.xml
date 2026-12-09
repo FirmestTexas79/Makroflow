@@ -104,6 +104,19 @@
                 android:textSize="10sp" />
         </LinearLayout>
 
+        <!-- Hvězdička – oblíbená (docs/adr/0162); jen tam, kde ji volající povolí -->
+        <ImageButton
+            android:id="@+id/btnFavorite"
+            android:layout_width="36dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Oblíbená"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_line_star"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btnQuickAdd"
             android:layout_width="40dp"
