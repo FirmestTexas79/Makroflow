@@ -211,6 +211,10 @@ Další drobnosti z 3. 12.:
   (`snacks.isFavorite`, DB v47, Firebase), všude první (`getAllSnacksSmart`), přepnutí jen přes `Favorites.toggle`;
   hvězdička v řádcích (Snacky, rychlé přidání, Složit jídlo), v dialogu porce i v nabídce po podržení;
   katalogová položka se hvězdičkou uloží do špajzky.
+- **9. 12. večer – vše výše ověřeno buildem (978 testů) i na emulátoru a nahráno do telefonu.** Navíc: pád při otevření
+  Trenéra s kamerou (findViewById bral `topBar` z fragment_trainer) opraven – `MainActivity.mainTopBar`;
+  ADR 0163 pauza v „Zapsat sérii“ (+ čas na tlačítku Uložit); ADR 0164 **Moje jídla** (karta ve Snackách →
+  `MealRepeatSheet(mineOnly = true)`, složená jídla se surovinami, úprava vah a zápis); okraje karet Snacků přes ItemDecoration.
 - **9. 12. (bez PC, NEOVĚŘENO buildem)**: katalog v4 bez polských/islandských/maďarských názvů (`POLISH` v build_catalog);
   spodní lišta vždy ukazuje aktuální obrazovku (`syncBottomNav` – dřív po startu svítil PLÁN a klepnutí na něj nic
   nedělalo, totéž po otevření Nastavení/Úspěchů z menu); zpět znovu zavírá boční menu i po prvním „zpět“;
