@@ -26,7 +26,7 @@ class RepeatEditTest {
         assertEquals(listOf("Shake", "Kaše"), mine.map { it.name })
         assertEquals("2026-12-09", mine[0].lastDate); assertEquals(2, mine[0].times)
         assertEquals(540, mine[0].kcal)   // poslední podoba
-        assertEquals("${oats.name} ${oats.grams.toInt()} g, ${milk.name} ${milk.grams.toInt()} g", MealRepeat.mealText(mine[0]))
+        assertEquals("${oats.name} ${oats.grams.toInt()} g, ${milk.name} ${milk.grams.toInt()} ml", MealRepeat.mealText(mine[0]))   // mléko v ml
     }
 
     @Test fun mojeJidlaIUlozenaANovejsiVyhraje() {
