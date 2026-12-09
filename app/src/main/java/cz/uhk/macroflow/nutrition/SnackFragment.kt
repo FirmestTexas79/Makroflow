@@ -231,7 +231,9 @@ class SnackFragment : Fragment() {
             }
         }
         backToTiles.isEnabled = section != null && query.isEmpty()
-        adapter.submitList(rows) { if (scrollToTop) rv.scrollToPosition(0) }
+        // byl-li seznam nahoře, zůstane nahoře – jinak by nově přidaný oddíl Oblíbené vznikl mimo záběr
+        val atTop = (rv.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()?.let { it <= 0 } ?: true
+        adapter.submitList(rows) { if (scrollToTop || atTop) rv.scrollToPosition(0) }
         val empty = rows.isEmpty() && snacks.isNotEmpty()
         emptyView.visibility = if (empty) View.VISIBLE else View.GONE
         if (empty) {
