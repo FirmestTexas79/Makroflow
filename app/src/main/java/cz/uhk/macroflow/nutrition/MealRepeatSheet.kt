@@ -23,6 +23,7 @@ import cz.uhk.macroflow.data.MealTemplateEntity
 import cz.uhk.macroflow.nutrition.MealRepeat.Item
 import cz.uhk.macroflow.nutrition.MealRepeat.Kind
 import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -185,11 +186,14 @@ class MealRepeatSheet(
             val items = listOf(m.item)
             val d = runCatching { LocalDate.parse(m.lastDate) }.getOrNull()
             val last = d?.let { "naposledy ${dayLabel(it).lowercase(Locale("cs"))}" + if (m.times > 1) " · ${m.times}×" else "" }
+            val n = MealRepeat.decodeParts(m.item.parts).size
+            val stats = "$n " + (when (n) { 1 -> "surovina"; in 2..4 -> "suroviny"; else -> "surovin" }) +
+                " · ${m.item.calories} kcal · ${m.item.p.roundToInt()} g B" + (last?.let { " · $it" } ?: "")
             row(inflater, card, i > 0, "🍲", R.color.brand_primary_alpha20, m.item.name, items,
                 onSave = { askName(Kind.MEAL, m.item.name, items) },
                 onClick = { edit(m.item.name, items, keepTimes = false) },
                 onLongClick = null,
-                itemsText = listOfNotNull(MealRepeat.partsText(m.item), last).joinToString(" · "))
+                itemsText = MealRepeat.partsText(m.item), statsText = stats)
         }
         content.addView(card)
         content.addView(note("Starší jídla zapsaná bez surovin tu nejsou – stačí je jednou složit znovu."))
@@ -237,7 +241,7 @@ class MealRepeatSheet(
         inflater: LayoutInflater, card: LinearLayout, divider: Boolean, badge: String, badgeColor: Int,
         title: String, items: List<Item>,
         onSave: (() -> Unit)?, onClick: () -> Unit, onLongClick: (() -> Unit)?,
-        itemsText: String? = null
+        itemsText: String? = null, statsText: String? = null
     ) {
         if (divider) card.addView(View(ctx).apply {
             setBackgroundColor(c(R.color.brand_dark_alpha10))
@@ -250,7 +254,7 @@ class MealRepeatSheet(
         }
         r.findViewById<TextView>(R.id.tvRepeatTitle).text = title
         r.findViewById<TextView>(R.id.tvRepeatItems).text = itemsText ?: items.joinToString(", ") { it.name }
-        r.findViewById<TextView>(R.id.tvRepeatStats).text = MealRepeat.describe(items)
+        r.findViewById<TextView>(R.id.tvRepeatStats).text = statsText ?: MealRepeat.describe(items)
         r.findViewById<View>(R.id.btnRepeatSave).apply {
             visibility = if (onSave != null) View.VISIBLE else View.GONE
             setOnClickListener { onSave?.invoke() }

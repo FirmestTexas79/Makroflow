@@ -134,6 +134,17 @@ class SnackFragment : Fragment() {
                     if (adapter.currentList.getOrNull(position) is Row.TileRow) 1 else 2
             }
         }
+        // okraje karet podle sloupce v době rozložení – podle pozice při bindu zůstávaly staré, když se
+        // karta vložila doprostřed (Moje jídla) a ostatní se jen posunuly bez nového bindu
+        rv.addItemDecoration(object : androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+            override fun getItemOffsets(out: android.graphics.Rect, view: View, parent: androidx.recyclerview.widget.RecyclerView,
+                                        state: androidx.recyclerview.widget.RecyclerView.State) {
+                val lp = view.layoutParams as? androidx.recyclerview.widget.GridLayoutManager.LayoutParams ?: return
+                if (lp.spanSize != 1) return
+                val left = lp.spanIndex == 0
+                out.left = dp(if (left) 16 else 5); out.right = dp(if (left) 5 else 16)
+            }
+        })
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backToTiles)
         rv.adapter = adapter
         rv.itemAnimator = null   // filtrování po každém písmenu – bez přeskupovacích animací
@@ -300,10 +311,6 @@ class SnackFragment : Fragment() {
         val bg = if (fav) dark else androidx.core.graphics.ColorUtils.blendARGB(card, color, 0.22f)
         val fg = if (fav) cream else dark
         (v as com.google.android.material.card.MaterialCardView).setCardBackgroundColor(bg)
-        (v.layoutParams as ViewGroup.MarginLayoutParams).apply {
-            val left = position % 2 == 0
-            marginStart = if (left) dp(16) else dp(5); marginEnd = if (left) dp(5) else dp(16)
-        }
         v.findViewById<View>(R.id.vTileGlow).backgroundTintList =
             android.content.res.ColorStateList.valueOf((if (fav) 0x33 else 0x40 shl 24) or (color and 0xFFFFFF))
         v.findViewById<TextView>(R.id.tvTileIcon).apply {
