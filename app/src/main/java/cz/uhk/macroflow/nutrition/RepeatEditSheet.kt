@@ -156,10 +156,14 @@ class RepeatEditSheet(
     private fun partRow(gi: Int, pi: Int): View {
         val g = groups[gi]
         val part = g.parts[pi]
+        // stejné jako ve Složit jídlo (docs/adr/0165): řádek s množstvím a pod ním rychlé volby, tekutiny v ml
+        val unit = Amounts.unitFor(part.name)
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(10), dp(6), dp(10))
+            setPadding(dp(16), dp(10), dp(6), dp(6))
         }
+        box.addView(row)
         val info = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         info.addView(TextView(ctx).apply {
             text = part.name; textSize = 14.5f; maxLines = 2; setTextColor(c(R.color.brand_dark))
@@ -188,6 +192,15 @@ class RepeatEditSheet(
             typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
             setText(shown(part.grams)); setPadding(0, 0, 0, 0)
         }
+        val chips = mutableListOf<Pair<TextView, Float>>()
+        fun paintChips() {
+            val now = groups.getOrNull(gi)?.parts?.getOrNull(pi)?.grams ?: return
+            chips.forEach { (tv, amount) ->
+                val on = kotlin.math.abs(amount - now) < 0.5f
+                tv.background = GradientDrawable().apply { cornerRadius = dp(100).toFloat(); setColor(c(if (on) R.color.brand_dark else R.color.brand_cream)) }
+                tv.setTextColor(c(if (on) R.color.brand_cream else R.color.brand_dark))
+            }
+        }
         fun setAmount(v: Float, fromText: Boolean = false) {
             val cur = groups[gi].parts[pi]
             val nv = v.coerceAtLeast(if (inGrams) 1f else 5f)
@@ -196,7 +209,7 @@ class RepeatEditSheet(
             groups[gi] = groups[gi].copy(parts = groups[gi].parts.toMutableList().also { it[pi] = updated })
             macros.text = macroText(updated)
             if (!fromText) et.setText(shown(nv))
-            renderTotals()
+            renderTotals(); paintChips()
         }
         et.addTextChangedListener { t ->
             val raw = t.toString().replace(',', '.').toFloatOrNull() ?: return@addTextChangedListener
@@ -214,7 +227,7 @@ class RepeatEditSheet(
         stepper.addView(stepBtn(R.drawable.ic_line_minus, "Ubrat", -step), LinearLayout.LayoutParams(dp(34), dp(34)))
         stepper.addView(et, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         stepper.addView(TextView(ctx).apply {
-            text = if (inGrams) "g" else "porce"; textSize = 11f; alpha = 0.6f; setTextColor(c(R.color.brand_dark))
+            text = if (inGrams) unit else "porce"; textSize = 11f; alpha = 0.6f; setTextColor(c(R.color.brand_dark))
         })
         stepper.addView(stepBtn(R.drawable.ic_line_plus, "Přidat", step), LinearLayout.LayoutParams(dp(34), dp(34)))
         row.addView(stepper)
@@ -229,6 +242,26 @@ class RepeatEditSheet(
                 render()
             }
         }, LinearLayout.LayoutParams(dp(42), dp(42)))
-        return row
+
+        // rychlé volby: minulé množství + podle druhu (50/100/250/500 g, tekutiny v ml …); u starých porcí ne
+        if (inGrams) {
+            val before = base.getOrNull(gi)?.parts?.getOrNull(pi)?.grams
+            val strip = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(14), 0, dp(14), dp(10)) }
+            Amounts.presets(FoodCategory.of(part.name, "100$unit"), unit, before, "minule").forEach { pr ->
+                val tv = TextView(ctx).apply {
+                    text = pr.label; textSize = 12.5f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setPadding(dp(12), dp(6), dp(12), dp(6))
+                    contentDescription = "Nastavit ${pr.label}"
+                    setOnClickListener { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); setAmount(pr.amount) }
+                }
+                chips += tv to pr.amount
+                strip.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { marginEnd = dp(6) })
+            }
+            box.addView(android.widget.HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
+            paintChips()
+        }
+        return box
     }
 }

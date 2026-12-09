@@ -34,6 +34,16 @@ class AmountsTest {
         assertEquals(listOf(20f, 30f, 50f, 100f), Amounts.presets(FoodCategory.NUTS, "g", 100f).map { it.amount })   // balení = volba → bez duplicity
     }
 
+    @Test fun tekutinyVMl() {
+        assertEquals("ml", Amounts.unitFor("Mléko polotučné"))
+        assertEquals("ml", Amounts.unitFor("Kefírové mléko"))
+        assertEquals("ml", Amounts.unitFor("Ovesný nápoj"))
+        assertEquals("ml", Amounts.unitFor("Jogurt", "1 l"))
+        assertEquals("g", Amounts.unitFor("Mléčná čokoláda"))
+        assertEquals("g", Amounts.unitFor("Sušené mléko"))
+        assertEquals("g", Amounts.unitFor("Skyr vanilla"))
+    }
+
     @Test fun katalogBaleniJakoVychozi() {
         val f = FoodCatalog.Food(1, "Skyr", "Milko", null, true, 60f, 11f, 4f, 0.2f, null, null, null, null, null, 100f, "porce",
             packageG = 130f, liquid = false)

@@ -189,7 +189,7 @@ object MealRepeat {
 
     /** „Greek Jogurt 140 g, Vločky 40 g“ – suroviny složeného jídla. */
     fun partsText(item: Item): String =
-        decodeParts(item.parts).joinToString(", ") { "${it.name} ${it.grams.roundToInt()} g" }
+        decodeParts(item.parts).joinToString(", ") { "${it.name} ${it.grams.roundToInt()} ${Amounts.unitFor(it.name)}" }
 
     /** Co v jídle je: suroviny složeného jídla, jinak názvy položek. */
     fun mealText(m: MyMeal): String =

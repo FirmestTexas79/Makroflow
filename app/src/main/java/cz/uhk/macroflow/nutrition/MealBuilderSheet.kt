@@ -403,7 +403,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         val kj = v[0] * FoodEnergy.KJ_PER_KCAL.toFloat()
         ingredients += Ingredient(name, grams, v[1] / 100f, v[2] / 100f, v[3] / 100f, v[4] / 100f, kj / 100f,
             listOf(opt(5), opt(6), opt(7)).map { it?.div(100f) },
-            presets = Amounts.presets(FoodCategory.of(name, "${grams}g"), "g", grams, "porce"))
+            unit = Amounts.unitFor(name),
+            presets = Amounts.presets(FoodCategory.of(name, "${grams}g"), Amounts.unitFor(name), grams, "porce"))
         showPantry(false)
         view?.findViewById<EditText>(R.id.etPantrySearch)?.setText("")
         renderIngredients()
@@ -425,7 +426,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             else FoodEnergy.kj(snack.p, snack.s, snack.t, snack.fiber) / grams
         // balení z katalogu („balení 140 g“), u špajzky uložená porce (docs/adr/0165)
         val food = if (snack.id == 0) catalogFoods[snack.name] else null
-        val unit = SnackCatalog.unit(snack.weight)
+        val unit = if (food?.liquid == true) "ml" else Amounts.unitFor(snack.name, snack.weight)
         val presets = if (food?.packageG != null) Amounts.presets(SnackCatalog.categoryOf(snack), unit, food.packageG, "balení")
             else Amounts.presets(SnackCatalog.categoryOf(snack), unit, grams, if (food != null) "porce" else "balení")
         ingredients += Ingredient(snack.name, grams, snack.p / grams, snack.s / grams, snack.t / grams, snack.fiber / grams, kjPerGram,
@@ -442,7 +443,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
                     context?.let { Toast.makeText(it, "Produkt $code se nepodařilo dohledat", Toast.LENGTH_SHORT).show() }
                     return@launch
                 }
-                val unit = if (product.liquid) "ml" else "g"
+                val unit = if (product.liquid) "ml" else Amounts.unitFor(product.name)
                 val amount = Amounts.default(product.packageG, product.liquid, null)
                 ingredients += Ingredient(product.name, amount, product.proteins100g / 100f, product.carbs100g / 100f,
                     product.fat100g / 100f, product.fiber100g / 100f, product.energyKj100g / 100f,

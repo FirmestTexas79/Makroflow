@@ -60,6 +60,20 @@ object Amounts {
         return listOfNotNull(b?.let { Preset("$baseLabel ${fmt(it)} $unit", it) }) + std
     }
 
+    private val LIQUID = Regex("\\b(mleko|mlecny napoj|napoj\\w*|dzus\\w*|stava|voda|vody|pivo|vino|kefir\\w*|podmasli|limonada|cola|" +
+        "smoothie|syrovatka|acidofil\\w*|mosto?|ledovy caj|iced tea|ayran|kombucha|drink|milk|juice)\\b")
+    private val NOT_LIQUID = Regex("\\b(susen\\w*|prasek|instant\\w*|kondenzovan\\w*|cokolad\\w*|tycink\\w*|susenk\\w*|zmrzlin\\w*|pudink\\w*)\\b")
+
+    /** Tekutina podle názvu (mléko, kefír, nápoj, džus …; ne sušené mléko ani mléčná čokoláda) – stejně jako katalog. */
+    fun isLiquidName(name: String): Boolean {
+        val n = FoodCatalog.normalize(name)
+        return LIQUID.containsMatchIn(n) && !NOT_LIQUID.containsMatchIn(n)
+    }
+
+    /** Jednotka podle uložené porce a názvu: „250ml“ nebo mléko → ml, jinak g. */
+    fun unitFor(name: String, weight: String = ""): String =
+        if (SnackCatalog.unit(weight) == "ml" || isLiquidName(name)) "ml" else "g"
+
     fun fmt(v: Float): String = if (abs(v - Math.round(v)) < 0.05f) Math.round(v).toString()
         else String.format(Locale("cs"), "%.1f", v)
 }
