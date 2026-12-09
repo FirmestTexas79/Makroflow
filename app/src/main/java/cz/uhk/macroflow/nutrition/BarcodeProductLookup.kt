@@ -85,8 +85,13 @@ object BarcodeProductLookup {
             .ifBlank { "Neznámý" }
 
         val qty = Amounts.parseQuantity(product.optString("quantity"))
-        val kj = n.optDouble("energy-kj_100g", 0.0).takeIf { it > 0.0 }
-            ?: (n.optDouble("energy-kcal_100g", 0.0) * 4.184)
+        // kJ i kcal z Open Food Facts – bere se ta, která sedí k makrům (u některých výrobků je kJ pole špatně)
+        val pF = n.optDouble("proteins_100g", 0.0).toFloat(); val cF = n.optDouble("carbohydrates_100g", 0.0).toFloat()
+        val fF = n.optDouble("fat_100g", 0.0).toFloat(); val fiF = n.optDouble("fiber_100g", 0.0).toFloat()
+        val kj = cz.uhk.macroflow.energy.FoodEnergy.bestLabelKj(listOf(
+            n.optDouble("energy-kj_100g", 0.0).takeIf { it > 0.0 },
+            n.optDouble("energy-kcal_100g", 0.0).takeIf { it > 0.0 }?.times(4.184),
+            n.optDouble("energy_100g", 0.0).takeIf { it > 0.0 }), pF, cF, fF, fiF) ?: 0.0
 
         return ScannedProduct(
             barcode = barcode,

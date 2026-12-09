@@ -40,5 +40,23 @@ object FoodEnergy {
      * jinak výpočet z maker. Etiketa zahrnuje i alkohol, polyoly apod.
      */
     fun kcalPreferLabel(labelKj: Float, protein: Float, carbs: Float, fat: Float, fiber: Float = 0f): Double =
-        if (labelKj > 0.1f) kjToKcal(labelKj.toDouble()) else kcal(protein, carbs, fat, fiber)
+        if (labelPlausible(labelKj, protein, carbs, fat, fiber)) kjToKcal(labelKj.toDouble()) else kcal(protein, carbs, fat, fiber)
+
+    /**
+     * Je energie z etikety uvěřitelná? Pod polovinou energie z maker je to chyba zápisu (kcal zapsané jako kJ,
+     * prohozená čísla v Open Food Facts – „Racio Cornies“ 30 kcal/100 g při 74 g sacharidů). Výš nad makry být může
+     * (alkohol), níž mírně taky (polyoly, vláknina) – proto až pod 50 %. U potravin skoro bez maker se nehodnotí.
+     */
+    fun labelPlausible(labelKj: Float, protein: Float, carbs: Float, fat: Float, fiber: Float = 0f): Boolean {
+        if (labelKj <= 0.1f) return false
+        val macroKj = kj(protein, carbs, fat, fiber)
+        return macroKj < 160f || labelKj >= macroKj * 0.5f
+    }
+
+    /** Z několika hodnot energie (kJ z pole kJ, kcal × 4,184 …) ta, která sedí k makrům; null = žádná. */
+    fun bestLabelKj(candidates: List<Double?>, protein: Float, carbs: Float, fat: Float, fiber: Float = 0f): Double? {
+        val ok = candidates.filterNotNull().filter { it > 0.1 && labelPlausible(it.toFloat(), protein, carbs, fat, fiber) }
+        val macro = kj(protein, carbs, fat, fiber).toDouble()
+        return ok.minByOrNull { kotlin.math.abs(it - macro) }
+    }
 }

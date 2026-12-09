@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         // Nejdřív převod starých zápisů strojů na celkovou váhu (docs/adr/0141), ať se nahraje už převedené
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { cz.uhk.macroflow.training.log.WorkoutRepository.upgradeMachineWeights(applicationContext) }
+            runCatching { cz.uhk.macroflow.nutrition.EnergyRepair.run(applicationContext) }   // docs/adr/0167
             if (FirebaseRepository.isLoggedIn) {
                 try {
                     FirebaseRepository.syncLocalDataToCloud(applicationContext)
