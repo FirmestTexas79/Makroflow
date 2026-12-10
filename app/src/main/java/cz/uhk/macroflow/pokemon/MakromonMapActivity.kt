@@ -234,6 +234,15 @@ class MakromonMapActivity : AppCompatActivity() {
             }
         }
 
+        // Debug: všechny legendární nástroje (adb … --ez seed_legend true)
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("seed_legend", false)) {
+            val ctx = applicationContext
+            lifecycleScope.launch(Dispatchers.IO) {
+                val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
+                cz.uhk.macroflow.pokemon.skills.Gear.entries.filter { it.legendary }.forEach { if (SS.count(ctx, it.id) == 0) SS.add(ctx, it.id, 1) }
+            }
+        }
+
         // Debug: suroviny na dobrodruhův set + odemčené recepty (adb … --ez seed_gear true)
         if (BuildConfig.DEBUG && intent.getBooleanExtra("seed_gear", false)) {
             val ctx = applicationContext
