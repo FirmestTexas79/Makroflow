@@ -165,7 +165,7 @@ class MealRepeatSheet(
             val isToday = date == LocalDate.now()
             val label = dayLabel(date) + " · ${MealRepeat.totalKcal(items)} kcal"
             section(inflater, label,
-                onAddDay = if (isToday) null else { { edit("${dayLabel(date)} – celý den", items, keepTimes = true) } },
+                onAddDay = null,                       // tlačítko „Celý den“ zrušeno (21/12/10); celý den jde uložit záložkou
                 onSaveDay = { askName(Kind.DAY, MealRepeat.defaultName(Kind.DAY, null, date.dayOfMonth, date.monthValue), items) })
             val card = card()
             MealRepeat.meals(items).forEachIndexed { i, meal ->
