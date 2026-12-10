@@ -83,6 +83,12 @@ object MealRepeatRepository {
         runCatching { FirebaseRepository.uploadMealTemplate(t) }
     }
 
+    suspend fun updateTemplate(ctx: Context, t: MealTemplateEntity, name: String, items: List<Item>) = withContext(Dispatchers.IO) {
+        val u = t.copy(name = name, items = MealRepeat.encode(items))
+        db(ctx).mealTemplateDao().upsert(u)
+        runCatching { FirebaseRepository.uploadMealTemplate(u) }
+    }
+
     suspend fun deleteTemplate(ctx: Context, t: MealTemplateEntity) = withContext(Dispatchers.IO) {
         db(ctx).mealTemplateDao().delete(t.createdAt)
         runCatching { FirebaseRepository.deleteMealTemplate(t.createdAt) }
@@ -151,11 +157,12 @@ class MealRepeatSheet(
                 val isDay = t.kind == Kind.DAY.name
                 row(inflater, card, i > 0, if (isDay) "📅" else "⭐", R.color.brand_accent_warm_alpha30,
                     t.name + if (isDay) "  · celý den" else "", items, onSave = null,
+                    onEdit = { editTemplate(t, items, isDay) },
                     onClick = { edit(t.name, items, keepTimes = isDay) { MealRepeatRepository.markUsed(app, t) } },
                     onLongClick = { confirmDelete(t) })
             }
             content.addView(card)
-            content.addView(note("Podržením šablonu smažeš"))
+            content.addView(note("Tužkou šablonu upravíš, podržením ji smažeš"))
         }
 
         // ── Posledních 7 dní ──
@@ -250,7 +257,8 @@ class MealRepeatSheet(
         inflater: LayoutInflater, card: LinearLayout, divider: Boolean, badge: String, badgeColor: Int,
         title: String, items: List<Item>,
         onSave: (() -> Unit)?, onClick: () -> Unit, onLongClick: (() -> Unit)?,
-        itemsText: String? = null, statsText: String? = null
+        itemsText: String? = null, statsText: String? = null,
+        onEdit: (() -> Unit)? = null
     ) {
         if (divider) card.addView(View(ctx).apply {
             setBackgroundColor(c(R.color.brand_dark_alpha10))
@@ -264,9 +272,10 @@ class MealRepeatSheet(
         r.findViewById<TextView>(R.id.tvRepeatTitle).text = title
         r.findViewById<TextView>(R.id.tvRepeatItems).text = itemsText ?: items.joinToString(", ") { it.name }
         r.findViewById<TextView>(R.id.tvRepeatStats).text = statsText ?: MealRepeat.describe(items)
-        r.findViewById<View>(R.id.btnRepeatSave).apply {
-            visibility = if (onSave != null) View.VISIBLE else View.GONE
-            setOnClickListener { onSave?.invoke() }
+        r.findViewById<android.widget.ImageButton>(R.id.btnRepeatSave).apply {
+            visibility = if (onSave != null || onEdit != null) View.VISIBLE else View.GONE
+            if (onEdit != null) { setImageResource(R.drawable.ic_line_pencil); contentDescription = "Upravit šablonu" }
+            setOnClickListener { (onEdit ?: onSave)?.invoke() }
         }
         r.setOnClickListener { onClick() }
         onLongClick?.let { l -> r.setOnLongClickListener { l(); true } }
@@ -283,6 +292,40 @@ class MealRepeatSheet(
                 val ts = MealRepeatRepository.log(app, edited, keepTimes)
                 dialog.dismiss()
                 onLogged(label, MealRepeat.totalKcal(edited), ts)
+            }
+        }.show()
+    }
+
+    /** Úprava uložené šablony: suroviny a váhy se mění v panelu, název se zeptá při uložení. */
+    private fun editTemplate(t: MealTemplateEntity, items: List<Item>, isDay: Boolean) {
+        if (items.isEmpty()) return
+        RepeatEditSheet(ctx, t.name, items, onSaveTemplate = { edited ->
+            val input = EditText(ctx).apply {
+                setText(t.name); setSelection(text.length)
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                maxLines = 1
+            }
+            val box = FrameLayout(ctx).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input) }
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle("Uložit změny šablony")
+                .setMessage(MealRepeat.describe(edited))
+                .setView(box)
+                .setPositiveButton("Uložit") { _, _ ->
+                    val name = input.text.toString().trim().ifEmpty { t.name }
+                    fragment.viewLifecycleOwner.lifecycleScope.launch {
+                        MealRepeatRepository.updateTemplate(app, t, name, edited)
+                        Toast.makeText(app, "Šablona „$name“ upravena", Toast.LENGTH_SHORT).show()
+                        reload()
+                    }
+                }
+                .setNegativeButton("Zrušit", null)
+                .show()
+        }) { edited ->
+            fragment.viewLifecycleOwner.lifecycleScope.launch {
+                MealRepeatRepository.markUsed(app, t)
+                val ts = MealRepeatRepository.log(app, edited, isDay)
+                dialog.dismiss()
+                onLogged(t.name, MealRepeat.totalKcal(edited), ts)
             }
         }.show()
     }
