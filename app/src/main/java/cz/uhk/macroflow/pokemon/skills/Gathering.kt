@@ -43,6 +43,22 @@ enum class GearSlot(val id: String, val label: String, val tab: GearTab, val loc
 }
 
 /** Předměty vybavení. Kód je trvalý (ukládá se do slotu), nikdy ho neměnit. */
+/**
+ * Schopnost legendárního nástroje. Návrh „bonusové dávky“: za každý odpracovaný kus je [chance] šance,
+ * že se k němu přidá ještě [extra] kusů navíc (kácení / těžba / sběr), případně se děje něco zvláštního.
+ */
+enum class Ability(val label: String, val text: String, val skill: Skill, val chance: Double = 0.0, val extra: Int = 0) {
+    WOODCUTTER_WRATH("Dřevorubcův hněv", "každé 10. poleno se zpracuje ×5", Skill.LOGGING, 0.10, 4),
+    VEIN_OF_MAKROMONS("Žíla Makromonů", "každá 12. ruda se zpracuje ×4", Skill.MINING, 1.0 / 12, 3),
+    SWARM_VEIL("Rojový závoj", "15 % šance, že se hmyz chytí ×3", Skill.BUG_CATCHING, 0.15, 2),
+    EVERLASTING_HARVEST("Věčná úroda", "15 % šance, že strom hned znovu dozraje (kus navíc)", Skill.ORCHARD, 0.15, 1),
+    GOLDEN_CATCH("Zlatý úlovek", "10 % ryb se chytí ×3; ryba nikdy neuteče – úlovek nepropadá ani po stropu AFK", Skill.FISHING, 0.10, 2),
+    TOMB_SCENT("Hrobkový čich", "15 % šance na nález navíc", Skill.ARCHAEOLOGY, 0.15, 1),
+    STEADY_HAND("Neomylná ruka", "nález se při odkrývání nikdy nepoškodí", Skill.ARCHAEOLOGY),
+    WISP_GATHER("Bludičkový sběr", "20 % šance na bylinu navíc", Skill.HERBALISM, 0.20, 1),
+    ROOT_DEEP("Kořen do hloubky", "12 % šance, že se kořen zpracuje ×3", Skill.ROOTCRAFT, 0.12, 2);
+}
+
 enum class Gear(
     val id: String,
     val code: Int,
@@ -64,7 +80,9 @@ enum class Gear(
     /** Snížení šance na útěk z ballu (0,2 = −20 %, počítá se jako pasivní bonus Chytání). */
     val catchBonus: Double = 0.0,
     /** Hodiny AFK navíc (zlaté nástroje). */
-    val afkHours: Map<Skill, Int> = emptyMap()
+    val afkHours: Map<Skill, Int> = emptyMap(),
+    /** Zvláštní schopnost legendárního nástroje (jen s ním v ruce). */
+    val ability: Ability? = null
 ) {
     OLD_AXE("tool_axe_old", 1, GearSlot.AXE, "Stará sekera", "Otupená, ale pořád seká. Síla 10.", 10),
     OLD_PICKAXE("tool_pickaxe_old", 2, GearSlot.PICKAXE, "Starý krumpáč", "Rezavý, ale kámen rozbije. Síla 10.", 10),
@@ -83,11 +101,40 @@ enum class Gear(
 
     // ── Artefakty z Gudwina (docs/adr/0040) ──
     MAKRO_AXE("tool_axe_makro", 7, GearSlot.AXE, "Makromonova sekera",
-        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 500, +50 % XP za kácení, +10 % šance na dvojité poleno.", 500,
-        xpBonus = mapOf(Skill.LOGGING to 0.5), multiBonus = mapOf(Skill.LOGGING to 0.10), legendary = true),
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za kácení, +400 efektivita, +30 % dvojité poleno, AFK +16 h. Dřevorubcův hněv: každé 10. poleno ×5.", 1200,
+        xpBonus = mapOf(Skill.LOGGING to 1.5), efficiencyBonus = mapOf(Skill.LOGGING to 400), multiBonus = mapOf(Skill.LOGGING to 0.30), afkHours = mapOf(Skill.LOGGING to 16),
+        legendary = true, ability = Ability.WOODCUTTER_WRATH),
     MAKRO_PICKAXE("tool_pickaxe_makro", 8, GearSlot.PICKAXE, "Makromonův krumpáč",
-        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 500, +50 % XP za těžbu, +10 % šance na dvojitou rudu.", 500,
-        xpBonus = mapOf(Skill.MINING to 0.5), multiBonus = mapOf(Skill.MINING to 0.10), legendary = true),
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za těžbu, +400 efektivita, +30 % dvojitá ruda, AFK +16 h. Žíla Makromonů: každá 12. ruda ×4.", 1200,
+        xpBonus = mapOf(Skill.MINING to 1.5), efficiencyBonus = mapOf(Skill.MINING to 400), multiBonus = mapOf(Skill.MINING to 0.30), afkHours = mapOf(Skill.MINING to 16),
+        legendary = true, ability = Ability.VEIN_OF_MAKROMONS),
+    MAKRO_NET("tool_net_makro", 125, GearSlot.NET, "Makromonova síťka",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za chytání hmyzu, +400 efektivita, +30 % dvojitý úlovek, AFK +16 h. Rojový závoj: 15 % hmyzu ×3.", 1200,
+        xpBonus = mapOf(Skill.BUG_CATCHING to 1.5), efficiencyBonus = mapOf(Skill.BUG_CATCHING to 400), multiBonus = mapOf(Skill.BUG_CATCHING to 0.30), afkHours = mapOf(Skill.BUG_CATCHING to 16),
+        legendary = true, ability = Ability.SWARM_VEIL),
+    MAKRO_PICKER("tool_picker_makro", 126, GearSlot.PICKER, "Makromonův česák",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za sad, +400 efektivita, +30 % dvojitý plod, AFK +16 h. Věčná úroda: 15 % šance, že strom hned znovu dozraje.", 1200,
+        xpBonus = mapOf(Skill.ORCHARD to 1.5), efficiencyBonus = mapOf(Skill.ORCHARD to 400), multiBonus = mapOf(Skill.ORCHARD to 0.30), afkHours = mapOf(Skill.ORCHARD to 16),
+        legendary = true, ability = Ability.EVERLASTING_HARVEST),
+    MAKRO_ROD("tool_rod_makro", 127, GearSlot.ROD, "Makromonův prut",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za rybaření, +400 efektivita, +30 % dvojitý úlovek, AFK +16 h. Zlatý úlovek: 10 % ryb ×3. Ryba nikdy neuteče – úlovek nepropadá.", 1200,
+        xpBonus = mapOf(Skill.FISHING to 1.5), efficiencyBonus = mapOf(Skill.FISHING to 400), multiBonus = mapOf(Skill.FISHING to 0.30), afkHours = mapOf(Skill.FISHING to 16),
+        legendary = true, ability = Ability.GOLDEN_CATCH),
+    MAKRO_TROWEL("tool_trowel_makro", 128, GearSlot.TROWEL, "Makromonova lopatka",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za archeologii, +400 efektivita, +30 % dvojitý nález, AFK +16 h. Hrobkový čich: 15 % šance na nález navíc.", 1200,
+        xpBonus = mapOf(Skill.ARCHAEOLOGY to 1.5), efficiencyBonus = mapOf(Skill.ARCHAEOLOGY to 400), multiBonus = mapOf(Skill.ARCHAEOLOGY to 0.30), afkHours = mapOf(Skill.ARCHAEOLOGY to 16),
+        legendary = true, ability = Ability.TOMB_SCENT),
+    MAKRO_BRUSH("tool_brush_makro", 129, GearSlot.BRUSH, "Makromonův štětec",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Jemnost 1200: pásmo tempa +100 %. Neomylná ruka: nález se při odkrývání nikdy nepoškodí.", 1200,
+        legendary = true, ability = Ability.STEADY_HAND),
+    MAKRO_SICKLE("tool_sickle_makro", 130, GearSlot.SICKLE, "Makromonův srp",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za bylinkářství, +400 efektivita, +30 % dvojitá bylina, AFK +16 h. Bludičkový sběr: 20 % šance na bylinu navíc.", 1200,
+        xpBonus = mapOf(Skill.HERBALISM to 1.5), efficiencyBonus = mapOf(Skill.HERBALISM to 400), multiBonus = mapOf(Skill.HERBALISM to 0.30), afkHours = mapOf(Skill.HERBALISM to 16),
+        legendary = true, ability = Ability.WISP_GATHER),
+    MAKRO_SPADE("tool_spade_makro", 131, GearSlot.SPADE, "Makromonův rýč",
+        "Artefakt z dob, kdy svět patřil jen Makromonům. Síla 1200, +150 % XP za kořenářství, +400 efektivita, +30 % dvojitý kořen, AFK +16 h. Kořen do hloubky: 12 % kořenů ×3.", 1200,
+        xpBonus = mapOf(Skill.ROOTCRAFT to 1.5), efficiencyBonus = mapOf(Skill.ROOTCRAFT to 400), multiBonus = mapOf(Skill.ROOTCRAFT to 0.30), afkHours = mapOf(Skill.ROOTCRAFT to 16),
+        legendary = true, ability = Ability.ROOT_DEEP),
 
     // ── Doplňky (docs/adr/0041) ──
     GRASS_RING("acc_ring_grass", 9, GearSlot.RING_1, "Travní prsten",
@@ -735,6 +782,11 @@ object Gathering {
         val newSince = if (capped) now - (counted % secPerUnit) else a.since + units * secPerUnit
         return Claim(units, amount, newSince, counted, capped)
     }
+
+    /** Kusy navíc ze schopnosti legendárního nástroje za [units] odpracovaných kusů (0 bez schopnosti). */
+    fun abilityExtra(ab: Ability?, units: Int, rng: Random = Random.Default): Int =
+        if (ab == null || ab.extra <= 0 || ab.chance <= 0.0) 0
+        else (0 until units).count { rng.nextDouble() < ab.chance } * ab.extra
 
     /** Rozdělí [amount] kusů podle tabulky úlovků (šance v %) – rybářská místa (docs/adr/0120). */
     fun split(table: List<Pair<Resource, Int>>, amount: Int, rng: Random = Random.Default): Map<Resource, Int> {

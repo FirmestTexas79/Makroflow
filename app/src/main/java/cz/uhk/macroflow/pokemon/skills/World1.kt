@@ -251,8 +251,7 @@ object Drops {
         UPGRADE[species.uppercase()]?.let { u -> if (hit(upgradeChance(caught))) out += Drop(u.itemId, 1) }
         if (fam == DropFamily.GRASS && hit(SEED_CHANCE)) out += Drop(seedTier(rng.nextDouble()).seedItemId, 1)
         if (species.uppercase() == "GUDWIN" && !caught) {
-            if (hit(ARTIFACT_CHANCE)) out += Drop(Gear.MAKRO_AXE.id, 1)
-            if (hit(ARTIFACT_CHANCE)) out += Drop(Gear.MAKRO_PICKAXE.id, 1)
+            for (g in Gear.entries.filter { it.legendary }) if (hit(ARTIFACT_CHANCE)) out += Drop(g.id, 1)
         }
         return out
     }

@@ -627,7 +627,12 @@ data class SkillState(
             (if (skill in GATHERING) sum<SkillTree.Effect.EfficiencyAll> { it.add } + cook.of(CB.EFF_ALL) else 0.0) + artEff(skill) + cook.of(CB.EFF, skill)
 
     /** Kolik hodin AFK se nejvýš započítá (základ 12 h + strom). */
-    fun afkCapHours(skill: Skill): Int = 12 + sum<SkillTree.Effect.AfkHours>({ n, _ -> n.skill == skill }) { it.hours.toDouble() }.toInt() +
+    fun afkCapHours(skill: Skill): Int = maxOf(baseAfkCap(skill), if (ability(skill) == Ability.GOLDEN_CATCH) 24 * 14 else 0)
+
+    /** Schopnost nasazeného legendárního nástroje pro dovednost (null = žádná). */
+    fun ability(skill: Skill): Ability? = gear.firstNotNullOfOrNull { g -> g.ability?.takeIf { it.skill == skill } }
+
+    private fun baseAfkCap(skill: Skill): Int = 12 + sum<SkillTree.Effect.AfkHours>({ n, _ -> n.skill == skill }) { it.hours.toDouble() }.toInt() +
         gear.sumOf { it.afkHours[skill] ?: 0 } + GearSet.complete(gear).sumOf { it.afkHours[skill] ?: 0 } + artAfk(skill) +
         cook.hours(CB.AFK, skill) + (if (skill in GATHERING) cook.hours(CB.AFK_ALL) else 0)
 

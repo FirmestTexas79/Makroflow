@@ -117,6 +117,132 @@ object MaterialArt {
         "Hj..............",
         "................")
 
+    private val NET = listOf(
+        ".........ttttN..",
+        "........tNNcNNN.",
+        ".......tN..T..tN",
+        ".......tN.T.T.tN",
+        ".......tNT.T.TcN",
+        "......gtNgT.T.tN",
+        "......gNNg.T..tN",
+        "......gGNtttttN.",
+        ".....jHg.NNNNN..",
+        "....jHj.........",
+        "...jYj..........",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val PICKER = listOf(
+        "............cN..",
+        ".........cN.tN..",
+        ".........tttN..c",
+        ".........tTTc.tN",
+        ".......g.tcN.NN.",
+        "......gGGtTtN...",
+        "......gYrtTN....",
+        "......gGGNN.....",
+        ".....jHg........",
+        "....jHj.........",
+        "...jYj..........",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val ROD = listOf(
+        "................",
+        ".............Hj.",
+        "............j..j",
+        "...........G...j",
+        ".......g..j....j",
+        "......gGGG.....j",
+        "......gYjg.....j",
+        "......gHGg.....N",
+        ".....jHg.......N",
+        "....jHj.......Nc",
+        "...jYj.........N",
+        "..jHj..........N",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val TROWEL = listOf(
+        "..............N.",
+        ".............tN.",
+        "............tTtN",
+        "...........tcTTN",
+        ".......g..tTTTN.",
+        "......gGGgtcTTN.",
+        "......gYrtTTNN..",
+        "......gGNNtN....",
+        ".....jHg..N.....",
+        "....jHj.........",
+        "...jYj..........",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val BRUSH = listOf(
+        "...........t....",
+        "..........tN.t..",
+        "..........ctcN..",
+        ".........tTTTNt.",
+        ".......g.tTTTcN.",
+        "......gGtTTTTNN.",
+        "......gYNNNtN...",
+        "......gGGg.N....",
+        ".....jHg........",
+        "....jHj.........",
+        "...jYj..........",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val SICKLE = listOf(
+        "................",
+        "...........N....",
+        "........ttttttN.",
+        ".......tTNNNNctN",
+        ".......tc.....tN",
+        "......gtNg....tN",
+        "......gtNg....tN",
+        "......gGGg....tN",
+        ".....jHg......tN",
+        "....jHj.......TN",
+        "...jYj........N.",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
+    private val SPADE = listOf(
+        "..............N.",
+        "............ttN.",
+        ".........tttcTtN",
+        ".........tTTTTTN",
+        ".......g.tTTTTTN",
+        "......gGtTTcTTN.",
+        "......gYtTTTTTN.",
+        "......gGNNtTTNN.",
+        ".....jHg..NtN...",
+        "....jHj....N....",
+        "...jYj..........",
+        "..jHj...........",
+        ".jHj............",
+        "jYj.............",
+        "Hj..............",
+        "................")
+
     /** Záblesky na hranách čepele (bez obrysu). */
     private val AXE_GLINT = listOf(15 to 4, 13 to 1)
     private val PICK_GLINT = listOf(2 to 1, 13 to 1)
@@ -125,6 +251,13 @@ object MaterialArt {
         val (rows, glint) = when (g) {
             Gear.MAKRO_AXE -> AXE to AXE_GLINT
             Gear.MAKRO_PICKAXE -> PICKAXE to PICK_GLINT
+            Gear.MAKRO_NET -> NET to listOf(14 to 2)
+            Gear.MAKRO_PICKER -> PICKER to listOf(12 to 0)
+            Gear.MAKRO_ROD -> ROD to listOf(13 to 1)
+            Gear.MAKRO_TROWEL -> TROWEL to listOf(14 to 0)
+            Gear.MAKRO_BRUSH -> BRUSH to listOf(11 to 0)
+            Gear.MAKRO_SICKLE -> SICKLE to listOf(9 to 2)
+            Gear.MAKRO_SPADE -> SPADE to listOf(14 to 0)
             else -> return null
         }
         val p = SkillArt.Px(16, 16)

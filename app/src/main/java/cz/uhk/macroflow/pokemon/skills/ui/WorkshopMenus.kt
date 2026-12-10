@@ -413,6 +413,7 @@ object WorkshopMenus {
         if (g.dropRate > 0) parts += "kořist z Makromonů +${Math.round(g.dropRate * 100)} %"
         if (g.catchBonus > 0) parts += "útěk z ballu −${Math.round(g.catchBonus * 100)} %"
         g.afkHours.forEach { (_, h) -> parts += "AFK +$h h" }
+        g.ability?.let { parts += "✦ ${it.label}: ${it.text}" }
         return parts.joinToString(", ")
     }
 }

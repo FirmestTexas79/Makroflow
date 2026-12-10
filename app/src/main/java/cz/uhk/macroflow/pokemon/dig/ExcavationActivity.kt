@@ -83,7 +83,7 @@ class ExcavationActivity : AppCompatActivity() {
             val brush = brushGear?.power ?: 10
             val icon = DigArt.find(artifact)
             val mask = BooleanArray(icon.size) { (icon[it] ushr 24) != 0 }
-            val dig = Excavation(artifact, mask, Archaeology.spec(artifact.rarity, st.brushBand, brush), brush)
+            val dig = Excavation(artifact, mask, Archaeology.spec(artifact.rarity, st.brushBand, brush), brush, safe = brushGear?.ability == cz.uhk.macroflow.pokemon.skills.Ability.STEADY_HAND)
             build(dig, icon, st.outline, brushGear)
         }
     }

@@ -23,7 +23,9 @@ class Excavation(
     iconMask: BooleanArray,
     val spec: Archaeology.DigSpec,
     val brushPower: Int,
-    val rng: Random = Random.Default
+    val rng: Random = Random.Default,
+    /** Legendární štětec (Neomylná ruka): nález se nikdy nepoškodí. */
+    val safe: Boolean = false
 ) {
     companion object {
         const val COLS = 7
@@ -166,7 +168,7 @@ class Excavation(
         if (lift >= 1f) phase = Phase.DONE
     }
 
-    private fun damage(v: Float) { integrity = (integrity - v).coerceAtLeast(0f) }
+    private fun damage(v: Float) { if (safe) return; integrity = (integrity - v).coerceAtLeast(0f) }
 
     /** Všechna políčka nálezu jsou odkrytá i očištěná. */
     fun allClear(): Boolean = artCells.all { layers[it] == 0 }

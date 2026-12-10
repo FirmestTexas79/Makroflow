@@ -316,7 +316,10 @@ object SkillStore {
         // odpracovaný čas (docs/adr/0050) – jen spotřebované kusy, zbytek se započte příště
         if (c.units > 0) add(ctx, Gathering.workedId(a.spot.skill), (c.units * sec).toInt())
         if (c.units == 0) return GatherResult(a.spot, c, null)
-        val got = Gathering.split(a.spot.catchTable, c.amount)
+        // schopnost legendárního nástroje: kusy navíc (v Archeologii nálezy navíc, viz níže)
+        val ab = st.ability(a.spot.skill)
+        val bonus = Gathering.abilityExtra(ab, c.units)
+        val got = Gathering.split(a.spot.catchTable, c.amount + if (a.spot.skill == Skill.ARCHAEOLOGY) 0 else bonus)
         for ((r, n) in got) {
             add(ctx, r.itemId, n)
             add(ctx, AwardStore.gatheredId(r.itemId), n)
@@ -324,7 +327,7 @@ object SkillStore {
         val xp = addXp(ctx, a.spot.skill, st.gain(a.spot.skill, a.spot.xp.toDouble() * c.units))
         // Archeologie: na každém TIKu hod na nález, jen do volných míst (docs/adr/0123)
         val finds = if (a.spot.skill == Skill.ARCHAEOLOGY)
-            Archaeology.rollFinds(a.spot, c.units, st.findBonus, st.rarityLuck, st.findSlots - ArchStore.pending(ctx).size).also { ArchStore.addPending(ctx, it) }
+            Archaeology.rollFinds(a.spot, c.units + bonus, st.findBonus, st.rarityLuck, st.findSlots - ArchStore.pending(ctx).size).also { ArchStore.addPending(ctx, it) }
         else emptyList()
         // koření pro Vaření (docs/adr/0145): za kus suroviny, v Archeologii za nález
         val spices = if (a.spot.skill == Skill.ARCHAEOLOGY) rollSpice(ctx, a.spot.skill, finds.size, st)

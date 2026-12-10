@@ -41,19 +41,29 @@ class DropsTest {
         val axes = d.count { it.itemId == Gear.MAKRO_AXE.id }
         assertTrue("sekera ~5 % (bylo $axes z 20000)", axes in 700..1300)
         assertTrue(d.any { it.itemId == Gear.MAKRO_PICKAXE.id })
+        assertTrue(Gear.entries.filter { it.legendary }.all { g -> d.any { it.itemId == g.id } })
         assertTrue(many("GUDWIN", caught = true, n = 3000).none { Gear.from(it.itemId) != null })
     }
 
     @Test fun artifactsAreLegendaryTools() {
-        for (g in listOf(Gear.MAKRO_AXE, Gear.MAKRO_PICKAXE)) {
-            assertEquals(500, g.power)
+        val legends = Gear.entries.filter { it.legendary }
+        assertEquals(9, legends.size)
+        assertEquals(9, legends.map { it.slot }.toSet().size)
+        for (g in legends) {
+            assertEquals(1200, g.power)
+            assertTrue(g.ability != null)
+            assertTrue(d(g))
             assertTrue(g.legendary)
             assertEquals(256, GearArt.gearIcon(g).size)
             assertTrue(ItemInfo.sources(g.id).isNotEmpty())
         }
         val st = SkillState(gear = setOf(Gear.MAKRO_AXE))
-        assertEquals(150, st.gain(Skill.LOGGING, 100.0))
-        assertEquals(0.10, st.gearMulti(Skill.LOGGING), 1e-9)
+        assertEquals(250, st.gain(Skill.LOGGING, 100.0))
+        assertEquals(0.30, st.gearMulti(Skill.LOGGING), 1e-9)
+        assertEquals(Ability.WOODCUTTER_WRATH, st.ability(Skill.LOGGING))
+        assertTrue(SkillState(gear = setOf(Gear.MAKRO_ROD)).afkCapHours(Skill.FISHING) >= 24 * 14)
+        assertEquals(0, Gathering.abilityExtra(Ability.WOODCUTTER_WRATH, 100, kotlin.random.Random(1)) % 4)
+        assertEquals(0, Gathering.abilityExtra(null, 100))
         assertEquals(0.0, st.gearMulti(Skill.MINING), 1e-9)
     }
 

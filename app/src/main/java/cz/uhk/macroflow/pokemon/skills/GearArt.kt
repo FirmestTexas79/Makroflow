@@ -100,7 +100,8 @@ object GearArt {
         Gear.ADV_TUNIC -> fromRows(TUNIC)
         Gear.ADV_PANTS -> fromRows(PANTS)
         Gear.ADV_SLIPPERS -> fromRows(SLIPPERS)
-        Gear.MAKRO_AXE, Gear.MAKRO_PICKAXE -> MaterialArt.artifact(g)!!
+        Gear.MAKRO_AXE, Gear.MAKRO_PICKAXE, Gear.MAKRO_NET, Gear.MAKRO_PICKER, Gear.MAKRO_ROD, Gear.MAKRO_TROWEL,
+        Gear.MAKRO_BRUSH, Gear.MAKRO_SICKLE, Gear.MAKRO_SPADE -> MaterialArt.artifact(g)!!
         Gear.COPPER_AXE -> axe(false, COPPER); Gear.COPPER_PICKAXE -> pickaxe(false, COPPER)
         Gear.SILVER_AXE -> axe(false, SILVER); Gear.SILVER_PICKAXE -> pickaxe(false, SILVER)
         Gear.GOLD_AXE -> axe(false, GOLD); Gear.GOLD_PICKAXE -> pickaxe(false, GOLD)

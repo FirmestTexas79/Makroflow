@@ -245,7 +245,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 cz.uhk.macroflow.pokemon.skills.SkillTree.node("basic_gear")?.let { SS.add(ctx, it.itemId, 1) }
                 // artefakty z Gudwina + materiály z Makromonů na ukázku
-                listOf(cz.uhk.macroflow.pokemon.skills.Gear.MAKRO_AXE, cz.uhk.macroflow.pokemon.skills.Gear.MAKRO_PICKAXE)
+                cz.uhk.macroflow.pokemon.skills.Gear.entries.filter { it.legendary }
                     .forEach { if (SS.count(ctx, it.id) == 0) SS.add(ctx, it.id, 1) }
                 cz.uhk.macroflow.pokemon.skills.Resource.entries.filter { it.isMonsterMaterial }.forEach { SS.add(ctx, it.itemId, 3) }
             }

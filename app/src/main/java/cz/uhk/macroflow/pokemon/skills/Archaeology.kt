@@ -391,7 +391,7 @@ object Archaeology {
 
     /** Štětec rozšiřuje pásmo: stará 0 %, měděný +10 %, stříbrný +22 %, zlatý +40 %. */
     fun brushBandBonus(power: Int): Float = when {
-        power >= 280 -> 0.55f; power >= 150 -> 0.40f; power >= 60 -> 0.22f; power >= 25 -> 0.10f; else -> 0f
+        power >= 1200 -> 1.0f; power >= 280 -> 0.55f; power >= 150 -> 0.40f; power >= 60 -> 0.22f; power >= 25 -> 0.10f; else -> 0f
     }
 
     /** Rychlost čištění štětcem (podíl prachu za art px tahu) – lepší štětec čistí rychleji. */
