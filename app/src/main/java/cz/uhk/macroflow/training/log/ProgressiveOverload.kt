@@ -102,7 +102,7 @@ object ProgressiveOverload {
         return when {
             s >= p.addAt -> {
                 val raw = w * (1 + s / 30.0) / (1 + p.targetAfterAdd / 30.0)
-                val next = Progression.roundTo(max(w + inc, min(raw, w * (1 + p.maxJumpPct))), inc).coerceAtLeast(w + inc)
+                val next = Progression.roundTo(max(Progression.stepUp(e, w, inc), min(raw, w * (1 + p.maxJumpPct))), inc).coerceAtLeast(Progression.stepUp(e, w, inc))
                 Decision(next, p.repsMin, Kind.ADD_WEIGHT,
                     "Minule $got opakování s ${LogSetSheet.kg(w)} kg – progresivní přetížení: přidej na ${LogSetSheet.kg(next)} kg a jeď ${p.repsMin}–${p.repsMax}.", s)
             }

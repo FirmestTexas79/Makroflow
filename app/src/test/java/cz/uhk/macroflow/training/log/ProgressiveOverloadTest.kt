@@ -84,4 +84,15 @@ class ProgressiveOverloadTest {
         assertEquals(Kind.HOLD, d.kind)
         assertEquals(2.0, d.weightKg, 1e-9)
     }
+
+    @Test fun `jednoruzky po 2,5 kg a do 10 kg zebricek`() {
+        val db = ExerciseLibrary.byId("db_shoulder_press")!!
+        assertEquals(2.5, Progression.increment(db), 1e-9)
+        assertEquals(listOf(2.0, 2.5, 3.0), listOf(1.0, 2.0, 2.5).map { Progression.stepUp(db, it) })
+        assertEquals(10.0, Progression.stepUp(db, 9.0), 1e-9)
+        assertEquals(12.5, Progression.stepUp(db, 10.0), 1e-9)
+        assertEquals(10.0, Progression.stepDown(db, 12.5), 1e-9)
+        assertEquals(7.5, Progression.stepDown(db, 8.0), 1e-9)
+        assertEquals(0.0, Progression.stepDown(db, 1.0), 1e-9)
+    }
 }

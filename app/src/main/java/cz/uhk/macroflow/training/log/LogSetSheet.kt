@@ -225,8 +225,8 @@ object LogSetSheet {
         etW.addTextChangedListener(watcher); etR.addTextChangedListener(watcher)
         swSlow.setOnCheckedChangeListener { _, _ -> refresh() }
         fun wStep() = if (swLbs.isChecked) Lbs.STEP else if (inc > 0.0) inc else 2.5
-        v.findViewById<View>(R.id.btnWeightMinus).setOnClickListener { etW.setText(plain((typed() - wStep()).coerceAtLeast(0.0))) }
-        v.findViewById<View>(R.id.btnWeightPlus).setOnClickListener { etW.setText(plain(typed() + wStep())) }
+        v.findViewById<View>(R.id.btnWeightMinus).setOnClickListener { etW.setText(plain(if (swLbs.isChecked || inc <= 0.0) (typed() - wStep()).coerceAtLeast(0.0) else Progression.stepDown(exercise, typed(), inc))) }
+        v.findViewById<View>(R.id.btnWeightPlus).setOnClickListener { etW.setText(plain(if (swLbs.isChecked || inc <= 0.0) typed() + wStep() else Progression.stepUp(exercise, typed(), inc))) }
         // přepnutí přepočítá číslo v poli, váha zůstane stejná
         swLbs.setOnCheckedChangeListener { _, on ->
             prefs.edit().putBoolean(LBS_KEY, on).apply()

@@ -55,10 +55,20 @@ object Progression {
     /** Nejmenší rozumný přírůstek váhy (kg); 0 = cvik s vlastní vahou, progrese přes opakování. */
     fun increment(e: Exercise): Double = when (e.equipment) {
         Equipment.BARBELL -> 2.5
-        Equipment.DUMBBELL -> 2.0
+        Equipment.DUMBBELL -> 2.5
         Equipment.CABLE, Equipment.MACHINE, Equipment.OTHER -> 2.5
         Equipment.BAR, Equipment.BODYWEIGHT -> 0.0
     }
+
+    /** Jednoručky do 10 kg se dělají po 1 kg a k tomu 2,5 a 7,5; nad 10 kg po 2,5 kg. */
+    private val DB_LOW = listOf(1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 7.5, 8.0, 9.0, 10.0)
+
+    /** Další váha nahoru / dolů od [w] (kg) pro cvik [e]; jednoručky podle žebříčku výše, jinak o [increment]. */
+    fun stepUp(e: Exercise, w: Double, inc: Double = increment(e)): Double =
+        if (e.equipment == Equipment.DUMBBELL && w < 10.0 - 1e-9) DB_LOW.first { it > w + 1e-9 } else w + inc
+
+    fun stepDown(e: Exercise, w: Double, inc: Double = increment(e)): Double =
+        if (e.equipment == Equipment.DUMBBELL && w <= 10.0 + 1e-9) DB_LOW.lastOrNull { it < w - 1e-9 } ?: 0.0 else (w - inc).coerceAtLeast(0.0)
 
     data class Session(val day: Int, val sets: List<LoggedSet>) {
         /** Pracovní série ([ProgressiveOverload.workingSets]): rozehřívací a dojížděcí se nepočítají. */
