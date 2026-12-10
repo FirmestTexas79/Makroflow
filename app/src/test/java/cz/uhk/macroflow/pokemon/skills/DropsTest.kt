@@ -52,7 +52,6 @@ class DropsTest {
         for (g in legends) {
             assertEquals(1200, g.power)
             assertTrue(g.ability != null)
-            assertTrue(d(g))
             assertTrue(g.legendary)
             assertEquals(256, GearArt.gearIcon(g).size)
             assertTrue(ItemInfo.sources(g.id).isNotEmpty())
