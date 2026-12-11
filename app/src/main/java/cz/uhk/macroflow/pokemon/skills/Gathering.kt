@@ -518,7 +518,9 @@ enum class Gear(
         fun from(id: String?) = entries.firstOrNull { it.id == id }
         fun fromCode(code: Int) = entries.firstOrNull { it.code == code }
         /** Co se dá nasadit do slotu (prsteny do obou prstenových). */
+        /** Co jde nasadit do [slot]; legendární artefakty (ADR 0168) až na konci seznamu. */
         fun fitting(slot: GearSlot) = entries.filter { it.slot == slot || (it.slot == GearSlot.RING_1 && slot == GearSlot.RING_2) }
+            .sortedBy { it.legendary }
     }
 }
 

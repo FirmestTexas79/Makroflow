@@ -89,7 +89,7 @@ class ArchaeologyTest {
         assertEquals(Archaeology.BASE_PROBES + 2, st.probes)
         assertTrue(st.outline)
         val trowels = listOf(Gear.OLD_TROWEL, Gear.COPPER_TROWEL, Gear.SILVER_TROWEL, Gear.GOLD_TROWEL)
-        assertEquals(trowels + Gear.DEEP_TROWEL, Gear.fitting(GearSlot.TROWEL))
+        assertEquals(trowels + Gear.DEEP_TROWEL + Gear.MAKRO_TROWEL, Gear.fitting(GearSlot.TROWEL))
         for (i in 1 until trowels.size) assertTrue(trowels[i].power > trowels[i - 1].power)
         for (g in GearCrafting.ARCH_SET + trowels + Gear.fitting(GearSlot.BRUSH)) assertEquals(256, GearArt.gearIcon(g).size)
         assertTrue(GearSet.ARCHAEOLOGIST.bonusText.contains("archeologii"))

@@ -16,7 +16,7 @@ class NetsTest {
             assertTrue((b.xpBonus[Skill.BUG_CATCHING] ?: 0.0) > (a.xpBonus[Skill.BUG_CATCHING] ?: 0.0))
             assertTrue((b.multiBonus[Skill.BUG_CATCHING] ?: 0.0) >= (a.multiBonus[Skill.BUG_CATCHING] ?: 0.0))
         }
-        assertEquals(nets, Gear.fitting(GearSlot.NET))
+        assertEquals(nets + Gear.MAKRO_NET, Gear.fitting(GearSlot.NET))
         assertEquals(4, SkillState(gear = setOf(Gear.GOLD_NET)).afkCapHours(Skill.BUG_CATCHING) - SkillState().afkCapHours(Skill.BUG_CATCHING))
         for (n in nets) assertEquals(256, GearArt.gearIcon(n).size)
     }

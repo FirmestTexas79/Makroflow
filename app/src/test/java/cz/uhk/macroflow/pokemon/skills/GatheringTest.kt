@@ -74,7 +74,7 @@ class GatheringTest {
         assertEquals(listOf(GearSlot.AXE, GearSlot.PICKAXE, GearSlot.NET, GearSlot.PICKER), GearSlot.of(GearTab.TOOLS))   // česák místo lucerny
         assertEquals(4, GearSlot.of(GearTab.TOOLS2).size)
         assertEquals(null, Gear.fromCode(32))                                       // bývalá Signální lucerna
-        assertEquals(listOf(Gear.OLD_AXE, Gear.MAKRO_AXE, Gear.COPPER_AXE, Gear.SILVER_AXE, Gear.GOLD_AXE, Gear.OBSIDIAN_AXE, Gear.DEEP_AXE), Gear.fitting(GearSlot.AXE))
+        assertEquals(listOf(Gear.OLD_AXE, Gear.COPPER_AXE, Gear.SILVER_AXE, Gear.GOLD_AXE, Gear.OBSIDIAN_AXE, Gear.DEEP_AXE, Gear.MAKRO_AXE), Gear.fitting(GearSlot.AXE))
         assertEquals(Gear.OLD_PICKAXE, Gear.fromCode(2))
         val codes = Gear.entries.map { it.code }
         assertEquals(codes.size, codes.toSet().size)

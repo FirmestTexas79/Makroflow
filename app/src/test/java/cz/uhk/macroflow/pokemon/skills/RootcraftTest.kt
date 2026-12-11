@@ -49,7 +49,7 @@ class RootcraftTest {
 
     @Test fun spadesClimbAndOpenTheDeeperPatches() {
         for (i in 1 until spades.size) assertTrue(spades[i].power > spades[i - 1].power)
-        assertEquals(spades + Gear.DEEP_SPADE, Gear.fitting(GearSlot.SPADE))
+        assertEquals(spades + Gear.DEEP_SPADE + Gear.MAKRO_SPADE, Gear.fitting(GearSlot.SPADE))
         assertEquals(listOf(GearSlot.SPADE), GearSlot.of(GearTab.TOOLS3))
         fun reachable(g: Gear, level: Int) = spots.filter { Gathering.efficiency(g.power, level, 0.0) >= it.required }
         assertEquals(listOf(GatherSpot.HAIR_ROOTS), reachable(Gear.OLD_SPADE, 1))
