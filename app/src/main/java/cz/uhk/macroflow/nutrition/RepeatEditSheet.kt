@@ -35,6 +35,8 @@ class RepeatEditSheet(
     items: List<Item>,
     /** Jen u uložené šablony: uloží upravené suroviny zpět do šablony (tlačítko „Uložit změny do šablony“). */
     private val onSaveTemplate: ((List<Item>) -> Unit)? = null,
+    /** Jen u uložené šablony: tlačítko „Smazat šablonu“ (volající se ještě zeptá). */
+    private val onDeleteTemplate: (() -> Unit)? = null,
     private val onLog: (List<Item>) -> Unit
 ) {
     private val groups = MealRepeat.groups(items).toMutableList()
@@ -75,6 +77,10 @@ class RepeatEditSheet(
                 dialog.dismiss()
                 onSaveTemplate?.invoke(out)
             }
+        }
+        root.findViewById<View>(R.id.btnEditDeleteTemplate).apply {
+            visibility = if (onDeleteTemplate != null) View.VISIBLE else View.GONE
+            setOnClickListener { dialog.dismiss(); onDeleteTemplate?.invoke() }
         }
         render()
         dialog.show()

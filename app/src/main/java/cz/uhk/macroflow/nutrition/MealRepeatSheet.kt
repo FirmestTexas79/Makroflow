@@ -166,18 +166,19 @@ class MealRepeatSheet(
         }
 
         // ── Posledních 7 dní ──
+        val saved = templates.map { it.kind to it.items }.toSet()
         val nonEmpty = days.filter { it.second.isNotEmpty() }
         if (nonEmpty.isEmpty()) content.addView(note("Za posledních 7 dní nic zapsaného."))
         nonEmpty.forEach { (date, items) ->
-            val isToday = date == LocalDate.now()
             val label = dayLabel(date) + " · ${MealRepeat.totalKcal(items)} kcal"
             section(inflater, label,
                 onAddDay = null,                       // tlačítko „Celý den“ zrušeno (21/12/10); celý den jde uložit záložkou
-                onSaveDay = { askName(Kind.DAY, MealRepeat.defaultName(Kind.DAY, null, date.dayOfMonth, date.monthValue), items) })
+                onSaveDay = if ((Kind.DAY.name to MealRepeat.encode(items)) in saved) null else { { askName(Kind.DAY, MealRepeat.defaultName(Kind.DAY, null, date.dayOfMonth, date.monthValue), items) } })
             val card = card()
             MealRepeat.meals(items).forEachIndexed { i, meal ->
                 row(inflater, card, i > 0, meal.time.ifEmpty { "–" }, slotColor(meal.time), meal.label, meal.items,
-                    onSave = { askName(Kind.MEAL, MealRepeat.defaultName(Kind.MEAL, meal.label, date.dayOfMonth, date.monthValue), meal.items) },
+                    onSave = if ((Kind.MEAL.name to MealRepeat.encode(meal.items)) in saved) null else
+                        { { askName(Kind.MEAL, MealRepeat.defaultName(Kind.MEAL, meal.label, date.dayOfMonth, date.monthValue), meal.items) } },
                     onClick = { edit(meal.label, meal.items, keepTimes = false) },
                     onLongClick = null)
             }
@@ -299,7 +300,7 @@ class MealRepeatSheet(
     /** Úprava uložené šablony: suroviny a váhy se mění v panelu, název se zeptá při uložení. */
     private fun editTemplate(t: MealTemplateEntity, items: List<Item>, isDay: Boolean) {
         if (items.isEmpty()) return
-        RepeatEditSheet(ctx, t.name, items, onSaveTemplate = { edited ->
+        RepeatEditSheet(ctx, t.name, items, onDeleteTemplate = { confirmDelete(t) }, onSaveTemplate = { edited ->
             val input = EditText(ctx).apply {
                 setText(t.name); setSelection(text.length)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -344,9 +345,24 @@ class MealRepeatSheet(
             .setPositiveButton("Uložit") { _, _ ->
                 val name = input.text.toString().trim().ifEmpty { suggestion }
                 fragment.viewLifecycleOwner.lifecycleScope.launch {
-                    MealRepeatRepository.saveTemplate(app, name, kind, items)
-                    Toast.makeText(app, "Šablona „$name“ uložena", Toast.LENGTH_SHORT).show()
-                    reload()
+                    // stejný název a druh = přepsat, ne zakládat druhou kopii
+                    val same = MealRepeatRepository.templates(app).firstOrNull { it.kind == kind.name && it.name.equals(name, ignoreCase = true) }
+                    if (same == null) {
+                        MealRepeatRepository.saveTemplate(app, name, kind, items)
+                        Toast.makeText(app, "Šablona „$name“ uložena", Toast.LENGTH_SHORT).show()
+                        reload()
+                    } else MaterialAlertDialogBuilder(ctx)
+                        .setTitle("Šablona „${same.name}“ už existuje")
+                        .setMessage("Přepsat ji tímhle jídlem?")
+                        .setPositiveButton("Přepsat") { _, _ ->
+                            fragment.viewLifecycleOwner.lifecycleScope.launch {
+                                MealRepeatRepository.updateTemplate(app, same, same.name, items)
+                                Toast.makeText(app, "Šablona „${same.name}“ přepsána", Toast.LENGTH_SHORT).show()
+                                reload()
+                            }
+                        }
+                        .setNegativeButton("Zrušit", null)
+                        .show()
                 }
             }
             .setNegativeButton("Zrušit", null)
