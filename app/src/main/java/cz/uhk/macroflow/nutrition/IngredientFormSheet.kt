@@ -159,7 +159,7 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
             kcal = FoodEnergy.kj(p ?: 0f, c ?: 0f, f ?: 0f, num(R.id.etIngFiber) ?: 0f) / FoodEnergy.KJ_PER_KCAL.toFloat()
         }
         if (kcal > 950f || (p ?: 0f) + (c ?: 0f) + (f ?: 0f) > 105f) { toast("Hodnoty jsou na 100 g – zkontroluj je"); return }
-        cz.uhk.macroflow.energy.MacroSanity.problem(c ?: 0f, f ?: 0f, num(R.id.etIngSugar) ?: Float.NaN, num(R.id.etIngSat) ?: Float.NaN, num(R.id.etIngSalt) ?: Float.NaN)
+        cz.uhk.macroflow.energy.MacroSanity.problem(c ?: Float.NaN, f ?: Float.NaN, num(R.id.etIngSugar) ?: Float.NaN, num(R.id.etIngSat) ?: Float.NaN, num(R.id.etIngSalt) ?: Float.NaN)
             ?.let { toast(it); return }
         val per100 = floatArrayOf(kcal, p ?: 0f, c ?: 0f, f ?: 0f, num(R.id.etIngFiber) ?: 0f,
             num(R.id.etIngSugar) ?: Float.NaN, num(R.id.etIngSat) ?: Float.NaN, num(R.id.etIngSalt) ?: Float.NaN)

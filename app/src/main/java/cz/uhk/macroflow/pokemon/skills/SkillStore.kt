@@ -317,9 +317,9 @@ object SkillStore {
         if (c.units > 0) add(ctx, Gathering.workedId(a.spot.skill), (c.units * sec).toInt())
         if (c.units == 0) return GatherResult(a.spot, c, null)
         // schopnost legendárního nástroje: kusy navíc (v Archeologii nálezy navíc, viz níže)
-        val ab = st.ability(a.spot.skill)
-        val bonus = Gathering.abilityExtra(ab, c.units)
-        val golden = ab == Ability.GOLDEN_CATCH
+        val abs = st.abilities(a.spot.skill)
+        val bonus = abs.sumOf { Gathering.abilityExtra(it, c.units) }
+        val golden = Ability.GOLDEN_CATCH in abs
         val got = Gathering.split(a.spot.catchTable, c.amount + if (a.spot.skill == Skill.ARCHAEOLOGY || golden) 0 else bonus).let { m ->
             // Zlatý úlovek: bonus je vždy nejvzácnější ryba místa (nejnižší šance v tabulce)
             val rare = if (golden && bonus > 0) Gathering.rarest(a.spot.catchTable) else null

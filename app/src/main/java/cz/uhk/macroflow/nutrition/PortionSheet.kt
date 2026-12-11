@@ -139,6 +139,17 @@ object PortionSheet {
         }
 
         // Rychlé porce
+        fun chip(label: String, g: Float) = Chip(ctx).apply {
+            text = label
+            isCheckable = true
+            chipBackgroundColor = ContextCompat.getColorStateList(ctx, R.color.profile_toggle_bg)
+            setTextColor(ContextCompat.getColorStateList(ctx, R.color.profile_toggle_text))
+            chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.brand_primary_alpha30)
+            chipStrokeWidth = dp(1).toFloat()
+            isCheckedIconVisible = false
+            tag = g
+            setOnClickListener { et.setText(SnackRowBinder.grams(g).replace(',', '.')) }
+        }
         SnackCatalog.portionPresets(snack).forEach { p ->
             chips.addView(Chip(ctx).apply {
                 text = "${p.label} · ${SnackRowBinder.grams(p.grams)}"
@@ -178,10 +189,17 @@ object PortionSheet {
         scope.launch {
             val app = ctx.applicationContext
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-            target = withContext(Dispatchers.IO) {
-                MacroFlowEngine.calculateDailyStatusForDate(app, Date(), db.consumedSnackDao().getConsumedByDateSync(today))
+            val (status, last) = withContext(Dispatchers.IO) {
+                MacroFlowEngine.calculateDailyStatusForDate(app, Date(), db.consumedSnackDao().getConsumedByDateSync(today)) to
+                    runCatching { db.consumedSnackDao().lastGrams(snack.name) }.getOrNull()
             }
-            refresh()
+            target = status
+            // naposledy snědené množství (ADR 0170): předvyplní se a dostane vlastní volbu na začátku
+            Amounts.lastPreset(last, base)?.let { g ->
+                chips.addView(chip("naposledy · ${SnackRowBinder.grams(g)}", g), 0)
+                if (abs((grams() ?: 0f) - base) < 0.6f) et.setText(SnackRowBinder.grams(g).replace(',', '.'))
+            }
+            refresh(); syncChips()
         }
 
         confirm.setOnClickListener {

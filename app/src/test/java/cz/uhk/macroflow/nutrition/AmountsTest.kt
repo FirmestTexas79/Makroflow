@@ -51,4 +51,11 @@ class AmountsTest {
         val milk = f.copy(name = "Mléko", packageG = 1000f, liquid = true)
         assertEquals("100ml", FoodCatalog.toSnack(milk).weight)
     }
+
+    @Test fun lastAmountOfferedOnlyWhenDifferent() {
+        org.junit.Assert.assertEquals(65f, Amounts.lastPreset(65f, 100f)!!, 0.001f)
+        org.junit.Assert.assertNull(Amounts.lastPreset(100f, 100f))
+        org.junit.Assert.assertNull(Amounts.lastPreset(null, 100f))
+        org.junit.Assert.assertNull(Amounts.lastPreset(0f, 100f))
+    }
 }

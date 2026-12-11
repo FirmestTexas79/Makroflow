@@ -59,7 +59,9 @@ class DropsTest {
         val st = SkillState(gear = setOf(Gear.MAKRO_AXE))
         assertEquals(250, st.gain(Skill.LOGGING, 100.0))
         assertEquals(0.30, st.gearMulti(Skill.LOGGING), 1e-9)
-        assertEquals(Ability.WOODCUTTER_WRATH, st.ability(Skill.LOGGING))
+        assertEquals(setOf(Ability.WOODCUTTER_WRATH), st.abilities(Skill.LOGGING))
+        assertEquals(setOf(Ability.TOMB_SCENT, Ability.STEADY_HAND),
+            SkillState(gear = setOf(Gear.MAKRO_BRUSH, Gear.MAKRO_TROWEL)).abilities(Skill.ARCHAEOLOGY))
         assertTrue(SkillState(gear = setOf(Gear.MAKRO_ROD)).afkCapHours(Skill.FISHING) >= 24 * 14)
         assertEquals(0, Gathering.abilityExtra(Ability.WOODCUTTER_WRATH, 100, kotlin.random.Random(1)) % 4)
         assertEquals(0, Gathering.abilityExtra(null, 100))

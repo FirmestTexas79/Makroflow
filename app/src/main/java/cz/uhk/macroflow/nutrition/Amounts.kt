@@ -74,6 +74,13 @@ object Amounts {
     fun unitFor(name: String, weight: String = ""): String =
         if (SnackCatalog.unit(weight) == "ml" || isLiquidName(name)) "ml" else "g"
 
+    /**
+     * Naposledy snědené množství jako volba (ADR 0170): jen rozumné hodnoty a jen když se liší od porce [base]
+     * (jinak by byly dvě stejné volby). Null = nenabízet.
+     */
+    fun lastPreset(last: Float?, base: Float): Float? =
+        last?.takeIf { it in 1f..2000f && abs(it - base) >= 0.5f }
+
     fun fmt(v: Float): String = if (abs(v - Math.round(v)) < 0.05f) Math.round(v).toString()
         else String.format(Locale("cs"), "%.1f", v)
 }

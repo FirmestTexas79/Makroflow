@@ -19,6 +19,10 @@ interface ConsumedSnackDao {
     fun composedMeals(): Flow<List<ConsumedSnackEntity>>
 
     /** Jídla od data (yyyy-MM-dd, včetně) – snídaně v kapitole Ozvěna (docs/adr/0095). */
+    /** Kolik gramů se snědlo naposledy (jednoduchá potravina, ne složené jídlo) – předvyplnění porce (ADR 0170). */
+    @Query("SELECT grams FROM consumed_snacks WHERE name = :name AND grams > 0 AND (parts IS NULL OR parts = '') ORDER BY timestamp DESC LIMIT 1")
+    fun lastGrams(name: String): Float?
+
     @Query("SELECT * FROM consumed_snacks WHERE date >= :date")
     fun getConsumedSinceSync(date: String): List<ConsumedSnackEntity>
 
