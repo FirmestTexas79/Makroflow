@@ -1,4 +1,4 @@
-# Předávka pro další chat (stav k 3. 12. 2026)
+# Předávka pro další chat (stav k 3. 12. 2026; novější stav je v posledních ADR 0155–0169)
 
 > **Pro nový chat:** přečti tenhle soubor celý a pak `docs/adr/0145-vareni-hostinec.md`. Samuelovi odpovídej
 > česky, texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).

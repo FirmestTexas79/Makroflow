@@ -14,5 +14,6 @@ povolání, se všemi staty zvednutými a se zvláštní schopností.
 - Debug: `adb … --ez seed_legend true` dá všechny.
 
 ## Důsledky
-- Česák nemá skutečné znovudozrání stromu a prut rybu o stupeň vzácnější – je to jen kus navíc / ×3.
+- Česák: v AFK modelu sadu žádný stav stromu nemá, „znovudozrání“ je proto kus navíc (15 %).
+- Prut (Zlatý úlovek): bonusová ryba je vždy nejvzácnější druh místa (`Gathering.rarest`, nejnižší šance v tabulce).
 - Nové legendární nástroje stačí přidat do `Gear` s `legendary = true` a `ability`; drop, texty a testy je vezmou samy.

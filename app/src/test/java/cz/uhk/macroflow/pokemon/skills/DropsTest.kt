@@ -66,6 +66,11 @@ class DropsTest {
         assertEquals(0.0, st.gearMulti(Skill.MINING), 1e-9)
     }
 
+    @Test fun goldenCatchTargetsRarestFish() {
+        assertEquals(Resource.FISH_GRAYLING, Gathering.rarest(GatherSpot.SHALLOWS.catchTable))
+        assertEquals(Resource.FISH_LUMENFIN, Gathering.rarest(GatherSpot.THRONE_LIGHT.catchTable))
+    }
+
     @Test fun materialsHaveArtAndInfo() {
         for (r in Resource.entries.filter { it.isMonsterMaterial }) {
             assertEquals(144, SkillArt.resourceIcon(r).size)

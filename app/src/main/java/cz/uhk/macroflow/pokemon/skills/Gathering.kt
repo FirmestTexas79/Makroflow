@@ -52,7 +52,7 @@ enum class Ability(val label: String, val text: String, val skill: Skill, val ch
     VEIN_OF_MAKROMONS("Žíla Makromonů", "každá 12. ruda se zpracuje ×4", Skill.MINING, 1.0 / 12, 3),
     SWARM_VEIL("Rojový závoj", "15 % šance, že se hmyz chytí ×3", Skill.BUG_CATCHING, 0.15, 2),
     EVERLASTING_HARVEST("Věčná úroda", "15 % šance, že strom hned znovu dozraje (kus navíc)", Skill.ORCHARD, 0.15, 1),
-    GOLDEN_CATCH("Zlatý úlovek", "10 % ryb se chytí ×3; ryba nikdy neuteče – úlovek nepropadá ani po stropu AFK", Skill.FISHING, 0.10, 2),
+    GOLDEN_CATCH("Zlatý úlovek", "10 % úlovků přinese navíc rybu nejvzácnějšího druhu z místa; ryba nikdy neuteče – úlovek nepropadá ani po stropu AFK", Skill.FISHING, 0.10, 1),
     TOMB_SCENT("Hrobkový čich", "15 % šance na nález navíc", Skill.ARCHAEOLOGY, 0.15, 1),
     STEADY_HAND("Neomylná ruka", "nález se při odkrývání nikdy nepoškodí", Skill.ARCHAEOLOGY),
     WISP_GATHER("Bludičkový sběr", "20 % šance na bylinu navíc", Skill.HERBALISM, 0.20, 1),
@@ -787,6 +787,9 @@ object Gathering {
     fun abilityExtra(ab: Ability?, units: Int, rng: Random = Random.Default): Int =
         if (ab == null || ab.extra <= 0 || ab.chance <= 0.0) 0
         else (0 until units).count { rng.nextDouble() < ab.chance } * ab.extra
+
+    /** Nejvzácnější druh z tabulky úlovků (nejnižší šance) – pro Zlatý úlovek. */
+    fun rarest(table: List<Pair<Resource, Int>>): Resource? = table.minByOrNull { it.second }?.first
 
     /** Rozdělí [amount] kusů podle tabulky úlovků (šance v %) – rybářská místa (docs/adr/0120). */
     fun split(table: List<Pair<Resource, Int>>, amount: Int, rng: Random = Random.Default): Map<Resource, Int> {

@@ -319,6 +319,15 @@ class MealRepeatSheet(
                         reload()
                     }
                 }
+                .setNeutralButton("Jako novou") { _, _ ->
+                    val typed = input.text.toString().trim().ifEmpty { t.name }
+                    val name = if (typed.equals(t.name, ignoreCase = true)) "$typed (kopie)" else typed
+                    fragment.viewLifecycleOwner.lifecycleScope.launch {
+                        MealRepeatRepository.saveTemplate(app, name, if (isDay) Kind.DAY else Kind.MEAL, edited)
+                        Toast.makeText(app, "Uložena nová šablona „$name“", Toast.LENGTH_SHORT).show()
+                        reload()
+                    }
+                }
                 .setNegativeButton("Zrušit", null)
                 .show()
         }) { edited ->
