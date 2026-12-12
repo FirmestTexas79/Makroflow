@@ -70,7 +70,13 @@ internal fun PokemonBattleView.trainerMonFainted() {
             val lines = mutableListOf("YOU DEFEATED" to t.battleName)
             if (rank != null) lines += rankLines(rank)
             if (coins > 0) lines += "YOU GOT" to "$coins MAKRO COINS!"
-            lines.forEachIndexed { i, (a, b) -> handler.postDelayed({ setText(a, b) }, 900L + i * 1500L) }
+            lines.forEachIndexed { i, (a, b) ->
+                handler.postDelayed({
+                    setText(a, b)
+                    // legendární artefakt z Gudwina (ADR 0168): zvonivý záblesk
+                    if (a == LEGENDARY_LINE) cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(context, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.CHIME)
+                }, 900L + i * 1500L)
+            }
             handler.postDelayed({ onCaught?.invoke() }, 900L + lines.size * 1500L + 400L)
         }
     }.start()
@@ -160,7 +166,13 @@ internal fun PokemonBattleView.enemyFainted() {
             val lines = mutableListOf<Pair<String, String>>()
             if (coins > 0) lines += "YOU GOT" to (if (coins == 1) "1 MAKRO COIN!" else "$coins MAKRO COINS!")
             lines += dropLines(drops)
-            lines.forEachIndexed { i, (a, b) -> handler.postDelayed({ setText(a, b) }, 900L + i * 1500L) }
+            lines.forEachIndexed { i, (a, b) ->
+                handler.postDelayed({
+                    setText(a, b)
+                    // legendární artefakt z Gudwina (ADR 0168): zvonivý záblesk
+                    if (a == LEGENDARY_LINE) cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(context, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.CHIME)
+                }, 900L + i * 1500L)
+            }
             handler.postDelayed({
                 onCaught?.invoke()
             }, if (lines.isEmpty()) 2000L else 900L + lines.size * 1500L + 400L)
@@ -190,10 +202,12 @@ internal fun PokemonBattleView.dropLabel(id: String): String {
     return java.text.Normalizer.normalize(label, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").uppercase()
 }
 
+internal const val LEGENDARY_LINE = "* LEGENDARY *"
+
 internal fun PokemonBattleView.dropLines(drops: List<cz.uhk.macroflow.pokemon.skills.Drops.Drop>) =
     drops.map { d ->
         val legendary = cz.uhk.macroflow.pokemon.skills.Gear.from(d.itemId)?.legendary == true
-        (if (legendary) "* LEGENDARY *" else "FOUND") to ((if (d.amount > 1) "${d.amount}X " else "") + dropLabel(d.itemId) + "!")
+        (if (legendary) LEGENDARY_LINE else "FOUND") to ((if (d.amount > 1) "${d.amount}X " else "") + dropLabel(d.itemId) + "!")
     }
 
 internal fun PokemonBattleView.skillLines(r: cz.uhk.macroflow.pokemon.skills.SkillStore.XpResult?): List<Pair<String, String>> {
