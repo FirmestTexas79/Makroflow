@@ -295,9 +295,11 @@ object SkillStore {
                             /** Nové nálezy čekající na vykopání (Archeologie, docs/adr/0123). */
                             val finds: List<Artifact> = emptyList(),
                             /** Koření pro Vaření, které při tom padlo (docs/adr/0145). */
-                            val spices: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap()) {
+                            val spices: Map<cz.uhk.macroflow.pokemon.cooking.Spice, Int> = emptyMap(),
+                            /** Klobouk, který při tom padl (rybářský / pirátský, docs/adr/0179). */
+                            val hat: cz.uhk.macroflow.pokemon.cosmetic.Hat? = null) {
         val gotText: String get() = Gathering.gotText(got.ifEmpty { mapOf(spot.resource to claim.amount) }) +
-            spices.entries.joinToString("") { (s, n) -> ", ${n}× ${s.label}" }
+            spices.entries.joinToString("") { (s, n) -> ", ${n}× ${s.label}" } + (hat?.let { " a 🎩 ${it.label}!" } ?: "")
     }
 
     /**
@@ -337,7 +339,10 @@ object SkillStore {
         // koření pro Vaření (docs/adr/0145): za kus suroviny, v Archeologii za nález
         val spices = if (a.spot.skill == Skill.ARCHAEOLOGY) rollSpice(ctx, a.spot.skill, finds.size, st)
             else rollSpice(ctx, a.spot.skill, c.units, st, secPerPiece = sec)           // podle odpracovaného času
-        return GatherResult(a.spot, c, xp, got, finds, spices)
+        val hat = cz.uhk.macroflow.pokemon.cosmetic.HatDrops.gatherHat(a.spot.skill)
+            ?.takeIf { count(ctx, it.id) <= 0 && kotlin.random.Random.nextDouble() < cz.uhk.macroflow.pokemon.cosmetic.HatDrops.gatherChance(c.units * sec) }
+            ?.also { cz.uhk.macroflow.pokemon.cosmetic.Hats.grant(ctx, it) }
+        return GatherResult(a.spot, c, xp, got, finds, spices, hat)
     }
 
     /**

@@ -130,11 +130,16 @@ object PartySync {
     fun openChest(ctx: Context, pending: Pending, rng: Random = Random.Default): Chest.Loot? {
         val key = "${pending.partyId}|${pending.week}"
         if (key in claimed(ctx)) return null
-        // kuchařská čapka jen z Gudwina, koruna jen promo kódem (docs/adr/0177, 0178)
+        // v truhle jen cylindr a baret; ostatní klobouky mají vlastní zdroj (docs/adr/0177–0179)
         val unowned = Hat.entries.filter { it.inChests && SkillStore.count(ctx, it.id) <= 0 }.map { it.id }
-        val loot = Chest.open(pending.rank, unowned, rng) ?: return null
+        val base = Chest.open(pending.rank, unowned, rng) ?: return null
+        // raidová truhla: klobouk bosse toho týdne (docs/adr/0179)
+        val bossHat = if (!pending.isRaid) null else mondayOf(pending.week.removeSuffix(RAID_SUFFIX))
+            ?.let { cz.uhk.macroflow.pokemon.cosmetic.HatDrops.raidHat(cz.uhk.macroflow.pokemon.raid.Raid.bossFor(it)) }
+            ?.takeIf { SkillStore.count(ctx, it.id) <= 0 && rng.nextDouble() < cz.uhk.macroflow.pokemon.cosmetic.HatDrops.RAID_CHANCE }
+        val loot = base.copy(bonus = bossHat?.let { Chest.Line(it.id, 1) })
         val coins = AppDatabase.getDatabase(ctx).coinDao()
-        (loot.guaranteed + loot.roll).forEach { l ->
+        (loot.guaranteed + loot.roll + listOfNotNull(loot.bonus)).forEach { l ->
             when {
                 l.itemId == Chest.COINS -> coins.addCoins(l.amount)
                 Hat.from(l.itemId) != null -> Hats.grant(ctx, Hat.from(l.itemId)!!)

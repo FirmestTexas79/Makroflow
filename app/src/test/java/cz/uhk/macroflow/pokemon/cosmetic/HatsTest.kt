@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Klobouky (docs/adr/0174, 0177, 0178). */
+/** Klobouky (docs/adr/0174, 0177, 0178, 0179). */
 class HatsTest {
 
     @Test fun `kody a id jsou jedinecne a pohledy maji barvy a platnou kotvu`() {
@@ -27,6 +27,28 @@ class HatsTest {
         assertEquals(listOf(Hat.CROWN), Hat.entries.filter { it.royal })
         assertFalse(Hat.CROWN.inChests)
         assertFalse(Hat.CHEF.inChests)
-        assertTrue(listOf(Hat.BERET, Hat.STRAW, Hat.PIRATE, Hat.SOMBRERO, Hat.OFFICER).all { it.inChests })
+    }
+
+    @Test fun `kazdy klobouk ma prave jeden zdroj`() {
+        val raid = cz.uhk.macroflow.pokemon.raid.RaidBoss.entries.mapNotNull { HatDrops.raidHat(it) }
+        val gather = cz.uhk.macroflow.pokemon.skills.Skill.entries.mapNotNull { HatDrops.gatherHat(it) }
+        val chest = Hat.entries.filter { it.inChests }
+        assertEquals(listOf(Hat.TOPHAT, Hat.BERET), chest)
+        assertEquals(setOf(Hat.SOMBRERO, Hat.COWBOY), raid.toSet())
+        assertEquals(setOf(Hat.BUCKET, Hat.PIRATE), gather.toSet())
+        val other = listOf(Hat.CHEF, Hat.STRAW, Hat.OFFICER, Hat.CROWN)          // Gudwin, quest, Aréna, promo
+        val all = chest + raid + gather + other
+        assertEquals(all.size, all.toSet().size)
+        assertEquals(Hat.entries.toSet(), all.toSet())
+        assertEquals("hat_straw", cz.uhk.macroflow.pokemon.quests.QuestRewards.forStage(HatDrops.STRAW_QUEST, 3)?.itemId)
+    }
+
+    @Test fun `sance pri sberu roste s casem a prumer je GATHER_HOURS`() {
+        assertEquals(0.0, HatDrops.gatherChance(0), 1e-9)
+        assertTrue(HatDrops.gatherChance(3600) in 0.005..0.008)
+        assertEquals(1 - Math.exp(-1.0), HatDrops.gatherChance((HatDrops.GATHER_HOURS * 3600).toLong()), 1e-6)
+        // dvakrát po hodině = jednou za dvě hodiny
+        val one = HatDrops.gatherChance(3600)
+        assertEquals(HatDrops.gatherChance(7200), 1 - (1 - one) * (1 - one), 1e-9)
     }
 }

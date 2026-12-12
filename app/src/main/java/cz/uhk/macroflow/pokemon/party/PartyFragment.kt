@@ -484,6 +484,10 @@ class PartyFragment : Fragment() {
                     b.addView(u.spacer(8f))
                     b.addView(u.text("Hod na vzácnost: ${loot.tier.label}", 18f, loot.tier.color).apply { setShadowLayer(0.01f, u.dp, u.dp, 0x66000000) })
                     b.addView(u.text("✦ ${lineLabel(loot.roll)}", 24f, loot.tier.color).apply { setShadowLayer(0.01f, u.dp, u.dp, 0x66000000) })
+                    loot.bonus?.let { bl ->
+                        b.addView(u.spacer(8f))
+                        b.addView(u.text("🎩 Boss ti nechal: ${lineLabel(bl)}", 22f, Chest.Tier.LEGENDARY.color).apply { setShadowLayer(0.01f, u.dp, u.dp, 0x66000000) })
+                    }
                     b.addView(u.spacer(8f))
                     b.addView(u.button("Super!") {
                         close(); stage.close(); stage.isClickable = true

@@ -101,7 +101,10 @@ object Ranked {
         if (cloud != null && cloud > points(ctx)) prefs(ctx).edit().putInt(POINTS, cloud).apply()
     }
 
-    data class Outcome(val result: Result, val coins: Int)
+    /** [newBest] = poprvé dosažený rank (služební čepice od Platiny, docs/adr/0179). */
+    data class Outcome(val result: Result, val coins: Int, val newBest: Tier? = null)
+
+    fun bestTier(ctx: Context): Tier = Tier.entries[maxOf(prefs(ctx).getInt(BEST, 0), tierOf(points(ctx)).ordinal).coerceIn(0, Tier.entries.size - 1)]
 
     fun record(ctx: Context, won: Boolean): Outcome {
         val p = prefs(ctx)
@@ -110,8 +113,9 @@ object Ranked {
         val best = p.getInt(BEST, 0)
         var coins = if (won) coinsForWin(tier) else 0
         val e = p.edit().putInt(POINTS, r.after).putInt(MATCHES, matches(ctx) + 1)
-        if (tier.ordinal > best) { coins += promotionCoins(tier); e.putInt(BEST, tier.ordinal) }
+        val newBest = if (tier.ordinal > best) tier else null
+        if (newBest != null) { coins += promotionCoins(tier); e.putInt(BEST, tier.ordinal) }
         e.apply()
-        return Outcome(r, coins)
+        return Outcome(r, coins, newBest)
     }
 }

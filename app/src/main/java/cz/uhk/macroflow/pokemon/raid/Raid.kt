@@ -68,8 +68,11 @@ object Raid {
     /** Boss týdne podle ISO čísla týdne: Ignileo, Aquavulp, Vessan a každý čtvrtý týden tajná vzpomínka na Trpitele. */
     fun bossFor(day: LocalDate): RaidBoss = RaidBoss.entries[day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) % RaidBoss.entries.size]
 
+    /** Zámek Trpitele (zvolený konec). Vypnutý, dokud hrají jen testeři – zapnout před vydáním. */
+    const val SECRET_LOCK_ENABLED = false
+
     /** Do vzpomínky na Trpitele smí jen ten, kdo u něj zvolil konec; ostatní vidí jen, že se v temnotě něco hýbe. */
-    fun canEnter(boss: RaidBoss, endingChosen: Boolean) = !boss.secret || endingChosen
+    fun canEnter(boss: RaidBoss, endingChosen: Boolean, locked: Boolean = SECRET_LOCK_ENABLED) = !locked || !boss.secret || endingChosen
 
     const val DARKNESS = "V temnotě se něco hýbe…"
 

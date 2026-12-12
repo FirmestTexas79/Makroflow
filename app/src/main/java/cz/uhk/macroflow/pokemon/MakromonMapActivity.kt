@@ -351,6 +351,7 @@ class MakromonMapActivity : AppCompatActivity() {
 
         // PROPOJENÍ: Když se v manageru změní progres (např. onMealLogged), refreshneme UI
         questManager.onStageReward = { r -> cz.uhk.macroflow.pokemon.skills.SkillStore.grantItemOnce(applicationContext, r.itemId) }
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { cz.uhk.macroflow.pokemon.cosmetic.HatDrops.catchUp(applicationContext) } }
         questManager.onProgressChanged = { progress ->
             // lifecycleScope zajistí, že nebudeme sahat do UI, pokud aktivita umírá
             lifecycleScope.launch(Dispatchers.Main) {

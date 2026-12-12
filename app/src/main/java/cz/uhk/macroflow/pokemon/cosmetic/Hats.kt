@@ -15,8 +15,8 @@ import cz.uhk.macroflow.pokemon.skills.SkillStore
  */
 enum class Hat(val id: String, val code: Int, val label: String, val description: String,
                val palette: Map<Char, Int>, val views: Map<String, Hat.View>,
-               /** Může padnout z truhly party (docs/adr/0175). */
-               val inChests: Boolean = true,
+               /** Může padnout z truhly party (docs/adr/0175); ostatní mají vlastní zdroj v [HatDrops] (docs/adr/0179). */
+               val inChests: Boolean = false,
                /** Královský efekt – svatozář a jiskry kolem hlavy (docs/adr/0178). */
                val royal: Boolean = false) {
     TOPHAT("hat_tophat", 1, "Cylindr", "Vysoký černý cylindr se zlatou páskou. Gentleman i v dole.",
@@ -35,8 +35,8 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 ".OOMDDDDDDDDddOO.",
                 "...OOOOOOOOOOO..."
             ), 8, 11)
-        )),
-    COWBOY("hat_cowboy", 2, "Kovbojský klobouk", "Kožený klobouk se širokou krempou a stříbrnou sponou.",
+        ), inChests = true),
+    COWBOY("hat_cowboy", 2, "Kovbojský klobouk", "Kožený klobouk se širokou krempou a stříbrnou sponou. Štamgasti Krčmy ho občas najdou v truhle po Vessanovi.",
         PAL, mapOf(
             "front" to View(listOf(
                 ".......KKK.KKK.......",
@@ -80,7 +80,7 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "....KKKKKKKKKKKKKK..."
             ), 10, 11)
         )),
-    BUCKET("hat_bucket", 3, "Rybářský klobouk", "Khaki klobouček s mouchou za páskou. Ryby se třesou.",
+    BUCKET("hat_bucket", 3, "Rybářský klobouk", "Khaki klobouček s mouchou za páskou. Ryby se třesou – a kdo vydrží u vody, jednou ho vytáhne na háčku.",
         BUCKET_PAL, mapOf(
             "front" to View(listOf(
                 ".....kkkkkkk.....",
@@ -167,8 +167,8 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 ".OaaaaaaaaaaaaaO.",
                 "..OOOOOOOOOOOOO.."
             ), 8, 7)
-        )),
-    STRAW("hat_straw", 6, "Slaměný klobouk", "Lehký slamák s červenou stuhou a mašlí. Do horka, na pole i k vodě.",
+        ), inChests = true),
+    STRAW("hat_straw", 6, "Slaměný klobouk", "Lehký slamák s červenou stuhou a mašlí. Do horka, na pole i k vodě. Dostaneš ho za splnění úkolů na Louce.",
         HAT2_PAL, mapOf(
             "front" to View(listOf(
                 "........OOOOO........",
@@ -186,7 +186,7 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "...OOOOOOOOOOOOOOO..."
             ), 10, 12)
         )),
-    PIRATE("hat_pirate", 7, "Pirátský klobouk", "Černý trojrohý klobouk se zlatým lemem a lebkou. Poklad hledej v Dolech.",
+    PIRATE("hat_pirate", 7, "Pirátský klobouk", "Černý trojrohý klobouk se zlatým lemem a lebkou. Zakopaný poklad hledej v písku – při archeologii.",
         HAT2_PAL, mapOf(
             "front" to View(listOf(
                 "...O.....O.....O...",
@@ -201,7 +201,7 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "...OOOOOOOOOOOOO..."
             ), 9, 9)
         )),
-    SOMBRERO("hat_sombrero", 8, "Sombrero", "Obří slaměné sombrero s barevným pruhem. Stín pro tebe i pro parťáka.",
+    SOMBRERO("hat_sombrero", 8, "Sombrero", "Obří slaměné sombrero s barevným pruhem. Stín pro tebe i pro parťáka. Prý ho nechává Ignileo v raidové truhle.",
         HAT2_PAL, mapOf(
             "front" to View(listOf(
                 "........OOO........",
@@ -219,7 +219,7 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "...OOOOOOOOOOOOO..."
             ), 9, 12)
         )),
-    OFFICER("hat_officer", 9, "Služební čepice", "Tmavá čepice se štítkem a zlatou hvězdou. Pořádek musí být – i v Kapse.",
+    OFFICER("hat_officer", 9, "Služební čepice", "Tmavá čepice se štítkem a zlatou hvězdou. Pořádek musí být – i v Kapse. Patří každému, kdo v Aréně dojde do Platiny.",
         HAT2_PAL, mapOf(
             "front" to View(listOf(
                 "....OOOOOOOOOOO....",
@@ -262,6 +262,40 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
     companion object {
         fun from(id: String?) = entries.firstOrNull { it.id == id }
         fun fromCode(code: Int) = entries.firstOrNull { it.code == code }
+    }
+}
+
+/** Kde padají klobouky mimo truhlu party (docs/adr/0179). Každý jen jednou – kdo ho má, nedostane ho znovu. */
+object HatDrops {
+    /** Raidová truhla po poraženém bossovi: jeho klobouk s touto šancí. Boss se vrací jednou za 4 týdny. */
+    const val RAID_CHANCE = 0.25
+    /** Průměrně tolik odpracovaných hodin rybaření / archeologie na jeden klobouk (šance roste s časem, ne s rychlostí). */
+    const val GATHER_HOURS = 150.0
+
+    fun raidHat(boss: cz.uhk.macroflow.pokemon.raid.RaidBoss): Hat? = when (boss) {
+        cz.uhk.macroflow.pokemon.raid.RaidBoss.IGNILEO -> Hat.SOMBRERO
+        cz.uhk.macroflow.pokemon.raid.RaidBoss.VESSAN -> Hat.COWBOY
+        else -> null
+    }
+
+    fun gatherHat(skill: cz.uhk.macroflow.pokemon.skills.Skill): Hat? = when (skill) {
+        cz.uhk.macroflow.pokemon.skills.Skill.FISHING -> Hat.BUCKET
+        cz.uhk.macroflow.pokemon.skills.Skill.ARCHAEOLOGY -> Hat.PIRATE
+        else -> null
+    }
+
+    /** Šance na klobouk za [workedSec] odpracovaných sekund (exponenciální – nezáleží, jestli se vybírá často, nebo naráz). */
+    fun gatherChance(workedSec: Long): Double = 1 - kotlin.math.exp(-workedSec / 3600.0 / GATHER_HOURS)
+
+    /** Služební čepice: první dosažení Platiny v hodnocené Aréně. */
+    val OFFICER_TIER = cz.uhk.macroflow.pokemon.trainer.Ranked.Tier.PLATINUM
+    const val STRAW_QUEST = "meadow_mastery"
+
+    /** Doplní klobouky za to, co hráč splnil dřív, než existovaly (Platina, louka). Blokující – volat z IO. */
+    fun catchUp(ctx: Context) {
+        if (cz.uhk.macroflow.pokemon.trainer.Ranked.bestTier(ctx).ordinal >= OFFICER_TIER.ordinal) Hats.grant(ctx, Hat.OFFICER)
+        val db = cz.uhk.macroflow.data.AppDatabase.getDatabase(ctx)
+        if (db.questDao().getQuestById(STRAW_QUEST)?.isCompleted == true) Hats.grant(ctx, Hat.STRAW)
     }
 }
 

@@ -11,6 +11,9 @@ object QuestRewards {
         ("meadow_mastery" to 0) to Reward("tool_axe_old", "Stará sekera",
             "Počkej, ještě něco! Tohle do mě zarazil nějakej lovec před tebou. Když jsem ho pozdravil, " +
                 "tak s křikem utekl směrem do lesa. Vytáhni si ji, stejně mě pořád píchala do větví."),
+        // docs/adr/0179 – za poslední fázi louky slaměný klobouk
+        ("meadow_mastery" to 3) to Reward("hat_straw", "Slaměný klobouk",
+            "No vida, umíš to i s tou svou krabičkou. Na, vem si můj slamák – na louce pálí slunce a v horách ho budeš potřebovat ještě víc."),
         ("mountains_macro_king" to 0) to Reward("tool_pickaxe_old", "Starý krumpáč",
             "Eeee… koukni se mi prosím zezadu na krk. Něco mě tam tak už čtyři roky svědí. … Krumpáč?! " +
                 "Tak to vysvětluje hodně. Nech si ho, hrdino – a nikomu ani slovo."),

@@ -127,9 +127,10 @@ class RaidTest {
     }
 
     @Test fun `do vzpominky na Trpitele jen se zvolenym koncem`() {
-        assertFalse(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = false))
-        assertTrue(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = true))
-        assertTrue(RaidBoss.entries.filter { !it.secret }.all { Raid.canEnter(it, false) })
+        assertFalse(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = false, locked = true))
+        assertTrue(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = true, locked = true))
+        assertTrue(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = false, locked = false))
+        assertTrue(RaidBoss.entries.filter { !it.secret }.all { Raid.canEnter(it, false, locked = true) })
         assertEquals(RaidBoss.TRPITEL, Raid.bossFor(LocalDate.of(2026, 12, 14)))      // týden 51 = 51 % 4 = 3
         val f = RaidFight(RaidBoss.TRPITEL, listOf(mon("001", 30)), "Ty", emptyList(), phase = 0, rng = Random(5))
         assertEquals(cz.uhk.macroflow.pokemon.MakromonType.GHOST, f.body.speciesType)

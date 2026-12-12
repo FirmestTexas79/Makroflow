@@ -320,7 +320,8 @@ class RaidFragment : Fragment() {
             item("⚔", "Souboj", "Útočíš ty a s tebou duchové party. Když se boss nadechne, příští kolo zasáhne celý tým – " +
                 "vyměň Makromona, nebo vydrž. Pokus trvá nejvýš ${Raid.ROUNDS} kol.")
             item("🎯", "Pokusy", "${Raid.DAILY_ATTEMPTS} denně a +${Raid.TRAINING_BONUS}, když ten den trénuješ.")
-            item("🎁", "Odměna", "Když boss padne, každý, kdo zaútočil, dostane raidovou truhlu. Když nepadne, nikdo nic.")
+            item("🎁", "Odměna", "Když boss padne, každý, kdo zaútočil, dostane raidovou truhlu. Když nepadne, nikdo nic. " +
+                "Ignileo v ní občas nechá sombrero, Vessan kovbojský klobouk.")
             box.addView(u.button("Rozumím") { close() })
         }
     }

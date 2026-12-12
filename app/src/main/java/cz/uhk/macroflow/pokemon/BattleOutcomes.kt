@@ -98,6 +98,11 @@ internal fun PokemonBattleView.rankedOutcome(won: Boolean): cz.uhk.macroflow.pok
     if (FirebaseRepository.isLoggedIn) kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
         runCatching { FirebaseRepository.updateArenaPoints(o.result.after) }
     }
+    // služební čepice za první Platinu (docs/adr/0179)
+    if (o.newBest == cz.uhk.macroflow.pokemon.cosmetic.HatDrops.OFFICER_TIER) {
+        val app = context.applicationContext
+        kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cosmetic.Hats.grant(app, cz.uhk.macroflow.pokemon.cosmetic.Hat.OFFICER) }
+    }
     return o
 }
 
@@ -108,6 +113,7 @@ internal fun PokemonBattleView.rankLines(o: cz.uhk.macroflow.pokemon.trainer.Ran
     val sign = if (r.delta >= 0) "+" else ""
     val out = mutableListOf("RANKED $sign${r.delta} PTS" to "${tier.ascii} ${r.after} PTS")
     if (r.promoted) out += "PROMOTED TO" to "${tier.ascii} RANK!"
+    if (o.newBest == cz.uhk.macroflow.pokemon.cosmetic.HatDrops.OFFICER_TIER) out += "NEW HAT" to "OFFICER CAP!"
     if (r.demoted) out += "DROPPED TO" to "${tier.ascii} RANK"
     return out
 }

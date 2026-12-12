@@ -24,7 +24,8 @@ object Chest {
     )
 
     data class Line(val itemId: String, val amount: Int)
-    data class Loot(val guaranteed: List<Line>, val tier: Tier, val roll: Line)
+    /** [bonus] = klobouk bosse z raidové truhly (docs/adr/0179). */
+    data class Loot(val guaranteed: List<Line>, val tier: Tier, val roll: Line, val bonus: Line? = null)
 
     private data class Range(val itemId: String, val min: Int, val max: Int)
 
