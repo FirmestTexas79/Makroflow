@@ -88,6 +88,7 @@ class RaidView(ctx: Context) : View(ctx) {
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textAlign = Paint.Align.CENTER }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textAlign = Paint.Align.CENTER; style = Paint.Style.STROKE; color = 0xFF120C10.toInt() }
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val head = Paint()
     private val src = Rect(); private val dst = Rect()
     private val rng = Random(7)
     private val t0 = System.currentTimeMillis()
@@ -132,8 +133,8 @@ class RaidView(ctx: Context) : View(ctx) {
 
     // ── geometrie ──
 
-    /** Scéna pokryje celý pohled (boky se případně oříznou), měřítko celočíselné. */
-    private val s get() = maxOf(1, ceil(maxOf(width / W.toFloat(), height / H.toFloat())).toInt())
+    /** Měřítko podle šířky (celá šířka scény je vidět); nad scénou zbývá tmavá hlavička s HP bosse. */
+    private val s get() = maxOf(1, ceil(width / W.toFloat()).toInt())
     private val ox get() = (width - W * s) / 2
     private val oy get() = height - H * s
     private fun X(ax: Float) = ox + ax * s
@@ -262,7 +263,10 @@ class RaidView(ctx: Context) : View(ctx) {
         val sh = if (now < shakeUntil) shakeAmp * s else 0f
         c.save(); c.translate(rnd(-sh, sh), rnd(-sh, sh))
         scene?.let {
-            if (oy > 0) { fill.color = it.getPixel(W / 2, 0); c.drawRect(0f, 0f, width.toFloat(), oy.toFloat() + s, fill) }
+            if (oy > 0) {
+                head.shader = android.graphics.LinearGradient(0f, 0f, 0f, oy.toFloat() + s, 0xFF0E0A10.toInt(), it.getPixel(W / 2, 1), Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, width.toFloat(), oy.toFloat() + s, head)
+            }
             src.set(0, 0, W, H); dst.set(ox, oy, ox + W * s, oy + H * s); c.drawBitmap(it, src, dst, pix)
         }
         ambient(c, t)
