@@ -43,9 +43,14 @@ enum class SpecialBattle(
         winKey = cz.uhk.macroflow.pokemon.story.TowerStory.OBJ019_KEY, chained = true),
     // Práh v Lese pod korunou (docs/adr/0106): Drakirra bez řetězů zastoupí cestu ke kmeni – poslední souboj před Trpitelem
     DRAKIRRA_FINAL("drakirra_final", "019", 40, Kind.BOSS, null, "makromon_19_drakirra",
-        winKey = cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY);
+        winKey = cz.uhk.macroflow.pokemon.story.DrakirraFinal.DEFEATED_KEY),
+    // Přátelský sparing s Gudwinem ve Městě (docs/adr/0177): level podle tvého Makromona, útoky všech typů, prohra nebolí
+    GUDWIN_SPARRING("gudwin_sparring", "030", 5, Kind.SPARRING, null, "makromon_30_gudwin");
 
-    enum class Kind { BOSS, LEGEND }
+    /** SPARRING = přátelský souboj: level podle hráče, po prohře žádná smrt postavy. */
+    enum class Kind { BOSS, LEGEND, SPARRING }
+
+    val friendly: Boolean get() = kind == Kind.SPARRING
 
     /** Z jakého druhu se staví statistiky souboje. */
     val statsId: String get() = statsFrom ?: makromonId
@@ -58,6 +63,7 @@ enum class SpecialBattle(
         this == FOREST_ROT -> "$name ROSE FROM" to "THE ROTTEN ROOTS!"
         chained -> "$name LIES" to "BOUND IN CHAINS!"
         this == DRAKIRRA_FINAL -> "$name BARS" to "THE WAY TO THE TREE!"
+        friendly -> "$name WANTS A" to "FRIENDLY SPAR!"
         kind == Kind.BOSS -> "GUARDIAN $name" to "BLOCKS THE WAY!"
         else -> "LEGENDARY $name" to "HAS AWAKENED!"
     }
@@ -67,9 +73,13 @@ enum class SpecialBattle(
 
     /** Hlášky, když hráč zkusí hodit ball nebo utéct. */
     val noCatchLines: Pair<String, String>
-        get() = if (kind == Kind.LEGEND) "IT DEFLECTED" to "THE BALL!" else "THE GUARDIAN" to "SWATTED THE BALL!"
+        get() = when (kind) {
+            Kind.LEGEND -> "IT DEFLECTED" to "THE BALL!"
+            Kind.SPARRING -> "GUDWIN LAUGHED:" to "NOT TODAY, FRIEND!"
+            else -> "THE GUARDIAN" to "SWATTED THE BALL!"
+        }
     val noRunLines: Pair<String, String>
-        get() = "THERE IS" to "NO ESCAPE!"
+        get() = if (friendly) "GUDWIN: FINISH" to "THE SPAR FIRST!" else "THERE IS" to "NO ESCAPE!"
 
     /** Konec souboje s legendou (hráčův Makromon padl): legenda odletí. */
     fun fleeLines(name: String): List<Pair<String, String>> =
@@ -82,5 +92,33 @@ enum class SpecialBattle(
         fun from(id: String?): SpecialBattle? = entries.firstOrNull { it.id == id }
 
         fun guardianOf(crystal: CrystalColor): SpecialBattle = entries.first { it.crystal == crystal }
+    }
+}
+
+/**
+ * Přátelský sparing s Gudwinem (docs/adr/0177). Gudwin si pamatuje každého hráče, který tu kdy byl, a s ním i útoky
+ * všech jejich Makromonů – v souboji proto střídá útoky všech typů. Třikrát denně; prohra nic nestojí.
+ */
+object Sparring {
+    const val PER_DAY = 3
+    private const val DAY = "SPARRING_DAY"
+    private const val COUNT = "SPARRING_COUNT"
+
+    /** Jeden útok každého typu (a pár Gudwinových vlastních). */
+    val MOVES = listOf("BODY SLAM", "FLAMETHROWER", "SURF", "ENERGY BALL", "THUNDERBOLT", "ICE BEAM", "BRICK BREAK",
+        "SLUDGE BOMB", "EARTH POWER", "AIR SLASH", "PSYCHIC", "SHADOW BALL", "DRAGON PULSE", "DAZZL.GLEAM",
+        "STRING SHOT", "LULLABY", "SLACK OFF")
+
+    fun moves(): List<cz.uhk.macroflow.pokemon.Move> = MOVES.map { cz.uhk.macroflow.pokemon.Moves.get(it) }
+
+    /** Level Gudwina: stejný jako tvůj Makromon (aspoň 5). */
+    fun level(playerLevel: Int): Int = playerLevel.coerceIn(5, cz.uhk.macroflow.pokemon.PokemonLevelCalc.MAX_LEVEL)
+
+    fun leftToday(prefs: android.content.SharedPreferences, today: String): Int =
+        if (prefs.getString(DAY, null) != today) PER_DAY else (PER_DAY - prefs.getInt(COUNT, 0)).coerceAtLeast(0)
+
+    fun use(prefs: android.content.SharedPreferences, today: String) {
+        val n = if (prefs.getString(DAY, null) != today) 0 else prefs.getInt(COUNT, 0)
+        prefs.edit().putString(DAY, today).putInt(COUNT, n + 1).apply()
     }
 }

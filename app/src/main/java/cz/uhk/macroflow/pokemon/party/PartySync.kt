@@ -130,7 +130,8 @@ object PartySync {
     fun openChest(ctx: Context, pending: Pending, rng: Random = Random.Default): Chest.Loot? {
         val key = "${pending.partyId}|${pending.week}"
         if (key in claimed(ctx)) return null
-        val unowned = Hat.entries.filter { SkillStore.count(ctx, it.id) <= 0 }.map { it.id }
+        // kuchařská čapka padá jen z Gudwina (docs/adr/0177)
+        val unowned = Hat.entries.filter { it != Hat.CHEF && SkillStore.count(ctx, it.id) <= 0 }.map { it.id }
         val loot = Chest.open(pending.rank, unowned, rng) ?: return null
         val coins = AppDatabase.getDatabase(ctx).coinDao()
         (loot.guaranteed + loot.roll).forEach { l ->

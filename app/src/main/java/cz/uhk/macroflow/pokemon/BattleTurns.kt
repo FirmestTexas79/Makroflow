@@ -475,6 +475,16 @@ internal fun PokemonBattleView.playerFainted() {
         }
         return
     }
+    if (special?.friendly == true) {
+        // přátelský sparing (docs/adr/0177): prohra nic nestojí
+        say("${gs.player.name}", "FAINTED!") {
+            gs.phase = BattlePhase.PLAYER_FAINTED
+            setText("GUDWIN: GOOD SPAR!", "COME BACK STRONGER!")
+            busy = false
+            pendingAction = { onCaught?.invoke() }
+        }
+        return
+    }
     gs.phase = BattlePhase.PLAYER_FAINTED
     setText("${gs.player.name}", "FAINTED!")
     busy = false

@@ -80,7 +80,8 @@ object SpirraBond {
             nightMeals = food.count { SpirraEvolution.isNight(it.time) },
             steps = steps,
             workoutSets = runCatching { db.workoutDao().betweenSync(d, d).size }.getOrDefault(0),
-            checkIn = runCatching { if (db.checkInDao().getCheckInByDateSync(d) != null) 1 else 0 }.getOrDefault(0)
+            checkIn = runCatching { if (db.checkInDao().getCheckInByDateSync(d) != null) 1 else 0 }.getOrDefault(0),
+            barcodeScans = runCatching { db.gameEventDao().countOnDate(cz.uhk.macroflow.data.GameEventType.BARCODE_SCANNED.name, d) }.getOrDefault(0)
         )
     }
 }

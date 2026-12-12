@@ -196,8 +196,10 @@ class PokemonBattleView @JvmOverloads constructor(
             val enemyWithStats = if (trainerTeam.isNotEmpty()) {
                 trainerTeam[0].first
             } else if (special != null) {
-                // Strážce / legenda: pevný Makromon s pevným levelem
-                createPlayerMakromon(special.statsId, special.level)
+                // Strážce / legenda: pevný Makromon s pevným levelem; Gudwin na sparingu má tvůj level a útoky všech typů
+                (if (special.friendly) createPlayerMakromon(special.statsId, cz.uhk.macroflow.pokemon.legend.Sparring.level(playerLevel))
+                    .copy(moves = cz.uhk.macroflow.pokemon.legend.Sparring.moves())
+                else createPlayerMakromon(special.statsId, special.level))
                     .let { m -> special.displayName?.let { m.copy(name = it) } ?: m }
                     .let { m -> if (special.chained) m.copy(attack = m.attack * 11 / 20, speed = m.speed / 2) else m }
             } else {

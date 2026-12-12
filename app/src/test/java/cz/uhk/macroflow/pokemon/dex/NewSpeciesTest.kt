@@ -26,8 +26,8 @@ class NewSpeciesTest {
         assertEquals("032", BattleFactory.makrodexId(m))
         assertEquals(MakromonType.GROUND, m.moves.first().type)                     // typ podle prvního útoku
         assertEquals("makromon_32_mysnic", BattleFactory.drawableName(m))
-        assertEquals("033", MakromonGrowthManager.getProfile("032")!!.evolutionToId)          // vývoj na levelu 10
-        assertEquals(10, MakromonGrowthManager.getProfile("032")!!.evolutionLevel)
+        assertEquals("033", MakromonGrowthManager.getProfile("032")!!.evolutionToId)          // vývoj na levelu 18 (docs/adr/0177)
+        assertEquals(18, MakromonGrowthManager.getProfile("032")!!.evolutionLevel)
         val evo = BattleFactory.createById("033")
         assertEquals("MYSNOR", evo.name)
         assertEquals("033", BattleFactory.makrodexId(evo))

@@ -28,7 +28,8 @@ enum class Ability(val label: String, val desc: String) {
     POISON_POINT("Jedovatý trn", "Kdo ho zasáhne, může se otrávit (30 %)."),
     CUTE_CHARM("Roztomilost", "Kdo ho zasáhne, tomu může klesnout útok (30 %)."),
     FROST_BODY("Mrazivé tělo", "Kdo ho zasáhne, tomu může klesnout rychlost (30 %)."),
-    SPEEDY("Rozběh", "Rychlost ×1,25.")
+    SPEEDY("Rozběh", "Rychlost ×1,25."),
+    DISCIPLINE("Disciplína", "Nedá se zmást a jeho útoky jsou o desetinu silnější. Trénuje, i když se mu nechce.")
 }
 
 object Abilities {
@@ -53,6 +54,7 @@ object Abilities {
         if (pinch != null && mv.type == pinch && att.currentHp * 3 <= att.maxHp) k *= 1.5f
         if (att.ability == Ability.TECHNICIAN && power <= 60) k *= 1.5f
         if (att.ability == Ability.SNIPER && eff > 1f) k *= 1.25f
+        if (att.ability == Ability.DISCIPLINE) k *= 1.1f
         return k
     }
 
@@ -75,6 +77,7 @@ object Abilities {
     /** Schopnost, která daný efekt odrazí (nespavost, vodní závoj, čistá mysl). */
     fun blocks(a: Ability?, kind: EffectKind): Boolean = when (a) {
         Ability.INSOMNIA -> kind == EffectKind.SLEEP
+        Ability.DISCIPLINE -> kind == EffectKind.CONFUSE
         Ability.WATER_VEIL -> kind == EffectKind.BURN
         Ability.CLEAR_BODY -> kind == EffectKind.LOWER_ATK || kind == EffectKind.LOWER_DEF || kind == EffectKind.LOWER_SPD
         else -> false

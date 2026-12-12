@@ -15,7 +15,7 @@ class SpirraEvolutionTest {
 
     @Test
     fun branchesMatchMakrodex() {
-        assertEquals(listOf("013", "014", "015", "016", "017", "018", "041"), Branch.entries.map { it.id })
+        assertEquals(listOf("013", "014", "015", "016", "017", "018", "041", "050"), Branch.entries.map { it.id })
         assertFalse(Branch.entries.any { it.id == SpirraEvolution.DRAKIRRA_ID })
     }
 
@@ -25,6 +25,9 @@ class SpirraEvolutionTest {
         val p = SpirraEvolution.progress(days)
         assertEquals(4000, p[Branch.FLAMIRRA]); assertEquals(26_000, p[Branch.AQUIRRA])
         assertEquals(10, p[Branch.SHADIRRA]); assertEquals(90_000, p[Branch.CHARMIRRA]); assertEquals(150, p[Branch.GLACIRRA])
+        // Mechirra: naskenované čárové kódy (docs/adr/0177)
+        assertEquals(25, SpirraEvolution.progress((0 until 5).map { Day(d0.plusDays(it.toLong()), barcodeScans = 5) })[Branch.MECHIRRA])
+        assertEquals("3 / 25 kódů", SpirraEvolution.progressText(Branch.MECHIRRA, 3))
         // stejný den dvakrát se nepočítá dvakrát
         assertEquals(26_000, SpirraEvolution.progress(days + days.first())[Branch.AQUIRRA])
     }

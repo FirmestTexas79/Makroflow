@@ -259,6 +259,8 @@ object MoveAnims {
         "CLOSE COMBAT" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 1050, 16, 4.5f, 0.5f, shake = 3f),
         "FOCUS BLAST" to Spec(Style.PROJECTILE, FIGHT, FIGHT_L, 1050, 1, 7f, 0.75f, shake = 2.5f),
         "BULK UP" to Spec(Style.SELF_AURA, FIGHT, FIGHT_L, 950, 12, 3f, 0.9f, shape = Shape.SQUARE),
+        "DEADLIFT" to Spec(Style.QUAKE, FIGHT, FIGHT_L, 1100, 14, 3.5f, 0.5f, shake = 3.5f, shape = Shape.SQUARE),
+        "PROTEIN SHAKE" to Spec(Style.SELF_AURA, 0xFFF2E6D0.toInt(), 0xFF8A5A3A.toInt(), 950, 12, 2.5f, 0.9f, shape = Shape.STAR),
         "ACID" to Spec(Style.PROJECTILE, 0xFFB8F048.toInt(), POISON, 750, 4, 2f, 0.75f),
         "POISON FANG" to Spec(Style.BITE, POISON, POISON_L, 800, 5, 3.5f, 0.6f, shape = Shape.TOOTH),
         "SLUDGE" to Spec(Style.PROJECTILE, POISON, POISON_L, 850, 2, 4f, 0.75f),

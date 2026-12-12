@@ -126,7 +126,7 @@ internal fun PokemonBattleView.enemyFainted() {
         gamePrefs().edit().putBoolean(cz.uhk.macroflow.pokemon.cutscene.StoryCutscenes.SOULORD_PENDING, true).apply()
     gs.enemyVisible = false
     gs.phase = BattlePhase.ENEMY_FAINTED
-    setText("${gs.enemy.name}", "FAINTED!")
+    if (special?.friendly == true) setText("GUDWIN: WELL FOUGHT,", "YOU WIN THE SPAR!") else setText("${gs.enemy.name}", "FAINTED!")
 
     // --- QUEST SYSTÉM: OZNÁMENÍ VÝHRY ---
     // Zjistíme typ nepřítele (bereme typ prvního útoku, jak to máš v dmg výpočtu)
@@ -149,10 +149,12 @@ internal fun PokemonBattleView.enemyFainted() {
         val rarity = spawnEntry?.rarity ?: Rarity.COMMON
 
         // zkušenosti podle síly druhu a levelu (docs/adr/0176)
-        awardXpToActiveMakromon(BattleXp.forWin(mId, gs.enemy.level, gs.player.level, rarity = rarity))
+        awardXpToActiveMakromon(BattleXp.forWin(mId, gs.enemy.level, gs.player.level, trainer = special?.friendly == true,
+            rarity = if (special?.friendly == true) Rarity.COMMON else rarity))
         if (coins > 0) db.coinDao().addCoins(coins)
         // Kořist (docs/adr/0034): fragment energie, z travních i semínko
-        val drops = if (special == null) grantDrops(caught = false) else emptyList()
+        // ze sparingu s Gudwinem padají jeho legendární nástroje a kuchařská čapka (docs/adr/0177)
+        val drops = if (special == null || special.friendly) grantDrops(caught = false) else emptyList()
 
         handler.post {
             // Makro penízky za výhru (1–5) a kořist postupně, pak zpět na mapu
@@ -182,8 +184,9 @@ internal fun PokemonBattleView.grantDrops(caught: Boolean): List<cz.uhk.macroflo
     val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
     val dropRate = runCatching { SS.state(context).dropRate }.getOrDefault(1.0) * (1.0 + (alchemy?.drop ?: 0.0))
     val drops = cz.uhk.macroflow.pokemon.skills.Drops.roll(gs.enemy.name, gs.enemy.level, caught, dropRate = dropRate)
-        // artefakty z Gudwina jen jednou
-        .filter { d -> cz.uhk.macroflow.pokemon.skills.Gear.from(d.itemId) == null || runCatching { SS.count(context, d.itemId) == 0 }.getOrDefault(false) }
+        // artefakty a klobouk z Gudwina jen jednou
+        .filter { d -> (cz.uhk.macroflow.pokemon.skills.Gear.from(d.itemId) == null && cz.uhk.macroflow.pokemon.cosmetic.Hat.from(d.itemId) == null) ||
+            runCatching { SS.count(context, d.itemId) == 0 }.getOrDefault(false) }
     drops.forEach { runCatching { SS.add(context, it.itemId, it.amount) } }
     return drops
 }
@@ -191,7 +194,7 @@ internal fun PokemonBattleView.grantDrops(caught: Boolean): List<cz.uhk.macroflo
 /** Název kořisti pro pixelové písmo (bez diakritiky, velkými). */
 internal fun PokemonBattleView.dropLabel(id: String): String {
     val label = cz.uhk.macroflow.pokemon.skills.Resource.from(id)?.label
-        ?: cz.uhk.macroflow.pokemon.skills.Gear.from(id)?.label ?: id.replace('_', ' ')
+        ?: cz.uhk.macroflow.pokemon.skills.Gear.from(id)?.label ?: cz.uhk.macroflow.pokemon.cosmetic.Hat.from(id)?.label ?: id.replace('_', ' ')
     return java.text.Normalizer.normalize(label, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").uppercase()
 }
 

@@ -1141,7 +1141,7 @@ class MakromonMapActivity : AppCompatActivity() {
             aftermathNpc(nodeName)?.let { showMapToast(it); return@action }
 
             when (nodeName) {
-                "gudwin" -> epilogueFirstOnly("gudwin")?.let { showMapToast(it) } ?: questManager.checkNpcInteraction()
+                "gudwin" -> onTownGudwin()
                 "meadow_npc", "kral_mlsak" -> questManager.checkNpcInteraction()
                 // Stará kovárna (docs/adr/0118): dveře v Horách, uvnitř kovář Magmor a výheň
                 cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE -> walkInto(BiomeType.SMITHY, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, MapTransition.FADE)
@@ -2482,6 +2482,26 @@ class MakromonMapActivity : AppCompatActivity() {
             body.addView(ui.text(if (first) S.INTRO else epilogueLine("magmor") ?: S.GREETING, 15f))
             body.addView(ui.spacer(14f))
             body.addView(ui.button(S.OPEN) { close(); StoryFlags.set(this, S.MET_KEY); openForge() })
+        }
+    }
+
+    /** Gudwin ve Městě: promluvit si (úkoly), nebo přátelský sparing – až když má hráč Makromona (docs/adr/0177). */
+    private fun onTownGudwin() {
+        val talk = { epilogueFirstOnly("gudwin")?.let { showMapToast(it) } ?: questManager.checkNpcInteraction() }
+        if (!gamePrefs.getBoolean("pokemonAcquired", false)) { talk(); return }
+        val today = java.time.LocalDate.now().toString()
+        val left = cz.uhk.macroflow.pokemon.legend.Sparring.leftToday(gamePrefs, today)
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), "Gudwin Oliver", "Město") { ui, body, close ->
+            body.addView(ui.text("Á, ty! Víš, že si pamatuju každého, kdo tudy kdy prošel? I všechny útoky jejich Makromonů. " +
+                "Nedáme si přátelský sparing? Jen pro radost – nikdo neodejde zraněný. A kdo mě porazí, tomu možná něco upadne z batohu.", 15f))
+            body.addView(ui.spacer(14f))
+            body.addView(ui.button("Promluvit si") { close(); talk() })
+            body.addView(ui.spacer(8f))
+            body.addView(ui.button(if (left > 0) "Přátelský sparing (dnes ještě $left×)" else "Dnes už jsme si dali – přijď zítra", enabled = left > 0) {
+                close()
+                cz.uhk.macroflow.pokemon.legend.Sparring.use(gamePrefs, today)
+                startSpecialBattle(SpecialBattle.GUDWIN_SPARRING, BiomeType.TOWN)
+            })
         }
     }
 

@@ -118,6 +118,9 @@ object Moves {
         m("CLOSE COMBAT", FIGHTING, 120, 100, 5),
         m("FOCUS BLAST", FIGHTING, 120, 70, 5, effect = MoveEffect(E.LOWER_DEF, 10)),
         m("BULK UP", FIGHTING, 0, 100, 20, effect = MoveEffect(E.RAISE_ATK)),
+        // Firmikovy (docs/adr/0177)
+        m("DEADLIFT", FIGHTING, 110, 90, 10, effect = MoveEffect(E.RAISE_ATK, 20)),
+        m("PROTEIN SHAKE", FIGHTING, 0, 100, 5, effect = MoveEffect(E.HEAL)),
         // POISON
         m("POISON STING", POISON, 30, 100, 35, effect = MoveEffect(E.POISON, 30)),
         m("ACID", POISON, 40, 100, 30, effect = MoveEffect(E.LOWER_DEF, 10)),

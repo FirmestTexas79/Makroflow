@@ -29,7 +29,8 @@ object SpirraEvolution {
         SHADIRRA("016", "Shadirra", 10, "Zapiš 10 jídel v noci (21:00–4:59)"),
         CHARMIRRA("017", "Charmirra", 100_000, "Nachoď 100 000 kroků"),
         GLACIRRA("018", "Glacirra", 200, "Zapiš 200 sérií do tréninkového deníku"),
-        PSYCHIRRA("041", "Psychirra", 14, "Udělej 14 ranních check-inů")
+        PSYCHIRRA("041", "Psychirra", 14, "Udělej 14 ranních check-inů"),
+        MECHIRRA("050", "Mechirra", 25, "Naskenuj 25 čárových kódů jídel")
     }
 
     /** Jeden den, kdy byla Spirra aktivním parťákem. */
@@ -43,7 +44,9 @@ object SpirraEvolution {
         val steps: Int = 0,
         val workoutSets: Int = 0,
         /** 1 = ten den ranní check-in (váha, spánek, energie, nálada). */
-        val checkIn: Int = 0
+        val checkIn: Int = 0,
+        /** Naskenované čárové kódy jídel ten den (Mechirra, docs/adr/0177). */
+        val barcodeScans: Int = 0
     )
 
     fun isNight(time: String): Boolean {
@@ -75,7 +78,8 @@ object SpirraEvolution {
             Branch.SHADIRRA to unique.sumOf { it.nightMeals },
             Branch.CHARMIRRA to unique.sumOf { it.steps },
             Branch.GLACIRRA to unique.sumOf { it.workoutSets },
-            Branch.PSYCHIRRA to unique.sumOf { it.checkIn }
+            Branch.PSYCHIRRA to unique.sumOf { it.checkIn },
+            Branch.MECHIRRA to unique.sumOf { it.barcodeScans }
         )
     }
 
@@ -123,6 +127,7 @@ object SpirraEvolution {
             Branch.CHARMIRRA -> "${thousands(v)} / ${thousands(b.goal)} kroků"
             Branch.GLACIRRA -> "$v / ${b.goal} sérií"
             Branch.PSYCHIRRA -> "$v / ${b.goal} check-inů"
+            Branch.MECHIRRA -> "$v / ${b.goal} kódů"
         }
     }
 
@@ -130,15 +135,15 @@ object SpirraEvolution {
 
     fun encode(d: Day): String = listOf(
         d.date.toString(), d.burnedKcal, d.waterMl, (d.fiberG * 10).roundToInt(), (d.fiberTargetG * 10).roundToInt(),
-        d.nightMeals, d.steps, d.workoutSets, d.checkIn
+        d.nightMeals, d.steps, d.workoutSets, d.checkIn, d.barcodeScans
     ).joinToString("|")
 
     fun decode(s: String): Day? {
         val f = s.split('|')
-        if (f.size < 9) return null   // starší záznam bez check-inu → přepočítat
+        if (f.size < 10) return null   // starší záznam bez check-inu / skenů → přepočítat
         return runCatching {
             Day(LocalDate.parse(f[0]), f[1].toInt(), f[2].toInt(), f[3].toInt() / 10.0, f[4].toInt() / 10.0,
-                f[5].toInt(), f[6].toInt(), f[7].toInt(), f[8].toInt())
+                f[5].toInt(), f[6].toInt(), f[7].toInt(), f[8].toInt(), f[9].toInt())
         }.getOrNull()
     }
 

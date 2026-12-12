@@ -470,7 +470,7 @@ class PartyFragment : Fragment() {
         val ctx = requireContext().applicationContext
         stage.isClickable = false
         viewLifecycleOwner.lifecycleScope.launch {
-            val loot = if (demo) Chest.open(p.rank, Hat.entries.map { it.id }, Random.Default)
+            val loot = if (demo) Chest.open(p.rank, Hat.entries.filter { it != Hat.CHEF }.map { it.id }, Random.Default)
                 else withContext(Dispatchers.IO) { PartySync.openChest(ctx, p) }
             if (!isAdded) return@launch
             if (loot == null) { stage.isClickable = true; load(); return@launch }

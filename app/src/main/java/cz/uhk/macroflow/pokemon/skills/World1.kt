@@ -228,6 +228,8 @@ object Drops {
 
     /** Makromonova sekera / krumpáč z poraženého Gudwina – každý zvlášť. */
     const val ARTIFACT_CHANCE = 0.05
+    /** Kuchařská čapka z poraženého Gudwina (docs/adr/0177). */
+    const val CHEF_HAT_CHANCE = 0.12
 
     /** Vzácnost semínka: černozlaté 5 %, modré 20 %, jinak olivové. */
     fun seedTier(r: Double): Berry = when {
@@ -252,6 +254,7 @@ object Drops {
         if (fam == DropFamily.GRASS && hit(SEED_CHANCE)) out += Drop(seedTier(rng.nextDouble()).seedItemId, 1)
         if (species.uppercase() == "GUDWIN" && !caught) {
             for (g in Gear.entries.filter { it.legendary }) if (hit(ARTIFACT_CHANCE)) out += Drop(g.id, 1)
+            if (hit(CHEF_HAT_CHANCE)) out += Drop(cz.uhk.macroflow.pokemon.cosmetic.Hat.CHEF.id, 1)
         }
         return out
     }

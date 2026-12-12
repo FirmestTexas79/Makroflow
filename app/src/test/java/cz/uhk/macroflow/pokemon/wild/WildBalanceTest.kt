@@ -33,7 +33,8 @@ class WildBalanceTest {
         assertEquals("007", WildLevels.mature("007", WildLevels.MATURE_FROM - 1))
         assertEquals("009", WildLevels.mature("007", 35))         // Hlubina: Florindra, ne jelínek
         assertEquals("008", WildLevels.mature("008", WildLevels.MATURE_FROM - 1))
-        assertEquals("009", WildLevels.mature("008", 15))
+        assertEquals("008", WildLevels.mature("008", 15))         // Florindra až od lv 25 (vývoj na 20, docs/adr/0177)
+        assertEquals("009", WildLevels.mature("008", 25))
         assertEquals("019", WildLevels.mature("019", 35))         // bez vývoje beze změny
         // nikdy neskončí u neexistujícího druhu a pod hranicí nic nemění
         SpeciesRegistry.ALL.forEach { sp ->

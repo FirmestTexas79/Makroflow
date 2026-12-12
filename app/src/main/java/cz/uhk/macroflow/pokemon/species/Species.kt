@@ -96,7 +96,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 46, atk = 60, def = 44, spd = 66),
             type = MakromonType.FIRE,
             ability = Ability.BLAZE,
-            evolves = Evolve("002", 4),
+            evolves = Evolve("002", 8),
             spawns = listOf(
                 Spawn(COMMON, listOf(TOWN)),
                 Spawn(COMMON, listOf(ASH_PLAIN))
@@ -107,11 +107,11 @@ object SpeciesRegistry {
         // 02 - Ignaroc (střední evoluce)
         Species("002", "IGNAROC", "Ignaroc", "OHEŇ / PROGRES",
             desc = "Střední evoluce Ignara. Oheň uvnitř roste spolu s tvojí silou.",
-            hint = "Ignar se vyvine na levelu 4. Divoký se vyhřívá na skalách v Horách a do Starého dolu ho táhne žár rudého krystalu.",
+            hint = "Ignar se vyvine na levelu 8. Divoký se vyhřívá na skalách v Horách a do Starého dolu ho táhne žár rudého krystalu.",
             stats = Stats(hp = 58, atk = 72, def = 52, spd = 88),
             type = MakromonType.FIRE,
             ability = Ability.BLAZE,
-            evolves = Evolve("003", 10),
+            evolves = Evolve("003", 20),
             spawns = listOf(Spawn(RARE, listOf(MOUNTAINS, CAVE_MAZE))),
             family = DropFamily.FIRE
         ),
@@ -119,7 +119,7 @@ object SpeciesRegistry {
         // 03 - Ignaroth (finální dračí forma)
         Species("003", "IGNAROTH", "Ignaroth", "OHEŇ / DRAK",
             desc = "Finální forma. Dračí oheň a síla. Ultimátní spalovač kalorií.",
-            hint = "Ignaroc se vyvine na levelu 10. Divokého potkáš v Horách po 7 check-inech.",
+            hint = "Ignaroc se vyvine na levelu 20. Divokého potkáš v Horách po 7 check-inech.",
             stats = Stats(hp = 76, atk = 94, def = 70, spd = 108),
             type = MakromonType.FIRE, type2 = MakromonType.DRAGON,
             ability = Ability.BLAZE,
@@ -135,7 +135,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 48, atk = 50, def = 62, spd = 52),
             type = MakromonType.WATER,
             ability = Ability.TORRENT,
-            evolves = Evolve("005", 4),
+            evolves = Evolve("005", 8),
             spawns = listOf(
                 Spawn(COMMON, listOf(TOWN)),
                 Spawn(COMMON, listOf(MISTY_LAKE))
@@ -146,11 +146,11 @@ object SpeciesRegistry {
         // 05 - Aqulind (střední evoluce)
         Species("005", "AQULIND", "Aqulind", "VODA / REGENERACE",
             desc = "Střední evoluce Aqulina. Voda léčí a regeneruje.",
-            hint = "Aqulin se vyvine na levelu 4. Divoký se koupe v jezírkách na Louce, ve Hvozdu a v sadu.",
+            hint = "Aqulin se vyvine na levelu 8. Divoký se koupe v jezírkách na Louce, ve Hvozdu a v sadu.",
             stats = Stats(hp = 66, atk = 64, def = 80, spd = 66),
             type = MakromonType.WATER,
             ability = Ability.TORRENT,
-            evolves = Evolve("006", 10),
+            evolves = Evolve("006", 20),
             spawns = listOf(Spawn(RARE, listOf(WATER))),
             family = DropFamily.WATER
         ),
@@ -158,7 +158,7 @@ object SpeciesRegistry {
         // 06 - Aqulinox (bojovná vodní forma)
         Species("006", "AQULINOX", "Aqulinox", "VODA / SÍLA",
             desc = "Finální forma. Hydro pumpa na maximum. Svaly nabyté vodou a silou.",
-            hint = "Aqulind se vyvine na levelu 10. Z jezírek ho vytáhneš po 7 check-inech.",
+            hint = "Aqulind se vyvine na levelu 20. Z jezírek ho vytáhneš po 7 check-inech.",
             stats = Stats(hp = 90, atk = 96, def = 100, spd = 72),
             type = MakromonType.WATER, type2 = MakromonType.FIGHTING,
             ability = Ability.TORRENT,
@@ -174,7 +174,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 48, atk = 50, def = 52, spd = 54),
             type = MakromonType.GRASS,
             ability = Ability.OVERGROW,
-            evolves = Evolve("008", 4),
+            evolves = Evolve("008", 8),
             spawns = listOf(
                 Spawn(COMMON, listOf(TOWN)),
                 Spawn(COMMON, listOf(FOREST))
@@ -185,11 +185,11 @@ object SpeciesRegistry {
         // 08 - Florind (střední evoluce)
         Species("008", "FLORIND", "Florind", "PŘÍRODA / RŮST",
             desc = "Střední evoluce Floriho. Rostlinná energie pro každodenní výkon.",
-            hint = "Flori se vyvine na levelu 4. Divoký okusuje keře na Louce.",
+            hint = "Flori se vyvine na levelu 8. Divoký okusuje keře na Louce.",
             stats = Stats(hp = 64, atk = 66, def = 66, spd = 68),
             type = MakromonType.GRASS,
             ability = Ability.OVERGROW,
-            evolves = Evolve("009", 10),
+            evolves = Evolve("009", 20),
             spawns = listOf(Spawn(RARE, listOf(MEADOW))),
             family = DropFamily.GRASS
         ),
@@ -197,7 +197,7 @@ object SpeciesRegistry {
         // 09 - Florindra (finální stromová forma)
         Species("009", "FLORINDRA", "Florindra", "PŘÍRODA / MOUDROST",
             desc = "Finální forma. Stromový duch harmonie. Dlouhodobé zdraví těla i mysli.",
-            hint = "Florind se vyvine na levelu 10. Ve Hvozdu ji potkáš po 7 check-inech.",
+            hint = "Florind se vyvine na levelu 20. Ve Hvozdu ji potkáš po 7 check-inech.",
             stats = Stats(hp = 92, atk = 82, def = 92, spd = 76),
             type = MakromonType.GRASS, type2 = MakromonType.PSYCHIC,
             ability = Ability.OVERGROW,
@@ -329,7 +329,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 30, atk = 20, def = 30, spd = 70),
             type = MakromonType.WATER,
             ability = Ability.SPEEDY,
-            evolves = Evolve("021", 8),
+            evolves = Evolve("021", 15),
             spawns = listOf(Spawn(COMMON, listOf(WATER))),
             family = DropFamily.WATER
         ),
@@ -337,7 +337,7 @@ object SpeciesRegistry {
         // 21 - Serpfin (obří rybohadí monstrum)
         Species("021", "SERPFIN", "Serpfin", "VODA / SÍLA",
             desc = "Obří rybohadí monstrum. Důkaz že konzistence přináší brutální transformaci.",
-            hint = "Finlet se vyvine na levelu 8. Po 3 check-inech ho vzácně vytáhneš i z jezírek.",
+            hint = "Finlet se vyvine na levelu 15. Po 3 check-inech ho vzácně vytáhneš i z jezírek.",
             stats = Stats(hp = 96, atk = 104, def = 78, spd = 72),
             type = MakromonType.WATER, type2 = MakromonType.DRAGON,
             ability = Ability.MULTISCALE,
@@ -354,7 +354,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 46, atk = 48, def = 42, spd = 62),
             type = MakromonType.NORMAL,
             ability = Ability.TECHNICIAN,
-            evolves = Evolve("023", 7),
+            evolves = Evolve("023", 14),
             spawns = listOf(Spawn(COMMON, listOf(MEADOW, SWAMP)))
         ),
 
@@ -377,7 +377,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 44, atk = 56, def = 38, spd = 64),
             type = MakromonType.GHOST,
             ability = Ability.LEVITATE,
-            evolves = Evolve("025", 5),
+            evolves = Evolve("025", 10),
             spawns = listOf(
                 Spawn(RARE, listOf(MEADOW), listOf(Conditions.NIGHT_ONLY)),
                 Spawn(RARE, listOf(CAVE_MAZE))
@@ -388,11 +388,11 @@ object SpeciesRegistry {
         // 25 - Soulex
         Species("025", "SOULEX", "Soulex", "DUCH / STŘEDNÍ",
             desc = "Obleček začíná sedět, ale stále uniká kontrole. Roste v síle.",
-            hint = "Soulu se vyvine na levelu 5. V noci ho potkáš ve Ztichlém sadu.",
+            hint = "Soulu se vyvine na levelu 10. V noci ho potkáš ve Ztichlém sadu.",
             stats = Stats(hp = 60, atk = 74, def = 52, spd = 86),
             type = MakromonType.GHOST,
             ability = Ability.LEVITATE,
-            evolves = Evolve("026", 10),
+            evolves = Evolve("026", 22),
             spawns = listOf(Spawn(RARE, listOf(QUIET_ORCHARD), listOf(Conditions.NIGHT_ONLY))),
             family = DropFamily.GHOST
         ),
@@ -400,7 +400,7 @@ object SpeciesRegistry {
         // 26 - Soulord
         Species("026", "SOULORD", "Soulord", "DUCH / MISTR",
             desc = "Finální forma. Duše v dokonalém obleku. Ovládá prostor i čas.",
-            hint = "Soulex se vyvine na levelu 10. Divoký se v noci zjevuje v Bludné bažině – po 20 check-inech.",
+            hint = "Soulex se vyvine na levelu 22. Divoký se v noci zjevuje v Bludné bažině – po 20 check-inech.",
             stats = Stats(hp = 80, atk = 102, def = 68, spd = 106),
             type = MakromonType.GHOST, type2 = MakromonType.PSYCHIC,
             ability = Ability.LEVITATE,
@@ -417,7 +417,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 62, atk = 46, def = 48, spd = 50),
             type = MakromonType.WATER, type2 = MakromonType.GHOST,
             ability = Ability.THICK_FAT,
-            evolves = Evolve("028", 6),
+            evolves = Evolve("028", 12),
             spawns = listOf(
                 Spawn(RARE, listOf(WATER), listOf(Conditions.NIGHT_ONLY)),
                 Spawn(RARE, listOf(CAVE_OPEN))
@@ -428,11 +428,11 @@ object SpeciesRegistry {
         // 28 - Phantius
         Species("028", "PHANTIUS", "Phantius", "VODA / DUCH",
             desc = "Větší a temnější. Duchový opar kolem jeho těla houstne.",
-            hint = "Phantil se vyvine na levelu 6. V noci se vznáší nad Mlžným jezerem.",
+            hint = "Phantil se vyvine na levelu 12. V noci se vznáší nad Mlžným jezerem.",
             stats = Stats(hp = 84, atk = 62, def = 66, spd = 62),
             type = MakromonType.WATER, type2 = MakromonType.GHOST,
             ability = Ability.THICK_FAT,
-            evolves = Evolve("029", 12),
+            evolves = Evolve("029", 26),
             spawns = listOf(Spawn(EPIC, listOf(MISTY_LAKE), listOf(Conditions.NIGHT_ONLY))),
             family = DropFamily.GHOST
         ),
@@ -440,7 +440,7 @@ object SpeciesRegistry {
         // 29 - Phantiax
         Species("029", "PHANTIAX", "Phantiax", "VODA / DUCH",
             desc = "Obří duch-mořský drak. Vznáší se nad hladinou a ovládá přílivy.",
-            hint = "Phantius se vyvine na levelu 12. Prý vládne přílivům Mlžného jezera – po 20 check-inech.",
+            hint = "Phantius se vyvine na levelu 26. Prý vládne přílivům Mlžného jezera – po 20 check-inech.",
             stats = Stats(hp = 112, atk = 84, def = 90, spd = 64),
             type = MakromonType.WATER, type2 = MakromonType.GHOST,
             ability = Ability.THICK_FAT,
@@ -459,9 +459,7 @@ object SpeciesRegistry {
             ability = Ability.THICK_FAT,
             evolves = Evolve("049", 36),
             spawns = listOf(
-                Spawn(EPIC, listOf(MEADOW), listOf(Conditions.MinCheckInCount(7))),
-                // TEST (docs/adr/0040): Gudwin dočasně i v městském křoví – zkouška dropu Makromonovy sekery a krumpáče. Pak smazat!
-                Spawn(COMMON, listOf(TOWN))
+                Spawn(EPIC, listOf(MEADOW), listOf(Conditions.MinCheckInCount(7)))
             ),
             catchRate = 0.75f,
             battleHeight = 42f
@@ -486,7 +484,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 50, atk = 46, def = 72, spd = 40),
             type = MakromonType.GROUND,
             ability = Ability.STURDY,
-            evolves = Evolve("033", 10),
+            evolves = Evolve("033", 18),
             spawns = listOf(Spawn(COMMON, listOf(MOUNTAINS, CAVE_MAZE)))
         ),
 
@@ -524,7 +522,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 58, atk = 62, def = 50, spd = 60),
             type = MakromonType.FIRE,
             ability = Ability.CUTE_CHARM,
-            evolves = Evolve("037", 8),
+            evolves = Evolve("037", 22),
             spawns = listOf(Spawn(COMMON, listOf(ECHO_CANYON, ORE_SHAFT)))
         ),
 
@@ -543,7 +541,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 50, atk = 54, def = 44, spd = 68),
             type = MakromonType.ELECTRIC, type2 = MakromonType.FLYING,
             ability = Ability.INSOMNIA,
-            evolves = Evolve("039", 10),
+            evolves = Evolve("039", 24),
             spawns = listOf(Spawn(COMMON, listOf(MOUNTAINS)))
         ),
 
@@ -616,7 +614,7 @@ object SpeciesRegistry {
             stats = Stats(hp = 52, atk = 50, def = 74, spd = 34),
             type = MakromonType.GROUND,
             ability = Ability.STURDY,
-            evolves = Evolve("045", 10),
+            evolves = Evolve("045", 22),
             spawns = listOf(Spawn(COMMON, listOf(MINES, ORE_SHAFT))),
             family = DropFamily.NORMAL,
             catchRate = 0.8f
@@ -625,7 +623,7 @@ object SpeciesRegistry {
         // 45 - Krystalos (vyvinutý luskoun s velkými krystaly)
         Species("045", "KRYSTALOS", "Krystalos", "ZEMĚ / SÍLA",
             desc = "Evoluce Gemaka. Krystaly mu prorostly celým krunýřem a dodávají mu obrovskou odolnost. Je ztělesněním hrubé síly a nezlomné vůle.",
-            hint = "Gemak se vyvine na levelu 10. V Dolech ho potkáš po 10 check-inech.",
+            hint = "Gemak se vyvine na levelu 22. V Dolech ho potkáš po 10 check-inech.",
             stats = Stats(hp = 86, atk = 98, def = 118, spd = 38),
             type = MakromonType.GROUND,
             ability = Ability.FILTER,
@@ -650,6 +648,17 @@ object SpeciesRegistry {
             catchRate = 0.65f,
             battleHeight = 32f // Kratší nožičky a podsadité tělo
         ),
+        // 48 - Firmik (šedý kocour s rudou čelenkou – autor hry jako Makromon, docs/adr/0177)
+        Species("048", "FIRMIK", "Firmik", "PSYCHO / DISCIPLÍNA",
+            desc = "Šedý kocour s rudou čelenkou a zrzavou hřívou. Trénuje každý den, i když se mu nechce – disciplína je jeho superschopnost. Svět Makromonů prý zná líp než kdokoli jiný.",
+            hint = "Firmika v divočině nepotkáš. Ukáže se jen tomu, koho si sám vybere.",
+            stats = Stats(hp = 82, atk = 100, def = 78, spd = 96),
+            type = MakromonType.PSYCHIC, type2 = MakromonType.FIGHTING,
+            ability = Ability.DISCIPLINE,
+            spawns = listOf(Spawn(MYTHIC, emptyList())),
+            catchRate = 0.3f,
+            battleHeight = 36f
+        ),
         // 49 - Vessan (Gudwin ve stáří: šedá hříva, třetí oko – vede starou hospodu, docs/adr/0176)
         Species("049", "VESSAN", "Vessan", "PSYCHO / PAMĚŤ",
             desc = "Gudwin, který přežil všechny své žáky. Šedá hříva, rudé oko na čele a klid, se kterým tě porazí dřív, než se nadechneš.",
@@ -660,6 +669,27 @@ object SpeciesRegistry {
             spawns = listOf(Spawn(LEGENDARY, listOf(ROOT_TEMPLE))),
             catchRate = 0.5f,
             battleHeight = 44f
+        ),
+        // 50 - Mechirra (mechanická veverka – vývoj Spirry ze skenování jídel, docs/adr/0177)
+        Species("050", "MECHIRRA", "Mechirra", "BLESK / EVOLUCE",
+            desc = "Spirra, která snědla příliš mnoho čárových kódů. Kovové pláty, spirála z jiskřících drátů a v hlavě databáze všech potravin.",
+            hint = "Spirra se v ni vyvine, když s ní naskenuješ 25 čárových kódů jídel. Divoká občas jiskří v Dolech.",
+            stats = Stats(hp = 72, atk = 98, def = 74, spd = 96),
+            type = MakromonType.ELECTRIC,
+            ability = Ability.FILTER,
+            spawns = listOf(Spawn(RARE, listOf(MINES))),
+            battleHeight = 30f
+        ),
+        // 51 - Nutt (paličatý žalud s listem, docs/adr/0177)
+        Species("051", "NUTT", "Nutt", "PŘÍRODA / ŽALUD",
+            desc = "Tvrdohlavý žalud s listem na čepičce. Skořápka vydrží skoro všechno – a on to ví. Nikdy neustoupí ani o krok.",
+            hint = "Nutt se schovává v listí Hvozdu a v Pradávné džungli.",
+            stats = Stats(hp = 74, atk = 78, def = 100, spd = 48),
+            type = MakromonType.GRASS,
+            ability = Ability.STURDY,
+            spawns = listOf(Spawn(RARE, listOf(FOREST, ANCIENT_JUNGLE))),
+            family = DropFamily.GRASS,
+            battleHeight = 28f
         )
 
     ) }

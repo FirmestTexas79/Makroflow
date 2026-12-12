@@ -75,6 +75,7 @@ class PokemonBattleFragment : Fragment() {
                 trainer?.kind == cz.uhk.macroflow.pokemon.trainer.Trainer.Kind.GHOST -> "☾  GHOST TRAINER  ☾"
                 trainer != null -> "⚔  ARENA  ⚔"
                 special?.kind == cz.uhk.macroflow.pokemon.legend.SpecialBattle.Kind.LEGEND -> "✦  LEGENDARY  ✦"
+                special?.friendly == true -> "✋  FRIENDLY SPAR  ✋"
                 special != null -> "⚔  GUARDIAN  ⚔"
                 isShiny -> "✦  SHINY ENCOUNTER  ✦"
                 else -> "★  ENCOUNTER  ★"

@@ -111,6 +111,43 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "kJJGGGGGGGGGggggk",
                 "kkkkkkkkkkkkkkkkk"
             ), 8, 8)
+        )),
+
+    // Kuchařská čapka (docs/adr/0177): padá z přátelského sparingu s Gudwinem
+    CHEF("hat_chef", 4, "Kuchařská čapka", "Vysoká bílá čapka, kterou Gudwin nosil, když ještě vařil. Hodí se k plotně i na sparing.",
+        CHEF_PAL, mapOf(
+            "front" to View(listOf(
+                ".....OOOOOOO.....",
+                "..OOOWWWWWWLOOO..",
+                ".OWWWWWWWWWWLLMO.",
+                "OWWWWWWWWWWLLLMMO",
+                "OWWWWWWWWWLLLMMDO",
+                "OLWWWWWWWLLLMMMDO",
+                ".OLLWLWLLLMLMMDO.",
+                "..OLWLWLLMLMMDO..",
+                "..OLWLWLLMLMMDO..",
+                "..OLWLWLLMLMMDO..",
+                "..ODDDDDDDDDDDO..",
+                "..OWWWWWWLLLMMO..",
+                "..OLLLLLLMMMMDO..",
+                "..OOOOOOOOOOOOO.."
+            ), 8, 13),
+            "side" to View(listOf(
+                ".....OOOOOO......",
+                "...OOWWWWWLOOO...",
+                "..OWWWWWWWWLLMO..",
+                ".OWWWWWWWWLLLMMO.",
+                ".OWWWWWWWLLLMMDO.",
+                ".OLWWWWWLLLMMMDO.",
+                "..OLLWLWLLMLMDO..",
+                "..OLWLWLLMLMMDO..",
+                "..OLWLWLLMLMMDO..",
+                "..OLWLWLLMLMMDO..",
+                "..ODDDDDDDDDDDO..",
+                "..OWWWWWWLLLMMO..",
+                "..OLLLLLLMMMMDO..",
+                "..OOOOOOOOOOOOO.."
+            ), 8, 13)
         ));
 
     class View(val rows: List<String>, val ax: Int, val ay: Int)
@@ -123,6 +160,8 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
 
 private val PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF171424.toInt(), 'd' to 0xFF1E1F30.toInt(), 'D' to 0xFF2C2F48.toInt(), 'M' to 0xFF3E4364.toInt(), 'L' to 0xFF5C648E.toInt(), 'H' to 0xFF8C96C4.toInt(), 'b' to 0xFF803A1E.toInt(), 'B' to 0xFFD67828.toInt(), 'Y' to 0xFFFAC454.toInt(), 'W' to 0xFFFFEEAA.toInt(), 'K' to 0xFF2A180E.toInt(), 'c' to 0xFF5C361C.toInt(), 'C' to 0xFF804E28.toInt(), 'N' to 0xFFA46A38.toInt(), 'S' to 0xFFC68C50.toInt(), 'T' to 0xFFE2B270.toInt(), 'q' to 0xFF321E14.toInt(), 'Q' to 0xFF4E2E1C.toInt(), 'x' to 0xFFB0B8C4.toInt(), 'X' to 0xFFECF0F6.toInt(), 'k' to 0xFF221E14.toInt(), 'g' to 0xFF585232.toInt(), 'G' to 0xFF767046.toInt(), 'j' to 0xFF96905C.toInt(), 'J' to 0xFFBAB278.toInt(), 'P' to 0xFFDAD29A.toInt(), 'r' to 0xFFC82E34.toInt(), 'R' to 0xFFFF786E.toInt(), 'w' to 0xFFFAFAF0.toInt(), 'e' to 0xFF367896.toInt(), 'E' to 0xFF78C4DC.toInt()) }
 private val BUCKET_PAL: Map<Char, Int> by lazy { PAL + mapOf('q' to 0xFF3A3422.toInt()) }
+private val CHEF_PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF2A2C3C.toInt(), 'W' to 0xFFFCFCF6.toInt(), 'L' to 0xFFDCDDE8.toInt(),
+    'M' to 0xFFB4B6C8.toInt(), 'D' to 0xFF8A8CA2.toInt()) }
 
 object Hats {
     /** Nasazený klobouk (kód; 0 = bez klobouku) – ukládá se jako předmět, takže se zálohuje s ostatními. */
