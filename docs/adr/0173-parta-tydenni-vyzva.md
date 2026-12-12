@@ -45,6 +45,15 @@ Komunitní raid pro všechny hráče, kdo nevyhraje, nedostane nic. Střídají 
 tajný boss = **vzpomínka na Trpitele**, jen pro hráče, kteří zvolili konec příběhu – ostatní vidí jen „v temnotě se něco hýbe“.
 Body dne (stejná jednotka) budou jeho poškození.
 
+### Obrazovka
+
+Klenotnice (pixel art z `tools/mapgen/party_art.py`) s velkou truhlou na podstavci. Materiál truhly ukazuje tempo
+party (dřevo → bronz → stříbro → zlato); neotevřená truhla z minulého týdne svítí a otevírá se klepnutím (zatřese
+se, otevře, ukáže kořist). Pod ní ukazatel nabíjený body celé party vůči maximu **celého** týdne se značkami 50/70/85 %,
+věta o tempu a odpočet do pondělní půlnoci. Dole dvě záložky bez dlouhého scrollování: **Moje body** (8 kategorií
+s ikonou v mřížce 2 × 4, dnes x/max a týden x/max) a **Parta** (pořadí členů, tečky dnů, body, kód, pauza, odchod).
+Pravidla jsou za tlačítkem „?“. Debug: `--es debug_party demo` ukáže smyšlenou partu a truhlu.
+
 ## Důsledky
 - Pravidla `firestore.rules` je potřeba nasadit v konzoli Firebase (Rules → Publikovat).
 - Čísla (váhy kategorií, prahy ranků, šance) jsou konstanty v `PartyScore` / `PartyRank` / `Chest` a pokrývá je `PartyScoreTest`.

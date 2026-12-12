@@ -519,6 +519,10 @@ class MakromonMapActivity : AppCompatActivity() {
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_journal")?.let { page ->
                 replaceMapContent(QuestJournalFragment().apply { debugOpen = page }, TAG_JOURNAL)
             }
+            // Debug: týdenní výzva party, „demo“ = smyšlená parta a truhla (adb … --es debug_party demo)
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_party")?.let { mode ->
+                replaceMapContent(cz.uhk.macroflow.pokemon.party.PartyFragment().apply { demo = mode == "demo" })
+            }
             // Debug: rovnou souboj v aréně dané lokace (adb … --es debug_battle WATER)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_battle")?.let { b ->
                 if (runCatching { BiomeType.valueOf(b) }.isSuccess) {

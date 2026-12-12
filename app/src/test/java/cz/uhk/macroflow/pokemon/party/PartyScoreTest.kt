@@ -115,4 +115,11 @@ class PartyScoreTest {
         val hat = Chest.open(PartyRank.GOLD, listOf("hat_tophat"), rngLegend)!!
         assertEquals(Chest.Line("hat_tophat", 1), hat.roll)
     }
+
+    @Test fun `odpocet do pondelni pulnoci`() {
+        // sobota 12. 12. 2026 12:50:18 → pondělí 14. 12. 0:00
+        assertEquals("1 d 11:09:42", PartyWeek.countdown(java.time.LocalDateTime.of(2026, 12, 12, 12, 50, 18)))
+        assertEquals("00:00:01", PartyWeek.countdown(java.time.LocalDateTime.of(2026, 12, 13, 23, 59, 59)))
+        assertEquals("7 d 00:00:00", PartyWeek.countdown(java.time.LocalDateTime.of(2026, 12, 14, 0, 0, 0)))
+    }
 }

@@ -127,6 +127,15 @@ object PartyWeek {
     fun monday(day: LocalDate): LocalDate = day.with(DayOfWeek.MONDAY)
     fun days(day: LocalDate): List<LocalDate> = (0L until 7L).map { monday(day).plusDays(it) }
     fun previousKey(day: LocalDate) = key(day.minusWeeks(1))
+
+    /** Odpočet do konce týdne (pondělní půlnoc): „2 d 11:09:42“, poslední den jen „11:09:42“. */
+    fun countdown(now: java.time.LocalDateTime): String {
+        val end = monday(now.toLocalDate()).plusWeeks(1).atStartOfDay()
+        val s = java.time.Duration.between(now, end).seconds.coerceAtLeast(0)
+        val d = s / 86400; val h = (s % 86400) / 3600; val m = (s % 3600) / 60; val sec = s % 60
+        val hms = "%02d:%02d:%02d".format(h, m, sec)
+        return if (d > 0) "$d d $hms" else hms
+    }
 }
 
 enum class PartyRank(val label: String, val share: Double, val color: Int) {
