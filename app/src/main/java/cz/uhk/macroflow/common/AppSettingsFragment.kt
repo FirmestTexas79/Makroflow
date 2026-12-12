@@ -241,6 +241,10 @@ class AppSettingsFragment : Fragment() {
             chevron(r); r.setOnClickListener { AboutInfo.show(requireContext()) }
         })
         box.addView(divider())
+        box.addView(row(box, R.drawable.ic_line_chart, "Export dat", "Jídlo, trénink, váha, voda a kroky jako CSV (Excel) v ZIPu").also { r ->
+            chevron(r); r.setOnClickListener { exportData() }
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_nav_info, "Úvod pro testery", "Co Makroflow umí, co testovat a jak dát vědět").also { r ->
             chevron(r); r.setOnClickListener { TesterIntro.show(parentFragmentManager) }
         })
@@ -263,6 +267,17 @@ class AppSettingsFragment : Fragment() {
             box.addView(row(box, R.drawable.ic_nav_tools, "Vývojářské nástroje", "Jen v debug buildu").also { r ->
                 chevron(r); r.setOnClickListener { (activity as? MainActivity)?.replaceFragment(SettingsFragment()) }
             })
+        }
+    }
+
+    /** Export vlastních dat (docs/adr/0172) – ZIP s CSV, sdílení přes systémovou nabídku. */
+    private fun exportData() {
+        val ctx = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val file = runCatching { withContext(Dispatchers.IO) { cz.uhk.macroflow.data.DataExport.build(ctx.applicationContext) } }.getOrNull()
+            if (file == null) { Toast.makeText(ctx, "Export se nepovedl.", Toast.LENGTH_SHORT).show(); return@launch }
+            runCatching { startActivity(cz.uhk.macroflow.data.DataExport.shareIntent(ctx, file)) }
+                .onFailure { Toast.makeText(ctx, "Není čím export otevřít.", Toast.LENGTH_SHORT).show() }
         }
     }
 
