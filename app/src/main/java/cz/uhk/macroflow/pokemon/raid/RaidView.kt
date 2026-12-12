@@ -412,7 +412,7 @@ class RaidView(ctx: Context) : View(ctx) {
         // značky fází 75 / 50 / 25 %
         for ((q, ph) in listOf(0.75f to 1, 0.5f to 2, 0.25f to 3)) {
             val x = l + (r - l) * q
-            fill.color = 0xAA0A070C.toInt(); c.drawRect(x - u, by, x + u, by + bh, fill)
+            fill.color = 0xAA0A070C.toInt(); c.drawRect(x - u, by, x + u, by + 5 * dp, fill); c.drawRect(x - u, by + bh - 5 * dp, x + u, by + bh, fill)
             fill.color = if (phase >= ph) 0xFFFF5A3A.toInt() else 0xFFC9A24A.toInt()
             diamond(c, x, by - 4 * u, 4 * dp)
         }

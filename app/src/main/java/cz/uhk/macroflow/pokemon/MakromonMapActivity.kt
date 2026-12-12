@@ -109,6 +109,8 @@ class MakromonMapActivity : AppCompatActivity() {
         "vstup_z_meadow", "rozcesti_hory", "kral_mlsak", "camp", "mine", "cave", "peak", "skaly1", "skaly2",
         // Stará kovárna (docs/adr/0118): dveře domku v Horách – bez toho klepnutí na dveře nic nespustilo
         cz.uhk.macroflow.pokemon.cave.Smithy.DOOR_NODE,
+        // Krypta vzpomínek (docs/adr/0175): schody na trávníku ve Městě
+        cz.uhk.macroflow.pokemon.cave.MemoryCrypt.DOOR_NODE,
         // Dílna na louce (docs/adr/0034)
         "vyrobna", "zahon_1", "zahon_2", "zahon_3", "zahon_4",
         // Těžba a kácení (docs/adr/0035)
@@ -164,7 +166,7 @@ class MakromonMapActivity : AppCompatActivity() {
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AlchTower.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Tavern.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OreShaft.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootQuarry.ACTION_NODES +
-            cz.uhk.macroflow.pokemon.cave.AncientJungle.ACTION_NODES
+            cz.uhk.macroflow.pokemon.cave.AncientJungle.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
         private const val DEBUG_BOOTS_KEY = "DEBUG_SEVEN_LEAGUE_BOOTS"
         /** Debug: výtah ve Věži jezdí do všech hotových pater bez kalibrace. */
@@ -173,6 +175,7 @@ class MakromonMapActivity : AppCompatActivity() {
         private const val DEBUG_KEYCARD_KEY = "DEBUG_KEYCARD"
         /** Úvodní cutscény miniher (docs/adr/0126) – jen jednou (GamePrefs, nesynchronizuje se). */
         private const val FORGE_INTRO_SEEN = "cutscene_forge_intro_seen"
+        private const val MEMORY_ALTAR_SEEN = "memory_altar_seen"
         private const val ALCHEMY_INTRO_SEEN = "cutscene_alchemy_intro_seen"
         // Mydrus zapomíná (docs/adr/0057)
         private const val MYDRUS_REMEMBERED = "mydrus_remembered_day"
@@ -1128,6 +1131,10 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.Smithy.MAGMOR_NODE -> onMagmor(openAfter = false)
                 cz.uhk.macroflow.pokemon.cave.Smithy.FORGE_NODE -> onMagmor(openAfter = true)
                 in cz.uhk.macroflow.pokemon.cave.Smithy.TEXTS.keys -> onInspectTap()
+                // Krypta vzpomínek (docs/adr/0175): vchod ve Městě, oltář = vstup do raidu party
+                cz.uhk.macroflow.pokemon.cave.MemoryCrypt.DOOR_NODE -> walkInto(BiomeType.MEMORY_CRYPT, cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ENTRY_NODE, MapTransition.FADE)
+                cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ALTAR_NODE -> onMemoryAltar()
+                in cz.uhk.macroflow.pokemon.cave.MemoryCrypt.TEXTS.keys -> onInspectTap()
                 "cave", "mine" -> BiomeRegistry.caveBehind(nodeName)?.let { cave ->
                     val entry = BiomeRegistry.definition(cave)?.cave?.exitNode ?: return@let
                     walkInto(cave, entry, MapTransition.CAVE_IN)
@@ -1139,7 +1146,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 MinesMap.DOOR_NODE -> onInspectTap()
                 Vendelin.NODE -> { questManager.loadQuest(Vendelin.QUEST_ID); mapWorld.postDelayed({ if (!isFinishing) questManager.checkNpcInteraction() }, 150) }
                 Vendelin.BOOK_NODE -> onMinerBook()
-                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AlchTower.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.RootQuarry.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
+                "vychod_jeskyne", "vychod_dolu", "vstup_z_louky", "vstup_ze_svatyne", "vstup_z_hvozdu", cz.uhk.macroflow.pokemon.cave.AshPlain.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.QuietOrchard.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.EchoCanyon.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OzvenaCity.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MistyLake.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.SandTomb.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Swamp.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.ArenaHall.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Smithy.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AlchTower.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.OreShaft.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.RootQuarry.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.Tavern.ENTRY_NODE, cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ENTRY_NODE -> BiomeRegistry.definition(currentBiome)?.cave?.let {
                     if (nodeName == cz.uhk.macroflow.pokemon.cave.AncientJungle.ENTRY_NODE) cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(this, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.TIME_VORTEX, 0.8f)
                     walkInto(BiomeType.valueOf(it.parentBiome), it.mountainNode,
                         if (it.isCave) MapTransition.CAVE_OUT else MapTransition.FADE)
@@ -1857,6 +1864,8 @@ class MakromonMapActivity : AppCompatActivity() {
                     placeStations()
                     placeTable()
                 }
+                // Krypta vzpomínek (docs/adr/0175): nad mísou oltáře se vznáší průsvitná vzpomínka bosse tohoto týdne
+                currentBiome == BiomeType.MEMORY_CRYPT -> if (worldScale > 0) placeMemory()
                 // živé interiéry Věže: lampy, hvězdy v oknech, kyvadlo, myš, potrubní pošta
                 currentBiome == BiomeType.TOWER_LOBBY -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.LOBBY)
                 currentBiome == BiomeType.TOWER_ARCHIVE -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ARCHIVE)
@@ -2459,6 +2468,34 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
+    /** Oltář vzpomínek (docs/adr/0175): poprvé úvod, pak předsíň raidu party – jen tady se do vzpomínky vstupuje. */
+    private fun onMemoryAltar() {
+        val C = cz.uhk.macroflow.pokemon.cave.MemoryCrypt
+        val open = { replaceMapContent(cz.uhk.macroflow.pokemon.raid.RaidFragment().apply { atAltar = true }) }
+        if (gamePrefs.getBoolean(MEMORY_ALTAR_SEEN, false)) { open(); return }
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), C.NAME, "Krypta vzpomínek") { ui, body, close ->
+            body.addView(ui.text(C.ALTAR_INTRO, 15f))
+            body.addView(ui.spacer(14f))
+            body.addView(ui.button("Nahlédnout do vzpomínky") { close(); gamePrefs.edit().putBoolean(MEMORY_ALTAR_SEEN, true).apply(); open() })
+        }
+    }
+
+    /** Průsvitná vzpomínka bosse tohoto týdne nad mísou oltáře – pomalu se vznáší a dýchá světlem. */
+    private fun placeMemory() {
+        val boss = cz.uhk.macroflow.pokemon.raid.Raid.bossFor(java.time.LocalDate.now())
+        val res = resources.getIdentifier(boss.sprite, "drawable", packageName).takeIf { it != 0 } ?: return
+        val C = cz.uhk.macroflow.pokemon.cave.MemoryCrypt
+        placeMakromonNpc(res, C.MEMORY_X, C.MEMORY_Y, "Vzpomínka: ${boss.label}").apply {
+            alpha = 0.55f
+            crystalAnimators += android.animation.ObjectAnimator.ofFloat(this, "translationY", 0f, -4f * worldScale, 0f).apply {
+                duration = 3200; repeatCount = android.animation.ValueAnimator.INFINITE; start()
+            }
+            crystalAnimators += android.animation.ObjectAnimator.ofFloat(this, "alpha", 0.4f, 0.7f, 0.4f).apply {
+                duration = 2400; repeatCount = android.animation.ValueAnimator.INFINITE; start()
+            }
+        }
+    }
+
     /** Merrinova loďka u mola: převeze do Bludné bažiny (docs/adr/0125). */
     private fun onMerrinBoat() {
         val first = !StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)
@@ -2947,6 +2984,7 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.TOWER_DORM to cz.uhk.macroflow.pokemon.cave.TowerDorm.TEXTS,
             BiomeType.SMITHY to cz.uhk.macroflow.pokemon.cave.Smithy.TEXTS,
             BiomeType.TAVERN to cz.uhk.macroflow.pokemon.cave.Tavern.TEXTS,
+            BiomeType.MEMORY_CRYPT to cz.uhk.macroflow.pokemon.cave.MemoryCrypt.TEXTS,
             BiomeType.ALCH_TOWER to cz.uhk.macroflow.pokemon.cave.AlchTower.TEXTS,
             BiomeType.TOWER_ICE to cz.uhk.macroflow.pokemon.cave.TowerIce.TEXTS,
             BiomeType.TOWER_FIRE to cz.uhk.macroflow.pokemon.cave.TowerFire.TEXTS,
@@ -5013,7 +5051,7 @@ class MakromonMapActivity : AppCompatActivity() {
             gamePrefs.edit().putBoolean("epilog_welcome", true).apply()
             mapWorld.postDelayed({ if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Epilogue.welcome(end)) }, 1200)
         }
-        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TAVERN,
+        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TAVERN, BiomeType.MEMORY_CRYPT,
             BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE, BiomeType.MINES)
         if (indoor) return
         val mode = when (end) {

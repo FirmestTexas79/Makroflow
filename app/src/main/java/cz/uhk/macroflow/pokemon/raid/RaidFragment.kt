@@ -159,7 +159,7 @@ class RaidFragment : Fragment() {
             val entries = listOf(RaidRepository.Entry("a", "Kuba", 3400, 7), RaidRepository.Entry("b", "Terka", 2100, 5),
                 RaidRepository.Entry("me", name, 900, 2), RaidRepository.Entry("c", "Ondra", 600, 1))
             val max = Raid.maxHp(4)
-            return Lobby(boss, "demo", week, max, max - entries.sumOf { it.dmg }, entries, team, ghosts, 3, trained, name, null)
+            return Lobby(boss, "demo", week, max, max - entries.sumOf { it.dmg }, entries, team, ghosts, Raid.attemptsToday(trained), trained, name, null)
         }
         val solo = { why: String -> Lobby(boss, null, week, Raid.maxHp(1), Raid.maxHp(1), emptyList(), team, emptyList(),
             RaidLocal.left(ctx, trained, today), trained, name, why) }
@@ -582,8 +582,9 @@ private class Pips(ctx: Context, private val left: Int, private val total: Int, 
             val x = width - r - 2 * dp - (total - 1 - i) * step; val y = height / 2f
             val path = Path().apply { moveTo(x, y - r); lineTo(x + r, y); lineTo(x, y + r); lineTo(x - r, y); close() }
             p.style = Paint.Style.FILL
-            p.color = when { i < used -> 0x33000000; bonus && i == total - 1 -> 0xFF6E9E3A.toInt(); else -> 0xFFC9A24A.toInt() }
+            p.color = when { i < used -> 0x22000000; bonus && i == total - 1 -> 0xFF5E9E2A.toInt(); else -> 0xFFE89A2A.toInt() }
             c.drawPath(path, p)
+            if (i >= used) { p.color = 0x88FFFFFF.toInt(); c.drawCircle(x - r * 0.3f, y - r * 0.3f, r * 0.22f, p) }
             p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp; p.color = 0xFF2E1B0E.toInt()
             c.drawPath(path, p)
         }

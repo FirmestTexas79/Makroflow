@@ -88,6 +88,8 @@ enum class BiomeType {
     ALCH_TOWER,
     /** Zóna 2: hostinec U Plného kotle v Ozvěně – Vaření (docs/adr/0145). */
     TAVERN,
+    /** Krypta vzpomínek pod Městem – Oltář vzpomínek, raid party (docs/adr/0175). */
+    MEMORY_CRYPT,
     /** Rudná štola za jeskyňkou v Ozvěnovém kaňonu – Těžba v regionu 2 (docs/adr/0146). */
     ORE_SHAFT
 }
@@ -111,7 +113,9 @@ object BiomeRegistry {
         // Keřík se starterem na trávě pod Gudwinem (nahoře ho zakrývala ikona parťáka)
         MovementEngine.Waypoint("starter_bush", PointF(0.130f, 0.600f), listOf("gudwin")),
 
-        MovementEngine.Waypoint("prah_obchodu",   PointF(0.700f, 0.505f), listOf("roh_obchod", "obchod")),
+        MovementEngine.Waypoint("prah_obchodu",   PointF(0.700f, 0.505f), listOf("roh_obchod", "obchod", "krypta")),
+        // Krypta vzpomínek (docs/adr/0175): schody dolů na trávníku vpravo od plotu (tools/mapgen/town/crypt_entrance.py)
+        MovementEngine.Waypoint("krypta",         PointF(0.859f, 0.548f), listOf("prah_obchodu")),
         MovementEngine.Waypoint("obchod",         PointF(0.700f, 0.480f), listOf("prah_obchodu"))
     )
 
@@ -246,6 +250,7 @@ object BiomeRegistry {
         BiomeDefinition(BiomeType.ROOT_HEART, R.drawable.root_heart, graphOf(cz.uhk.macroflow.pokemon.cave.RootHeart.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootHeart.MAP),
         BiomeDefinition(BiomeType.ALCH_TOWER, R.drawable.alch_tower, graphOf(cz.uhk.macroflow.pokemon.cave.AlchTower.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.AlchTower.MAP),
         BiomeDefinition(BiomeType.TAVERN, R.drawable.tavern, graphOf(cz.uhk.macroflow.pokemon.cave.Tavern.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Tavern.MAP),
+        BiomeDefinition(BiomeType.MEMORY_CRYPT, R.drawable.memory_crypt, graphOf(cz.uhk.macroflow.pokemon.cave.MemoryCrypt.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.MemoryCrypt.MAP),
         BiomeDefinition(BiomeType.ORE_SHAFT, R.drawable.ore_shaft, graphOf(cz.uhk.macroflow.pokemon.cave.OreShaft.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OreShaft.MAP)
         ).associateBy { it.type }
     }

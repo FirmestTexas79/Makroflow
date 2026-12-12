@@ -26,9 +26,20 @@ skutečný souboj více hráčů v jednu chvíli nejde.
   silnější útoky, častější nádech, v poslední fázi útočí dvakrát.
 - **Stavy:** popálení a otrava bosse ubírají 1/16 HP druhu za kolo; spánek, paralýza, zmatení a omráčení
   boss odolá. Snížení útoku / obrany na bosse funguje.
-- **Obrazovka na výšku:** nahoře scéna lokace s velkým bossem (dýchá, před nádechem září), dole tým
-  jako **siluety proti světlu bosse** (zrcadlený sprite ztmavený, okraj v barvě světla – oheň, led, lampa),
-  útoky letí zdola nahoru, čísla zranění vyskakují jako ve Final Fantasy. Menu je dřevěné UI hry.
+- **Obrazovka na výšku:** nahoře jmenovka bosse v pixelovém rámu („VZPOMÍNKA · SRDCE VULKÁNU“) a velký
+  ukazatel HP party se značkami fází, pod ním žetony KOLO a UKOUSNUTO; uprostřed scéna lokace s velkým bossem
+  (dýchá, před nádechem září); dole **karty týmu** – tvůj Makromon zlatě, duchové a pomocníci vedle, sprity
+  v plných barvách a celočíselném zvětšení, HP a stav na kartě. (Původní siluety proti světlu byly nečitelné.)
+  Útok: karta poskočí, střela letí nahoru, záblesk, otřes, čísla zranění jako ve Final Fantasy.
+  Panel: zpráva v rámečku, útoky 2 × 2 s typem a PP, Léky / Výměna / Odejít.
+- **Předsíň:** karta stavu bosse (kolik je ukousnuto, fáze, kdo kolik ukousal), karta pokusů (kosočtverce),
+  tlačítko vstupu, černé **„?“** otevře okno s pravidly.
+- **Krypta vzpomínek** pod Městem (schody na trávníku vpravo od plotu, `tools/mapgen/town/crypt_entrance.py`):
+  loď se sloupy a sarkofágy, **Oltář vzpomínek** a tři výklenky se vzpomínkami (plamen, lucerna, krystal);
+  nad mísou se vznáší průsvitná vzpomínka bosse týdne. Do boje se vstupuje **jen u oltáře**; banner
+  v Týdenní výzvě otevře předsíň jen k prohlédnutí. Mapa: `tools/mapgen/gen_crypt.py`.
+- **Vývojářský nástroj** (jen debug build): v předsíni „Vyvolat trenéry“ – tři specialisté s Makromonem typu
+  nejúčinnějšího proti bossovi (`Specialists`), aby šlo bojovat i bez dalších hráčů.
 - **Data:** `parties/{pid}/raids/{týden}/m/{uid}` {name, dmg, attempts, updatedAt}. Každý píše jen svůj
   dokument; pravidla: attempts přesně +1, dmg přibude nejvýš o 1000. HP party = max − součet dmg.
 - **Odměna:** když HP party klesne na 0, každý, kdo zaútočil aspoň jednou, dostane raidovou truhlu
