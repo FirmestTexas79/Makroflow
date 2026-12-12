@@ -36,10 +36,16 @@ klíče, potvrzení jde jen ve stavu `offered`, „provedeno“ jen po obou potv
 `Species.tradeEvolvesTo` – druh se při výměně vyvine v jiný. Zatím u žádného druhu nastaveno
 (rozhodne autor světa). Karta „DOSTANEŠ“ to dopředu ukáže, po výměně se ukáže „✨ vyvinul se“.
 
+## QR kód (2026-12-12)
+
+Hráč A vidí pod kódem QR s textem `MKFT:<kód>` (vlastní kodér `trade/QrCode.kt`, verze 1 / oprava M,
+bez nové knihovny). Hráč B v „Mám kód“ klepne na „Naskenovat QR“ – skener Google (`GmsBarcodeScanning`,
+už ho používá jídelníček), bez oprávnění ke kameře. Opsat kód jde dál.
+
 ## Původní trenér
 
 `CapturedMakromonEntity.otName` (stejná migrace 40 → 41 jako uid). V Kapse: „Z výměny od X“.
 
 ## Co zatím ne
 
-QR kód (kód se opisuje), výměna na dálku přes seznam přátel, real-time PvP.
+Výměna na dálku přes seznam přátel, real-time PvP.

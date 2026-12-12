@@ -59,6 +59,13 @@ object Trading {
     /** Co hráč napsal → kód (velká písmena, bez mezer a pomlček). */
     fun normalizeCode(input: String): String = input.uppercase().filter { it in ALPHABET }.take(CODE_LEN)
 
+    /** Obsah QR kódu výměny (vejde se do QR verze 1). */
+    const val QR_PREFIX = "MKFT:"
+    fun qrText(code: String) = QR_PREFIX + code
+
+    /** Naskenovaný text → kód; bere náš QR i obyčejně napsaný kód. */
+    fun codeFromScan(raw: String): String = normalizeCode(raw.trim().removePrefix(QR_PREFIX))
+
     fun pretty(code: String): String = if (code.length == CODE_LEN) code.take(3) + " " + code.drop(3) else code
 
     fun phase(t: Trade): Phase = when {

@@ -91,4 +91,13 @@ class TradingTest {
         assertEquals(offer, Trading.offerFromMap(Trading.offerToMap(offer)))
         assertNull(Trading.fromMap("X", mapOf("state" to "open")))
     }
+
+    @Test
+    fun qrCarriesCodeAndMatchesReference() {
+        assertEquals("ABC123".let(Trading::normalizeCode), Trading.codeFromScan(Trading.qrText("ABC123")))
+        assertEquals("ABCDEF", Trading.codeFromScan("abc def"))
+        // referenční matice ověřená dekodérem OpenCV
+        val m = QrCode.encode(Trading.qrText("ABC123"))
+        assertEquals("111111100010001111111100000101100001000001101110100000001011101101110100001101011101101110101000101011101100000100000101000001111111101010101111111000000000101100000000101010100111000010010001110010010010101110100101110010110111011001011010010010110000101010101100110010110000000001011010100010111111100111011110011100000100001110000001101110101001010011100101110100001010100010101110101000100110101100000100010110111010111111101000110001011", m.joinToString("") { r -> r.joinToString("") { if (it) "1" else "0" } })
+    }
 }

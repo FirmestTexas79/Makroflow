@@ -19,6 +19,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import cz.uhk.macroflow.R
 import cz.uhk.macroflow.data.FirebaseRepository
 import cz.uhk.macroflow.pokemon.CapturedMakromonEntity
@@ -105,26 +106,32 @@ class TradeSheet(private val host: Fragment, private val onFinished: () -> Unit)
     }
 
     private fun enterCode() {
-        screen("Mám kód", "Opiš kód z kamarádova telefonu.")
+        screen("Mám kód", "Naskenuj QR z kamarádova telefonu, nebo kód opiš.")
+        body.addView(button("📷 Naskenovat QR", primary = true) {
+            GmsBarcodeScanning.getClient(ctx).startScan()
+                .addOnSuccessListener { b -> b.rawValue?.let { find(Trading.codeFromScan(it)) } }
+                .addOnFailureListener { toast("Skener se nepodařilo spustit – kód opiš.") }
+        })
         val input = EditText(ctx).apply {
             hint = "ABC DEF"; textSize = 30f; typeface = font; gravity = Gravity.CENTER; setTextColor(dark); setHintTextColor(0x667A5C3E)
             filters = arrayOf(InputFilter.LengthFilter(8), InputFilter.AllCaps())
             setSingleLine()
         }
         body.addView(input)
-        body.addView(button("Najít výměnu", primary = true) {
-            val code = Trading.normalizeCode(input.text.toString())
-            if (code.length != Trading.CODE_LEN) { toast("Kód má ${Trading.CODE_LEN} znaků."); return@button }
-            scope.launch {
-                val t = withContext(Dispatchers.IO) { runCatching { FirebaseRepository.getTrade(code) }.getOrNull() }
-                when {
-                    t == null -> toast("Výměnu s tímhle kódem jsem nenašel.")
-                    t.a == me -> resume(code)
-                    Trading.phase(t) != Trading.Phase.OPEN || t.offerA == null -> toast("Tahle výměna už není volná.")
-                    else -> join(t)
-                }
+        body.addView(button("Najít výměnu", primary = false) { find(Trading.normalizeCode(input.text.toString())) })
+    }
+
+    private fun find(code: String) {
+        if (code.length != Trading.CODE_LEN) { toast("Kód má ${Trading.CODE_LEN} znaků."); return }
+        scope.launch {
+            val t = withContext(Dispatchers.IO) { runCatching { FirebaseRepository.getTrade(code) }.getOrNull() }
+            when {
+                t == null -> toast("Výměnu s tímhle kódem jsem nenašel.")
+                t.a == me -> resume(code)
+                Trading.phase(t) != Trading.Phase.OPEN || t.offerA == null -> toast("Tahle výměna už není volná.")
+                else -> join(t)
             }
-        })
+        }
     }
 
     private fun join(t: Trade) {
@@ -179,7 +186,12 @@ class TradeSheet(private val host: Fragment, private val onFinished: () -> Unit)
         val other = Trading.theirName(t, role).ifBlank { "Kamarád" }
         when (Trading.phase(t)) {
             Trading.Phase.OPEN -> {
-                screen("Kód výměny", "Ukaž ho kamarádovi – v Aréně dá „Mám kód“.")
+                screen("Kód výměny", "Ukaž ho kamarádovi – v Aréně dá „Mám kód“ a naskenuje QR.")
+                body.addView(ImageView(ctx).apply {
+                    setImageBitmap(QrCode.bitmap(Trading.qrText(code), px(188) / (QrCode.SIZE + 8), dark, cream))
+                    background = cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable.slot(1.5f * dp)
+                    setPadding(px(6), px(6), px(6), px(6))
+                }, LinearLayout.LayoutParams(px(200), px(200)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = px(4) })
                 body.addView(text(Trading.pretty(code), 50f, dark, font).apply { gravity = Gravity.CENTER; letterSpacing = 0.12f })
                 body.addView(text("Čekám, až se připojí…", 13f, olive).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, px(12)) })
                 mine?.let { body.addView(monCard(it, "NABÍZÍŠ")) }
