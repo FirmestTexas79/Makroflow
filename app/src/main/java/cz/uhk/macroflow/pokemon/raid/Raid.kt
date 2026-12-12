@@ -38,7 +38,15 @@ enum class RaidBoss(
     VESSAN("vessan", "Vessan", "makromon_49_vessan", "030", MakromonType.NORMAL, "raid_tavern", 0xFFFFC870.toInt(),
         "Stará hospoda", "zvedá nad hlavu sud…",
         { listOf(BattleFactory.attackSlam(), BattleFactory.attackCrunch(), BattleFactory.attackHyperFang()) },
-        { Move("BARREL CRASH", MakromonType.NORMAL, 100, 100, 99, effect = MoveEffect(EffectKind.LOWER_DEF, 30)) });
+        { Move("BARREL CRASH", MakromonType.NORMAL, 100, 100, 99, effect = MoveEffect(EffectKind.LOWER_DEF, 30)) }),
+    /** Tajný boss: vzpomínka na Trpitele v Kmeni – jen pro ty, kdo zvolili konec (docs/adr/0175). Celá animovaná postava. */
+    TRPITEL("trpitel", "Trpitel", "", "019", MakromonType.GHOST, "root_trunk", 0xFF7AE8FF.toInt(),
+        "Kmen", "zatíná všech šest rukou do ratiště kopí…",
+        { listOf(BattleFactory.attackShadowBall(), BattleFactory.attackPsychic(), BattleFactory.attackCrunch()) },
+        { Move("SEALING SPEAR", MakromonType.GHOST, 110, 100, 99, effect = MoveEffect(EffectKind.LOWER_DEF, 40)) });
+
+    /** Tajný boss – vidí ho jen hráč, který zvolil konec. */
+    val secret get() = this == TRPITEL
 
     fun moves() = single()
     fun aoe() = aoeMove()
@@ -57,8 +65,13 @@ object Raid {
     const val BODY_PER_FIGHTER = 3
     const val LEVEL_OVER = 3
 
-    /** Boss týdne podle ISO čísla týdne. */
+    /** Boss týdne podle ISO čísla týdne: Ignileo, Aquavulp, Vessan a každý čtvrtý týden tajná vzpomínka na Trpitele. */
     fun bossFor(day: LocalDate): RaidBoss = RaidBoss.entries[day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) % RaidBoss.entries.size]
+
+    /** Do vzpomínky na Trpitele smí jen ten, kdo u něj zvolil konec; ostatní vidí jen, že se v temnotě něco hýbe. */
+    fun canEnter(boss: RaidBoss, endingChosen: Boolean) = !boss.secret || endingChosen
+
+    const val DARKNESS = "V temnotě se něco hýbe…"
 
     fun maxHp(members: Int) = UNITS_PER_MEMBER * maxOf(MIN_MEMBERS, members)
 

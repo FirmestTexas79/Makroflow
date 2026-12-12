@@ -55,8 +55,23 @@ class HeroSprite(private val context: Context) {
     fun durations(key: String): List<Int> = spec.anims[key] ?: spec.anims["idle_s"].orEmpty()
 
     /** Portrét do deníku: první snímek stání dolů (i s kloboukem), oříznutý na postavu. */
-    fun portrait(): Bitmap? {
-        val src = frames("idle_s").firstOrNull()?.bitmap ?: return null
+    fun portrait(): Bitmap? = frames("idle_s").firstOrNull()?.bitmap?.let(::crop)
+
+    /** Portrét s libovolným kloboukem (nebo bez) – postavičky ostatních hráčů v raidu (docs/adr/0175). */
+    fun portrait(hat: cz.uhk.macroflow.pokemon.cosmetic.Hat?): Bitmap? {
+        val strip = strip("idle_s") ?: return null
+        var frame = Bitmap.createBitmap(strip, 0, 0, spec.frameW, strip.height)
+        val head = spec.heads["idle_s"]?.firstOrNull()
+        if (hat != null && head != null) {
+            frame = frame.copy(Bitmap.Config.ARGB_8888, true)
+            val (view, mirror) = Hats.viewFor("s")
+            val (bmp, anchor) = Hats.bitmap(hat, view, mirror)
+            Canvas(frame).drawBitmap(bmp, (head.first - anchor.first).toFloat(), (head.second - anchor.second).toFloat(), null)
+        }
+        return crop(frame)
+    }
+
+    private fun crop(src: Bitmap): Bitmap? {
         val px = IntArray(src.width * src.height)
         src.getPixels(px, 0, src.width, 0, 0, src.width, src.height)
         var x0 = src.width; var y0 = src.height; var x1 = -1; var y1 = -1

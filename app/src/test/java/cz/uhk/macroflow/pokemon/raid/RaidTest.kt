@@ -16,7 +16,7 @@ class RaidTest {
     private fun mon(id: String, level: Int): Makromon = Trainers.toBattle(TrainerMon(id, level))
 
     @Test fun `boss se strida po tydnech`() {
-        val bosses = (0L until 3L).map { Raid.bossFor(LocalDate.of(2026, 12, 7).plusWeeks(it)) }.toSet()
+        val bosses = (0L until 4L).map { Raid.bossFor(LocalDate.of(2026, 12, 7).plusWeeks(it)) }.toSet()
         assertEquals(RaidBoss.entries.toSet(), bosses)
         assertEquals(Raid.bossFor(LocalDate.of(2026, 12, 7)), Raid.bossFor(LocalDate.of(2026, 12, 13)))   // celý týden stejný
     }
@@ -124,5 +124,14 @@ class RaidTest {
             assertTrue(sp.all { cz.uhk.macroflow.pokemon.BattleEngine.getTypeEffectiveness(it.second.speciesType, b.type) >= 1f })
             assertTrue(sp.all { it.second.level == 30 })
         }
+    }
+
+    @Test fun `do vzpominky na Trpitele jen se zvolenym koncem`() {
+        assertFalse(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = false))
+        assertTrue(Raid.canEnter(RaidBoss.TRPITEL, endingChosen = true))
+        assertTrue(RaidBoss.entries.filter { !it.secret }.all { Raid.canEnter(it, false) })
+        assertEquals(RaidBoss.TRPITEL, Raid.bossFor(LocalDate.of(2026, 12, 14)))      // týden 51 = 51 % 4 = 3
+        val f = RaidFight(RaidBoss.TRPITEL, listOf(mon("001", 30)), "Ty", emptyList(), phase = 0, rng = Random(5))
+        assertEquals(cz.uhk.macroflow.pokemon.MakromonType.GHOST, f.body.speciesType)
     }
 }

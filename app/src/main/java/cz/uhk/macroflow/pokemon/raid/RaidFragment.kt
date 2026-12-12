@@ -62,7 +62,9 @@ class RaidFragment : Fragment() {
     private class Lobby(
         val boss: RaidBoss, val pid: String?, val week: String, val partyMax: Int, val partyLeft: Int,
         val entries: List<RaidRepository.Entry>, val team: List<Makromon>, val ghosts: List<Pair<String, Makromon>>,
-        val left: Int, val trained: Boolean, val myName: String, val reason: String?
+        val left: Int, val trained: Boolean, val myName: String, val reason: String?,
+        /** Tajný boss pro hráče bez zvoleného konce: jen tma a šest očí. */
+        val veiled: Boolean = false
     )
 
     private var lobby: Lobby? = null
@@ -70,6 +72,17 @@ class RaidFragment : Fragment() {
     private var busy = false
     /** Vývojářský nástroj: přivolaní specialisté (jen debug build). */
     private var helpers = false
+    /** Vývojářský nástroj: jiný boss než ten týdne – jen na zkoušku, nic se nezapisuje (jen debug build). */
+    private var devBoss: RaidBoss? = null
+    /** Postavičky hráčů do pruhu dole. */
+    private val hero by lazy { cz.uhk.macroflow.pokemon.HeroSprite(requireContext()) }
+    private val avatars = HashMap<String, android.graphics.Bitmap?>()
+
+    /** Tvoje postavička (s kloboukem), ostatním hráčům a trenérům přidělí klobouk podle jména – ať se dají rozlišit. */
+    private fun avatar(owner: String, me: Boolean): android.graphics.Bitmap? = avatars.getOrPut(if (me) "\u0000me" else owner) {
+        if (me) hero.portrait() else hero.portrait(listOf(null, *cz.uhk.macroflow.pokemon.cosmetic.Hat.entries.toTypedArray())
+            .let { it[(owner.hashCode() and 0x7fffffff) % it.size] })
+    }
     private val meds = HashMap<MedItem, Int>()
 
     private val back = object : OnBackPressedCallback(false) {
@@ -119,7 +132,7 @@ class RaidFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val today = LocalDate.now()
             val l = withContext(Dispatchers.IO) { runCatching { buildLobby(ctx, today) }.getOrElse {
-                Lobby(demoBoss ?: Raid.bossFor(today), null, PartyWeek.key(today), 1, 1, emptyList(), emptyList(), emptyList(), 0, false, "Ty",
+                Lobby(devBoss ?: demoBoss ?: Raid.bossFor(today), null, PartyWeek.key(today), 1, 1, emptyList(), emptyList(), emptyList(), 0, false, "Ty",
                     "Vzpomínku se nepodařilo načíst – zkontroluj připojení.")
             } }
             if (!isAdded) return@launch
@@ -134,14 +147,15 @@ class RaidFragment : Fragment() {
 
     private fun showLobbyStage(l: Lobby) {
         stage.chips = null
-        stage.setup(l.boss, listOfNotNull(l.team.firstOrNull()?.let { stage.ally(it, "Ty", true) }) +
-            lobbyGhosts(l).map { (n, m) -> stage.ally(m, n, false) })
+        stage.veiled = l.veiled
+        stage.setup(l.boss, listOfNotNull(l.team.firstOrNull()?.let { stage.ally(it, "Ty", true, avatar("Ty", true)) }) +
+            lobbyGhosts(l).map { (n, m) -> stage.ally(m, n, false, avatar(n, false)) })
         stage.partyMax = l.partyMax; stage.partyLeft = l.partyLeft
         stage.phase = Raid.phase(l.partyLeft, l.partyMax)
     }
 
     private suspend fun buildLobby(ctx: Context, today: LocalDate): Lobby {
-        val boss = demoBoss ?: Raid.bossFor(today)
+        val boss = devBoss ?: demoBoss ?: Raid.bossFor(today)
         val week = PartyWeek.key(today)
         val name = Arena.arenaName(ctx, FirebaseRepository.currentUser?.displayName)
         val db = AppDatabase.getDatabase(ctx)
@@ -150,6 +164,9 @@ class RaidFragment : Fragment() {
         var team = Arena.snapshot("me", name, mons, 0).team.map(Trainers::toBattle)
         MedItem.entries.forEach { meds[it] = db.userItemDao().getItemCount(it.id) ?: 0 }
         val trained = runCatching { RaidLocal.trainedToday(ctx, today) }.getOrDefault(false)
+        val ending = cz.uhk.macroflow.pokemon.story.Trpitel.ending { cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(ctx, it) } != null
+        if (!Raid.canEnter(boss, ending) && devBoss == null && !demo) return Lobby(boss, null, week, 1, 1, emptyList(), team, emptyList(), 0, trained, name,
+            Raid.DARKNESS + " Tuhle vzpomínku uneseš, až u Trpitele zvolíš konec.", veiled = true)
 
         if (demo) {
             val ai = Arena.aiTrainers(Arena.snapshot("me", name, mons, 0).team, today.toEpochDay())
@@ -197,7 +214,7 @@ class RaidFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
             addView(ui.column().apply {
                 addView(ui.text("VZPOMÍNKA TÝDNE", 13f, ui.inkSoft).apply { letterSpacing = 0.08f })
-                addView(ui.text(l.boss.place, 24f, ui.ink))
+                addView(ui.text(if (l.veiled) "???" else l.boss.place, 24f, ui.ink))
             }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(helpButton(), LinearLayout.LayoutParams(ui.px(42f), ui.px(42f)))
         })
@@ -258,6 +275,14 @@ class RaidFragment : Fragment() {
             .apply { setPadding(0, ui.px(6f), 0, 0) })
 
         // vývojářský nástroj
+        if (BuildConfig.DEBUG) panel.addView(ui.text("🧪 Boss na zkoušku: ${(devBoss ?: l.boss).label} ▸ (dev, nic se nezapisuje)", 14f, 0xFF6B4A8A.toInt(), Gravity.CENTER).apply {
+            setPadding(0, ui.px(8f), 0, 0)
+            setOnClickListener {
+                val all = RaidBoss.entries
+                devBoss = all[(all.indexOf(devBoss ?: l.boss) + 1) % all.size]
+                lobby = null; loadLobby()
+            }
+        })
         if (BuildConfig.DEBUG) panel.addView(ui.text(if (helpers) "🧪 Trenéři přivoláni – klepni pro odvolání (dev)" else "🧪 Vyvolat trenéry (dev)",
             14f, 0xFF6B4A8A.toInt(), Gravity.CENTER).apply {
             setPadding(0, ui.px(10f), 0, 0)
@@ -312,7 +337,8 @@ class RaidFragment : Fragment() {
         fight = f
         shownHp = IntArray(f.fighters.size) { f.fighters[it].mon.currentHp }; shownDmg = 0; shownRound = 1
         back.isEnabled = true
-        stage.setup(l.boss, listOf(stage.ally(team.first(), "Ty", true)) + ghosts.map { (n, m) -> stage.ally(m, n, false) })
+        stage.veiled = false
+        stage.setup(l.boss, listOf(stage.ally(team.first(), "Ty", true, avatar("Ty", true))) + ghosts.map { (n, m) -> stage.ally(m, n, false, avatar(n, false)) })
         stage.phase = f.phase
         renderFight()
         say("${l.boss.label} stojí před vámi. Co uděláš?")
@@ -528,7 +554,7 @@ class RaidFragment : Fragment() {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             // nejdřív zapsat, ať předsíň po pokusu ukáže nové HP party
-            if (!demo && l.pid != null && l.reason == null) withContext(Dispatchers.IO) {
+            if (!demo && devBoss == null && l.pid != null && l.reason == null) withContext(Dispatchers.IO) {
                 runCatching { RaidRepository.record(l.pid, l.week, l.myName, units) }.onFailure { saveUnsent(ctx, l.pid, l.week, units) }
             }
             if (!isAdded) return@launch

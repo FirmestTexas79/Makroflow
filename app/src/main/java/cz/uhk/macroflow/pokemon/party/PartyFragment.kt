@@ -212,8 +212,10 @@ class PartyFragment : Fragment() {
             }
             addView(ui.column().apply {
                 setPadding(ui.px(8f), 0, 0, 0)
-                addView(ui.text("⚔ RAID TÝDNE: ${boss.label.uppercase()}", 20f, ui.cream))
-                addView(ui.text("Vzpomínka: ${boss.place} · Oltář v Kryptě pod Městem", 14f, 0xE6FEFAE0.toInt()))
+                val veiled = !cz.uhk.macroflow.pokemon.raid.Raid.canEnter(boss,
+                    cz.uhk.macroflow.pokemon.story.Trpitel.ending { cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(requireContext(), it) } != null)
+                addView(ui.text("⚔ RAID TÝDNE: ${if (veiled) "???" else boss.label.uppercase()}", 20f, ui.cream))
+                addView(ui.text(if (veiled) cz.uhk.macroflow.pokemon.raid.Raid.DARKNESS else "Vzpomínka: ${boss.place} · Oltář v Kryptě pod Městem", 14f, 0xE6FEFAE0.toInt()))
             }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.text("›", 30f, ui.cream))
             contentDescription = "Raid týdne: ${boss.label}"
