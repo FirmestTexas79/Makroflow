@@ -104,7 +104,7 @@ object BiomeRegistry {
         MovementEngine.Waypoint("rozbocka_zapad", PointF(0.370f, 0.340f), listOf("krizovatka_hlavni", "prah_domova", "roh_obchod")),
         MovementEngine.Waypoint("prah_domova",    PointF(0.200f, 0.340f), listOf("rozbocka_zapad", "domov")),
         MovementEngine.Waypoint("domov",          PointF(0.200f, 0.300f), listOf("prah_domova")),
-        MovementEngine.Waypoint("roh_obchod",     PointF(0.370f, 0.505f), listOf("rozbocka_zapad", "prah_obchodu", "gudwin")),
+        MovementEngine.Waypoint("roh_obchod",     PointF(0.370f, 0.505f), listOf("rozbocka_zapad", "prah_obchodu", "gudwin", "cesta_krypta")),
 
 
 
@@ -113,9 +113,10 @@ object BiomeRegistry {
         // Keřík se starterem na trávě pod Gudwinem (nahoře ho zakrývala ikona parťáka)
         MovementEngine.Waypoint("starter_bush", PointF(0.130f, 0.600f), listOf("gudwin")),
 
-        MovementEngine.Waypoint("prah_obchodu",   PointF(0.700f, 0.505f), listOf("roh_obchod", "obchod", "krypta")),
-        // Krypta vzpomínek (docs/adr/0175): schody dolů na trávníku vpravo od plotu (tools/mapgen/town/crypt_entrance.py)
-        MovementEngine.Waypoint("krypta",         PointF(0.859f, 0.548f), listOf("prah_obchodu")),
+        MovementEngine.Waypoint("prah_obchodu",   PointF(0.700f, 0.505f), listOf("roh_obchod", "obchod")),
+        // Krypta vzpomínek (docs/adr/0175): schody dolů v pásu trávy pod plotem (tools/mapgen/town/crypt_entrance.py)
+        MovementEngine.Waypoint("cesta_krypta",   PointF(0.385f, 0.592f), listOf("roh_obchod", "krypta")),
+        MovementEngine.Waypoint("krypta",         PointF(0.615f, 0.592f), listOf("cesta_krypta")),
         MovementEngine.Waypoint("obchod",         PointF(0.700f, 0.480f), listOf("prah_obchodu"))
     )
 

@@ -1,6 +1,6 @@
 """
 Vchod do Krypty vzpomínek (docs/adr/0175) dokreslený do mapy Města (poketown.webp, 384 × 624).
-Kamenný rám se schody dolů do tmy, dva sloupky s fialovými krystaly. Střed vchodu = BiomeRegistry TOWN „krypta“.
+Kamenný rám se schody dolů do tmy, po stranách dva nízké sloupky s fialovými krystaly. Střed vchodu = BiomeRegistry TOWN „krypta“.
 Bezpečné spustit znovu: nejdřív vrátí původní obdélník ze zálohy poketown_orig.png.
 
     python3 tools/mapgen/town/crypt_entrance.py
@@ -11,7 +11,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOWN = os.path.join(HERE, "..", "..", "..", "app", "src", "main", "res", "drawable", "poketown.webp")
 ORIG = os.path.join(HERE, "poketown_orig.png")
-CX, TOP = 330, 318                      # střed a horní hrana vchodu (= TOWN „krypta“ 0.859, 0.545)
+CX, TOP = 236, 354                      # střed a horní hrana vchodu v pásu trávy pod plotem (= TOWN „krypta“)
 
 if not os.path.exists(ORIG):
     Image.open(TOWN).convert("RGB").save(ORIG)
@@ -48,13 +48,13 @@ for y in range(iy0, iy1 + 1):
         px[x, y] = DARK if k >= 3 else STEP[k] if (y - iy0) % 5 else S1
 for x in range(ix0, ix1 + 1):
     px[x, iy0] = OUT
-# sloupky s krystaly
-for sx in (x0 - 1, x0 + W - 4):
-    for y in range(TOP - 9, TOP + 3):
+# sloupky s krystaly po stranách (pás trávy je nízký – nad vchodem je plot)
+for sx in (x0 - 6, x0 + W + 1):
+    for y in range(TOP + 4, TOP + 17):
         for x in range(sx, sx + 5):
-            e = x in (sx, sx + 4) or y in (TOP - 9, TOP + 2)
+            e = x in (sx, sx + 4) or y in (TOP + 4, TOP + 16)
             px[x, y] = OUT if e else (S4 if x == sx + 1 else S2 if x < sx + 3 else S1)
-    for (dx, dy, cc) in ((2, -12, 1), (1, -11, 0), (2, -11, 2), (3, -11, 0), (2, -10, 1), (2, -13, 0)):
+    for (dx, dy, cc) in ((2, 1, 1), (1, 2, 0), (2, 2, 2), (3, 2, 0), (2, 3, 1), (2, 0, 0)):
         px[sx + dx, TOP + dy] = VIO[cc]
 im.save(TOWN, "WEBP", lossless=True, quality=100)
 print("ok", (CX, TOP + H // 2), "frac", round(CX / im.width, 3), round((TOP + H // 2) / im.height, 3))
