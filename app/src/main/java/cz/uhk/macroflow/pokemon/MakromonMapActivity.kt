@@ -2487,7 +2487,8 @@ class MakromonMapActivity : AppCompatActivity() {
         val C = cz.uhk.macroflow.pokemon.cave.MemoryCrypt
         placeMakromonNpc(res, C.MEMORY_X, C.MEMORY_Y, "Vzpomínka: ${boss.label}").apply {
             alpha = 0.55f
-            crystalAnimators += android.animation.ObjectAnimator.ofFloat(this, "translationY", 0f, -4f * worldScale, 0f).apply {
+            // pozice je v translationY (placeMakromonNpc nastavuje y), proto se vznáší kolem ní
+            crystalAnimators += android.animation.ObjectAnimator.ofFloat(this, "translationY", translationY, translationY - 4f * worldScale, translationY).apply {
                 duration = 3200; repeatCount = android.animation.ValueAnimator.INFINITE; start()
             }
             crystalAnimators += android.animation.ObjectAnimator.ofFloat(this, "alpha", 0.4f, 0.7f, 0.4f).apply {
