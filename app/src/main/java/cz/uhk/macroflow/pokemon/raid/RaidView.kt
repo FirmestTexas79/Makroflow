@@ -33,7 +33,7 @@ class RaidView(ctx: Context) : View(ctx) {
         const val H = 176
         const val FEET_Y = 120           // = raid_art.py FEET_Y
         /** Místa duchů (střed, nohy) v art pixelech, poloviční velikost. */
-        private val SLOTS = listOf(26 to 156, 102 to 156, 13 to 143, 115 to 143, 64 to 134)
+        private val SLOTS = listOf(28 to 156, 100 to 156, 17 to 142, 111 to 142, 64 to 134)
         private const val ME_FEET = H + 16
 
         fun typeColor(t: MakromonType): Int = when (t) {
@@ -156,8 +156,9 @@ class RaidView(ctx: Context) : View(ctx) {
         if (from == RaidFight.BOSS) bossLunge = now else allies.getOrNull(from)?.let { lunge(it) }
         val (x0, y0) = center(from); val (x1, y1) = center(to)
         val col = typeColor(type)
-        projs += Proj(x0, y0, x1, y1, col, now + 120, 340, from == RaidFight.BOSS)
-        later(460) {
+        val fast = from != RaidFight.BOSS && allies.getOrNull(from)?.big == false      // duchové rychleji
+        projs += Proj(x0, y0, x1, y1, col, now + 120, if (fast) 260 else 340, from == RaidFight.BOSS)
+        later(if (fast) 380 else 460) {
             if (miss) floaters += Floater("MINUL", x1, y1 - 6, 0xFFE8E0D0.toInt(), 7f, now())
             else {
                 burst(x1, y1, col, if (crit) 22 else 14)
@@ -171,7 +172,7 @@ class RaidView(ctx: Context) : View(ctx) {
                     eff in 0.01f..0.99f -> floaters += Floater("slabé…", x1, y1 - 16, 0xFFB0A8A0.toInt(), 6f, now() + 80)
                 }
             }
-            later(520, done)
+            later(if (fast) 330 else 520, done)
         }
         tick()
     }

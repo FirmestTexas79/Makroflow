@@ -194,12 +194,18 @@ class RaidFragment : Fragment() {
         val ghosts = l.ghosts.map { (n, m) -> n to m.copy(currentHp = m.maxHp, moves = m.moves.map { mv -> mv.copy(pp = mv.maxPp) }) }
         val f = RaidFight(l.boss, team, l.myName, ghosts, Raid.phase(l.partyLeft, l.partyMax))
         fight = f
+        shownHp = IntArray(f.fighters.size) { f.fighters[it].mon.currentHp }; shownDmg = 0; shownRound = 1
         back.isEnabled = true
         stage.setup(l.boss, team.first(), ghosts)
         stage.phase = f.phase
         renderFight()
         say("${l.boss.label} stojí před vámi. Kolo 1 / ${Raid.ROUNDS}.")
     }
+
+    // co ukazují ukazatele: mění se postupně s animacemi, ne hned po spočítání kola
+    private var shownHp = IntArray(0)
+    private var shownDmg = 0
+    private var shownRound = 1
 
     private lateinit var msg: TextView
     private lateinit var hpBox: LinearLayout
@@ -217,19 +223,21 @@ class RaidFragment : Fragment() {
     private fun refreshHud() {
         val f = fight ?: return
         val m = f.me.mon
+        val hp = shownHp.getOrElse(0) { m.currentHp }.coerceAtLeast(0)
+        val units = Raid.units(shownDmg, f.body.maxHp)
         hpBox.removeAllViews()
         hpBox.addView(ui.row().apply {
             addView(ui.text("${m.name}  Lv ${m.level}" + (f.me.cond.major?.let { "  ${it.tag}" } ?: ""), 19f, ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(ui.text("${m.currentHp.coerceAtLeast(0)} / ${m.maxHp}", 17f, ui.inkSoft))
+            addView(ui.text("$hp / ${m.maxHp}", 17f, ui.inkSoft))
         })
-        val share = m.currentHp.coerceAtLeast(0) / m.maxHp.toFloat()
+        val share = hp / m.maxHp.toFloat()
         hpBox.addView(MiniBar(requireContext(), ui.dp, share, if (share > 0.5f) 0xFF6EC25A.toInt() else if (share > 0.2f) 0xFFF2C94A.toInt() else 0xFFE0503A.toInt()),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(7f)).apply { topMargin = ui.px(3f) })
-        hpBox.addView(ui.text("Kolo ${f.round.coerceAtMost(Raid.ROUNDS)} / ${Raid.ROUNDS}  ·  ukousnuto ${f.units} / ${Raid.UNITS_PER_BODY}", 14f, ui.inkSoft)
+        hpBox.addView(ui.text("Kolo ${shownRound.coerceAtMost(Raid.ROUNDS)} / ${Raid.ROUNDS}  ·  ukousnuto $units / ${Raid.UNITS_PER_BODY}", 14f, ui.inkSoft)
             .apply { setPadding(0, ui.px(3f), 0, 0) })
         // ukazatele nahoře
-        stage.partyLeft = ((lobby?.partyLeft ?: 0) - f.units).coerceAtLeast(0)
-        f.fighters.forEachIndexed { i, fi -> stage.allies.getOrNull(i)?.hp = fi.mon.currentHp.coerceAtLeast(0) / fi.mon.maxHp.toFloat() }
+        stage.partyLeft = ((lobby?.partyLeft ?: 0) - units).coerceAtLeast(0)
+        f.fighters.forEachIndexed { i, fi -> stage.allies.getOrNull(i)?.hp = shownHp.getOrElse(i) { fi.mon.currentHp }.coerceAtLeast(0) / fi.mon.maxHp.toFloat() }
     }
 
     private fun renderActions() {
@@ -282,8 +290,9 @@ class RaidFragment : Fragment() {
         if (!isAdded) return
         refreshHud()
         if (i >= evs.size) { afterTurn(); return }
-        val next = { play(evs, i + 1) }
-        when (val e = evs[i]) {
+        val e = evs[i]
+        val next = { shown(e); play(evs, i + 1) }
+        when (e) {
             is RaidFight.Ev.Text -> { say(e.line); stage.postDelayed(next, 900) }
             is RaidFight.Ev.Hit -> {
                 say(if (e.from == RaidFight.BOSS) "${nameOf(e.from)} útočí na ${nameOf(e.to)}: ${e.move.name}!" else "${nameOf(e.from)}: ${e.move.name}!")
@@ -318,8 +327,21 @@ class RaidFragment : Fragment() {
         }
     }
 
+    /** Po přehrání události posune ukazatele. */
+    private fun shown(e: RaidFight.Ev) {
+        val f = fight ?: return
+        when (e) {
+            is RaidFight.Ev.Hit -> if (e.to == RaidFight.BOSS) shownDmg += e.dmg else shownHp[e.to] = e.hpAfter
+            is RaidFight.Ev.Aoe -> e.hits.forEach { (t, _, hp) -> shownHp[t] = hp }
+            is RaidFight.Ev.Tick -> if (e.target == RaidFight.BOSS) shownDmg += e.dmg else shownHp[e.target] = e.hpAfter
+            is RaidFight.Ev.Switch -> shownHp[0] = f.me.mon.currentHp
+            else -> Unit
+        }
+    }
+
     private fun afterTurn() {
         val f = fight ?: return
+        shownHp = IntArray(f.fighters.size) { f.fighters[it].mon.currentHp }; shownDmg = f.damage; shownRound = f.round
         refreshHud()
         stage.charging = f.charging
         f.ended?.let { finish(it); return }
