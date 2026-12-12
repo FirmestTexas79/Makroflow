@@ -72,7 +72,11 @@ object HeroAnims {
 
     /** Popis pásů z hero.json; [heights] = pásy s vyšším snímkem (rybaření, docs/adr/0054). */
     data class Spec(val frameW: Int, val frameH: Int, val footY: Int, val anims: Map<String, List<Int>>,
-                    val heights: Map<String, Int> = emptyMap()) {
+                    val heights: Map<String, Int> = emptyMap(),
+                    /** Kotva klobouku po snímcích (docs/adr/0174): [x, y] = střed hlavy a spodek krempy, null = bez hlavy. */
+                    val heads: Map<String, List<Pair<Int, Int>?>> = emptyMap(),
+                    /** Pásy, ke kterým je i vrstva nástrojů (tools_<pás>.png) kreslená přes klobouk. */
+                    val tools: Set<String> = emptySet()) {
         fun height(key: String): Int = heights[key] ?: frameH
     }
 
@@ -81,12 +85,22 @@ object HeroAnims {
         fun int(name: String) = Regex("\"$name\"\\s*:\\s*(\\d+)").find(json)!!.groupValues[1].toInt()
         val anims = LinkedHashMap<String, List<Int>>()
         val heights = HashMap<String, Int>()
+        val heads = HashMap<String, List<Pair<Int, Int>?>>()
+        val tools = HashSet<String>()
         Regex("\"([a-z]+_[a-z]+)\"\\s*:\\s*\\{([^}]*)\\}").findAll(json).forEach { m ->
             val body = m.groupValues[2]
             val durs = Regex("\"durations\"\\s*:\\s*\\[([^\\]]*)\\]").find(body) ?: return@forEach
             anims[m.groupValues[1]] = durs.groupValues[1].split(",").mapNotNull { it.trim().toIntOrNull() }
             Regex("\"h\"\\s*:\\s*(\\d+)").find(body)?.let { heights[m.groupValues[1]] = it.groupValues[1].toInt() }
+            val hi = body.indexOf("\"head\"")
+            if (hi >= 0) {
+                val tail = body.substring(hi + 6)
+                val end = tail.indexOf('"').let { if (it < 0) tail.length else it }
+                heads[m.groupValues[1]] = Regex("\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*]|null").findAll(tail.substring(0, end))
+                    .map { h -> if (h.value == "null") null else h.groupValues[1].toInt() to h.groupValues[2].toInt() }.toList()
+            }
+            if (Regex("\"tools\"\\s*:\\s*true").containsMatchIn(body)) tools += m.groupValues[1]
         }
-        return Spec(int("frameW"), int("frameH"), int("footY"), anims, heights)
+        return Spec(int("frameW"), int("frameH"), int("footY"), anims, heights, heads, tools)
     }
 }

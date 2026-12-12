@@ -234,6 +234,13 @@ class MakromonMapActivity : AppCompatActivity() {
             }
         }
 
+        // Nasazený klobouk (docs/adr/0174) – postava se pak kreslí s ním
+        lifecycleScope.launch(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cosmetic.Hats.load(applicationContext) }
+        // Debug: všechny klobouky (adb … --ez seed_hats true)
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("seed_hats", false)) {
+            lifecycleScope.launch(Dispatchers.IO) { cz.uhk.macroflow.pokemon.cosmetic.Hat.entries.forEach { cz.uhk.macroflow.pokemon.cosmetic.Hats.grant(applicationContext, it) } }
+        }
+
         // Debug: všechny legendární nástroje (adb … --ez seed_legend true)
         if (BuildConfig.DEBUG && intent.getBooleanExtra("seed_legend", false)) {
             val ctx = applicationContext

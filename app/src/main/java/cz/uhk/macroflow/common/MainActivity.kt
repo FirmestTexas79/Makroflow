@@ -175,6 +175,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // týdenní výzva party (docs/adr/0173): body se nahrají nejvýš jednou za 20 min
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { cz.uhk.macroflow.pokemon.party.PartySync.sync(applicationContext) } }
         // Úvod až v onResume: při prvním spuštění se současně ptá na oprávnění k notifikacím a při změně konfigurace
         // se aktivita znovu vytvoří – z onCreate se dialog někdy neukázal vůbec (stav už byl uložený).
         if (TesterIntro.shouldShow(this) || testerIntroForced) window.decorView.postDelayed({

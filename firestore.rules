@@ -111,5 +111,48 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Parta a týdenní výzva (docs/adr/0173) ────────────────────────
+    // Parta: kdo je přihlášený, může ji číst (kód, jména, členové); přidat / odebrat smí jen sám sebe.
+    match /parties/{pid} {
+      function me() { return request.auth.uid; }
+      function d() { return request.resource.data; }
+      function changed() { return d().diff(resource.data).affectedKeys(); }
+      function shape() {
+        return d().keys().hasOnly(['kind', 'name', 'code', 'week', 'members', 'names', 'owner', 'open', 'createdAt', 'v'])
+          && (d().kind == 'friends' || d().kind == 'random')
+          && d().name is string && d().name.size() <= 30
+          && d().members is list && d().members.size() <= 6
+          && d().names is map && d().open is bool;
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && shape() && d().owner == me() && d().members == [me()];
+      // připojení: přidá jen sebe (na konec), jen své jméno, nejvýš 6 členů
+      allow update: if request.auth != null && shape() && !(me() in resource.data.members)
+                    && d().members == resource.data.members.concat([me()])
+                    && changed().hasOnly(['members', 'names', 'open'])
+                    && d().names.diff(resource.data.names).affectedKeys().hasOnly([me()]);
+      // odchod: odebere jen sebe
+      allow update: if request.auth != null && shape() && me() in resource.data.members
+                    && d().members == resource.data.members.removeAll([me()])
+                    && changed().hasOnly(['members', 'names', 'open'])
+                    && d().names.diff(resource.data.names).affectedKeys().hasOnly([me()]);
+      allow delete: if request.auth != null && resource.data.members == [me()];
+
+      // Body týdne: každý píše jen svůj dokument (jen čísla 0–20 po dnech), číst je mohou přihlášení.
+      match /weeks/{week}/m/{uid} {
+        function day(v) { return v is int && v >= 0 && v <= 20; }
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                    && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.members
+                    && request.resource.data.keys().hasOnly(['name', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'joined', 'paused', 'updatedAt'])
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 16
+                    && day(request.resource.data.d1) && day(request.resource.data.d2) && day(request.resource.data.d3)
+                    && day(request.resource.data.d4) && day(request.resource.data.d5) && day(request.resource.data.d6)
+                    && day(request.resource.data.d7)
+                    && request.resource.data.paused is list && request.resource.data.paused.size() <= 7;
+        allow delete: if false;
+      }
+    }
+
   }
 }

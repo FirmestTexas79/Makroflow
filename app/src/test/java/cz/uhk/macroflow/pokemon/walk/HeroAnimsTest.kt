@@ -58,4 +58,19 @@ class HeroAnimsTest {
             assertTrue(k, spec.frameW * durs!!.size == img.width && spec.frameH == img.height)
         }
     }
+
+    /** Kotvy klobouku (docs/adr/0174): každý snímek pohybu má hlavu, zrcadlené směry mají zrcadlené x. */
+    @Test fun hatAnchorsForEveryFrame() {
+        val spec = HeroAnims.parseSpec(asset("hero.json").readText())
+        for (k in HeroAnims.MOVE.flatMap { a -> HeroAnims.DIRS8.map { "${a}_$it" } }) {
+            val heads = spec.heads[k]
+            assertTrue(k, heads != null && heads.size == spec.anims[k]!!.size && heads.all { it != null })
+            heads!!.forEach { h -> assertTrue("$k $h", h!!.first in 20..44 && h.second in 20..34) }
+        }
+        val e = spec.heads.getValue("idle_e"); val w = spec.heads.getValue("idle_w")
+        e.zip(w).forEach { (a, b) -> assertEquals(spec.frameW - 1 - a!!.first, b!!.first); assertEquals(a.second, b.second) }
+        // nástroje přes klobouk jen tam, kde zasahují nad hlavu, a jejich pás existuje
+        assertTrue("mining_e" in spec.tools && "walk_s" !in spec.tools)
+        spec.tools.forEach { k -> assertTrue(k, asset("tools_$k.png").exists()) }
+    }
 }

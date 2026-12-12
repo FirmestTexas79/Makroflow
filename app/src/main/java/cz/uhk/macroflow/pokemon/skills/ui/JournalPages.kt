@@ -55,7 +55,10 @@ object JournalPages {
         onSelect: (Skill) -> Unit,
         onTree: () -> Unit,
         onGearTab: (GearTab) -> Unit,
-        onSlot: (GearSlot) -> Unit
+        onSlot: (GearSlot) -> Unit,
+        /** Nasazený klobouk (docs/adr/0174) a otevření výběru; null = řádek se nezobrazí. */
+        hatLabel: String? = null,
+        onHat: (() -> Unit)? = null
     ) {
         // posun stránky zůstane i po překreslení (odemknutí uzlu, výběr dovednosti)
         val oldScroll = (container.getChildAt(0) as? ScrollView)?.scrollY ?: 0
@@ -80,6 +83,11 @@ object JournalPages {
         val total = Skill.entries.sumOf { state.level(it) }
         names.addView(outlined(ui.text("Celkový level $total", 17f, GOLD)))
         names.addView(ui.text("Tým ${teamSize.coerceAtLeast(0)}/${state.teamSlots} (max ${Team.MAX})", 15f, Color.parseColor("#C9D6F0")))
+        if (onHat != null) names.addView(outlined(ui.text("🎩 ${hatLabel ?: "Bez klobouku"} ›", 15f, GOLD)).apply {
+            setPadding(0, ui.px(2f), 0, 0)
+            contentDescription = "Klobouk: ${hatLabel ?: "bez klobouku"}. Klepni a vyber jiný."
+            setOnClickListener { onHat() }
+        })
         head.addView(names, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         // vpravo nahoře je v knize zavírací křížek – hlavička mu uhne
         root.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)

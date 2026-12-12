@@ -433,6 +433,7 @@ class QuestJournalFragment : Fragment() {
         val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
         viewLifecycleOwner.lifecycleScope.launch {
             val (state, team, equipped) = withContext(Dispatchers.IO) {
+                cz.uhk.macroflow.pokemon.cosmetic.Hats.load(ctx)
                 Triple(SS.state(ctx), SS.team(ctx), SS.equippedAll(ctx))
             }
             if (!isAdded) return@launch
@@ -441,8 +442,46 @@ class QuestJournalFragment : Fragment() {
                 onSelect = { selectedSkill = it; renderCharacter() },
                 onTree = { openTree() },
                 onGearTab = { gearTab = it; renderCharacter() },
-                onSlot = { slot -> openSlot(slot) }
+                onSlot = { slot -> openSlot(slot) },
+                hatLabel = cz.uhk.macroflow.pokemon.cosmetic.Hats.current?.label,
+                onHat = { openHats() }
             )
+        }
+    }
+
+    /** Výběr klobouku (docs/adr/0174): vlastněné klobouky, nasadit / sundat – kdykoli, bez vlivu na staty. */
+    private fun openHats() {
+        val ctx = context?.applicationContext ?: return
+        val H = cz.uhk.macroflow.pokemon.cosmetic.Hats
+        viewLifecycleOwner.lifecycleScope.launch {
+            val (current, owned) = withContext(Dispatchers.IO) { H.load(ctx) to H.owned(ctx) }
+            if (!isAdded) return@launch
+            val root = rootView as FrameLayout
+            cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, "Klobouk", current?.let { "Nasazeno: ${it.label}" } ?: "Bez klobouku.") { ui, body, close ->
+                fun pick(h: cz.uhk.macroflow.pokemon.cosmetic.Hat?) {
+                    close()
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        withContext(Dispatchers.IO) { H.equip(ctx, h) }
+                        renderCharacter()
+                    }
+                }
+                if (owned.isEmpty()) body.addView(ui.text("Zatím nemáš žádný klobouk. Padají vzácně z týdenních truhel party.", 16f, ui.inkSoft))
+                owned.forEach { h ->
+                    val c = cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.card(ui)
+                    val (bmp, _) = H.bitmap(h, "front", false)
+                    c.addView(android.widget.ImageView(requireContext()).apply {
+                        setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, bmp).apply { isFilterBitmap = false })
+                        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    }, android.widget.LinearLayout.LayoutParams(ui.px(48f), ui.px(40f)))
+                    val col = ui.column().apply { setPadding(ui.px(10f), 0, ui.px(6f), 0) }
+                    col.addView(ui.text("✦ ${h.label}", 19f, 0xFFB8860B.toInt()))
+                    col.addView(ui.text(h.description, 15f, ui.inkSoft))
+                    c.addView(col, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    val on = current == h
+                    c.addView(ui.button(if (on) "Sundat" else "Nasadit") { pick(if (on) null else h) })
+                    body.addView(c)
+                }
+            }
         }
     }
 

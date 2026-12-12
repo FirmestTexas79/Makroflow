@@ -3,34 +3,58 @@ package cz.uhk.macroflow.pokemon
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
+import cz.uhk.macroflow.pokemon.cosmetic.Hats
 import cz.uhk.macroflow.pokemon.walk.HeroAnims
 
 /**
  * Snímky postavy hráče (docs/adr/0051) z assets/hero – pásy se načtou jednou a rozřežou,
  * každý snímek je BitmapDrawable bez vyhlazení (ostré pixely při zvětšení).
+ *
+ * Klobouk (docs/adr/0174): když je nasazený ([Hats.current]), přilepí se do snímku na kotvu hlavy z hero.json
+ * a přes něj se ještě nakreslí vrstva nástrojů (sekera nad hlavou, prut). Při výměně klobouku se změní
+ * [Hats.version] a snímky se poskládají znovu – nic se nepřegenerovává.
  */
 class HeroSprite(private val context: Context) {
     val spec: HeroAnims.Spec = context.assets.open("hero/hero.json").bufferedReader().use { HeroAnims.parseSpec(it.readText()) }
 
     private val cache = HashMap<String, List<BitmapDrawable>>()
+    private var hatVersion = Hats.version
+
+    private fun strip(name: String): Bitmap? = runCatching {
+        context.assets.open("hero/$name.png").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inScaled = false }) }
+    }.getOrNull()
 
     /** Snímky pásu [key] („walk_se“); chybějící pás = idle dolů. */
-    fun frames(key: String): List<BitmapDrawable> = cache.getOrPut(key) {
-        val name = if (spec.anims.containsKey(key)) key else "idle_s"
-        val strip = context.assets.open("hero/$name.png").use {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inScaled = false })
-        } ?: return@getOrPut emptyList()
-        val n = strip.width / spec.frameW
-        (0 until n).map { i ->
-            BitmapDrawable(context.resources, Bitmap.createBitmap(strip, i * spec.frameW, 0, spec.frameW, spec.frameH))
-                .apply { isFilterBitmap = false; setAntiAlias(false) }
+    fun frames(key: String): List<BitmapDrawable> {
+        if (hatVersion != Hats.version) { cache.clear(); hatVersion = Hats.version }
+        return cache.getOrPut(key) {
+            val name = if (spec.anims.containsKey(key)) key else "idle_s"
+            val strip = strip(name) ?: return@getOrPut emptyList()
+            val hat = Hats.current
+            val tools = if (hat != null && name in spec.tools) strip("tools_$name") else null
+            val heads = spec.heads[name].orEmpty()
+            val (view, mirror) = Hats.viewFor(name.substringAfterLast('_'))
+            val n = strip.width / spec.frameW
+            (0 until n).map { i ->
+                var frame = Bitmap.createBitmap(strip, i * spec.frameW, 0, spec.frameW, strip.height)
+                val head = heads.getOrNull(i)
+                if (hat != null && head != null) {
+                    frame = frame.copy(Bitmap.Config.ARGB_8888, true)
+                    val c = Canvas(frame)
+                    val (bmp, anchor) = Hats.bitmap(hat, view, mirror)
+                    c.drawBitmap(bmp, (head.first - anchor.first).toFloat(), (head.second - anchor.second).toFloat(), null)
+                    tools?.let { c.drawBitmap(Bitmap.createBitmap(it, i * spec.frameW, 0, spec.frameW, it.height), 0f, 0f, null) }
+                }
+                BitmapDrawable(context.resources, frame).apply { isFilterBitmap = false; setAntiAlias(false) }
+            }
         }
     }
 
     fun durations(key: String): List<Int> = spec.anims[key] ?: spec.anims["idle_s"].orEmpty()
 
-    /** Portrét do deníku: první snímek stání dolů, oříznutý na postavu. */
+    /** Portrét do deníku: první snímek stání dolů (i s kloboukem), oříznutý na postavu. */
     fun portrait(): Bitmap? {
         val src = frames("idle_s").firstOrNull()?.bitmap ?: return null
         val px = IntArray(src.width * src.height)

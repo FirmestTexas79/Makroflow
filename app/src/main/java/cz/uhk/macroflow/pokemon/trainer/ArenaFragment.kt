@@ -343,6 +343,25 @@ class ArenaFragment : Fragment() {
             if (loggedIn && hasTeam) setOnClickListener { challengeByCode() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(8f) })
         if (loggedIn && hasTeam) renderFriends()
+        // Parta a týdenní výzva (docs/adr/0173)
+        val chests = cz.uhk.macroflow.pokemon.party.PartySync.pending(ctx).size
+        body.addView(ui.row().apply {
+            background = ArenaUi.tile(0xFF3E6E8E.toInt(), 0xFF1F3E55.toInt(), ui.dp)
+            setPadding(ui.px(14f), ui.px(10f), ui.px(14f), ui.px(10f))
+            addView(ui.text("🛡", 24f, ui.cream).apply { setPadding(0, 0, ui.px(10f), 0) })
+            addView(ui.column().apply {
+                addView(ui.text("PARTA · TÝDENNÍ VÝZVA", 22f, ui.cream))
+                addView(ui.text(if (chests > 0) "Čeká na tebe truhla! ($chests)" else "Plňte cíle spolu a otevřete truhlu.", 14f, 0xE6FEFAE0.toInt()))
+            }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(ui.text("›", 28f, 0xFFC9A26B.toInt()))
+            setOnClickListener {
+                parentFragmentManager.beginTransaction()
+                    .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                    .replace(this@ArenaFragment.id, cz.uhk.macroflow.pokemon.party.PartyFragment())
+                    .addToBackStack(null).commit()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(8f) })
+        if (chests > 0) ArenaUi.pulse(body.getChildAt(body.childCount - 1))
     }
 
     /** Kamarádi vyzvaní kódem: klepnutí = souboj s jeho aktuálním duchem, podržení = odebrat. */
