@@ -2,7 +2,7 @@
 Grafika týdenní výzvy party (docs/adr/0173). Pixel art ×1 do drawable-nodpi, v aplikaci zvětšené bez vyhlazení.
   party_icons.png   20 × 20 v řádku (pořadí ICONS): kategorie bodů + přesýpací hodiny, parta, já
   party_chests.png  44 × 44, řádky = dřevo / bronz / stříbro / zlato, sloupce = zavřená / otevřená
-  party_vault.png   160 × 96 klenotnice (pozadí obrazovky), pochodně se dokreslují v aplikaci
+  party_vault.png   160 × 128 klenotnice (32 řádků zdi nahoře + 96) (pozadí obrazovky), pochodně se dokreslují v aplikaci
   party_torch.png   4 snímky 8 × 12 plamene pochodně
 Styl i stínování z forge_icons (světlo vlevo nahoře, rampy, barevný obrys).
 
@@ -18,6 +18,7 @@ import forge_icons as fi
 from forge_icons import (Icon, ramp, poly, ell, rect, union, flame_into, boot, moon, heart,
                          WOOD, IRON, GOLD, SILVER, BRASS, RED, WHITE, PAPER, NIGHT, FIRE, LEATHER)
 
+TOP = 32              # zeď navíc nad klenotnicí (= PartyStage.TOP)
 TORCH_X = (24, 136)   # = PartyStage.TORCH_X
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "res", "drawable-nodpi")
 
@@ -325,6 +326,29 @@ def vault():
     img *= (0.75 + 0.25 * (1 - np.abs(xx - W / 2) / (W / 2)))[..., None]
     out = np.clip(img, 0, 255).astype(np.uint8)
     # posterizace na čisté pixely
+    # nahoře 32 řádků zdi navíc (místo pro nadpis nad truhlou), k hornímu okraji tmavne
+    top = np.zeros((TOP, W, 3), np.float32)
+    trng = np.random.default_rng(5)
+    for row in range(TOP // bh):
+        y0 = row * bh
+        off = 0 if row % 2 == 0 else 8
+        x = -off
+        while x < W:
+            shade = 2 + (trng.random() < 0.3) - (trng.random() < 0.25)
+            for yy in range(y0, y0 + bh):
+                for xx in range(max(0, x), min(W, x + 16)):
+                    c = stone[shade]
+                    if yy == y0 or xx == x:
+                        c = stone[0]
+                    elif yy == y0 + 1 or xx == x + 1:
+                        c = stone[min(4, shade + 1)]
+                    elif yy == y0 + bh - 1 or xx == x + 15:
+                        c = stone[max(1, shade - 1)]
+                    top[yy, xx] = c
+            x += 16
+    top *= (0.55 + 0.45 * np.arange(TOP) / TOP)[:, None, None]
+    top *= (0.75 + 0.25 * (1 - np.abs(np.arange(W) - W / 2) / (W / 2)))[None, :, None]
+    out = np.concatenate([np.clip(top, 0, 255).astype(np.uint8), out], axis=0)
     return (out // 4 * 4)
 
 

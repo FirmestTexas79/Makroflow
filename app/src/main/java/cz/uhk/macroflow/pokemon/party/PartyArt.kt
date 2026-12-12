@@ -19,7 +19,7 @@ import kotlin.math.sin
 
 /**
  * Grafika týdenní výzvy (docs/adr/0173), kreslená z tools/mapgen/party_art.py: ikony kategorií 20 × 20,
- * truhly 44 × 44 (dřevo / bronz / stříbro / zlato, zavřená / otevřená), klenotnice 160 × 96 a plamen pochodně.
+ * truhly 44 × 44 (dřevo / bronz / stříbro / zlato, zavřená / otevřená), klenotnice 160 × 128 a plamen pochodně.
  * Vše se zvětšuje celočíselně bez vyhlazení (jednotné měřítko pixelů).
  */
 enum class PartyIcon { ENERGY, PROTEIN, STRENGTH, CARDIO, STEPS, WATER, RITUAL, SLEEP, TIME, TEAM, ME;
@@ -52,12 +52,13 @@ fun PartyRank.chestTier() = when (this) { PartyRank.NONE -> 0; PartyRank.BRONZE 
 class PartyStage(ctx: Context) : View(ctx) {
     companion object {
         const val BG_W = 160
-        const val BG_H = 96
+        const val BG_H = 128
+        const val TOP = 32                         // zeď navíc nad klenotnicí (= party_art.py TOP), místo pro nadpis
         val TORCH_X = intArrayOf(24, 136)          // = party_art.py TORCH_X
-        const val TORCH_TOP = 27
+        const val TORCH_TOP = TOP + 27
         const val CHEST = 44
         const val CHEST_X = 58
-        const val CHEST_Y = 25                     // spodek truhly sedí na podstavci (y 64)
+        const val CHEST_Y = TOP + 25               // spodek truhly sedí na podstavci
     }
 
     private val bg = decode(resources, R.drawable.party_vault)
@@ -81,7 +82,7 @@ class PartyStage(ctx: Context) : View(ctx) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val s = maxOf(1, ceil(w / BG_W.toFloat()).toInt())
-        val maxH = (resources.displayMetrics.heightPixels * 0.36f).toInt()
+        val maxH = (resources.displayMetrics.heightPixels * 0.42f).toInt()
         setMeasuredDimension(w, minOf(BG_H * s, maxH))
     }
 
