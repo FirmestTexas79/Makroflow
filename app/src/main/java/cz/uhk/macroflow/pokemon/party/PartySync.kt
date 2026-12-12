@@ -47,7 +47,23 @@ object PartySync {
         prefs(ctx).edit().putStringSet(K_PAUSE, s).apply()
     }
 
-    data class Pending(val partyId: String, val week: String, val rank: PartyRank)
+    /** Raidová truhla (docs/adr/0175) má týden s příponou, např. „2026-W50R“. */
+    const val RAID_SUFFIX = "R"
+
+    data class Pending(val partyId: String, val week: String, val rank: PartyRank) {
+        val isRaid get() = week.endsWith(RAID_SUFFIX)
+        /** Číslo týdne pro zobrazení. */
+        val weekNo get() = week.substringAfter("-W").removeSuffix(RAID_SUFFIX)
+    }
+
+    /** Přidá truhlu k otevření, pokud už není čekající ani otevřená. */
+    fun addPending(ctx: Context, partyId: String, week: String, rank: PartyRank) {
+        val key = "$partyId|$week"
+        if (key in claimed(ctx)) return
+        val s = prefs(ctx).getStringSet(K_PENDING, emptySet()).orEmpty()
+        if (s.any { it.startsWith("$key|") }) return
+        prefs(ctx).edit().putStringSet(K_PENDING, s + "$key|${rank.name}").apply()
+    }
     fun pending(ctx: Context): List<Pending> = prefs(ctx).getStringSet(K_PENDING, emptySet()).orEmpty().mapNotNull { s ->
         val p = s.split('|'); if (p.size != 3) null else runCatching { Pending(p[0], p[1], PartyRank.valueOf(p[2])) }.getOrNull()
     }.sortedBy { it.week }

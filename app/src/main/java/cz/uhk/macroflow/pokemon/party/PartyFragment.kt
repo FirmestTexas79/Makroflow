@@ -173,7 +173,7 @@ class PartyFragment : Fragment() {
         }
 
         body.removeAllViews()
-        if (pend != null) body.addView(ui.text("✦ ${pend.rank.label.uppercase()} Z TÝDNE ${pend.week.substringAfter("-W")} ČEKÁ – KLEPNI NA NI ✦", 16f, pend.rank.color, Gravity.CENTER)
+        if (pend != null) body.addView(ui.text(if (pend.isRaid) "✦ RAIDOVÁ TRUHLA ČEKÁ – KLEPNI NA NI ✦" else "✦ ${pend.rank.label.uppercase()} Z TÝDNE ${pend.weekNo} ČEKÁ – KLEPNI NA NI ✦", 16f, pend.rank.color, Gravity.CENTER)
             .apply { setShadowLayer(0.01f, ui.dp, ui.dp, 0xFF1A120C.toInt()); setPadding(0, 0, 0, ui.px(6f)); ArenaUi.pulse(this) })
 
         // body týdne + nabíjený ukazatel
@@ -199,6 +199,30 @@ class PartyFragment : Fragment() {
             timer = ui.text(PartyWeek.countdown(LocalDateTime.now()), 24f, ui.cream)
             addView(timer)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        // raid týdne (docs/adr/0175)
+        val boss = cz.uhk.macroflow.pokemon.raid.Raid.bossFor(d.today)
+        body.addView(ui.row().apply {
+            background = ArenaUi.tile(ArenaUi.darker(boss.light, 0.55f), ArenaUi.darker(boss.light, 0.3f), ui.dp)
+            setPadding(ui.px(10f), ui.px(6f), ui.px(12f), ui.px(6f))
+            cz.uhk.macroflow.pokemon.raid.RaidView.art(requireContext(), boss.sprite)?.let { a ->
+                addView(ImageView(requireContext()).apply {
+                    setImageBitmap(android.graphics.Bitmap.createScaledBitmap(a, a.width * 2, a.height * 2, false)); scaleType = ImageView.ScaleType.FIT_CENTER
+                }, LinearLayout.LayoutParams(ui.px(52f), ui.px(52f)))
+            }
+            addView(ui.column().apply {
+                setPadding(ui.px(8f), 0, 0, 0)
+                addView(ui.text("⚔ RAID TÝDNE: ${boss.label.uppercase()}", 20f, ui.cream))
+                addView(ui.text("${boss.place} · 2 pokusy denně, +1 za trénink", 14f, 0xE6FEFAE0.toInt()))
+            }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(ui.text("›", 30f, ui.cream))
+            contentDescription = "Raid týdne: ${boss.label}"
+            setOnClickListener {
+                parentFragmentManager.beginTransaction()
+                    .replace(this@PartyFragment.id, cz.uhk.macroflow.pokemon.raid.RaidFragment().apply { demo = this@PartyFragment.demo })
+                    .addToBackStack(null).commit()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(8f) })
 
         // záložky
         body.addView(ui.row().apply {
@@ -452,7 +476,7 @@ class PartyFragment : Fragment() {
             stage.open {
                 if (!isAdded) return@open
                 val root = requireView() as FrameLayout
-                WorkshopMenus.show(root, p.rank.label, "Týden ${p.week.substringAfter("-W")}") { u, b, close ->
+                WorkshopMenus.show(root, if (p.isRaid) "Raidová truhla" else p.rank.label, "Týden ${p.weekNo}") { u, b, close ->
                     b.addView(u.text("Jistá odměna", 18f, u.inkSoft))
                     loot.guaranteed.forEach { b.addView(u.text("• ${lineLabel(it)}", 18f, u.ink)) }
                     b.addView(u.spacer(8f))

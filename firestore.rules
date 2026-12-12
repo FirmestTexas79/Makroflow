@@ -152,6 +152,26 @@ service cloud.firestore {
                     && request.resource.data.paused is list && request.resource.data.paused.size() <= 7;
         allow delete: if false;
       }
+
+      // Raid party (docs/adr/0175): každý píše jen svůj součet zranění; pokus přesně +1, zranění nejvýš +1000.
+      match /raids/{week}/m/{uid} {
+        function member() { return request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.members; }
+        function shapeOk() {
+          return request.resource.data.keys().hasOnly(['name', 'dmg', 'attempts', 'updatedAt'])
+            && request.resource.data.name is string && request.resource.data.name.size() <= 16
+            && request.resource.data.dmg is int && request.resource.data.attempts is int
+            && request.resource.data.attempts <= 21;
+        }
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && request.auth.uid == uid && member() && shapeOk()
+                      && request.resource.data.attempts == 1
+                      && request.resource.data.dmg >= 0 && request.resource.data.dmg <= 1000;
+        allow update: if request.auth != null && request.auth.uid == uid && member() && shapeOk()
+                      && request.resource.data.attempts == resource.data.attempts + 1
+                      && request.resource.data.dmg >= resource.data.dmg
+                      && request.resource.data.dmg <= resource.data.dmg + 1000;
+        allow delete: if false;
+      }
     }
 
   }
