@@ -930,6 +930,8 @@ class MakromonMapActivity : AppCompatActivity() {
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (transitionRunning) return true
+        // otevřená obrazovka přes mapu (raid, aréna…) – klepnutí patří jí, ne dekoracím a cestám pod ní
+        if (supportFragmentManager.backStackEntryCount != 0) return super.dispatchTouchEvent(event)
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 touchDownX = event.rawX; touchDownY = event.rawY
