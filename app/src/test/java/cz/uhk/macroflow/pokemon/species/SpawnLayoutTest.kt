@@ -65,10 +65,10 @@ class SpawnLayoutTest {
 
     @Test fun `kazdy druh krome strazcu ma zaznam v Makrodexu`() {
         all.filter { it.guardianOf == null }.forEach { assertTrue(it.id, it.spawns.isNotEmpty()) }
-        // a kromě Axlu (jen oživení) a Hunfreyho (Město) ho jde potkat v divočině
+        // a kromě Axlu (jen oživení), Hunfreyho (Město) a Vessana (vývoj Gudwina, divoký jen v Hlubině) ho jde potkat v divočině
         val inWild = wild.flatMap { ids(it) }.toSet()
         val missing = all.filter { it.guardianOf == null && it.id !in exempt }.map { it.id }.toSet() - inWild
-        assertEquals(setOf("031", "042"), missing)
+        assertEquals(setOf("031", "042", "049"), missing)
     }
 
     @Test fun `Axlu v divocine neni`() {

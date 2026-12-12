@@ -67,6 +67,7 @@ class MakromonXpController(
             val (gainedXp, newLevel) = PokemonLevelCalc.gain(makromon.level, makromon.xp, DailyXpGate.REWARD_XP)
             makromon.xp = gainedXp
             makromon.level = newLevel
+            val learned = if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(makromon, oldLevel) else null
 
             db.capturedMakromonDao().updateMakromon(makromon)
 
@@ -76,6 +77,7 @@ class MakromonXpController(
 
             withContext(Dispatchers.Main) {
                 Toast.makeText(activity, "🎉 ${makromon.name} získal ${DailyXpGate.REWARD_XP} XP za dnešní první spuštění!", Toast.LENGTH_SHORT).show()
+                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) }?.let { Toast.makeText(activity, "${makromon.name}: $it", Toast.LENGTH_LONG).show() }
 
                 // Zkontrolujeme evolveLevel z Makrodexu
                 val entry = withContext(Dispatchers.IO) {
@@ -114,6 +116,7 @@ class MakromonXpController(
             val (gainedXp, newLevel) = PokemonLevelCalc.gain(makromon.level, makromon.xp, xpAmount)
             makromon.xp = gainedXp
             makromon.level = newLevel
+            val learned = if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(makromon, oldLevel) else null
 
             db.capturedMakromonDao().updateMakromon(makromon)
 
@@ -127,6 +130,7 @@ class MakromonXpController(
 
             withContext(Dispatchers.Main) {
                 Toast.makeText(activity, "🎉 ${makromon.name} získal $xpAmount XP!", Toast.LENGTH_SHORT).show()
+                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) }?.let { Toast.makeText(activity, "${makromon.name}: $it", Toast.LENGTH_LONG).show() }
 
                 // Zkontrolujeme evolveLevel přes MakromonGrowthManager
                 val entry = withContext(Dispatchers.IO) {

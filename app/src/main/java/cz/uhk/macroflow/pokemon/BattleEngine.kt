@@ -5,7 +5,9 @@ import kotlin.math.max
 import kotlin.random.Random
 
 enum class MakromonType {
-    NORMAL, FIRE, WATER, GRASS, ELECTRIC, BUG, FLYING, GHOST, GROUND, PSYCHIC, DRAGON, POISON, FAIRY
+    NORMAL, FIRE, WATER, GRASS, ELECTRIC, BUG, FLYING, GHOST, GROUND, PSYCHIC, DRAGON, POISON, FAIRY,
+    /** Nové typy (docs/adr/0176): led a bojový. */
+    ICE, FIGHTING
 }
 
 data class Move(
@@ -17,7 +19,11 @@ data class Move(
     var pp: Int = maxPp,
     val statEffect: StatEffect? = null,
     /** Stavový efekt (spánek, paralýza…) a jeho šance – viz pokemon/status. */
-    val effect: cz.uhk.macroflow.pokemon.status.MoveEffect? = null
+    val effect: cz.uhk.macroflow.pokemon.status.MoveEffect? = null,
+    /** > 0 = útočí první bez ohledu na rychlost (QUICK ATTACK, AQUA JET…). */
+    val priority: Int = 0,
+    /** Kolik % způsobeného poškození si útočník vezme zpět do HP (GIGA DRAIN…). */
+    val drain: Int = 0
 ) {
     /**
      * Efekt, se kterým souboj počítá: explicitní [effect], jinak starší [statEffect]
@@ -43,7 +49,11 @@ data class Makromon(
     val moves: List<Move>,
     var alive: Boolean = true,
     /** Typ druhu (docs/adr/0029); null = typ prvního útoku (dřívější chování). */
-    val type: MakromonType? = null
+    val type: MakromonType? = null,
+    /** Druhý typ druhu (docs/adr/0176); null = jen jeden typ. */
+    val type2: MakromonType? = null,
+    /** Schopnost druhu (docs/adr/0176). */
+    val ability: Ability? = null
 ) {
     /** Typ pro výpočet účinnosti – s náhodnými útoky už nejde brát první útok. */
     val speciesType: MakromonType get() = type ?: moves.firstOrNull()?.type ?: MakromonType.NORMAL
@@ -101,27 +111,64 @@ object BattleEngine {
      * 0.5 = málo účinný, 0 = bez účinku; co v tabulce není, je 1.
      */
     private val CHART: Map<MakromonType, Map<MakromonType, Float>> = run {
+        val N = MakromonType.NORMAL; val F = MakromonType.FIRE; val W = MakromonType.WATER; val G = MakromonType.GRASS
+        val E = MakromonType.ELECTRIC; val B = MakromonType.BUG; val FL = MakromonType.FLYING; val GH = MakromonType.GHOST
+        val GR = MakromonType.GROUND; val PS = MakromonType.PSYCHIC; val D = MakromonType.DRAGON; val P = MakromonType.POISON
+        val FA = MakromonType.FAIRY; val I = MakromonType.ICE; val FI = MakromonType.FIGHTING
         fun m(vararg p: Pair<MakromonType, Float>) = p.toMap()
         mapOf(
-            MakromonType.NORMAL to m(MakromonType.GHOST to 0f),
-            MakromonType.FIRE to m(MakromonType.GRASS to 2f, MakromonType.BUG to 2f, MakromonType.FIRE to .5f, MakromonType.WATER to .5f, MakromonType.DRAGON to .5f),
-            MakromonType.WATER to m(MakromonType.FIRE to 2f, MakromonType.GROUND to 2f, MakromonType.WATER to .5f, MakromonType.GRASS to .5f, MakromonType.DRAGON to .5f),
-            MakromonType.GRASS to m(MakromonType.WATER to 2f, MakromonType.GROUND to 2f, MakromonType.FIRE to .5f, MakromonType.GRASS to .5f, MakromonType.POISON to .5f,
-                MakromonType.FLYING to .5f, MakromonType.BUG to .5f, MakromonType.DRAGON to .5f),
-            MakromonType.ELECTRIC to m(MakromonType.WATER to 2f, MakromonType.FLYING to 2f, MakromonType.ELECTRIC to .5f, MakromonType.GRASS to .5f, MakromonType.DRAGON to .5f, MakromonType.GROUND to 0f),
-            MakromonType.BUG to m(MakromonType.GRASS to 2f, MakromonType.PSYCHIC to 2f, MakromonType.FIRE to .5f, MakromonType.FLYING to .5f, MakromonType.GHOST to .5f, MakromonType.POISON to .5f, MakromonType.FAIRY to .5f),
-            MakromonType.FLYING to m(MakromonType.GRASS to 2f, MakromonType.BUG to 2f, MakromonType.ELECTRIC to .5f),
-            MakromonType.GHOST to m(MakromonType.GHOST to 2f, MakromonType.PSYCHIC to 2f, MakromonType.NORMAL to 0f),
-            MakromonType.GROUND to m(MakromonType.FIRE to 2f, MakromonType.ELECTRIC to 2f, MakromonType.POISON to 2f, MakromonType.GRASS to .5f, MakromonType.BUG to .5f, MakromonType.FLYING to 0f),
-            MakromonType.PSYCHIC to m(MakromonType.POISON to 2f, MakromonType.PSYCHIC to .5f),
-            MakromonType.DRAGON to m(MakromonType.DRAGON to 2f, MakromonType.FAIRY to 0f),
-            MakromonType.POISON to m(MakromonType.GRASS to 2f, MakromonType.FAIRY to 2f, MakromonType.POISON to .5f, MakromonType.GROUND to .5f, MakromonType.GHOST to .5f),
-            MakromonType.FAIRY to m(MakromonType.DRAGON to 2f, MakromonType.FIRE to .5f, MakromonType.POISON to .5f)
+            N to m(GH to 0f),
+            F to m(G to 2f, I to 2f, B to 2f, F to .5f, W to .5f, D to .5f),
+            W to m(F to 2f, GR to 2f, W to .5f, G to .5f, D to .5f),
+            E to m(W to 2f, FL to 2f, E to .5f, G to .5f, D to .5f, GR to 0f),
+            G to m(W to 2f, GR to 2f, F to .5f, G to .5f, P to .5f, FL to .5f, B to .5f, D to .5f),
+            I to m(G to 2f, GR to 2f, FL to 2f, D to 2f, F to .5f, W to .5f, I to .5f),
+            FI to m(N to 2f, I to 2f, P to .5f, FL to .5f, PS to .5f, B to .5f, FA to .5f, GH to 0f),
+            P to m(G to 2f, FA to 2f, P to .5f, GR to .5f, GH to .5f),
+            GR to m(F to 2f, E to 2f, P to 2f, G to .5f, B to .5f, FL to 0f),
+            FL to m(G to 2f, FI to 2f, B to 2f, E to .5f),
+            PS to m(FI to 2f, P to 2f, PS to .5f),
+            B to m(G to 2f, PS to 2f, F to .5f, FI to .5f, P to .5f, FL to .5f, GH to .5f, FA to .5f),
+            GH to m(GH to 2f, PS to 2f, N to 0f),
+            D to m(D to 2f, FA to 0f),
+            FA to m(FI to 2f, D to 2f, F to .5f, P to .5f)
         )
     }
 
     fun getTypeEffectiveness(moveType: MakromonType, defenderType: MakromonType): Float =
         CHART[moveType]?.get(defenderType) ?: 1f
+
+    /** Účinnost na Makromona: oba typy se násobí, levitace ruší zemní útoky (docs/adr/0176). */
+    fun effectiveness(moveType: MakromonType, def: Makromon): Float {
+        if (Abilities.immune(def, moveType)) return 0f
+        return getTypeEffectiveness(moveType, def.speciesType) * (def.type2?.let { getTypeEffectiveness(moveType, it) } ?: 1f)
+    }
+
+    /**
+     * Poškození útoku [mv] (síla [power], např. zdvojený HEX) s upravenými statistikami [atk] / [def]:
+     * vzorec jako dřív × náhoda 0,85–1 × účinnost obou typů × STAB × schopnosti obou stran. Pevnost nechá 1 HP.
+     */
+    fun damage(att: Makromon, defender: Makromon, mv: Move, power: Int, atk: Int, def: Int, rnd: Random = Random.Default): Int {
+        if (power == 0) return 0
+        val eff = effectiveness(mv.type, defender)
+        if (eff == 0f) return 0
+        val base = ((2.0 * att.level / 5.0 + 2.0) * power * (atk.toDouble() / def.toDouble()) / 50.0 + 2.0)
+        val rng = 0.85 + rnd.nextDouble() * 0.15
+        val k = eff * Abilities.stab(att, mv) * Abilities.attackMult(att, mv, power, eff) * Abilities.defenseMult(defender, mv, eff)
+        return Abilities.survive(defender, max(1, floor(base * rng * k).toInt()))
+    }
+
+    /** Efektivní rychlost: stupně rychlosti, paralýza, rozběh. */
+    fun speedOf(m: Makromon, c: cz.uhk.macroflow.pokemon.status.Condition?): Float =
+        m.speed * Abilities.speedMult(m.ability) * (c?.let { cz.uhk.macroflow.pokemon.status.StatusRules.speedMultiplier(it) } ?: 1f)
+
+    /** Kdo táhne první: vyšší priorita útoku, pak rychlost, při shodě náhoda. */
+    fun firstMover(aMove: Move?, aSpeed: Float, bMove: Move?, bSpeed: Float, rnd: Random = Random.Default): Boolean {
+        val pa = aMove?.priority ?: 0; val pb = bMove?.priority ?: 0
+        if (pa != pb) return pa > pb
+        if (aSpeed != bSpeed) return aSpeed > bSpeed
+        return rnd.nextBoolean()
+    }
 
     fun calcDamage(level: Int, power: Int, atk: Int, def: Int, moveType: MakromonType, defenderType: MakromonType): Int {
         if (power == 0) return 0
@@ -174,6 +221,9 @@ object BattleEngine {
             else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF) target.defStage > S.MIN
             else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_ATK) (self?.atkStage ?: 0) < S.MAX
             else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_DEF) (self?.defStage ?: 0) < S.MAX
+            else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_SPD) (self?.spdStage ?: 0) < S.MAX
+            else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD) target.spdStage > S.MIN
+            else if (k == cz.uhk.macroflow.pokemon.status.EffectKind.HEAL) enemy.currentHp * 2 < enemy.maxHp
             else target.major == null
         }
         return (useful.ifEmpty { available }).random()
@@ -183,95 +233,96 @@ object BattleEngine {
 object BattleFactory {
 
     // ── SDÍLENÉ ÚTOKY ─────────────────────────────────────────────────
+    // Hodnoty jsou v katalogu Moves.kt (docs/adr/0176); tady jen pojmenované zkratky.
 
     // NORMAL
-    fun attackTackle()       = Move("TACKLE",       MakromonType.NORMAL,  40, 100, 35)
-    fun attackScratch()      = Move("SCRATCH",      MakromonType.NORMAL,  40, 100, 35)
-    fun attackSlash()        = Move("SLASH",        MakromonType.NORMAL,  70, 100, 20)
-    fun attackGrowl()        = Move("GROWL",        MakromonType.NORMAL,   0, 100, 40, statEffect = StatEffect.LOWER_ENEMY_ATK)
-    fun attackHarden()       = Move("HARDEN",       MakromonType.NORMAL,   0, 100, 30, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_DEF))
-    fun attackTailWhip()     = Move("TAIL WHIP",    MakromonType.NORMAL,   0, 100, 30, statEffect = StatEffect.LOWER_ENEMY_DEF)
-    fun attackLeer()         = Move("LEER",         MakromonType.NORMAL,   0, 100, 30, statEffect = StatEffect.LOWER_ENEMY_DEF)
-    fun attackQuickAttack()  = Move("QUICK ATTACK", MakromonType.NORMAL,  40, 100, 30)
-    fun attackSlam()         = Move("SLAM",         MakromonType.NORMAL,  80,  75, 20)
-    fun attackBite()         = Move("BITE",         MakromonType.NORMAL,  60, 100, 25, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH, 30))
-    fun attackCrunch()       = Move("CRUNCH",       MakromonType.NORMAL,  80, 100, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF, 20))
-    fun attackSmokescreen()  = Move("SMOKESCREEN",  MakromonType.NORMAL,   0, 100, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK))
-    fun attackHyperFang()    = Move("HYPER FANG",   MakromonType.NORMAL,  80,  90, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH, 10))
-    fun attackFuryAttack()   = Move("FURY ATTACK",  MakromonType.NORMAL,  15,  85, 20)
+    fun attackTackle()       = Moves.get("TACKLE")
+    fun attackScratch()      = Moves.get("SCRATCH")
+    fun attackSlash()        = Moves.get("SLASH")
+    fun attackGrowl()        = Moves.get("GROWL")
+    fun attackHarden()       = Moves.get("HARDEN")
+    fun attackTailWhip()     = Moves.get("TAIL WHIP")
+    fun attackLeer()         = Moves.get("LEER")
+    fun attackQuickAttack()  = Moves.get("QUICK ATTACK")
+    fun attackSlam()         = Moves.get("SLAM")
+    fun attackBite()         = Moves.get("BITE")
+    fun attackCrunch()       = Moves.get("CRUNCH")
+    fun attackSmokescreen()  = Moves.get("SMOKESCREEN")
+    fun attackHyperFang()    = Moves.get("HYPER FANG")
+    fun attackFuryAttack()   = Moves.get("FURY ATTACK")
 
     // FIRE
-    fun attackEmber()        = Move("EMBER",        MakromonType.FIRE,  40, 100, 25, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 10))
-    fun attackFireFang()     = Move("FIRE FANG",    MakromonType.FIRE,  65,  95, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 10))
-    fun attackFlamethrower() = Move("FLAMETHROWER", MakromonType.FIRE,  90, 100, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 10))
-    fun attackFireBlast()    = Move("FIRE BLAST",   MakromonType.FIRE, 110,  85,  5, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 10))
-    fun attackHeatWave()     = Move("HEAT WAVE",    MakromonType.FIRE,  95,  90, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 10))
+    fun attackEmber()        = Moves.get("EMBER")
+    fun attackFireFang()     = Moves.get("FIRE FANG")
+    fun attackFlamethrower() = Moves.get("FLAMETHROWER")
+    fun attackFireBlast()    = Moves.get("FIRE BLAST")
+    fun attackHeatWave()     = Moves.get("HEAT WAVE")
 
     // WATER
-    fun attackWaterGun()     = Move("WATER GUN",    MakromonType.WATER,  40, 100, 25)
-    fun attackWaterPulse()   = Move("WATER PULSE",  MakromonType.WATER,  60, 100, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE, 20))
-    fun attackHydroPump()    = Move("HYDRO PUMP",   MakromonType.WATER, 110,  80,  5)
-    fun attackAquaTail()     = Move("AQUA TAIL",    MakromonType.WATER,  90,  90, 10)
-    fun attackBubbleBeam()   = Move("BUBBLE BEAM",  MakromonType.WATER,  65, 100, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, 10))
+    fun attackWaterGun()     = Moves.get("WATER GUN")
+    fun attackWaterPulse()   = Moves.get("WATER PULSE")
+    fun attackHydroPump()    = Moves.get("HYDRO PUMP")
+    fun attackAquaTail()     = Moves.get("AQUA TAIL")
+    fun attackBubbleBeam()   = Moves.get("BUBBLE BEAM")
 
     // GRASS
-    fun attackVineWhip()     = Move("VINE WHIP",    MakromonType.GRASS,  45, 100, 25)
-    fun attackRazorLeaf()    = Move("RAZOR LEAF",   MakromonType.GRASS,  55,  95, 25)
-    fun attackSeedBomb()     = Move("SEED BOMB",    MakromonType.GRASS,  80, 100, 15)
-    fun attackSolarBeam()    = Move("SOLAR BEAM",   MakromonType.GRASS, 120, 100, 10)
-    fun attackLeafBlade()    = Move("LEAF BLADE",   MakromonType.GRASS,  90, 100, 15)
-    fun attackSleepPowder()  = Move("SLEEP POWDER", MakromonType.GRASS,   0,  75, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP, 100))
+    fun attackVineWhip()     = Moves.get("VINE WHIP")
+    fun attackRazorLeaf()    = Moves.get("RAZOR LEAF")
+    fun attackSeedBomb()     = Moves.get("SEED BOMB")
+    fun attackSolarBeam()    = Moves.get("SOLAR BEAM")
+    fun attackLeafBlade()    = Moves.get("LEAF BLADE")
+    fun attackSleepPowder()  = Moves.get("SLEEP POWDER")
 
     // GHOST
-    fun attackShadowBall()   = Move("SHADOW BALL",  MakromonType.GHOST,  65,  80, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF, 20))
-    fun attackShadowPunch()  = Move("SHADOW PUNCH", MakromonType.GHOST,  60, 100, 20)
-    fun attackLick()         = Move("LICK",         MakromonType.GHOST,  30, 100, 30, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE, 30))
-    fun attackNightShade()   = Move("NIGHT SHADE",  MakromonType.GHOST,  40,  95, 15)
-    fun attackHex()          = Move("HEX",          MakromonType.GHOST,  65, 100, 10)
+    fun attackShadowBall()   = Moves.get("SHADOW BALL")
+    fun attackShadowPunch()  = Moves.get("SHADOW PUNCH")
+    fun attackLick()         = Moves.get("LICK")
+    fun attackNightShade()   = Moves.get("NIGHT SHADE")
+    fun attackHex()          = Moves.get("HEX")
 
     // FAIRY
-    fun attackDazzlingGleam() = Move("DAZZL.GLEAM", MakromonType.FAIRY,  80, 100, 10)
-    fun attackMoonblast()     = Move("MOONBLAST",   MakromonType.FAIRY,  95, 100, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, 30))
+    fun attackDazzlingGleam() = Moves.get("DAZZL.GLEAM")
+    fun attackMoonblast()     = Moves.get("MOONBLAST")
     // CHARM sníží útok o 2 stupně („sharply“)
-    fun attackCharm()         = Move("CHARM",       MakromonType.FAIRY,   0, 100, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, 100, stages = 2))
-    fun attackPlayRough()     = Move("PLAY ROUGH",  MakromonType.FAIRY,  90,  90, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, 10))
-    fun attackBabyDollEyes()  = Move("BABY-DOLL",   MakromonType.FAIRY,   0, 100, 30, statEffect = StatEffect.LOWER_ENEMY_ATK)
+    fun attackCharm()         = Moves.get("CHARM")
+    fun attackPlayRough()     = Moves.get("PLAY ROUGH")
+    fun attackBabyDollEyes()  = Moves.get("BABY-DOLL")
 
     // DRAGON
-    fun attackDragonClaw()   = Move("DRAGON CLAW",  MakromonType.DRAGON,  80, 100, 15)
-    fun attackDragonBreath() = Move("DRAGONBREATH", MakromonType.DRAGON,  60, 100, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE, 30))
-    fun attackDragonPulse()  = Move("DRAGON PULSE", MakromonType.DRAGON,  85,100, 10)
-    fun attackOutrage()      = Move("OUTRAGE",      MakromonType.DRAGON, 120, 100, 10)
+    fun attackDragonClaw()   = Moves.get("DRAGON CLAW")
+    fun attackDragonBreath() = Moves.get("DRAGONBREATH")
+    fun attackDragonPulse()  = Moves.get("DRAGON PULSE")
+    fun attackOutrage()      = Moves.get("OUTRAGE")
 
     // GROUND
-    fun attackSandAttack()   = Move("SAND ATTACK",  MakromonType.GROUND,   0, 100, 15, statEffect = StatEffect.LOWER_ENEMY_ATK)
-    fun attackMudSlap()      = Move("MUD-SLAP",     MakromonType.GROUND,  20, 100, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, 100))
-    fun attackDig()          = Move("DIG",          MakromonType.GROUND,  80, 100, 10)
-    fun attackEarthquake()   = Move("EARTHQUAKE",   MakromonType.GROUND, 100, 100, 10)
+    fun attackSandAttack()   = Moves.get("SAND ATTACK")
+    fun attackMudSlap()      = Moves.get("MUD-SLAP")
+    fun attackDig()          = Moves.get("DIG")
+    fun attackEarthquake()   = Moves.get("EARTHQUAKE")
 
     // PSYCHIC
-    fun attackPsychic()      = Move("PSYCHIC",      MakromonType.PSYCHIC, 90,  90, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF, 10))
-    fun attackHypnosis()     = Move("HYPNOSIS",     MakromonType.PSYCHIC,  0,  60, 20, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP, 100))
+    fun attackPsychic()      = Moves.get("PSYCHIC")
+    fun attackHypnosis()     = Moves.get("HYPNOSIS")
 
     // ELECTRIC
-    fun attackThunderShock() = Move("THUNDER SHOCK",MakromonType.ELECTRIC,  40, 100, 30, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE, 10))
-    fun attackThunderbolt()  = Move("THUNDERBOLT",  MakromonType.ELECTRIC,  90, 100, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE, 10))
+    fun attackThunderShock() = Moves.get("THUNDER SHOCK")
+    fun attackThunderbolt()  = Moves.get("THUNDERBOLT")
 
     // POISON
-    fun attackPoisonSting()  = Move("POISON STING", MakromonType.POISON,  15, 100, 35, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.POISON, 30))
-    fun attackSludgeBomb()   = Move("SLUDGE BOMB",  MakromonType.POISON,  90, 100, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.POISON, 30))
+    fun attackPoisonSting()  = Moves.get("POISON STING")
+    fun attackSludgeBomb()   = Moves.get("SLUDGE BOMB")
 
     // STAVOVÉ ÚTOKY (bez zranění, jen efekt)
-    fun attackToxic()        = Move("TOXIC",        MakromonType.POISON,   0,  90, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.POISON, 100))
-    fun attackConfuseRay()   = Move("CONFUSE RAY",  MakromonType.GHOST,    0, 100, 10, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE, 100))
-    fun attackWillOWisp()    = Move("WILL-O-WISP",  MakromonType.FIRE,     0,  85, 15, effect = cz.uhk.macroflow.pokemon.status.MoveEffect(cz.uhk.macroflow.pokemon.status.EffectKind.BURN, 100))
+    fun attackToxic()        = Moves.get("TOXIC")
+    fun attackConfuseRay()   = Moves.get("CONFUSE RAY")
+    fun attackWillOWisp()    = Moves.get("WILL-O-WISP")
 
     // BUG
-    fun attackStringShot()   = Move("STRING SHOT",  MakromonType.BUG,      0,  95, 40, statEffect = StatEffect.LOWER_ENEMY_DEF)
+    fun attackStringShot()   = Moves.get("STRING SHOT")
 
     // FLYING
-    fun attackGust()         = Move("GUST",         MakromonType.FLYING,  40, 100, 35)
-    fun attackWingAttack()   = Move("WING ATTACK",  MakromonType.FLYING,  60, 100, 35)
+    fun attackGust()         = Moves.get("GUST")
+    fun attackWingAttack()   = Moves.get("WING ATTACK")
 
     // ── DRUHY ─────────────────────────────────────────────────────────
     // Statistiky, útoky a všechno ostatní o druzích je v registru species/Species.kt (docs/adr/0067).

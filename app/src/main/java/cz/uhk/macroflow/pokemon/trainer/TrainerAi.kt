@@ -20,6 +20,10 @@ object TrainerAi {
     fun expectedDamage(mv: Move, target: MakromonType): Float =
         mv.power * BattleEngine.getTypeEffectiveness(mv.type, target) * mv.accuracy / 100f
 
+    /** Očekávané zranění na konkrétního Makromona: oba typy, schopnosti, STAB útočníka (docs/adr/0176). */
+    fun expectedDamage(mv: Move, self: Makromon, target: Makromon): Float =
+        mv.power * BattleEngine.effectiveness(mv.type, target) * cz.uhk.macroflow.pokemon.Abilities.stab(self, mv) * mv.accuracy / 100f
+
     fun chooseMove(
         self: Makromon,
         target: Makromon,
@@ -28,7 +32,7 @@ object TrainerAi {
         rnd: Random = Random.Default
     ): Move {
         val best = self.moves.filter { it.pp > 0 && it.power > 0 }
-            .map { it to expectedDamage(it, target.speciesType) }
+            .map { it to expectedDamage(it, self, target) }
             .filter { it.second > 0f }
             .maxByOrNull { it.second }?.first
         if (best == null || rnd.nextFloat() < VARIETY) return BattleEngine.enemyChooseMove(self, targetCond, selfCond)

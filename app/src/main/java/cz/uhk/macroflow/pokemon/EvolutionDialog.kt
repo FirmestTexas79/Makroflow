@@ -348,7 +348,7 @@ class EvolutionDialog(
         MakromonType.GRASS -> "#4E8A2A"; MakromonType.ELECTRIC -> "#C9A21A"; MakromonType.BUG -> "#7A8A1E"
         MakromonType.FLYING -> "#6A7FC0"; MakromonType.GHOST -> "#5A3F8A"; MakromonType.GROUND -> "#8A6A3A"
         MakromonType.PSYCHIC -> "#B0477A"; MakromonType.DRAGON -> "#4A3FA8"; MakromonType.POISON -> "#7A3B8A"
-        MakromonType.FAIRY -> "#C06A9A"
+        MakromonType.FAIRY -> "#C06A9A"; MakromonType.ICE -> "#3FA6B8"; MakromonType.FIGHTING -> "#A8402E"
     })
 
     /** Dřevěná karta útoku: typ, název, síla, přesnost, PP a efekt. Zapomínaný útok je přeškrtnutý. */

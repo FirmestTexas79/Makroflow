@@ -35,7 +35,7 @@ enum class RaidBoss(
         "Vrchol ledových hor", "nasává mrazivý vítr…",
         { listOf(BattleFactory.attackAquaTail(), BattleFactory.attackWaterPulse(), BattleFactory.attackBite()) },
         { Move("BLIZZARD", MakromonType.WATER, 95, 100, 99, effect = MoveEffect(EffectKind.LOWER_ATK, 30)) }),
-    VESSAN("vessan", "Vessan", "makromon_49_vessan", "030", MakromonType.NORMAL, "raid_tavern", 0xFFFFC870.toInt(),
+    VESSAN("vessan", "Vessan", "makromon_49_vessan", "049", MakromonType.NORMAL, "raid_tavern", 0xFFFFC870.toInt(),
         "Stará hospoda", "zvedá nad hlavu sud…",
         { listOf(BattleFactory.attackSlam(), BattleFactory.attackCrunch(), BattleFactory.attackHyperFang()) },
         { Move("BARREL CRASH", MakromonType.NORMAL, 100, 100, 99, effect = MoveEffect(EffectKind.LOWER_DEF, 30)) }),
@@ -89,7 +89,8 @@ object Raid {
         val level = (leadLevel + LEVEL_OVER).coerceIn(8, 100)
         val base = BattleEngine.initializeStatsForLevel(BattleFactory.createById(boss.statsFrom), level)
         val hp = base.maxHp * (BODY_BASE + BODY_PER_FIGHTER * fighters.coerceIn(1, 6))
-        return base.copy(name = boss.label.uppercase(), maxHp = hp, currentHp = hp, moves = boss.moves(), type = boss.type)
+        // boss má jen svůj typ a žádnou schopnost druhu – raid je navržený na jeden typ (docs/adr/0176)
+        return base.copy(name = boss.label.uppercase(), maxHp = hp, currentHp = hp, moves = boss.moves(), type = boss.type, type2 = null, ability = null)
     }
 
     /** Zranění těla převedené na jednotky HP party (celé tělo = 1000). */

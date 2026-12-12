@@ -29,9 +29,11 @@ internal fun PokemonBattleView.statusFx(onPlayer: Boolean, kind: cz.uhk.macroflo
         cz.uhk.macroflow.pokemon.status.EffectKind.BURN -> FxShape.FLAME
         cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE -> FxShape.STAR
         cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH -> return
-        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF -> { statFx(onPlayer, false); return }
-        cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_DEF -> { statFx(onPlayer, true); return }
-        null -> FxShape.HEAL
+        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_DEF,
+        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD -> { statFx(onPlayer, false); return }
+        cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_DEF,
+        cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_SPD -> { statFx(onPlayer, true); return }
+        cz.uhk.macroflow.pokemon.status.EffectKind.HEAL, null -> FxShape.HEAL
     }
     val n = when (shape) {
         FxShape.Z -> if (ambient) 1 else 3

@@ -56,6 +56,7 @@ class RaidView(ctx: Context) : View(ctx) {
             MakromonType.DRAGON -> 0xFF6A5CFF.toInt(); MakromonType.POISON -> 0xFFB45AD8.toInt(); MakromonType.FAIRY -> 0xFFFFA8D8.toInt()
             MakromonType.GROUND -> 0xFFC8964A.toInt(); MakromonType.FLYING -> 0xFF9AC8F0.toInt(); MakromonType.BUG -> 0xFFA8C83A.toInt()
             MakromonType.NORMAL -> 0xFFF2EEE0.toInt()
+            MakromonType.ICE -> 0xFF9AE8F2.toInt(); MakromonType.FIGHTING -> 0xFFE0704A.toInt()
         }
 
         /** Sprite Makromona v art pixelech (soubory jsou 10× zvětšené), volitelně oříznutý na obsah. */

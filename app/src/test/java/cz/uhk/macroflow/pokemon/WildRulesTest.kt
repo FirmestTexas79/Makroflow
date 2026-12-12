@@ -52,14 +52,12 @@ class WildRulesTest {
 
     @Test
     fun strongMovesOnlyAtHigherLevel() {
-        // Ignaroth: FLAMETHROWER (90) a výš – na levelu 2 ne, na 12 ano
+        // Ignaroth: FLAMETHROWER se učí na levelu 25 (roadmapa, docs/adr/0176)
         val low = MovePool.pool("003", 2).map { it.name }
-        val high = MovePool.pool("003", 12).map { it.name }
-        assertTrue(low.contains("EMBER"))                // podpisový útok vždy
+        val high = MovePool.pool("003", 25).map { it.name }
+        assertTrue(low.contains("EMBER"))                // startovní útok vždy
         assertFalse(low.contains("FLAMETHROWER"))
         assertTrue(high.contains("FLAMETHROWER"))
-        assertFalse(MovePool.defaultUnlocked(BattleFactory.attackHydroPump(), 8))
-        assertTrue(MovePool.defaultUnlocked(BattleFactory.attackHydroPump(), 9))
     }
 
     @Test
@@ -123,6 +121,6 @@ class WildRulesTest {
     fun speciesTypeStaysWithRandomMoves() {
         val base = BattleFactory.createById("004")
         val m = base.copy(moves = listOf(BattleFactory.attackTackle()), type = base.speciesType)
-        assertEquals(base.moves.first().type, m.speciesType)
+        assertEquals(MakromonType.WATER, m.speciesType)
     }
 }

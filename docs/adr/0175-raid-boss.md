@@ -18,7 +18,7 @@ skutečný souboj více hráčů v jednu chvíli nejde.
 - **Duchové party bojují s tebou:** vedoucí Makromon každého dalšího člena (z jeho ducha v Aréně), řídí je
   AI. Jejich zranění se počítá do tvého pokusu. Když duch v Aréně chybí, člen se nezobrazí.
 - **Pokus = souboj s „tělem“ bosse** přizpůsobeným hráči: level = level tvého vedoucího Makromona + 3,
-  statistiky z druhu (Ignileo ← Ignaroth, Aquavulp ← Serpfin, Vessan ← Gudwin), HP těla = HP druhu × (4 + 3 × počet
+  statistiky z druhu (Ignileo ← Ignaroth, Aquavulp ← Serpfin, Vessan ← Vessan #049, docs/adr/0176), HP těla = HP druhu × (4 + 3 × počet
   bojovníků). Zranění se převede na jednotky (celé tělo = 1000), takže slabý i silný hráč přispívá podobně,
   když hraje dobře. Pokus končí po 8 kolech, když padne celý tvůj tým, nebo když je tělo na nule (1000 jednotek).
 - **Kolo:** ty (útok / lék / výměna), pak duchové, pak boss. Boss útočí na jednoho, nebo se 1 kolo „nadechuje“

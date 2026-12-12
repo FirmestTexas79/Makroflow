@@ -109,6 +109,9 @@ class PokemonBattleView @JvmOverloads constructor(
     /** Jednorázové bonusy z Výhně a Alchymie v tomto souboji (první zásah, první útok, Nezlomný, Fénix) a hláška k nim. */
     internal var firstHitTaken = false
     internal var firstStrikeUsed = false
+    /** Pořadí v kole podle rychlosti (docs/adr/0176): co soupeř zahraje po hráčovi / co hráč zahraje po soupeři. */
+    internal var pendingEnemyMove: Move? = null
+    internal var pendingPlayerAct: (() -> Unit)? = null
     internal var lastStandUsed = false
     internal var reviveUsed = false
     internal var perkLine: Pair<String, String>? = null

@@ -118,6 +118,7 @@ object PocketActions {
         val out = boost.apply(m.level, m.xp)
         m.level = out.level
         m.xp = out.xp
+        if (out.level > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(m, oldLevel)
         db.capturedMakromonDao().updateMakromon(m)
         if (FirebaseRepository.isLoggedIn) scope.launch { runCatching { FirebaseRepository.uploadCapturedMakromon(m) } }
         val evolveLevel = db.makrodexEntryDao().getEntry(m.makromonId)?.evolveLevel ?: 0

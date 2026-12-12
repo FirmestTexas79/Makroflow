@@ -3,7 +3,6 @@ package cz.uhk.macroflow.pokemon.wild
 import cz.uhk.macroflow.pokemon.BattleFactory
 import cz.uhk.macroflow.pokemon.BiomeType
 import cz.uhk.macroflow.pokemon.Makromon
-import cz.uhk.macroflow.pokemon.MakromonGrowthManager
 import cz.uhk.macroflow.pokemon.Move
 import kotlin.random.Random
 
@@ -65,39 +64,11 @@ object WildLevels {
     }
 }
 
-/** Všechny útoky podle jména (sada útoků chyceného Makromona se ukládá jako jména). */
+/** Všechny útoky podle jména (sada útoků chyceného Makromona se ukládá jako jména) – katalog Moves.kt. */
 object MoveDex {
+    val byName: Map<String, Move> by lazy { cz.uhk.macroflow.pokemon.Moves.all.associateBy { it.name } }
 
-    private val SHARED: List<Move> by lazy {
-        with(BattleFactory) {
-            listOf(
-                attackTackle(), attackScratch(), attackSlash(), attackGrowl(), attackHarden(), attackTailWhip(),
-                attackLeer(), attackQuickAttack(), attackSlam(), attackBite(), attackCrunch(), attackSmokescreen(),
-                attackHyperFang(), attackFuryAttack(), attackEmber(), attackFireFang(), attackFlamethrower(),
-                attackFireBlast(), attackHeatWave(), attackWaterGun(), attackWaterPulse(), attackHydroPump(),
-                attackAquaTail(), attackBubbleBeam(), attackVineWhip(), attackRazorLeaf(), attackSeedBomb(),
-                attackSolarBeam(), attackLeafBlade(), attackSleepPowder(), attackShadowBall(), attackShadowPunch(),
-                attackLick(), attackNightShade(), attackHex(), attackDazzlingGleam(), attackMoonblast(), attackCharm(),
-                attackPlayRough(), attackBabyDollEyes(), attackDragonClaw(), attackDragonBreath(), attackDragonPulse(),
-                attackOutrage(), attackSandAttack(), attackMudSlap(), attackDig(), attackEarthquake(), attackPsychic(),
-                attackHypnosis(), attackThunderShock(), attackThunderbolt(), attackPoisonSting(), attackSludgeBomb(),
-                attackToxic(), attackConfuseRay(), attackWillOWisp(), attackStringShot(), attackGust(), attackWingAttack()
-            )
-        }
-    }
-
-    /** Sdílené útoky + vlastní útoky druhů (SPITE, DARK PULSE …) + útoky z růstových křivek. */
-    val byName: Map<String, Move> by lazy {
-        val all = mutableListOf<Move>()
-        all += SHARED
-        SpeciesIds.ALL.forEach { id ->
-            all += BattleFactory.createById(id).moves
-            all += MakromonGrowthManager.getProfile(id)?.movesLearnedAt?.map { it.move }.orEmpty()
-        }
-        all.associateBy { it.name }
-    }
-
-    fun get(name: String): Move? = byName[name]?.let { it.copy(pp = it.maxPp) }
+    fun get(name: String): Move? = cz.uhk.macroflow.pokemon.Moves.find(name)
 }
 
 object SpeciesIds {
@@ -106,46 +77,39 @@ object SpeciesIds {
 }
 
 /**
- * Pool útoků druhu a náhodná sada pro divokého Makromona.
- *
- *  - základní útoky druhu (z BattleFactory) – silné jsou až od vyššího levelu:
- *    síla ≥ 80 od levelu [STRONG_LEVEL], síla ≥ 95 od levelu [VERY_STRONG_LEVEL],
- *  - útoky z růstové křivky druhu i jeho předchozích vývojových stupňů do aktuálního levelu,
- *  - první základní útok (typ druhu) je v sadě vždy, aby Makromon zůstal „svým“ typem.
+ * Pool útoků druhu a náhodná sada pro divokého Makromona (docs/adr/0176):
+ *  - útoky z roadmapy druhu i jeho předchozích vývojových stupňů do aktuálního levelu ([cz.uhk.macroflow.pokemon.species.Learnsets]),
+ *  - první startovní útok je podpisový – v sadě divokého je vždy, aby Makromon zůstal „svým“.
  */
 object MovePool {
 
-    const val STRONG_LEVEL = 6
-    const val VERY_STRONG_LEVEL = 9
     const val MAX_MOVES = 4
-
-    fun defaultUnlocked(m: Move, level: Int): Boolean = when {
-        m.power >= 95 -> level >= VERY_STRONG_LEVEL
-        m.power >= 80 -> level >= STRONG_LEVEL
-        else -> true
-    }
 
     /** Druhy, ze kterých se [id] vyvinul (Ignaroc → Ignar). */
     fun ancestors(id: String): List<String> {
         val out = mutableListOf<String>()
         var cur = id
         repeat(5) {
-            val parent = SpeciesIds.ALL.firstOrNull { MakromonGrowthManager.getProfile(it)?.evolutionToId == cur } ?: return out
+            val parent = cz.uhk.macroflow.pokemon.species.SpeciesRegistry.ALL.firstOrNull { it.evolves?.to == cur }?.id ?: return out
             out += parent; cur = parent
         }
         return out
     }
 
-    /** Útoky, které druh na daném levelu může umět (bez duplicit, v pořadí: základní, pak učené). */
+    /** Roadmapa druhu včetně předchůdců: (level, útok), bez duplicit (platí nejnižší level). */
+    fun roadmap(id: String): List<cz.uhk.macroflow.pokemon.species.Learnsets.Entry> =
+        (listOf(id) + ancestors(id)).flatMap { cz.uhk.macroflow.pokemon.species.Learnsets.of(it) }
+            .sortedBy { it.level }.distinctBy { it.move }
+
+    /** Útoky, které druh na daném levelu může umět (v pořadí, jak se je učí). */
     fun pool(id: String, level: Int): List<Move> {
-        val defaults = BattleFactory.createById(id).moves
-        val signature = defaults.firstOrNull()
-        val base = defaults.filter { it == signature || defaultUnlocked(it, level) }
-        val learned = (listOf(id) + ancestors(id)).flatMap { sp ->
-            MakromonGrowthManager.getProfile(sp)?.movesLearnedAt.orEmpty().filter { it.level <= level }.map { it.move }
-        }
-        return (base + learned).distinctBy { it.name }
+        val learned = roadmap(id).filter { it.level <= level }.mapNotNull { cz.uhk.macroflow.pokemon.Moves.find(it.move) }
+        return learned.ifEmpty { BattleFactory.createById(id).moves }
     }
+
+    /** Útoky, které se druh naučí přesně mezi levely (od, do] – při povýšení. */
+    fun newBetween(id: String, from: Int, to: Int): List<String> =
+        roadmap(id).filter { it.level in (from + 1)..to }.map { it.move }
 
     /**
      * Náhodná sada až 4 útoků: podpisový útok druhu + aspoň jeden útočný (se zraněním),
@@ -157,9 +121,8 @@ object MovePool {
         val signature = BattleFactory.createById(id).moves.firstOrNull()?.let { s -> pool.firstOrNull { it.name == s.name } }
         val chosen = mutableListOf<Move>()
         signature?.let { chosen += it }
-        if (chosen.none { it.power > 0 }) {
-            pool.filter { it.power > 0 && it !in chosen }.randomOrNullWith(rnd)?.let { chosen += it }
-        }
+        // nejsilnější útok do levelu má divoký skoro vždy – ať je souboj férový
+        pool.filter { it.power > 0 && it !in chosen }.maxByOrNull { it.power * it.accuracy }?.let { chosen += it }
         val rest = pool.filter { c -> chosen.none { it.name == c.name } }.toMutableList()
         while (chosen.size < MAX_MOVES && rest.isNotEmpty()) {
             // váha podle pořadí v poolu – učené (pozdější) útoky jsou na konci
@@ -171,8 +134,6 @@ object MovePool {
         }
         return chosen
     }
-
-    private fun <T> List<T>.randomOrNullWith(rnd: Random): T? = if (isEmpty()) null else this[rnd.nextInt(size)]
 
     /** Útoky chyceného Makromona z uložených jmen; prázdné / neznámé → základní útoky druhu. */
     fun resolve(moveListStr: String, fallback: List<Move>): List<Move> {

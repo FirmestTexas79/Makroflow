@@ -281,6 +281,21 @@ class MakromonMapActivity : AppCompatActivity() {
             }
         }
 
+        // Debug: přidá chycené Makromony „druh:level“ (adb … --es debug_give 003:30,013:20) – zkouška roadmap (docs/adr/0176)
+        if (BuildConfig.DEBUG) intent.getStringExtra("debug_give")?.let { spec ->
+            val ctx = applicationContext
+            lifecycleScope.launch(Dispatchers.IO) {
+                val dao = AppDatabase.getDatabase(ctx).capturedMakromonDao()
+                spec.split(',').mapNotNull { p -> p.split(':').takeIf { it.size == 2 } }.forEach { (id, lv) ->
+                    val sp = cz.uhk.macroflow.pokemon.species.SpeciesRegistry.byId(id) ?: return@forEach
+                    val level = lv.toIntOrNull()?.coerceIn(1, PokemonLevelCalc.MAX_LEVEL) ?: return@forEach
+                    dao.insertMakromon(CapturedMakromonEntity(makromonId = id, name = sp.name, level = level, xp = PokemonLevelCalc.xpForLevel(level),
+                        moveListStr = cz.uhk.macroflow.pokemon.evolution.MovesetMigration.migrate(id, level, emptyList()).joinToString(",")))
+                }
+                kotlinx.coroutines.withContext(Dispatchers.Main) { showMapToast("🎁 Makromoni přidáni: $spec") }
+            }
+        }
+
         // Debug: náhled evoluce bez ukládání (adb … --es debug_evo 004:005) – docs/adr/0064
         if (BuildConfig.DEBUG) intent.getStringExtra("debug_evo")?.split(':')?.takeIf { it.size == 2 }?.let { (from, to) ->
             val move = MakromonGrowthManager.getNewMoveForLevel(to, 1) ?: BattleFactory.createById(to).moves.last()

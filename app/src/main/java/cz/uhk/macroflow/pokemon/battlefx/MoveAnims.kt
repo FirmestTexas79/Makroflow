@@ -83,6 +83,7 @@ object MoveAnims {
     private const val PSY = 0xFFFF5AB0.toInt(); private const val PSY_L = 0xFFFFC0E8.toInt()
     private const val NORMAL = 0xFFFFFFFF.toInt(); private const val NORMAL_L = 0xFFFFE890.toInt()
     private const val FLYING = 0xFFD8F0FF.toInt(); private const val FLYING_L = 0xFFFFFFFF.toInt()
+    private const val FIGHT = 0xFFE0603A.toInt(); private const val FIGHT_L = 0xFFFFC890.toInt()
 
     private fun typeColors(type: String): Pair<Int, Int> = when (type) {
         "FIRE" -> FIRE to FIRE_L
@@ -96,6 +97,8 @@ object MoveAnims {
         "FAIRY" -> FAIRY to FAIRY_L
         "PSYCHIC" -> PSY to PSY_L
         "FLYING" -> FLYING to FLYING_L
+        "ICE" -> ICE to ICE_L
+        "FIGHTING" -> FIGHT to FIGHT_L
         else -> NORMAL to NORMAL_L
     }
 
@@ -208,7 +211,105 @@ object MoveAnims {
         "HARDEN" to Spec(Style.SELF_AURA, 0xFFC8C8D8.toInt(), WHITE, 800, 8, 3f, 0.9f, shape = Shape.SQUARE),
         "DRAGON DANCE" to Spec(Style.SELF_AURA, DRAGON_L, DRAGON, 1000, 12, 3f, 0.9f, shape = Shape.FLAME),
         "AQUA RING" to Spec(Style.SELF_AURA, WATER, WATER_L, 950, 10, 2.5f, 0.9f, shape = Shape.RING),
-        "REGENERATE" to Spec(Style.SELF_AURA, GRASS_L, WHITE, 950, 10, 2.5f, 0.9f, shape = Shape.STAR)
+        "REGENERATE" to Spec(Style.SELF_AURA, GRASS_L, WHITE, 950, 10, 2.5f, 0.9f, shape = Shape.STAR),
+        // ── nové útoky (docs/adr/0176) ──
+        "HEADBUTT" to Spec(Style.CONTACT, NORMAL, NORMAL_L, 750, 8, 4f, 0.45f, shake = 1.5f),
+        "TAKE DOWN" to Spec(Style.CONTACT, NORMAL, NORMAL_L, 850, 10, 4f, 0.45f, shake = 2f),
+        "DOUBLE-EDGE" to Spec(Style.CONTACT, WHITE, NORMAL_L, 950, 12, 5f, 0.45f, shake = 3f),
+        "GIGA IMPACT" to Spec(Style.CONTACT, 0xFFFFD050.toInt(), WHITE, 1100, 14, 6f, 0.5f, shake = 4f),
+        "EXTREME SPEED" to Spec(Style.CONTACT, WHITE, 0xFFB0D8FF.toInt(), 550, 8, 3f, 0.35f, shake = 1.5f),
+        "HYPER VOICE" to Spec(Style.RINGS, WHITE, NORMAL_L, 950, 7, 4f, 0.6f, shake = 1.5f),
+        "SWORDS DANCE" to Spec(Style.SELF_AURA, WHITE, 0xFFC8C8D8.toInt(), 950, 10, 3f, 0.9f, shape = Shape.LINE),
+        "SLACK OFF" to Spec(Style.SELF_AURA, NORMAL_L, WHITE, 950, 10, 2.5f, 0.9f, shape = Shape.STAR),
+        "WAX SHELL" to Spec(Style.SELF_AURA, 0xFFE8E0FF.toInt(), 0xFF8AB0FF.toInt(), 900, 10, 3f, 0.9f, shape = Shape.SQUARE),
+        "FLAME WHEEL" to Spec(Style.WHIRL, FIRE, FIRE_L, 900, 12, 2.5f, 0.8f, shape = Shape.FLAME),
+        "LAVA PLUME" to Spec(Style.STORM, 0xFFFF4A1A.toInt(), FIRE_L, 1000, 20, 3f, 0.6f, shape = Shape.FLAME),
+        "WILDFIRE MANE" to Spec(Style.STORM, FIRE, FIRE_L, 1050, 24, 3f, 0.6f, shape = Shape.FLAME),
+        "FLARE BLITZ" to Spec(Style.CONTACT, FIRE, FIRE_L, 1000, 14, 4f, 0.5f, shake = 2.5f, shape = Shape.FLAME),
+        "ERUPTION" to Spec(Style.STORM, 0xFFFF3A0A.toInt(), FIRE_L, 1150, 28, 3.5f, 0.6f, shake = 3f, shape = Shape.FLAME),
+        "AQUA JET" to Spec(Style.CONTACT, WATER, WATER_L, 550, 8, 3f, 0.35f),
+        "WATERFALL" to Spec(Style.CONTACT, WATER, WATER_L, 850, 12, 3.5f, 0.45f, shake = 1.5f),
+        "SURF" to Spec(Style.BEAM, WATER, WATER_L, 1000, 20, 4f, 0.45f, shake = 1.5f),
+        "MEGA DRAIN" to Spec(Style.DRAIN, GRASS, GRASS_L, 950, 6, 2.5f, 0.3f),
+        "GIGA DRAIN" to Spec(Style.DRAIN, GRASS, GRASS_L, 1100, 10, 3f, 0.3f),
+        "MAGICAL LEAF" to Spec(Style.LEAVES, GRASS_L, FAIRY_L, 900, 8, 3f, 0.8f, shape = Shape.LEAF),
+        "ENERGY BALL" to Spec(Style.PROJECTILE, GRASS, GRASS_L, 950, 1, 6f, 0.75f),
+        "STUN SPORE" to Spec(Style.CLOUD, ELEC, ELEC_L, 1000, 14, 1.5f, 0.8f, shape = Shape.STAR),
+        "SYNTHESIS" to Spec(Style.SELF_AURA, GRASS_L, ELEC_L, 950, 10, 2.5f, 0.9f, shape = Shape.STAR),
+        "GROWTH" to Spec(Style.SELF_AURA, GRASS, GRASS_L, 900, 10, 3f, 0.9f, shape = Shape.LEAF),
+        "SPARK" to Spec(Style.CONTACT, ELEC, ELEC_L, 750, 8, 3f, 0.45f),
+        "SHOCK WAVE" to Spec(Style.RINGS, ELEC, ELEC_L, 850, 5, 3.5f, 0.7f),
+        "DISCHARGE" to Spec(Style.BOLT, ELEC, ELEC_L, 950, 4, 2.5f, 0.35f, shake = 2f),
+        "THUNDER" to Spec(Style.BOLT, ELEC_L, WHITE, 1050, 6, 3f, 0.35f, shake = 3f),
+        "THUNDERSTORM" to Spec(Style.BOLT, ELEC, ELEC_L, 1150, 8, 3f, 0.35f, shake = 3.5f),
+        "THUNDER WAVE" to Spec(Style.RINGS, ELEC, ELEC_L, 900, 4, 3f, 0.8f),
+        "STATIC FEATHERS" to Spec(Style.SELF_AURA, ELEC, ELEC_L, 950, 10, 2.5f, 0.9f, shape = Shape.LEAF),
+        "POWDER SNOW" to Spec(Style.STORM, ICE, ICE_L, 900, 16, 1.5f, 0.6f, shape = Shape.STAR),
+        "ICY WIND" to Spec(Style.WHIRL, ICE, ICE_L, 950, 12, 2.5f, 0.8f, shape = Shape.STAR),
+        "ICICLE CRASH" to Spec(Style.SHARDS, ICE, ICE_L, 1000, 10, 3.5f, 0.8f, shake = 2f, shape = Shape.SQUARE),
+        "ICE BEAM" to Spec(Style.BEAM, ICE, ICE_L, 1000, 18, 3f, 0.45f),
+        "ROCK SMASH" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 700, 8, 3.5f, 0.45f, shake = 1.5f, shape = Shape.SQUARE),
+        "MACH PUNCH" to Spec(Style.CONTACT, FIGHT_L, WHITE, 500, 6, 3f, 0.35f),
+        "POWER-UP PUNCH" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 750, 8, 3.5f, 0.45f),
+        "LOW KICK" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 700, 8, 3f, 0.45f),
+        "BRICK BREAK" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 800, 10, 4f, 0.45f, shake = 2f, shape = Shape.SQUARE),
+        "DRAIN PUNCH" to Spec(Style.DRAIN, FIGHT, FIGHT_L, 1000, 8, 3f, 0.3f),
+        "SKY UPPERCUT" to Spec(Style.CONTACT, FIGHT_L, FIGHT, 800, 10, 4f, 0.45f, shake = 2f),
+        "CROSS CHOP" to Spec(Style.CLAW, FIGHT, FIGHT_L, 800, 2, 3f, 0.55f, shake = 2f),
+        "CLOSE COMBAT" to Spec(Style.CONTACT, FIGHT, FIGHT_L, 1050, 16, 4.5f, 0.5f, shake = 3f),
+        "FOCUS BLAST" to Spec(Style.PROJECTILE, FIGHT, FIGHT_L, 1050, 1, 7f, 0.75f, shake = 2.5f),
+        "BULK UP" to Spec(Style.SELF_AURA, FIGHT, FIGHT_L, 950, 12, 3f, 0.9f, shape = Shape.SQUARE),
+        "ACID" to Spec(Style.PROJECTILE, 0xFFB8F048.toInt(), POISON, 750, 4, 2f, 0.75f),
+        "POISON FANG" to Spec(Style.BITE, POISON, POISON_L, 800, 5, 3.5f, 0.6f, shape = Shape.TOOTH),
+        "SLUDGE" to Spec(Style.PROJECTILE, POISON, POISON_L, 850, 2, 4f, 0.75f),
+        "POISON JAB" to Spec(Style.CONTACT, POISON, POISON_L, 750, 8, 3f, 0.45f, shape = Shape.LINE),
+        "GUNK SHOT" to Spec(Style.PROJECTILE, 0xFF7A3A8A.toInt(), POISON_L, 1050, 1, 8f, 0.75f, shake = 2f),
+        "STONE TOSS" to Spec(Style.PROJECTILE, GROUND, GROUND_L, 750, 1, 4f, 0.75f, shape = Shape.SQUARE),
+        "MUD SHOT" to Spec(Style.PROJECTILE, GROUND, GROUND_L, 800, 3, 3f, 0.75f),
+        "BULLDOZE" to Spec(Style.QUAKE, GROUND, GROUND_L, 950, 10, 2.5f, 0.5f, shake = 2f),
+        "SHELL SLAM" to Spec(Style.CONTACT, GROUND, GROUND_L, 800, 8, 4f, 0.45f, shake = 1.5f),
+        "CRYSTAL ROLL" to Spec(Style.CONTACT, 0xFFB8A0FF.toInt(), WHITE, 850, 10, 3.5f, 0.45f, shape = Shape.SQUARE),
+        "ROCK SLIDE" to Spec(Style.STORM, GROUND, GROUND_L, 1000, 14, 3.5f, 0.6f, shake = 2f, shape = Shape.SQUARE),
+        "CRYSTAL BASH" to Spec(Style.CONTACT, 0xFFB8A0FF.toInt(), WHITE, 900, 12, 4f, 0.45f, shake = 2f, shape = Shape.STAR),
+        "EARTH POWER" to Spec(Style.QUAKE, GROUND_L, FIRE, 1050, 14, 3f, 0.5f, shake = 3f),
+        "STONE EDGE" to Spec(Style.SHARDS, GROUND, GROUND_L, 1000, 8, 4f, 0.8f, shake = 2f, shape = Shape.SQUARE),
+        "GEM STORM" to Spec(Style.STORM, 0xFFB8A0FF.toInt(), WHITE, 1150, 26, 3f, 0.6f, shake = 3f, shape = Shape.STAR),
+        "BOULDER GUARD" to Spec(Style.SELF_AURA, GROUND, GROUND_L, 900, 10, 3f, 0.9f, shape = Shape.SQUARE),
+        "STONE FORTRESS" to Spec(Style.SELF_AURA, 0xFFC8B8A0.toInt(), GROUND, 1000, 14, 3.5f, 0.9f, shape = Shape.SQUARE),
+        "PECK" to Spec(Style.CONTACT, FLYING, WHITE, 550, 4, 2.5f, 0.4f, shape = Shape.LINE),
+        "AERIAL ACE" to Spec(Style.CLAW, FLYING, WHITE, 650, 2, 2f, 0.55f),
+        "AIR SLASH" to Spec(Style.CLAW, FLYING, WHITE, 750, 4, 2.5f, 0.55f),
+        "DRILL PECK" to Spec(Style.CONTACT, FLYING, WHITE, 800, 10, 3f, 0.45f, shake = 1.5f, shape = Shape.LINE),
+        "STORM DIVE" to Spec(Style.CONTACT, FLYING, ELEC_L, 950, 12, 4f, 0.5f, shake = 2.5f, shape = Shape.LEAF),
+        "HURRICANE" to Spec(Style.WHIRL, FLYING, WHITE, 1100, 18, 3.5f, 0.8f, shake = 2f),
+        "BRAVE BIRD" to Spec(Style.CONTACT, 0xFF8AB0FF.toInt(), WHITE, 1000, 14, 4.5f, 0.5f, shake = 3f, shape = Shape.LEAF),
+        "ROOST" to Spec(Style.SELF_AURA, FLYING, WHITE, 950, 10, 2.5f, 0.9f, shape = Shape.LEAF),
+        "TAILWIND" to Spec(Style.WHIRL, FLYING, WHITE, 900, 10, 2.5f, 0.8f),
+        "CONFUSION" to Spec(Style.RINGS, PSY, PSY_L, 850, 4, 3f, 0.7f),
+        "PSYBEAM" to Spec(Style.BEAM, PSY, PSY_L, 950, 16, 3f, 0.45f, shape = Shape.RING),
+        "ZEN HEADBUTT" to Spec(Style.CONTACT, PSY, PSY_L, 850, 10, 4f, 0.45f, shake = 1.5f),
+        "MIND SPIRAL" to Spec(Style.WHIRL, PSY, PSY_L, 1100, 16, 3f, 0.8f, shake = 2f),
+        "MASTER PLAN" to Spec(Style.RINGS, PSY, WHITE, 1100, 7, 4.5f, 0.7f, shake = 2.5f),
+        "AGILITY" to Spec(Style.SELF_AURA, PSY_L, WHITE, 800, 8, 2.5f, 0.9f, shape = Shape.LINE),
+        "MEDITATE" to Spec(Style.SELF_AURA, PSY, PSY_L, 950, 10, 3f, 0.9f, shape = Shape.RING),
+        "STRATEGIC PLAY" to Spec(Style.SELF_AURA, PSY, WHITE, 900, 8, 3f, 0.9f, shape = Shape.STAR),
+        "REST" to Spec(Style.SELF_AURA, 0xFF7AB8FF.toInt(), WHITE, 1000, 8, 3f, 0.9f, shape = Shape.NOTE),
+        "ASTONISH" to Spec(Style.RINGS, GHOST, GHOST_L, 750, 3, 3f, 0.7f),
+        "SHADOW SNEAK" to Spec(Style.VANISH, GHOST, DARK, 700, 6, 3f, 0.6f),
+        "SHADOW CLAW" to Spec(Style.CLAW, GHOST, GHOST_L, 700, 3, 2f, 0.55f),
+        "POLTERGEIST" to Spec(Style.WISPS, GHOST, GHOST_L, 1100, 10, 3.5f, 0.7f, shake = 2.5f),
+        "BLUE INFERNO" to Spec(Style.STORM, 0xFF5A8AFF.toInt(), 0xFFB0D0FF.toInt(), 1100, 24, 3f, 0.6f, shake = 2f, shape = Shape.FLAME),
+        "TWISTER" to Spec(Style.WHIRL, DRAGON, DRAGON_L, 900, 10, 2.5f, 0.8f),
+        "DRAGON RUSH" to Spec(Style.CONTACT, DRAGON, DRAGON_L, 950, 12, 4.5f, 0.5f, shake = 2.5f),
+        "DRACO METEOR" to Spec(Style.STORM, DRAGON_L, DRAGON, 1150, 20, 4f, 0.6f, shake = 3.5f, shape = Shape.STAR),
+        "FAIRY WIND" to Spec(Style.WHIRL, FAIRY, FAIRY_L, 850, 10, 2.5f, 0.8f, shape = Shape.STAR),
+        "DISARMING VOICE" to Spec(Style.HEARTS, FAIRY, FAIRY_L, 850, 5, 3f, 0.8f, shape = Shape.NOTE),
+        "MAGIC CARD" to Spec(Style.PROJECTILE, FAIRY_L, FAIRY, 750, 2, 3f, 0.8f, shape = Shape.SQUARE),
+        "DRAINING KISS" to Spec(Style.DRAIN, FAIRY, FAIRY_L, 950, 6, 3f, 0.3f, shape = Shape.HEART),
+        "DAZZL.GLEAM" to Spec(Style.RINGS, FAIRY_L, WHITE, 950, 6, 4f, 0.7f, shape = Shape.STAR),
+        "CRYSTAL WINGS" to Spec(Style.SHARDS, FAIRY, 0xFFB8A0FF.toInt(), 1050, 10, 3.5f, 0.8f, shake = 2f, shape = Shape.STAR),
+        "SWEET KISS" to Spec(Style.HEARTS, FAIRY, FAIRY_L, 950, 5, 3f, 0.85f, shape = Shape.HEART),
+        "MOONLIGHT" to Spec(Style.SELF_AURA, FAIRY_L, WHITE, 1000, 10, 2.5f, 0.9f, shape = Shape.STAR)
     )
 
     val KNOWN: Set<String> get() = SPECS.keys

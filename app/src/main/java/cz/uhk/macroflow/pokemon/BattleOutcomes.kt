@@ -39,7 +39,7 @@ internal fun PokemonBattleView.trainerWon() {
 internal fun PokemonBattleView.trainerMonFainted() {
     val t = trainer ?: return
     val fallen = gs.enemy
-    awardXpToActiveMakromon(10 + fallen.level * 3)
+    awardXpToActiveMakromon(BattleXp.forWin(BattleFactory.makrodexId(fallen), fallen.level, gs.player.level, trainer = true))
     val next = (enemyIdx + 1 until enemyTeam.size).firstOrNull { enemyTeam[it].first.currentHp > 0 }
     if (next != null) {
         gs.enemyVisible = false; invalidate()
@@ -148,15 +148,8 @@ internal fun PokemonBattleView.enemyFainted() {
         val spawnEntry = SpawnManager.allEntries.find { it.id == mId }
         val rarity = spawnEntry?.rarity ?: Rarity.COMMON
 
-        val baseScore = when (rarity) {
-            Rarity.COMMON    -> 15
-            Rarity.RARE      -> 30
-            Rarity.EPIC      -> 60
-            Rarity.LEGENDARY -> 120
-            Rarity.MYTHIC    -> 250
-        }
-        val totalBattleXp = baseScore + (gs.enemy.level * 3)
-        awardXpToActiveMakromon(totalBattleXp)
+        // zkušenosti podle síly druhu a levelu (docs/adr/0176)
+        awardXpToActiveMakromon(BattleXp.forWin(mId, gs.enemy.level, gs.player.level, rarity = rarity))
         if (coins > 0) db.coinDao().addCoins(coins)
         // Kořist (docs/adr/0034): fragment energie, z travních i semínko
         val drops = if (special == null) grantDrops(caught = false) else emptyList()
@@ -282,13 +275,8 @@ internal fun PokemonBattleView.caught() {
                 val spawnEntry = SpawnManager.allEntries.find { it.id == mId }
                 val rarity = spawnEntry?.rarity ?: Rarity.COMMON
 
-                val xpReward = when (rarity) {
-                    Rarity.COMMON    -> 20
-                    Rarity.RARE      -> 50
-                    Rarity.EPIC      -> 100
-                    Rarity.LEGENDARY -> 250
-                    Rarity.MYTHIC    -> 500
-                } * (if (gs.isEnemyShiny) 2 else 1)   // shiny = dvojnásobná odměna
+                val xpReward = BattleXp.forCatch(mId, gs.enemy.level, gs.player.level, rarity) *
+                    (if (gs.isEnemyShiny) 2 else 1)   // shiny = dvojnásobná odměna
 
                 awardXpToActiveMakromon(xpReward)
             }
@@ -321,6 +309,7 @@ internal fun PokemonBattleView.awardXpToActiveMakromon(baseXp: Int) {
         val (gainedXp, gainedLevel) = PokemonLevelCalc.gain(makromon.level, makromon.xp, xpAmount)
         makromon.xp = gainedXp
         makromon.level = gainedLevel
+        val learned = if (gainedLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(makromon, oldLevel) else null
 
         // 1. Uložíme do lokální DB
         localDb.capturedMakromonDao().updateMakromon(makromon)
@@ -341,7 +330,8 @@ internal fun PokemonBattleView.awardXpToActiveMakromon(baseXp: Int) {
             // Herní oznámení (docs/adr/0080): XP s postupem levelu, při novém levelu ještě jedno
             val GT = cz.uhk.macroflow.pokemon.skills.ui.GameToast
             GT.show(context, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+$xpAmount XP", makromon.name, PokemonLevelCalc.progressToNextLevel(makromon.xp))
-            if (makromon.level > oldLevel) GT.show(context, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL ${makromon.level}!", "${makromon.name} zesílil")
+            if (makromon.level > oldLevel) GT.show(context, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL ${makromon.level}!",
+                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) } ?: "${makromon.name} zesílil")
 
             // --- KLÍČOVÁ ZMĚNA ---
             // Zavoláme pouze refresh lišty v MainActivity,

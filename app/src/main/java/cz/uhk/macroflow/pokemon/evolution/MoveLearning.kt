@@ -38,13 +38,45 @@ object MoveLearning {
         return current.toMutableList().also { it[index] = new }
     }
 
+    /** Výsledek povýšení: nová sada, co se rovnou naučil, co čeká (plná sada – vymění se v Kapse). */
+    data class LevelUp(val moves: List<String>, val learned: List<String>, val waiting: List<String>)
+
+    /**
+     * Po povýšení (docs/adr/0176): útoky z roadmapy mezi starým a novým levelem se naučí do volných míst,
+     * při plné sadě čekají – hráč si je vymění v Kapse (útoky a roadmapa).
+     */
+    fun onLevelUp(speciesId: String, oldLevel: Int, newLevel: Int, current: List<String>): LevelUp {
+        val fresh = cz.uhk.macroflow.pokemon.wild.MovePool.newBetween(speciesId, oldLevel, newLevel)
+            .filter { n -> current.none { it.equals(n, ignoreCase = true) } }
+        val moves = current.toMutableList(); val learned = mutableListOf<String>(); val waiting = mutableListOf<String>()
+        for (n in fresh) if (moves.size < MAX_MOVES) { moves += n; learned += n } else waiting += n
+        return LevelUp(moves, learned, waiting)
+    }
+
+    /** Totéž přímo na chyceném Makromonovi (změní [m].moveListStr); vrací výsledek pro oznámení. */
+    fun applyLevelUp(m: cz.uhk.macroflow.pokemon.CapturedMakromonEntity, oldLevel: Int): LevelUp {
+        val current = cz.uhk.macroflow.pokemon.wild.MovePool.resolve(m.moveListStr,
+            cz.uhk.macroflow.pokemon.BattleFactory.createById(m.makromonId).moves).map { it.name }
+        val r = onLevelUp(m.makromonId, oldLevel, m.level, current)
+        if (r.learned.isNotEmpty() || m.moveListStr.isBlank()) m.moveListStr = r.moves.joinToString(",")
+        return r
+    }
+
+    /** Krátké oznámení pro hráče; null = nic nového. */
+    fun notice(r: LevelUp): String? = when {
+        r.learned.isEmpty() && r.waiting.isEmpty() -> null
+        r.waiting.isEmpty() -> "Naučil se: " + r.learned.joinToString(", ")
+        else -> (if (r.learned.isNotEmpty()) "Naučil se: " + r.learned.joinToString(", ") + " · " else "") +
+            "Může se naučit: " + r.waiting.joinToString(", ") + " (Kapsa → Útoky)"
+    }
+
     /** Typ útoku česky (štítek na kartě útoku). */
     fun typeLabel(t: MakromonType): String = when (t) {
         MakromonType.NORMAL -> "NORMÁLNÍ"; MakromonType.FIRE -> "OHEŇ"; MakromonType.WATER -> "VODA"
         MakromonType.GRASS -> "TRÁVA"; MakromonType.ELECTRIC -> "ELEKTRO"; MakromonType.BUG -> "HMYZ"
         MakromonType.FLYING -> "LÉTAVÝ"; MakromonType.GHOST -> "DUCH"; MakromonType.GROUND -> "ZEMĚ"
         MakromonType.PSYCHIC -> "PSYCHO"; MakromonType.DRAGON -> "DRAK"; MakromonType.POISON -> "JED"
-        MakromonType.FAIRY -> "VÍLA"
+        MakromonType.FAIRY -> "VÍLA"; MakromonType.ICE -> "LED"; MakromonType.FIGHTING -> "BOJOVÝ"
     }
 
     /** Co útok udělá navíc (prázdné = jen poškození). */
@@ -63,6 +95,16 @@ object MoveLearning {
             EffectKind.LOWER_DEF -> "Sníží soupeři obranu$stages$chance."
             EffectKind.RAISE_ATK -> "Zvýší si útok$stages."
             EffectKind.RAISE_DEF -> "Zvýší si obranu$stages."
+            EffectKind.LOWER_SPD -> "Zpomalí soupeře$stages$chance."
+            EffectKind.RAISE_SPD -> "Zrychlí se$stages$chance."
+            EffectKind.HEAL -> "Doplní si polovinu HP."
         }
     }
+
+    /** Celý popis útoku: efekt, přednost, vysátí HP. */
+    fun fullText(m: Move): String = listOfNotNull(
+        effectText(m).ifEmpty { null },
+        "Útočí vždy první.".takeIf { m.priority > 0 },
+        "Vrátí ${m.drain} % poškození do HP.".takeIf { m.drain > 0 }
+    ).joinToString(" ")
 }

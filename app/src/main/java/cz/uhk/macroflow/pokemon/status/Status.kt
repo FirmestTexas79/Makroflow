@@ -18,10 +18,15 @@ enum class StatusKind(val tag: String, val label: String, val catchBonus: Float)
 enum class EffectKind {
     SLEEP, PARALYZE, POISON, BURN, CONFUSE, FLINCH,
     /** Snížení / zvýšení statistiky o stupně (−6 … +6). RAISE_* působí na útočníka samotného. */
-    LOWER_ATK, LOWER_DEF, RAISE_ATK, RAISE_DEF;
+    LOWER_ATK, LOWER_DEF, RAISE_ATK, RAISE_DEF,
+    /** Rychlost (docs/adr/0176) – rozhoduje, kdo v kole táhne první. */
+    LOWER_SPD, RAISE_SPD,
+    /** Útočník si doplní polovinu max. HP. */
+    HEAL;
 
-    val isStatChange: Boolean get() = this == LOWER_ATK || this == LOWER_DEF || this == RAISE_ATK || this == RAISE_DEF
-    val targetsSelf: Boolean get() = this == RAISE_ATK || this == RAISE_DEF
+    val isStatChange: Boolean get() = this == LOWER_ATK || this == LOWER_DEF || this == RAISE_ATK || this == RAISE_DEF ||
+        this == LOWER_SPD || this == RAISE_SPD
+    val targetsSelf: Boolean get() = this == RAISE_ATK || this == RAISE_DEF || this == RAISE_SPD || this == HEAL
 }
 
 data class MoveEffect(val kind: EffectKind, val chance: Int = 100, val stages: Int = 1)
@@ -43,11 +48,14 @@ object StatStages {
             EffectKind.LOWER_DEF -> c.defStage to -stages
             EffectKind.RAISE_ATK -> c.atkStage to stages
             EffectKind.RAISE_DEF -> c.defStage to stages
+            EffectKind.LOWER_SPD -> c.spdStage to -stages
+            EffectKind.RAISE_SPD -> c.spdStage to stages
             else -> return 0
         }
         val next = (cur + delta).coerceIn(MIN, MAX)
         when (kind) {
             EffectKind.LOWER_ATK, EffectKind.RAISE_ATK -> c.atkStage = next
+            EffectKind.LOWER_SPD, EffectKind.RAISE_SPD -> c.spdStage = next
             else -> c.defStage = next
         }
         return next - cur
@@ -64,15 +72,16 @@ class Condition {
     /** Stupně útoku a obrany (−6 … +6), viz [StatStages]. */
     var atkStage = 0
     var defStage = 0
+    var spdStage = 0
 
     val confused: Boolean get() = confusedTurns > 0
 
-    fun clearAll() { major = null; sleepTurns = 0; confusedTurns = 0; flinched = false; atkStage = 0; defStage = 0 }
+    fun clearAll() { major = null; sleepTurns = 0; confusedTurns = 0; flinched = false; atkStage = 0; defStage = 0; spdStage = 0 }
 
     /** Krátký popis stupňů do HUD (A = útok, D = obrana), např. „A-1 D+2“; null když jsou na nule. */
     val stagesLabel: String? get() {
         fun part(name: String, s: Int) = if (s == 0) null else name + (if (s > 0) "+$s" else "$s")
-        return listOfNotNull(part("A", atkStage), part("D", defStage)).joinToString(" ").ifEmpty { null }
+        return listOfNotNull(part("A", atkStage), part("D", defStage), part("S", spdStage)).joinToString(" ").ifEmpty { null }
     }
 
     /** Štítek do rámečku HP: hlavní stav, jinak zmatení. */
@@ -105,8 +114,12 @@ object StatusRules {
      * Pokus způsobit efekt [effect] cíli. Imunity podle typu:
      * ohnivý se nepopálí, jedovatý se neotráví, elektrický se neparalyzuje.
      */
-    fun tryInflict(target: Condition, targetType: MakromonType, effect: MoveEffect, rng: Random): InflictResult {
+    fun tryInflict(target: Condition, targetType: MakromonType, effect: MoveEffect, rng: Random,
+                   ability: cz.uhk.macroflow.pokemon.Ability? = null): InflictResult {
         if (rng.nextInt(100) >= effect.chance) return InflictResult.FAILED_CHANCE
+        // nespavost, vodní závoj, čistá mysl (docs/adr/0176); vlastní zvýšení statistik schopnost nebrzdí
+        if (!effect.kind.targetsSelf && cz.uhk.macroflow.pokemon.Abilities.blocks(ability, effect.kind)) return InflictResult.IMMUNE
+        if (effect.kind == EffectKind.HEAL) return InflictResult.ALREADY
         if (effect.kind.isStatChange) {
             return if (StatStages.change(target, effect.kind, effect.stages) != 0) InflictResult.APPLIED else InflictResult.ALREADY
         }
@@ -174,7 +187,7 @@ object StatusRules {
 
     /** Popálení půlí útok, paralýza půlí rychlost. */
     fun attackMultiplier(c: Condition): Float = if (c.major == StatusKind.BURN) 0.5f else 1f
-    fun speedMultiplier(c: Condition): Float = if (c.major == StatusKind.PARALYSIS) 0.5f else 1f
+    fun speedMultiplier(c: Condition): Float = (if (c.major == StatusKind.PARALYSIS) 0.5f else 1f) * StatStages.multiplier(c.spdStage)
 
     /** Násobitel šance na chycení podle hlavního stavu soupeře. */
     fun catchBonus(c: Condition): Float = c.major?.catchBonus ?: 1f

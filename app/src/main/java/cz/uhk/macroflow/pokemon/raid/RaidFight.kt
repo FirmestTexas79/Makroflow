@@ -48,6 +48,8 @@ class RaidFight(
         data class Faint(val target: Int) : Ev()
         data class Switch(val name: String) : Ev()
         data class Healed(val item: MedItem) : Ev()
+        /** Bojovník si doplnil HP útokem (HEAL) nebo vysátím (docs/adr/0176). */
+        data class HealHp(val target: Int, val amount: Int, val hpAfter: Int) : Ev()
         data class End(val reason: EndReason) : Ev()
     }
 
@@ -127,22 +129,32 @@ class RaidFight(
         if (rng.nextInt(100) >= mv.accuracy) { out += Ev.Hit(i, BOSS, mv, 0, 1f, false, true, body.currentHp); return }
         if (mv.power == 0) out += Ev.Hit(i, BOSS, mv, 0, 1f, false, false, body.currentHp)
         if (mv.power > 0) {
-            val eff = BattleEngine.getTypeEffectiveness(mv.type, body.speciesType)
+            val eff = BattleEngine.effectiveness(mv.type, body)
             val atk = (f.mon.attack * StatStages.multiplier(f.cond.atkStage) * if (f.cond.major == StatusKind.BURN) 0.5f else 1f).toInt().coerceAtLeast(1)
             val def = (body.defense * StatStages.multiplier(bossCond.defStage)).toInt().coerceAtLeast(1)
             val crit = rng.nextInt(16) == 0
-            var dmg = BattleEngine.calcDamage(f.mon.level, mv.power, atk, def, mv.type, body.speciesType)
+            var dmg = BattleEngine.damage(f.mon, body, mv, mv.power, atk, def, rng)
             if (crit) dmg = dmg * 3 / 2
             dmg = dmg.coerceAtMost(body.currentHp)
             body.currentHp -= dmg; damage += dmg
             out += Ev.Hit(i, BOSS, mv, dmg, eff, crit, false, body.currentHp)
+            if (mv.drain > 0 && dmg > 0) heal(i, maxOf(1, dmg * mv.drain / 100), out)
         }
         mv.fullEffect?.let { e -> if (rng.nextInt(100) < e.chance) effect(i, e.kind, e.stages, out) }
     }
 
     /** Efekt útoku bojovníka: zvýšení na sebe, snížení / popálení / otrava na bosse; ostatní boss odolá. */
+    private fun heal(i: Int, amount: Int, out: MutableList<Ev>) {
+        val m = fighters[i].mon
+        val h = amount.coerceAtMost(m.maxHp - m.currentHp)
+        if (h <= 0 || m.currentHp <= 0) return
+        m.currentHp += h
+        out += Ev.HealHp(i, h, m.currentHp)
+    }
+
     private fun effect(i: Int, kind: EffectKind, stages: Int, out: MutableList<Ev>) {
         when {
+            kind == EffectKind.HEAL -> heal(i, fighters[i].mon.maxHp / 2, out)
             kind.targetsSelf -> out += Ev.Stat(i, kind, StatStages.change(fighters[i].cond, kind, stages))
             kind.isStatChange -> out += Ev.Stat(BOSS, kind, StatStages.change(bossCond, kind, stages))
             kind == EffectKind.BURN || kind == EffectKind.POISON -> {
@@ -160,7 +172,7 @@ class RaidFight(
         val ok = f.mon.moves.filter { it.pp > 0 }.ifEmpty { return struggle() }
         val dmg = ok.filter { it.power > 0 }
         if (dmg.isEmpty() || rng.nextInt(5) == 0) return ok.random(rng)
-        return dmg.maxBy { it.power * BattleEngine.getTypeEffectiveness(it.type, body.speciesType) * it.accuracy }
+        return dmg.maxBy { it.power * BattleEngine.effectiveness(it.type, body) * cz.uhk.macroflow.pokemon.Abilities.stab(f.mon, it) * it.accuracy }
     }
 
     private fun struggle() = BattleFactory.attackTackle()
@@ -191,7 +203,7 @@ class RaidFight(
         val crit = rng.nextInt(16) == 0
         var d = bossDamage(t, mv, atkMult)
         if (crit) { val extra = (d / 2).coerceAtMost(fighters[t].mon.currentHp); fighters[t].mon.currentHp -= extra; d += extra }
-        out += Ev.Hit(BOSS, t, mv, d, BattleEngine.getTypeEffectiveness(mv.type, fighters[t].mon.speciesType), crit, false, fighters[t].mon.currentHp)
+        out += Ev.Hit(BOSS, t, mv, d, BattleEngine.effectiveness(mv.type, fighters[t].mon), crit, false, fighters[t].mon.currentHp)
         mv.fullEffect?.let { e -> if (rng.nextInt(100) < e.chance) bossEffect(t, e.kind, out) }
         faints(out)
     }
@@ -200,7 +212,7 @@ class RaidFight(
         val f = fighters[t]
         val atk = (body.attack * StatStages.multiplier(bossCond.atkStage) * mult * if (bossCond.major == StatusKind.BURN) 0.5f else 1f).toInt().coerceAtLeast(1)
         val def = (f.mon.defense * StatStages.multiplier(f.cond.defStage)).toInt().coerceAtLeast(1)
-        val d = BattleEngine.calcDamage(body.level, mv.power, atk, def, mv.type, f.mon.speciesType).coerceAtMost(f.mon.currentHp)
+        val d = BattleEngine.damage(body, f.mon, mv, mv.power, atk, def, rng).coerceAtMost(f.mon.currentHp)
         f.mon.currentHp -= d
         return d
     }

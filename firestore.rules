@@ -35,7 +35,7 @@ service cloud.firestore {
         return d.keys().hasOnly(['name', 'code', 'kind', 'team', 'power', 'updatedAt', 'v', 'points', 'rankedAt'])
           && d.name is string && d.name.size() <= 16
           && d.team is list && d.team.size() >= 1 && d.team.size() <= 6
-          && d.power is int && d.power <= 180;
+          && d.power is int && d.power <= 480;
       }
       // body v ranku (docs/adr/0079): beze změny, nebo nejvýš +60 a ne častěji než po 15 s
       function pointsOk() {

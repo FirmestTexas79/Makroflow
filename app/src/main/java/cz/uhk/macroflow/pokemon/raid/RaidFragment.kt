@@ -457,7 +457,11 @@ class RaidFragment : Fragment() {
                 stage.postDelayed(next, 750)
             }
             is RaidFight.Ev.Stat -> {
-                val what = if (e.kind == EffectKind.LOWER_ATK || e.kind == EffectKind.RAISE_ATK) "Útok" else "Obrana"
+                val what = when (e.kind) {
+                    EffectKind.LOWER_ATK, EffectKind.RAISE_ATK -> "Útok"
+                    EffectKind.LOWER_SPD, EffectKind.RAISE_SPD -> "Rychlost"
+                    else -> "Obrana"
+                }
                 say(if (e.change == 0) "${nameOf(e.target)}: $what už se nezmění." else "$what – ${nameOf(e.target)} ${if (e.change > 0) "stoupá" else "klesá"}!")
                 stage.buff(e.target, e.change > 0, next)
             }
@@ -468,6 +472,7 @@ class RaidFragment : Fragment() {
             is RaidFight.Ev.Faint -> { say("${nameOf(e.target)} padl!"); stage.faint(e.target, next) }
             is RaidFight.Ev.Switch -> { say("Do boje jde ${e.name}!"); fight?.let { stage.setMe(it.me.mon) }; stage.postDelayed(next, 700) }
             is RaidFight.Ev.Healed -> { say("Použil jsi ${e.item.label}."); stage.buff(0, true, next) }
+            is RaidFight.Ev.HealHp -> { say("${nameOf(e.target)} si doplnil ${e.amount} HP."); stage.buff(e.target, true, next) }
             is RaidFight.Ev.End -> next()
         }
     }
@@ -480,6 +485,7 @@ class RaidFragment : Fragment() {
             is RaidFight.Ev.Aoe -> e.hits.forEach { (t, _, hp) -> shownHp[t] = hp }
             is RaidFight.Ev.Tick -> if (e.target == RaidFight.BOSS) shownDmg += e.dmg else shownHp[e.target] = e.hpAfter
             is RaidFight.Ev.Switch -> shownHp[0] = f.me.mon.currentHp
+            is RaidFight.Ev.HealHp -> shownHp[e.target] = e.hpAfter
             else -> Unit
         }
     }

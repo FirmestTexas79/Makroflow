@@ -218,6 +218,7 @@ object CollectionPages {
             top.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             body.addView(top)
 
+            body.addView(wide(ui, "Útoky a roadmapa") { close(); MovesPage.showForCaught(root, m) {} })
             body.addView(wide(ui, if (inTeam) "Odebrat z týmu" else "Přidat do týmu") { close(); cb.toggleTeam(m) })
             if (!active) body.addView(wide(ui, "Parťák na liště") { close(); cb.makeActive(m) })
             body.addView(wide(ui, if (m.isLocked) "Odemknout" else "Zamknout") { close(); cb.toggleLock(m) })
@@ -445,6 +446,7 @@ object CollectionPages {
                     WorkshopMenus.show(root, "Spis S-7/$id", "Kustodiát · důvěrné") { ui2, b2, _ -> b2.addView(paper(ui2, dossier)) }
                 })
             }
+            if (known) body.addView(wide(ui, "Typy, schopnost a útoky") { close(); MovesPage.showForSpecies(root, id, e.displayName) })
             if (caught > 0 && id == cz.uhk.macroflow.pokemon.evolution.SpirraEvolution.SPIRRA_ID) body.addView(wide(ui, "Cesty vývoje") {
                 close()
                 cb.spirraPaths { txt -> WorkshopMenus.show(root, "Cesty vývoje Spirry", null) { ui2, b2, _ -> b2.addView(paper(ui2, txt)) } }

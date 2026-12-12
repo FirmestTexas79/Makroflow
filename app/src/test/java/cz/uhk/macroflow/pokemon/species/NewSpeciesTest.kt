@@ -25,17 +25,19 @@ class NewSpeciesTest {
 
     @Test
     fun evolvedFormsLearnOnlyAfterEvolving() {
+        // vyvinutý druh má startovní útoky (level 1) a pak se učí až po vývoji (docs/adr/0176)
+        fun after(id: String) = MakromonGrowthManager.getProfile(id)!!.movesLearnedAt.filter { it.level > 1 }
         assertEquals("045", SpeciesRegistry.byId("044")!!.evolves!!.to)
         val lvl = SpeciesRegistry.byId("044")!!.evolves!!.level
-        assertTrue(MakromonGrowthManager.getProfile("045")!!.movesLearnedAt.all { it.level >= lvl })
-        assertTrue(MakromonGrowthManager.getProfile("041")!!.movesLearnedAt.all { it.level > 12 })
+        assertTrue(after("045").all { it.level >= lvl })
+        assertTrue(after("041").all { it.level > 12 })
         for ((from, to) in listOf("036" to "037", "038" to "039")) {
             val evo = SpeciesRegistry.byId(from)!!.evolves!!
             assertEquals(to, evo.to)
-            assertTrue("$to se učí před vývojem", MakromonGrowthManager.getProfile(to)!!.movesLearnedAt.all { it.level >= evo.level })
+            assertTrue("$to se učí před vývojem", after(to).all { it.level >= evo.level })
         }
         // Krystalos umí i to, co se naučil jako Gemak
-        assertTrue(MovePool.pool("045", 12).any { it.name == "DIG" })
+        assertTrue(MovePool.pool("045", 14).any { it.name == "DIG" })
     }
 
     @Test
