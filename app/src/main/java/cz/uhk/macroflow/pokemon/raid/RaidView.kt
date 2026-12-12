@@ -33,7 +33,7 @@ class RaidView(ctx: Context) : View(ctx) {
         const val H = 176
         const val FEET_Y = 120           // = raid_art.py FEET_Y
         /** Místa duchů (střed, nohy) v art pixelech, poloviční velikost. */
-        private val SLOTS = listOf(24 to 156, 104 to 156, 8 to 144, 120 to 144, 64 to 134)
+        private val SLOTS = listOf(26 to 156, 102 to 156, 13 to 143, 115 to 143, 64 to 134)
         private const val ME_FEET = H + 16
 
         fun typeColor(t: MakromonType): Int = when (t) {
@@ -132,7 +132,8 @@ class RaidView(ctx: Context) : View(ctx) {
 
     // ── geometrie ──
 
-    private val s get() = maxOf(1, ceil(width / W.toFloat()).toInt())
+    /** Scéna pokryje celý pohled (boky se případně oříznou), měřítko celočíselné. */
+    private val s get() = maxOf(1, ceil(maxOf(width / W.toFloat(), height / H.toFloat())).toInt())
     private val ox get() = (width - W * s) / 2
     private val oy get() = height - H * s
     private fun X(ax: Float) = ox + ax * s
@@ -354,7 +355,7 @@ class RaidView(ctx: Context) : View(ctx) {
 
     /** Velký ukazatel HP party bosse přes celou šířku nahoře. */
     private fun hud(c: Canvas, s: Int) {
-        val top = (oy.coerceAtLeast(0) + 4 * s).toFloat() + paddingTop
+        val top = (maxOf(oy, 0) + 2 * s).toFloat() + paddingTop
         val l = 6f * s; val r = width - 6f * s; val h = 5f * s
         txt.textSize = 9f * s; stroke.textSize = txt.textSize; stroke.strokeWidth = s.toFloat()
         txt.color = 0xFFFEFAE0.toInt(); txt.alpha = 255; stroke.alpha = 255

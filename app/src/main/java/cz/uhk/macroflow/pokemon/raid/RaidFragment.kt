@@ -123,12 +123,13 @@ class RaidFragment : Fragment() {
         val db = AppDatabase.getDatabase(ctx)
         val ids = (listOfNotNull(SkillStore.activeId(ctx)) + SkillStore.team(ctx)).distinct()
         val mons = ids.mapNotNull { db.capturedMakromonDao().getMakromonById(it) }.take(Trainers.MAX_TEAM)
-        val team = Arena.snapshot("me", name, mons, 0).team.map(Trainers::toBattle)
+        var team = Arena.snapshot("me", name, mons, 0).team.map(Trainers::toBattle)
         MedItem.entries.forEach { meds[it] = db.userItemDao().getItemCount(it.id) ?: 0 }
         val trained = runCatching { RaidLocal.trainedToday(ctx, today) }.getOrDefault(false)
 
         if (demo) {
             val ai = Arena.aiTrainers(Arena.snapshot("me", name, mons, 0).team, today.toEpochDay())
+            if (team.isEmpty()) team = ai.last().team.map(Trainers::toBattle)        // emulátor bez týmu
             val names = listOf("Kuba", "Terka", "Ondra", "Míša")
             val ghosts = ai.take(3).mapIndexedNotNull { i, t -> t.team.firstOrNull()?.let { names[i] to Trainers.toBattle(it) } }
             val entries = listOf(RaidRepository.Entry("a", "Kuba", 3400, 7), RaidRepository.Entry("b", "Terka", 2100, 5),

@@ -113,7 +113,7 @@ def volcano():
         img[yy, :] = lerp((70, 40, 38), (42, 26, 28), t)
     floor_lines(img, HORIZON + 6, (24, 12, 14), spacing=14)
     # žhavé praskliny
-    for _ in range(26):
+    for _ in range(9):
         x0, y0 = int(rng.integers(0, W)), int(rng.integers(HORIZON + 10, H))
         for k in range(int(rng.integers(3, 8))):
             xx, yy = x0 + k, y0 + int(round(math.sin(k + x0) * 1))
