@@ -47,7 +47,17 @@ class HeroSprite(private val context: Context) {
                     c.drawBitmap(bmp, (head.first - anchor.first).toFloat(), (head.second - anchor.second).toFloat(), null)
                     tools?.let { c.drawBitmap(Bitmap.createBitmap(it, i * spec.frameW, 0, spec.frameW, it.height), 0f, 0f, null) }
                 }
-                BitmapDrawable(context.resources, frame).apply { isFilterBitmap = false; setAntiAlias(false) }
+                val d = if (hat?.royal == true && head != null) {
+                    // královská koruna: svatozář a jiskry (docs/adr/0178) – snímek se překresluje každý tick
+                    val fw = spec.frameW; val fh = frame.height
+                    object : BitmapDrawable(context.resources, frame) {
+                        override fun draw(canvas: Canvas) {
+                            super.draw(canvas)
+                            cz.uhk.macroflow.pokemon.cosmetic.RoyalAura.draw(canvas, bounds, fw, fh, head, android.os.SystemClock.uptimeMillis())
+                        }
+                    }
+                } else BitmapDrawable(context.resources, frame)
+                d.apply { isFilterBitmap = false; setAntiAlias(false) }
             }
         }
     }

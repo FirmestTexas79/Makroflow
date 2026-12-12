@@ -75,7 +75,7 @@ class MovementEngine(
                 shownH = fh
             }
             ashView.setImageDrawable(f)
-        }
+        } else if (cz.uhk.macroflow.pokemon.cosmetic.Hats.current?.royal == true) ashView.invalidate()   // efekt koruny se hýbe i na místě
     }
 
     /** Práce u sběrného místa (sekání, kopání, chytání) – běží ve smyčce, dokud postava nevyrazí. */

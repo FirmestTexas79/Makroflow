@@ -14,7 +14,11 @@ import cz.uhk.macroflow.pokemon.skills.SkillStore
  * Kód klobouku se nikdy nemění (je uložený u hráčů).
  */
 enum class Hat(val id: String, val code: Int, val label: String, val description: String,
-               val palette: Map<Char, Int>, val views: Map<String, Hat.View>) {
+               val palette: Map<Char, Int>, val views: Map<String, Hat.View>,
+               /** Může padnout z truhly party (docs/adr/0175). */
+               val inChests: Boolean = true,
+               /** Královský efekt – svatozář a jiskry kolem hlavy (docs/adr/0178). */
+               val royal: Boolean = false) {
     TOPHAT("hat_tophat", 1, "Cylindr", "Vysoký černý cylindr se zlatou páskou. Gentleman i v dole.",
         PAL, mapOf(
             "front" to View(listOf(
@@ -148,7 +152,110 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
                 "..OLLLLLLMMMMDO..",
                 "..OOOOOOOOOOOOO.."
             ), 8, 13)
-        ));
+        ), inChests = false),
+
+    // ── Klobouky z truhel party (docs/adr/0178) ──
+    BERET("hat_beret", 5, "Baret", "Tmavě modrý baret s ocáskem. Umělec, filozof, nebo prostě někdo, kdo ví, co chce.",
+        HAT2_PAL, mapOf(
+            "front" to View(listOf(
+                "........OO.......",
+                "......OOcOOOO....",
+                "...OOOcddcbbbOO..",
+                ".OOccdcbbbbbbbaO.",
+                "OcccbbbbbbbbbbaaO",
+                "ObbbbbbbbbbbaaaaO",
+                ".OaaaaaaaaaaaaaO.",
+                "..OOOOOOOOOOOOO.."
+            ), 8, 7)
+        )),
+    STRAW("hat_straw", 6, "Slaměný klobouk", "Lehký slamák s červenou stuhou a mašlí. Do horka, na pole i k vodě.",
+        HAT2_PAL, mapOf(
+            "front" to View(listOf(
+                "........OOOOO........",
+                "......OOvuuutOO......",
+                ".....OvuuuuuuttO.....",
+                ".....OuuvuuuuttsO....",
+                ".....OuuuuuutttsO....",
+                ".....ORRRRRRRrrrO....",
+                ".....OrrrrrrrrrrOqqO.",
+                "..OOOOuuuuutttssORROO",
+                ".OvuuuuuuuuttttttOrRO",
+                "OvuuuvuuuuuuttttttsrO",
+                "OuuuuuuuuutttttttssO.",
+                ".OOtttttttsssssssOO..",
+                "...OOOOOOOOOOOOOOO..."
+            ), 10, 12)
+        )),
+    PIRATE("hat_pirate", 7, "Pirátský klobouk", "Černý trojrohý klobouk se zlatým lemem a lebkou. Poklad hledej v Dolech.",
+        HAT2_PAL, mapOf(
+            "front" to View(listOf(
+                "...O.....O.....O...",
+                "..OYO...OYO...OYO..",
+                "..OyOOOOOnOOOOOyO..",
+                ".OYnnnnnwwwnnnnnYO.",
+                ".OymnnnwwwwwnnmmyO.",
+                "OYmmnnnwkwkwnmmmmYO",
+                "OymmmmnnwwwnnmmmmyO",
+                ".OYmmmxmwxwmxmmmYO.",
+                "..OyyyyyyyyyyyyyO..",
+                "...OOOOOOOOOOOOO..."
+            ), 9, 9)
+        )),
+    SOMBRERO("hat_sombrero", 8, "Sombrero", "Obří slaměné sombrero s barevným pruhem. Stín pro tebe i pro parťáka.",
+        HAT2_PAL, mapOf(
+            "front" to View(listOf(
+                "........OOO........",
+                ".......OhggO.......",
+                "......OhgggfO......",
+                "......OggggfO......",
+                ".....OhgggffeO.....",
+                ".....OGRAGRAGO.....",
+                ".....ORAGRAGRO.....",
+                "..OOOgggggffeOOO...",
+                ".OhgggggggggfffeO..",
+                "OhggggggggggffffeeO",
+                "OGRAGRAGRAGRAGRAGRO",
+                ".OOeeeeeeeeeeeeeOO.",
+                "...OOOOOOOOOOOOO..."
+            ), 9, 12)
+        )),
+    OFFICER("hat_officer", 9, "Služební čepice", "Tmavá čepice se štítkem a zlatou hvězdou. Pořádek musí být – i v Kapse.",
+        HAT2_PAL, mapOf(
+            "front" to View(listOf(
+                "....OOOOOOOOOOO....",
+                "..OOPLLLLLLMMMMOO..",
+                ".OPLLLLLLYMMMMMNNO.",
+                "OLLLLLLLYYYMMMMMNNO",
+                "OLLLLLLYYYYYMMMMNNO",
+                ".OMMMMMMYMYMMMMNNO.",
+                "..OyyyyyyyyyyyyyO..",
+                "..OWWVVVVVVVVVVVO..",
+                "...OOOOOOOOOOOOO..."
+            ), 9, 8)
+        )),
+    // Královská koruna (docs/adr/0178): jediný klobouk s efektem – svatozář a jiskry. Jen za výhru nad autorem v MTG Commanderu (promo kód).
+    CROWN("hat_crown", 10, "Královská koruna", "Jediná svého druhu. Dostane ji jen ten, kdo porazí autora hry v MTG Commanderu. Září, jiskří a všichni to vidí.",
+        CROWN_PAL, mapOf(
+            "front" to View(listOf(
+                ".........OYO.........",
+                "........OYLGO........",
+                "......O..OYO..O......",
+                ".....OPOOLYGOOPO.....",
+                "..O..OYvvVYVVVYO..O..",
+                ".OPO.OYvvLRDVVYO.OPO.",
+                ".OYOOLYDvLYDVLYDOOYO.",
+                ".OYOvLYDvLYDVLYDVOYO.",
+                "OLYDvLYDvLYDVLYDVLYDO",
+                "OLYDvLYDvLYDVLYDVLYDO",
+                "OLLLLLLLLLLLLLLLLLLLO",
+                "OYYYYbBYYrRRYYYeEYYYO",
+                "OGPGGBBGPRRRPGGEEGPGO",
+                "ODDDDDDDDDDDDDDDDDDDO",
+                "OWWwWWWwWWwWWwWWWwWWO",
+                ".OOOOOOOOOOOOOOOOOOO."
+            ), 10, 15)
+        ), inChests = false, royal = true);
+
 
     class View(val rows: List<String>, val ax: Int, val ay: Int)
 
@@ -160,6 +267,8 @@ enum class Hat(val id: String, val code: Int, val label: String, val description
 
 private val PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF171424.toInt(), 'd' to 0xFF1E1F30.toInt(), 'D' to 0xFF2C2F48.toInt(), 'M' to 0xFF3E4364.toInt(), 'L' to 0xFF5C648E.toInt(), 'H' to 0xFF8C96C4.toInt(), 'b' to 0xFF803A1E.toInt(), 'B' to 0xFFD67828.toInt(), 'Y' to 0xFFFAC454.toInt(), 'W' to 0xFFFFEEAA.toInt(), 'K' to 0xFF2A180E.toInt(), 'c' to 0xFF5C361C.toInt(), 'C' to 0xFF804E28.toInt(), 'N' to 0xFFA46A38.toInt(), 'S' to 0xFFC68C50.toInt(), 'T' to 0xFFE2B270.toInt(), 'q' to 0xFF321E14.toInt(), 'Q' to 0xFF4E2E1C.toInt(), 'x' to 0xFFB0B8C4.toInt(), 'X' to 0xFFECF0F6.toInt(), 'k' to 0xFF221E14.toInt(), 'g' to 0xFF585232.toInt(), 'G' to 0xFF767046.toInt(), 'j' to 0xFF96905C.toInt(), 'J' to 0xFFBAB278.toInt(), 'P' to 0xFFDAD29A.toInt(), 'r' to 0xFFC82E34.toInt(), 'R' to 0xFFFF786E.toInt(), 'w' to 0xFFFAFAF0.toInt(), 'e' to 0xFF367896.toInt(), 'E' to 0xFF78C4DC.toInt()) }
 private val BUCKET_PAL: Map<Char, Int> by lazy { PAL + mapOf('q' to 0xFF3A3422.toInt()) }
+private val HAT2_PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF1A1420.toInt(), 'a' to 0xFF2E3046.toInt(), 'b' to 0xFF464A6C.toInt(), 'c' to 0xFF62688E.toInt(), 'd' to 0xFF8A90B4.toInt(), 's' to 0xFF8A5A1E.toInt(), 't' to 0xFFC8902E.toInt(), 'u' to 0xFFEABF5A.toInt(), 'v' to 0xFFFFE49A.toInt(), 'r' to 0xFFB01E2A.toInt(), 'R' to 0xFFE8343C.toInt(), 'q' to 0xFFFF8A80.toInt(), 'k' to 0xFF1C1A22.toInt(), 'm' to 0xFF2E2C36.toInt(), 'n' to 0xFF48465A.toInt(), 'y' to 0xFFC8962A.toInt(), 'Y' to 0xFFF2C84A.toInt(), 'w' to 0xFFF4F0E6.toInt(), 'x' to 0xFFB8B4AA.toInt(), 'e' to 0xFF8A5E2C.toInt(), 'f' to 0xFFC48E4E.toInt(), 'g' to 0xFFE6B878.toInt(), 'h' to 0xFFF8DCA8.toInt(), 'G' to 0xFF3A9A4A.toInt(), 'A' to 0xFFF29A2A.toInt(), 'N' to 0xFF161C34.toInt(), 'M' to 0xFF243050.toInt(), 'L' to 0xFF384770.toInt(), 'P' to 0xFF5A6CA0.toInt(), 'V' to 0xFF121218.toInt(), 'W' to 0xFF3E3E4E.toInt()) }
+private val CROWN_PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF2A1606.toInt(), 'D' to 0xFF9A5A0C.toInt(), 'G' to 0xFFD8961E.toInt(), 'Y' to 0xFFF8CC44.toInt(), 'L' to 0xFFFFF2A8.toInt(), 'R' to 0xFFC0102C.toInt(), 'r' to 0xFFFF6A7E.toInt(), 'B' to 0xFF1E4ED0.toInt(), 'b' to 0xFF8EC4FF.toInt(), 'E' to 0xFF14945A.toInt(), 'e' to 0xFF80F0B0.toInt(), 'V' to 0xFF6A0C2A.toInt(), 'v' to 0xFFA82446.toInt(), 'P' to 0xFFFFFFFF.toInt(), 'p' to 0xFFC8C8DC.toInt(), 'W' to 0xFFF6F4EE.toInt(), 'w' to 0xFF26222A.toInt(), 'X' to 0xFFD8D4CC.toInt()) }
 private val CHEF_PAL: Map<Char, Int> by lazy { mapOf('O' to 0xFF2A2C3C.toInt(), 'W' to 0xFFFCFCF6.toInt(), 'L' to 0xFFDCDDE8.toInt(),
     'M' to 0xFFB4B6C8.toInt(), 'D' to 0xFF8A8CA2.toInt()) }
 

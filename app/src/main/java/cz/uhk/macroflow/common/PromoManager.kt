@@ -114,6 +114,17 @@ object PromoManager {
                 }
             }
 
+            // klobouk (docs/adr/0178): rewardType "hat", itemId např. "hat_crown"
+            "hat" -> {
+                val hat = cz.uhk.macroflow.pokemon.cosmetic.Hat.from(itemId)
+                if (hat == null) showToast(context, "Neznámý klobouk.")
+                else {
+                    if (!cz.uhk.macroflow.pokemon.cosmetic.Hats.grant(context, hat)) showToast(context, "${hat.label} už máš.")
+                    else withContext(Dispatchers.Main) { Toast.makeText(context, "👑 ${hat.label} je tvoje!", Toast.LENGTH_LONG).show() }
+                    success = true
+                }
+            }
+
             "coins" -> {
                 db.coinDao().addCoins(value.toInt())
                 success = true
