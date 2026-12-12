@@ -111,7 +111,8 @@ class RaidView(ctx: Context) : View(ctx) {
     var veiled = false
     private var scene: Bitmap? = null
     private var bossArt: Bitmap? = null
-    private var trpitel: Bitmap? = null
+    /** Snímky Trpitele rozřezané z pásu (celý pás 5184 px je víc, než unese jedna textura GPU). */
+    private var trpitel: List<Bitmap>? = null
     val allies = mutableListOf<Ally>()
     private val projs = mutableListOf<Proj>()
     private val sparks = mutableListOf<Spark>()
@@ -135,7 +136,10 @@ class RaidView(ctx: Context) : View(ctx) {
         val opts = BitmapFactory.Options().apply { inScaled = false }
         scene = BitmapFactory.decodeResource(resources, resources.getIdentifier(b.scene, "drawable", context.packageName), opts)
         bossArt = art(context, b.sprite, crop = true)
-        trpitel = if (b.secret) (trpitel ?: BitmapFactory.decodeResource(resources, R.drawable.trpitel_sheet, opts)) else null
+        trpitel = if (b.secret) (trpitel ?: BitmapFactory.decodeResource(resources, R.drawable.trpitel_sheet, opts).let { sheet ->
+            val fw = sheet.width / RootTrunk.TRPITEL_FRAMES
+            List(RootTrunk.TRPITEL_FRAMES) { Bitmap.createBitmap(sheet, it * fw, 0, fw, sheet.height) }.also { sheet.recycle() }
+        }) else null
         allies.clear(); allies += team
         bossGone = 0f
         invalidate()
@@ -409,16 +413,16 @@ class RaidView(ctx: Context) : View(ctx) {
             }
             return
         }
-        trpitel?.let { sheet ->
-            val fw = sheet.width / RootTrunk.TRPITEL_FRAMES
+        trpitel?.let { frames ->
             val total = RootTrunk.TRPITEL_FRAME_MS.sum()
             var ms = ((now - t0) % total).toInt(); var f = 0
             while (ms >= RootTrunk.TRPITEL_FRAME_MS[f]) { ms -= RootTrunk.TRPITEL_FRAME_MS[f]; f++ }
             val lunge = ((now - bossLunge) / 300f).let { if (it in 0f..1f) sin(it * Math.PI).toFloat() * 10f else 0f }
             val knock = ((now - bossKnock) / 200f).let { if (it in 0f..1f) -(1 - it) * 6f else 0f }
-            src.set(f * fw, 0, f * fw + fw, sheet.height)
+            val sheet = frames[f]
+            src.set(0, 0, sheet.width, sheet.height)
             val x0 = tOx + RootTrunk.TRPITEL_X0 * tS; val y0 = tOy + (RootTrunk.TRPITEL_Y0 + knock + lunge) * tS
-            dstF.set(x0, y0, x0 + fw * tS, y0 + sheet.height * tS)
+            dstF.set(x0, y0, x0 + sheet.width * tS, y0 + sheet.height * tS)
             pix.alpha = (255 * (1 - bossGone)).toInt(); tintBoss(now)
             c.drawBitmap(sheet, src, dstF, pix)
             pix.colorFilter = null; pix.alpha = 255
