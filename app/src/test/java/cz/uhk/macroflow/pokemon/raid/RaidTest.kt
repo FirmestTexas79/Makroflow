@@ -115,4 +115,14 @@ class RaidTest {
         assertTrue(f.round == 2 || f.ended != null)
     }
 
+
+    @Test fun `vyvolani specialiste jsou tri ruzne typy silne proti bossovi`() {
+        RaidBoss.entries.forEach { b ->
+            val sp = Specialists.forBoss(b, 30)
+            assertEquals(3, sp.size)
+            assertEquals(3, sp.map { it.second.speciesType }.toSet().size)
+            assertTrue(sp.all { cz.uhk.macroflow.pokemon.BattleEngine.getTypeEffectiveness(it.second.speciesType, b.type) >= 1f })
+            assertTrue(sp.all { it.second.level == 30 })
+        }
+    }
 }

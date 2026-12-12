@@ -1,5 +1,9 @@
 package cz.uhk.macroflow.pokemon.raid
 
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -12,14 +16,17 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import cz.uhk.macroflow.BuildConfig
 import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.data.FirebaseRepository
 import cz.uhk.macroflow.pokemon.Makromon
+import cz.uhk.macroflow.pokemon.evolution.MoveLearning
 import cz.uhk.macroflow.pokemon.party.MiniBar
 import cz.uhk.macroflow.pokemon.party.PartyRepository
 import cz.uhk.macroflow.pokemon.party.PartySync
 import cz.uhk.macroflow.pokemon.party.PartyWeek
 import cz.uhk.macroflow.pokemon.skills.SkillStore
+import cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable
 import cz.uhk.macroflow.pokemon.skills.ui.WoodPanelDrawable
 import cz.uhk.macroflow.pokemon.skills.ui.WoodUi
 import cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus
@@ -35,14 +42,17 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /**
- * Raid party (docs/adr/0175): předsíň s HP party, pokusy a vstupem do boje, pak souboj na výšku. Nahoře [RaidView],
- * dole dřevěný panel s útoky, léky a výměnou. Události z [RaidFight] se přehrávají jedna po druhé.
+ * Raid party (docs/adr/0175): předsíň vzpomínky (HP party, pokusy, kdo kolik ukousal, „?“ s pravidly) a souboj na výšku.
+ * Nahoře [RaidView] (jmenovka, HP, boss, karty týmu), dole dřevěný panel: zpráva a příkazy. Do boje se vstupuje jen
+ * u Oltáře vzpomínek v Kryptě pod Městem ([atAltar]); z Týdenní výzvy jde předsíň jen prohlédnout.
  */
 class RaidFragment : Fragment() {
 
     /** Debug: smyšlená parta a duchové z trenérů arény, nic se nezapisuje (adb … --es debug_raid demo[:BOSS]). */
     var demo = false
     var demoBoss: RaidBoss? = null
+    /** Otevřeno u oltáře – jen tady jde vstoupit do vzpomínky. */
+    var atAltar = false
 
     private lateinit var ui: WoodUi
     private lateinit var stage: RaidView
@@ -58,6 +68,8 @@ class RaidFragment : Fragment() {
     private var lobby: Lobby? = null
     private var fight: RaidFight? = null
     private var busy = false
+    /** Vývojářský nástroj: přivolaní specialisté (jen debug build). */
+    private var helpers = false
     private val meds = HashMap<MedItem, Int>()
 
     private val back = object : OnBackPressedCallback(false) {
@@ -77,21 +89,24 @@ class RaidFragment : Fragment() {
         panel = ui.column().apply {
             background = WoodPanelDrawable(3f * ui.dp)
             isClickable = true
-            setPadding(ui.px(14f), ui.px(12f), ui.px(14f), ui.px(10f))
+            setPadding(ui.px(20f), ui.px(16f), ui.px(20f), ui.px(16f))
         }
         col.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = ui.px(6f); rightMargin = ui.px(6f); bottomMargin = ui.px(6f); topMargin = -ui.px(10f)
+            leftMargin = ui.px(10f); rightMargin = ui.px(10f); bottomMargin = ui.px(10f); topMargin = -ui.px(4f)
         })
-        root.addView(ImageView(ctx).apply {
-            background = WoodPanelDrawable(1.5f * ui.dp, parchment = false)
-            setImageResource(android.R.drawable.ic_menu_close_clear_cancel); setColorFilter(ui.cream)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setPadding(ui.px(10f), ui.px(10f), ui.px(10f), ui.px(10f))
-            contentDescription = "Zavřít"
-            setOnClickListener { if (fight != null) askLeave() else parentFragmentManager.popBackStack() }
-        }, FrameLayout.LayoutParams(ui.px(44f), ui.px(44f), Gravity.TOP or Gravity.END).apply { topMargin = ui.px(34f); rightMargin = ui.px(10f) })
+        root.addView(squareButton(android.R.drawable.ic_menu_close_clear_cancel, "Zavřít", 0) { if (fight != null) askLeave() else parentFragmentManager.popBackStack() },
+            FrameLayout.LayoutParams(ui.px(44f), ui.px(44f), Gravity.TOP or Gravity.END).apply { topMargin = ui.px(36f); rightMargin = ui.px(10f) })
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
         return root
+    }
+
+    private fun squareButton(icon: Int, desc: String, @Suppress("SameParameterValue") pad: Int, go: () -> Unit) = ImageView(requireContext()).apply {
+        background = WoodPanelDrawable(1.5f * ui.dp, parchment = false)
+        setImageResource(icon); setColorFilter(ui.cream)
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setPadding(ui.px(10f + pad), ui.px(10f + pad), ui.px(10f + pad), ui.px(10f + pad))
+        contentDescription = desc
+        setOnClickListener { go() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { loadLobby() }
@@ -100,23 +115,32 @@ class RaidFragment : Fragment() {
 
     private fun loadLobby() {
         val ctx = requireContext().applicationContext
-        panel.removeAllViews(); panel.addView(ui.text("Hledám bosse týdne…", 18f, ui.inkSoft))
+        if (lobby == null) { panel.removeAllViews(); panel.addView(ui.text("Vzpomínka se vynořuje…", 18f, ui.inkSoft)) }
         viewLifecycleOwner.lifecycleScope.launch {
             val today = LocalDate.now()
             val l = withContext(Dispatchers.IO) { runCatching { buildLobby(ctx, today) }.getOrElse {
                 Lobby(demoBoss ?: Raid.bossFor(today), null, PartyWeek.key(today), 1, 1, emptyList(), emptyList(), emptyList(), 0, false, "Ty",
-                    "Nepodařilo se načíst raid – zkontroluj připojení.")
+                    "Vzpomínku se nepodařilo načíst – zkontroluj připojení.")
             } }
             if (!isAdded) return@launch
             lobby = l
-            stage.setup(l.boss, l.team.firstOrNull(), l.ghosts)
-            stage.partyMax = l.partyMax; stage.partyLeft = l.partyLeft
-            stage.phase = Raid.phase(l.partyLeft, l.partyMax)
+            showLobbyStage(l)
             renderLobby(l)
         }
     }
 
-    private suspend fun buildLobby(ctx: android.content.Context, today: LocalDate): Lobby {
+    private fun lobbyGhosts(l: Lobby): List<Pair<String, Makromon>> =
+        (l.ghosts + if (helpers) Specialists.forBoss(l.boss, (l.team.firstOrNull()?.level ?: 10) + 2) else emptyList()).take(5)
+
+    private fun showLobbyStage(l: Lobby) {
+        stage.chips = null
+        stage.setup(l.boss, listOfNotNull(l.team.firstOrNull()?.let { stage.ally(it, "Ty", true) }) +
+            lobbyGhosts(l).map { (n, m) -> stage.ally(m, n, false) })
+        stage.partyMax = l.partyMax; stage.partyLeft = l.partyLeft
+        stage.phase = Raid.phase(l.partyLeft, l.partyMax)
+    }
+
+    private suspend fun buildLobby(ctx: Context, today: LocalDate): Lobby {
         val boss = demoBoss ?: Raid.bossFor(today)
         val week = PartyWeek.key(today)
         val name = Arena.arenaName(ctx, FirebaseRepository.currentUser?.displayName)
@@ -137,13 +161,12 @@ class RaidFragment : Fragment() {
             val max = Raid.maxHp(4)
             return Lobby(boss, "demo", week, max, max - entries.sumOf { it.dmg }, entries, team, ghosts, 3, trained, name, null)
         }
-        if (PartyRepository.uid == null) return Lobby(boss, null, week, 1, 1, emptyList(), team, emptyList(), 0, trained, name,
-            "Raid je pro partu. Přihlas se (Nastavení → účet) a přidej se k partě v Týdenní výzvě.")
-        val pid = PartySync.partyId(ctx) ?: return Lobby(boss, null, week, 1, 1, emptyList(), team, emptyList(), 0, trained, name,
-            "Raid je pro partu. Najdi si partu v Týdenní výzvě – boss pak čeká na vás všechny.")
+        val solo = { why: String -> Lobby(boss, null, week, Raid.maxHp(1), Raid.maxHp(1), emptyList(), team, emptyList(),
+            RaidLocal.left(ctx, trained, today), trained, name, why) }
+        if (PartyRepository.uid == null) return solo("Vzpomínku sdílí parta. Přihlas se (Nastavení → účet) a přidej se k partě v Týdenní výzvě.")
+        val pid = PartySync.partyId(ctx) ?: return solo("Vzpomínku sdílí parta. Najdi si partu v Týdenní výzvě – boss pak čeká na vás všechny.")
         flushUnsent(ctx)
-        val party = PartyRepository.get(pid) ?: return Lobby(boss, null, week, 1, 1, emptyList(), team, emptyList(), 0, trained, name,
-            "Parta už neexistuje.")
+        val party = PartyRepository.get(pid) ?: return solo("Parta už neexistuje.")
         val entries = RaidRepository.entries(pid, week)
         val max = Raid.maxHp(party.members.size)
         val left = (max - entries.sumOf { it.dmg }).coerceAtLeast(0)
@@ -156,32 +179,125 @@ class RaidFragment : Fragment() {
         return Lobby(boss, pid, week, max, left, entries, team, ghosts, RaidLocal.left(ctx, trained, today), trained, name, null)
     }
 
+    private fun section(title: String) = ui.text(title.uppercase(), 13f, ui.inkSoft).apply {
+        letterSpacing = 0.08f; setPadding(0, ui.px(10f), 0, ui.px(4f))
+    }
+
+    private fun card() = ui.column().apply {
+        background = BevelDrawable.slot(1.5f * ui.dp)
+        setPadding(ui.px(14f), ui.px(10f), ui.px(14f), ui.px(10f))
+    }
+
     private fun renderLobby(l: Lobby) {
         panel.removeAllViews(); back.isEnabled = false
-        panel.addView(ui.text("${l.boss.label.uppercase()} · ${l.boss.place}", 24f, ui.ink))
-        l.reason?.let { panel.addView(ui.text(it, 16f, ui.inkSoft).apply { setPadding(0, ui.px(6f), 0, ui.px(6f)) }); return }
-        val down = l.partyLeft <= 0
-        val pct = 100 - l.partyLeft * 100 / l.partyMax.coerceAtLeast(1)
-        panel.addView(ui.text(if (down) "Poražen! Raidová truhla čeká v Týdenní výzvě." else "Parta ho zatím ukousala z $pct %. Pokračujte, ubrané HP zůstává.",
-            16f, if (down) ui.olive else ui.inkSoft).apply { setPadding(0, ui.px(2f), 0, ui.px(6f)) })
-        // kdo kolik ukousal
-        if (l.entries.isNotEmpty()) panel.addView(ui.text(l.entries.sortedByDescending { it.dmg }.take(4).joinToString("  ·  ") { "${it.name} ${it.dmg}" },
-            15f, ui.inkSoft).apply { setPadding(0, 0, 0, ui.px(6f)) })
+        val down = l.partyLeft <= 0 && l.reason == null
+
+        // hlavička: titulek + černé „?“
         panel.addView(ui.row().apply {
-            addView(ui.text("Pokusy dnes: ${l.left}", 20f, ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(ui.text(if (l.trained) "✓ trénink +1" else "trénink = +1 pokus", 15f, if (l.trained) ui.olive else ui.inkSoft))
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ui.column().apply {
+                addView(ui.text("VZPOMÍNKA TÝDNE", 13f, ui.inkSoft).apply { letterSpacing = 0.08f })
+                addView(ui.text(l.boss.place, 24f, ui.ink))
+            }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(helpButton(), LinearLayout.LayoutParams(ui.px(42f), ui.px(42f)))
         })
-        val ghostNames = l.ghosts.joinToString(", ") { it.first }
-        panel.addView(ui.text(if (l.ghosts.isEmpty()) "Bojuješ sám – duchové party se ukážou, až si členové zahrají Arénu."
-            else "S tebou: $ghostNames (duchové party).", 14f, ui.inkSoft).apply { setPadding(0, ui.px(4f), 0, ui.px(8f)) })
-        val can = !down && l.left > 0 && l.team.isNotEmpty() && (l.pid != null)
+
+        l.reason?.let { why ->
+            panel.addView(card().apply { addView(ui.text(why, 16f, ui.ink)) }, matchWrap(top = 10f))
+        }
+
+        if (l.reason == null) {
+            // stav bosse
+            val pct = 100 - l.partyLeft * 100 / l.partyMax.coerceAtLeast(1)
+            panel.addView(card().apply {
+                addView(ui.row().apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(ui.text(if (down) "Poražen!" else "Ukousnuto $pct %", 20f, if (down) ui.olive else ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(ui.text(if (down) "truhla čeká v Týdenní výzvě" else "fáze ${Raid.phase(l.partyLeft, l.partyMax)} / 3", 14f, ui.inkSoft))
+                })
+                // kdo kolik ukousal
+                val best = l.entries.maxOfOrNull { it.dmg }?.coerceAtLeast(1) ?: 1
+                if (l.entries.isEmpty()) addView(ui.text("Zatím nikdo nezaútočil. Buď první!", 15f, ui.inkSoft).apply { setPadding(0, ui.px(4f), 0, 0) })
+                l.entries.sortedByDescending { it.dmg }.take(4).forEach { e ->
+                    addView(ui.row().apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, ui.px(5f), 0, 0)
+                        addView(ui.text(e.name, 16f, ui.ink).apply { maxLines = 1 }, LinearLayout.LayoutParams(ui.px(96f), ViewGroup.LayoutParams.WRAP_CONTENT))
+                        addView(MiniBar(requireContext(), ui.dp, e.dmg / best.toFloat(), l.boss.light), ui.lp(0, ui.px(7f), 1f).apply { rightMargin = ui.px(10f) })
+                        addView(ui.text("${e.dmg}", 16f, ui.ink))
+                    })
+                }
+            }, matchWrap(top = 10f))
+        }
+
+        // pokusy
+        panel.addView(card().apply {
+            addView(ui.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(ui.text("Pokusy dnes", 18f, ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(Pips(requireContext(), l.left, Raid.attemptsToday(l.trained), l.trained, ui.dp), LinearLayout.LayoutParams(ui.px(96f), ui.px(22f)))
+            })
+            addView(ui.text(if (l.trained) "✓ Dnes jsi trénoval – máš pokus navíc." else "Odcvič trénink (nebo 20 min kardia) a dostaneš pokus navíc.",
+                14f, if (l.trained) ui.olive else ui.inkSoft).apply { setPadding(0, ui.px(4f), 0, 0) })
+        }, matchWrap(top = 8f))
+
+        // vstup
+        val noTeam = l.team.isEmpty()
+        val canFight = atAltar || demo
+        val partyOk = (l.pid != null && l.reason == null) || helpers
+        val can = canFight && partyOk && !down && l.left > 0 && !noTeam
         panel.addView(ui.button(when {
+            !canFight -> "Vstup je u Oltáře vzpomínek"
             down -> "Boss je poražen"
-            l.team.isEmpty() -> "Nemáš tým"
+            noTeam -> "Nemáš tým"
             l.left <= 0 -> "Dnes už žádný pokus"
-            else -> "⚔  VSTOUPIT DO BOJE"
-        }, can) { startFight(l) })
+            !partyOk -> "Nejdřív parta"
+            else -> "⚔  VSTOUPIT DO VZPOMÍNKY"
+        }, can) { startFight(l) }, matchWrap(top = 12f))
+        if (!canFight) panel.addView(ui.text("Krypta vzpomínek je pod Městem – schody u plotu za domem.", 14f, ui.inkSoft, Gravity.CENTER)
+            .apply { setPadding(0, ui.px(6f), 0, 0) })
+
+        // vývojářský nástroj
+        if (BuildConfig.DEBUG) panel.addView(ui.text(if (helpers) "🧪 Trenéři přivoláni – klepni pro odvolání (dev)" else "🧪 Vyvolat trenéry (dev)",
+            14f, 0xFF6B4A8A.toInt(), Gravity.CENTER).apply {
+            setPadding(0, ui.px(10f), 0, 0)
+            setOnClickListener { helpers = !helpers; showLobbyStage(l); renderLobby(l) }
+        })
         ArenaUi.cascade(panel, ui.dp)
+    }
+
+    private fun matchWrap(top: Float = 0f) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(top) }
+
+    private fun helpButton() = TextView(requireContext()).apply {
+        text = "?"; typeface = ui.font; textSize = 24f; setTextColor(ui.cream); gravity = Gravity.CENTER
+        background = ArenaUi.tile(0xFF2A2230.toInt(), 0xFF0E0A10.toInt(), ui.dp, 21f)
+        contentDescription = "Jak funguje vzpomínka"
+        setOnClickListener { showRules() }
+    }
+
+    private fun showRules() {
+        val b = lobby?.boss ?: Raid.bossFor(LocalDate.now())
+        WorkshopMenus.show(root, "Vzpomínky", "Raid party – jak to funguje") { u, box, close ->
+            fun item(icon: String, title: String, body: String) {
+                box.addView(u.row().apply {
+                    gravity = Gravity.TOP
+                    addView(u.text(icon, 22f, u.ink).apply { setPadding(0, 0, u.px(10f), 0) }, LinearLayout.LayoutParams(u.px(36f), ViewGroup.LayoutParams.WRAP_CONTENT))
+                    addView(u.column().apply {
+                        addView(u.text(title, 19f, u.ink))
+                        addView(u.text(body, 15f, u.inkSoft))
+                    }, u.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = u.px(10f) })
+            }
+            item("🕯", "Co to je", "Oltář v Kryptě pod Městem tě pošle do vzpomínky Makromona. Každý týden jiné: " +
+                "Ignileo v srdci vulkánu, Aquavulp na ledovém vrcholu, Vessan ve staré hospodě. Tento týden ${b.label}.")
+            item("❤", "Společné HP", "Každá parta má svou vzpomínku. Co ukousnete, zůstává až do neděle. " +
+                "Na 75, 50 a 25 % se boss rozzuří a bije silněji.")
+            item("⚔", "Souboj", "Útočíš ty a s tebou duchové party. Když se boss nadechne, příští kolo zasáhne celý tým – " +
+                "vyměň Makromona, nebo vydrž. Pokus trvá nejvýš ${Raid.ROUNDS} kol.")
+            item("🎯", "Pokusy", "${Raid.DAILY_ATTEMPTS} denně a +${Raid.TRAINING_BONUS}, když ten den trénuješ.")
+            item("🎁", "Odměna", "Když boss padne, každý, kdo zaútočil, dostane raidovou truhlu. Když nepadne, nikdo nic.")
+            box.addView(u.button("Rozumím") { close() })
+        }
     }
 
     // ── souboj ──
@@ -191,15 +307,15 @@ class RaidFragment : Fragment() {
         if (!demo) RaidLocal.markUsed(ctx)
         // čerstvý tým (HP na plno) i duchové
         val team = l.team.map { it.copy(currentHp = it.maxHp, moves = it.moves.map { m -> m.copy(pp = m.maxPp) }) }
-        val ghosts = l.ghosts.map { (n, m) -> n to m.copy(currentHp = m.maxHp, moves = m.moves.map { mv -> mv.copy(pp = mv.maxPp) }) }
+        val ghosts = lobbyGhosts(l).map { (n, m) -> n to m.copy(currentHp = m.maxHp, moves = m.moves.map { mv -> mv.copy(pp = mv.maxPp) }) }
         val f = RaidFight(l.boss, team, l.myName, ghosts, Raid.phase(l.partyLeft, l.partyMax))
         fight = f
         shownHp = IntArray(f.fighters.size) { f.fighters[it].mon.currentHp }; shownDmg = 0; shownRound = 1
         back.isEnabled = true
-        stage.setup(l.boss, team.first(), ghosts)
+        stage.setup(l.boss, listOf(stage.ally(team.first(), "Ty", true)) + ghosts.map { (n, m) -> stage.ally(m, n, false) })
         stage.phase = f.phase
         renderFight()
-        say("${l.boss.label} stojí před vámi. Kolo 1 / ${Raid.ROUNDS}.")
+        say("${l.boss.label} stojí před vámi. Co uděláš?")
     }
 
     // co ukazují ukazatele: mění se postupně s animacemi, ne hned po spočítání kola
@@ -208,36 +324,28 @@ class RaidFragment : Fragment() {
     private var shownRound = 1
 
     private lateinit var msg: TextView
-    private lateinit var hpBox: LinearLayout
     private lateinit var actions: LinearLayout
 
     private fun renderFight() {
         panel.removeAllViews()
-        hpBox = ui.column(); panel.addView(hpBox)
-        msg = ui.text("", 17f, ui.ink).apply { minLines = 2; setPadding(0, ui.px(4f), 0, ui.px(6f)) }
-        panel.addView(msg)
-        actions = ui.column(); panel.addView(actions)
+        msg = ui.text("", 17f, ui.ink).apply { minLines = 2; maxLines = 3 }
+        panel.addView(card().apply { addView(msg) }, matchWrap())
+        actions = ui.column()
+        panel.addView(actions, matchWrap(top = 12f))
         refreshHud(); renderActions()
     }
 
     private fun refreshHud() {
         val f = fight ?: return
-        val m = f.me.mon
-        val hp = shownHp.getOrElse(0) { m.currentHp }.coerceAtLeast(0)
         val units = Raid.units(shownDmg, f.body.maxHp)
-        hpBox.removeAllViews()
-        hpBox.addView(ui.row().apply {
-            addView(ui.text("${m.name}  Lv ${m.level}" + (f.me.cond.major?.let { "  ${it.tag}" } ?: ""), 19f, ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(ui.text("$hp / ${m.maxHp}", 17f, ui.inkSoft))
-        })
-        val share = hp / m.maxHp.toFloat()
-        hpBox.addView(MiniBar(requireContext(), ui.dp, share, if (share > 0.5f) 0xFF6EC25A.toInt() else if (share > 0.2f) 0xFFF2C94A.toInt() else 0xFFE0503A.toInt()),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(7f)).apply { topMargin = ui.px(3f) })
-        hpBox.addView(ui.text("Kolo ${shownRound.coerceAtMost(Raid.ROUNDS)} / ${Raid.ROUNDS}  ·  ukousnuto $units / ${Raid.UNITS_PER_BODY}", 14f, ui.inkSoft)
-            .apply { setPadding(0, ui.px(3f), 0, 0) })
-        // ukazatele nahoře
+        stage.chips = "KOLO ${shownRound.coerceAtMost(Raid.ROUNDS)} / ${Raid.ROUNDS}" to "UKOUSNUTO $units"
         stage.partyLeft = ((lobby?.partyLeft ?: 0) - units).coerceAtLeast(0)
-        f.fighters.forEachIndexed { i, fi -> stage.allies.getOrNull(i)?.hp = shownHp.getOrElse(i) { fi.mon.currentHp }.coerceAtLeast(0) / fi.mon.maxHp.toFloat() }
+        f.fighters.forEachIndexed { i, fi ->
+            stage.allies.getOrNull(i)?.let { a ->
+                a.hp = shownHp.getOrElse(i) { fi.mon.currentHp }.coerceAtLeast(0); a.maxHp = fi.mon.maxHp
+                a.status = when (fi.cond.major) { StatusKind.BURN -> "BRN"; StatusKind.POISON -> "PSN"; else -> null }
+            }
+        }
     }
 
     private fun renderActions() {
@@ -246,27 +354,38 @@ class RaidFragment : Fragment() {
         f.me.mon.moves.chunked(2).forEachIndexed { r, pair ->
             actions.addView(ui.row().apply {
                 pair.forEachIndexed { c, mv ->
-                    if (c > 0) addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(6f), 1))
+                    if (c > 0) addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(8f), 1))
                     val idx = r * 2 + c
                     val col = RaidView.typeColor(mv.type)
                     addView(ui.column().apply {
-                        background = ArenaUi.tile(ArenaUi.darker(col, 0.62f), ArenaUi.darker(col, 0.38f), ui.dp, 6f)
-                        setPadding(ui.px(10f), ui.px(6f), ui.px(10f), ui.px(6f))
-                        addView(ui.text(mv.name, 18f, ui.cream))
-                        addView(ui.text(if (mv.power > 0) "síla ${mv.power} · PP ${mv.pp}" else "efekt · PP ${mv.pp}", 13f, 0xD0FEFAE0.toInt()))
+                        background = ArenaUi.tile(ArenaUi.darker(col, 0.58f), ArenaUi.darker(col, 0.34f), ui.dp, 6f)
+                        setPadding(ui.px(12f), ui.px(7f), ui.px(12f), ui.px(8f))
+                        addView(ui.row().apply {
+                            gravity = Gravity.CENTER_VERTICAL
+                            addView(ui.text(MoveLearning.typeLabel(mv.type), 11f, ui.cream).apply {
+                                letterSpacing = 0.06f
+                                background = ArenaUi.tile(ArenaUi.darker(col, 0.32f), ArenaUi.darker(col, 0.2f), ui.dp, 3f)
+                                setPadding(ui.px(6f), ui.px(1f), ui.px(6f), ui.px(1f))
+                            })
+                            addView(View(requireContext()), ui.lp(0, 1, 1f))
+                            addView(ui.text("PP ${mv.pp}/${mv.maxPp}", 12f, 0xD0FEFAE0.toInt()))
+                        })
+                        addView(ui.text(mv.name, 19f, ui.cream).apply { maxLines = 1; setPadding(0, ui.px(3f), 0, 0) })
                         alpha = if (mv.pp > 0) 1f else 0.45f
+                        contentDescription = "${mv.name}, ${MoveLearning.typeLabel(mv.type)}, PP ${mv.pp}"
                         setOnClickListener { if (!busy && mv.pp > 0) act { f.attack(idx) } }
                     }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(6f) })
+                if (pair.size == 1) { addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(8f), 1)); addView(View(requireContext()), ui.lp(0, 1, 1f)) }
+            }, matchWrap().apply { bottomMargin = ui.px(8f) })
         }
         actions.addView(ui.row().apply {
-            addView(ui.button("Léky") { if (!busy) showMeds() }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(6f), 1))
-            addView(ui.button("Výměna") { if (!busy) showSwitch(false) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(6f), 1))
+            addView(ui.button("💊 Léky") { if (!busy) showMeds() }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(8f), 1))
+            addView(ui.button("⇄ Výměna") { if (!busy) showSwitch(false) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(8f), 1))
             addView(ui.button("Odejít") { if (!busy) askLeave() }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        })
+        }, matchWrap(top = 2f))
         actions.alpha = if (busy) 0.5f else 1f
     }
 
@@ -281,7 +400,7 @@ class RaidFragment : Fragment() {
 
     private fun nameOf(i: Int): String {
         val f = fight ?: return ""
-        if (i == RaidFight.BOSS) return f.boss.label.uppercase()
+        if (i == RaidFight.BOSS) return f.boss.label
         val fi = f.fighters[i]
         return if (fi.ghost) "${fi.mon.name} (${fi.owner})" else fi.mon.name
     }
@@ -295,11 +414,11 @@ class RaidFragment : Fragment() {
         when (e) {
             is RaidFight.Ev.Text -> { say(e.line); stage.postDelayed(next, 900) }
             is RaidFight.Ev.Hit -> {
-                say(if (e.from == RaidFight.BOSS) "${nameOf(e.from)} útočí na ${nameOf(e.to)}: ${e.move.name}!" else "${nameOf(e.from)}: ${e.move.name}!")
+                say(if (e.from == RaidFight.BOSS) "${nameOf(e.from)} útočí na ${nameOf(e.to)}: ${e.move.name}!" else "${nameOf(e.from)} používá ${e.move.name}!")
                 if (e.move.power == 0 && !e.miss) stage.postDelayed(next, 500)
                 else stage.hit(e.from, e.to, e.move.type, e.dmg, e.crit, e.miss, e.eff, next)
             }
-            is RaidFight.Ev.Aoe -> { say("${fight?.boss?.label?.uppercase()}: ${e.move.name}! Zasáhne celý tým!"); stage.aoe(e.move.type, e.hits, next) }
+            is RaidFight.Ev.Aoe -> { say("${fight?.boss?.label}: ${e.move.name}! Zasáhne celý tým!"); stage.aoe(e.move.type, e.hits, next) }
             is RaidFight.Ev.Charge -> { say(e.line); stage.chargeUp(next) }
             is RaidFight.Ev.Status -> {
                 val who = nameOf(e.target)
@@ -313,7 +432,7 @@ class RaidFragment : Fragment() {
             }
             is RaidFight.Ev.Stat -> {
                 val what = if (e.kind == EffectKind.LOWER_ATK || e.kind == EffectKind.RAISE_ATK) "Útok" else "Obrana"
-                say(if (e.change == 0) "${nameOf(e.target)}: $what už se nezmění." else "$what ${nameOf(e.target)} ${if (e.change > 0) "stoupá" else "klesá"}!")
+                say(if (e.change == 0) "${nameOf(e.target)}: $what už se nezmění." else "$what – ${nameOf(e.target)} ${if (e.change > 0) "stoupá" else "klesá"}!")
                 stage.buff(e.target, e.change > 0, next)
             }
             is RaidFight.Ev.Tick -> {
@@ -347,7 +466,8 @@ class RaidFragment : Fragment() {
         f.ended?.let { finish(it); return }
         busy = false
         renderActions()
-        if (f.mustSwitch) showSwitch(true) else say("Kolo ${f.round} / ${Raid.ROUNDS}. Co uděláš?")
+        if (f.mustSwitch) showSwitch(true)
+        else say(if (f.charging) "${f.boss.label} se nadechuje! Příští kolo zasáhne celý tým." else "Co uděláš?")
     }
 
     private fun showMeds() {
@@ -358,6 +478,7 @@ class RaidFragment : Fragment() {
             list.forEach { m ->
                 val ok = m.helps(f.me.cond)
                 b.addView(u.row().apply {
+                    gravity = Gravity.CENTER_VERTICAL
                     addView(u.text("${m.label} ×${meds[m]}", 18f, if (ok) u.ink else u.inkSoft), u.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     addView(u.button("Použít", ok) {
                         close()
@@ -376,6 +497,7 @@ class RaidFragment : Fragment() {
             f.team.forEachIndexed { i, m ->
                 if (i == f.activeIdx) return@forEachIndexed
                 b.addView(u.row().apply {
+                    gravity = Gravity.CENTER_VERTICAL
                     addView(u.text("${m.name}  Lv ${m.level}", 18f, if (m.currentHp > 0) u.ink else u.inkSoft), u.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     addView(u.text("${m.currentHp.coerceAtLeast(0)}/${m.maxHp}  ", 15f, u.inkSoft))
                     addView(u.button("Do boje", m.currentHp > 0) { close(); busy = true; actions.alpha = 0.5f; play(f.switchTo(i), 0) })
@@ -383,7 +505,7 @@ class RaidFragment : Fragment() {
             }
             if (forced) b.addView(u.button("Odejít z boje") { close(); leaveNow() })
         }
-        // vynucená výměna: zavření menu mimo panel ho znovu otevře
+        // vynucená výměna: klepnutí mimo okno ho nezavře
         if (forced) root.findViewWithTag<View>(WorkshopMenus.TAG)?.setOnClickListener { }
     }
 
@@ -406,7 +528,7 @@ class RaidFragment : Fragment() {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             // nejdřív zapsat, ať předsíň po pokusu ukáže nové HP party
-            if (!demo && l.pid != null) withContext(Dispatchers.IO) {
+            if (!demo && l.pid != null && l.reason == null) withContext(Dispatchers.IO) {
                 runCatching { RaidRepository.record(l.pid, l.week, l.myName, units) }.onFailure { saveUnsent(ctx, l.pid, l.week, units) }
             }
             if (!isAdded) return@launch
@@ -428,22 +550,42 @@ class RaidFragment : Fragment() {
             RaidFight.EndReason.ROUNDS -> "Boss vás po ${Raid.ROUNDS} kolech odhodil."
             RaidFight.EndReason.LEFT -> "Odešel jsi z boje."
         }) { u, b, close ->
-            b.addView(u.text("Ukousli jste $units jednotek", 22f, u.ink))
-            b.addView(u.text("= %.1f %% HP bosse vaší party".format(pct), 17f, u.inkSoft))
-            b.addView(u.spacer(8f))
+            b.addView(u.text("$units", 44f, u.ink, Gravity.CENTER))
+            b.addView(u.text("ukousnutých jednotek · %.1f %% HP vzpomínky".format(pct), 16f, u.inkSoft, Gravity.CENTER))
+            b.addView(u.spacer(10f))
             b.addView(u.button("Zpět do předsíně") { close() })
         }
     }
 
     // výsledek, který se nepodařilo zapsat, se zkusí znovu při příští předsíni
-    private fun saveUnsent(ctx: android.content.Context, pid: String, week: String, units: Int) =
-        ctx.getSharedPreferences("RaidPrefs", android.content.Context.MODE_PRIVATE).edit().putString("unsent", "$pid|$week|$units").apply()
+    private fun saveUnsent(ctx: Context, pid: String, week: String, units: Int) =
+        ctx.getSharedPreferences("RaidPrefs", Context.MODE_PRIVATE).edit().putString("unsent", "$pid|$week|$units").apply()
 
-    private suspend fun flushUnsent(ctx: android.content.Context) {
-        val p = ctx.getSharedPreferences("RaidPrefs", android.content.Context.MODE_PRIVATE)
+    private suspend fun flushUnsent(ctx: Context) {
+        val p = ctx.getSharedPreferences("RaidPrefs", Context.MODE_PRIVATE)
         val s = p.getString("unsent", null)?.split('|') ?: return
         if (s.size != 3) { p.edit().remove("unsent").apply(); return }
         val name = Arena.arenaName(ctx, FirebaseRepository.currentUser?.displayName)
         runCatching { RaidRepository.record(s[0], s[1], name, s[2].toInt()) }.onSuccess { p.edit().remove("unsent").apply() }
+    }
+}
+
+/** Pokusy jako pixelové kosočtverce: plné = zbývá, prázdné = použité, zelený = bonus za trénink. */
+private class Pips(ctx: Context, private val left: Int, private val total: Int, private val bonus: Boolean, private val dp: Float) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    init { contentDescription = "Zbývá $left z $total pokusů" }
+    override fun onDraw(c: Canvas) {
+        val r = height / 2f - 2 * dp
+        val step = r * 2 + 8 * dp
+        val used = total - left
+        for (i in 0 until total) {
+            val x = width - r - 2 * dp - (total - 1 - i) * step; val y = height / 2f
+            val path = Path().apply { moveTo(x, y - r); lineTo(x + r, y); lineTo(x, y + r); lineTo(x - r, y); close() }
+            p.style = Paint.Style.FILL
+            p.color = when { i < used -> 0x33000000; bonus && i == total - 1 -> 0xFF6E9E3A.toInt(); else -> 0xFFC9A24A.toInt() }
+            c.drawPath(path, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp; p.color = 0xFF2E1B0E.toInt()
+            c.drawPath(path, p)
+        }
     }
 }

@@ -213,7 +213,7 @@ class PartyFragment : Fragment() {
             addView(ui.column().apply {
                 setPadding(ui.px(8f), 0, 0, 0)
                 addView(ui.text("⚔ RAID TÝDNE: ${boss.label.uppercase()}", 20f, ui.cream))
-                addView(ui.text("${boss.place} · 2 pokusy denně, +1 za trénink", 14f, 0xE6FEFAE0.toInt()))
+                addView(ui.text("Vzpomínka: ${boss.place} · Oltář v Kryptě pod Městem", 14f, 0xE6FEFAE0.toInt()))
             }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.text("›", 30f, ui.cream))
             contentDescription = "Raid týdne: ${boss.label}"

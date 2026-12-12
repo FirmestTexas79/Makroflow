@@ -526,7 +526,7 @@ class MakromonMapActivity : AppCompatActivity() {
             // Debug: raid party, „demo“ nebo „demo:VESSAN“ = smyšlená parta (adb … --es debug_raid demo)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_raid")?.let { mode ->
                 replaceMapContent(cz.uhk.macroflow.pokemon.raid.RaidFragment().apply {
-                    demo = mode.startsWith("demo")
+                    demo = mode.startsWith("demo"); atAltar = true
                     demoBoss = cz.uhk.macroflow.pokemon.raid.RaidBoss.entries.firstOrNull { it.name == mode.substringAfter(':', "") }
                 })
             }
