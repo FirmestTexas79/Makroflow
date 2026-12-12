@@ -383,7 +383,7 @@ class RaidView(ctx: Context) : View(ctx) {
     private fun tintBoss(now: Long) {
         pix.colorFilter = when {
             charging && (now / 90) % 2 == 0L -> PorterDuffColorFilter((boss.light and 0xFFFFFF) or 0x60000000, PorterDuff.Mode.SRC_ATOP)
-            phase >= 2 -> PorterDuffColorFilter(0x30FF2020, PorterDuff.Mode.SRC_ATOP)
+            phase >= 2 && !boss.secret -> PorterDuffColorFilter(0x30FF2020, PorterDuff.Mode.SRC_ATOP)   // Trpitel má vlastní barvy, sílí jen záře
             else -> null
         }
     }
