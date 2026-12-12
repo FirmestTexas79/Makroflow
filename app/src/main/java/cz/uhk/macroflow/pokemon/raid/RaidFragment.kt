@@ -403,13 +403,15 @@ class RaidFragment : Fragment() {
         val l = lobby ?: return
         busy = true; back.isEnabled = false
         val units = f.units
-        val after = { result(reason, units) }
-        if (reason == RaidFight.EndReason.BODY_DOWN) { say("${f.boss.label} ustupuje!"); stage.bossDown(after) } else after()
-        if (!demo && l.pid != null) {
-            val ctx = requireContext().applicationContext
-            lifecycleScope.launch(Dispatchers.IO) {
+        val ctx = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            // nejdřív zapsat, ať předsíň po pokusu ukáže nové HP party
+            if (!demo && l.pid != null) withContext(Dispatchers.IO) {
                 runCatching { RaidRepository.record(l.pid, l.week, l.myName, units) }.onFailure { saveUnsent(ctx, l.pid, l.week, units) }
             }
+            if (!isAdded) return@launch
+            if (reason == RaidFight.EndReason.BODY_DOWN) { say("${f.boss.label} ustupuje!"); stage.bossDown { result(reason, units) } }
+            else result(reason, units)
         }
     }
 
@@ -417,6 +419,9 @@ class RaidFragment : Fragment() {
         if (!isAdded) return
         val l = lobby ?: return
         val pct = units * 100.0 / l.partyMax.coerceAtLeast(1)
+        // předsíň se načte hned pod oknem výsledku – zavřít ho jde jakkoli
+        fight = null; busy = false
+        loadLobby()
         WorkshopMenus.show(root, "Konec pokusu", when (reason) {
             RaidFight.EndReason.BODY_DOWN -> "Zahnali jste ho! Celé tělo bosse."
             RaidFight.EndReason.TEAM_DOWN -> "Tvůj tým padl."
@@ -426,7 +431,7 @@ class RaidFragment : Fragment() {
             b.addView(u.text("Ukousli jste $units jednotek", 22f, u.ink))
             b.addView(u.text("= %.1f %% HP bosse vaší party".format(pct), 17f, u.inkSoft))
             b.addView(u.spacer(8f))
-            b.addView(u.button("Zpět do předsíně") { close(); fight = null; loadLobby() })
+            b.addView(u.button("Zpět do předsíně") { close() })
         }
     }
 
