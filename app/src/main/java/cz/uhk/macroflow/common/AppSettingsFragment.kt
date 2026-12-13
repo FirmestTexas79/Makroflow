@@ -46,11 +46,14 @@ class AppSettingsFragment : Fragment() {
         inflater.inflate(R.layout.fragment_app_settings, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // skupiny (docs/adr/0182): upozornění · trénink · Makrosvět · hodinky · data · testování · o aplikaci
         buildNotifications(view.findViewById(R.id.llNotifications))
-        buildSound(view.findViewById(R.id.llSound))
-        buildDisplay(view.findViewById(R.id.llDisplay))
-        buildAbout(view.findViewById(R.id.llAbout))
+        buildTraining(view.findViewById(R.id.llTraining))
+        buildGame(view.findViewById(R.id.llGame))
         buildWearable(view.findViewById(R.id.llWearable))
+        buildData(view.findViewById(R.id.llData))
+        buildTesting(view.findViewById(R.id.llTesting))
+        buildAbout(view.findViewById(R.id.llAbout))
         setupPromo(view)
         view.findViewById<View>(R.id.btnNotifAllow).setOnClickListener { askForNotifications() }
     }
@@ -163,10 +166,17 @@ class AppSettingsFragment : Fragment() {
         }
     }
 
-    // ── Zvuk ────────────────────────────────────────────────────────────────
+    // ── Makrosvět ───────────────────────────────────────────────────────────
 
-    private fun buildSound(box: LinearLayout) {
+    private fun buildGame(box: LinearLayout) {
         val ctx = requireContext()
+        box.addView(row(box, R.drawable.ic_line_paw, "Parťák na obrazovce", "Aktivní Makromon se prochází po spodní liště").also { r ->
+            switchOf(r, AppSettings.companionOnScreen(ctx)) { on ->
+                AppSettings.setCompanionOnScreen(ctx, on)
+                (activity as? MainActivity)?.updateMakromonVisibility()
+            }
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_music, "Hudba v Makrosvětě", "Melodie lokací – město, louka, hory, jeskyně").also { r ->
             switchOf(r, AppSettings.musicEnabled(ctx)) { GameAudio.setMusicEnabled(ctx, it) }
         })
@@ -176,23 +186,12 @@ class AppSettingsFragment : Fragment() {
         })
     }
 
-    // ── Zobrazení ───────────────────────────────────────────────────────────
+    // ── Trénink ─────────────────────────────────────────────────────────────
 
-    private fun buildDisplay(box: LinearLayout) {
+    private fun buildTraining(box: LinearLayout) {
         val ctx = requireContext()
-        box.addView(row(box, R.drawable.ic_line_paw, "Parťák na obrazovce", "Aktivní Makromon se prochází po spodní liště").also { r ->
-            switchOf(r, AppSettings.companionOnScreen(ctx)) { on ->
-                AppSettings.setCompanionOnScreen(ctx, on)
-                (activity as? MainActivity)?.updateMakromonVisibility()
-            }
-        })
-        box.addView(divider())
         box.addView(row(box, R.drawable.ic_ls_lift, "Série z kamery do deníku", "Po sérii naměřené kamerou se sama zapíše váha, opakování, tempo i RIR").also { r ->
             switchOf(r, AppSettings.cameraToDiary(ctx)) { on -> AppSettings.setCameraToDiary(ctx, on) }
-        })
-        box.addView(divider())
-        box.addView(row(box, R.drawable.ic_line_paw, "Skok do Makrosvěta po sérii", "Po zápisu série na chvíli vyskočí bublina „+2 ⚡ · Skok do Makrosvěta“").also { r ->
-            switchOf(r, AppSettings.gymBubble(ctx)) { on -> AppSettings.setGymBubble(ctx, on) }
         })
         box.addView(divider())
         val restRow = row(box, R.drawable.ic_line_bell, "Konec pauzy v Makrosvětu", "Odpočet pauzy a výzva „Zpět na trénink“. Délka podle cviku (dřep 4 min, upažování 1 min), klepnutím nastavíš pevnou")
@@ -212,8 +211,8 @@ class AppSettingsFragment : Fragment() {
         }
         box.addView(restRow)
         box.addView(divider())
-        box.addView(row(box, R.drawable.ic_line_shield, "Hlášení pádů", "Když aplikace spadne, odešle se anonymní chybový záznam bez tvých údajů. Pomáhá nám to opravit chyby").also { r ->
-            switchOf(r, AppSettings.crashReports(ctx)) { on -> AppSettings.setCrashReports(ctx, on) }
+        box.addView(row(box, R.drawable.ic_line_paw, "Skok do Makrosvěta po sérii", "Po zápisu série na chvíli vyskočí bublina „+2 ⚡ · Skok do Makrosvěta“").also { r ->
+            switchOf(r, AppSettings.gymBubble(ctx)) { on -> AppSettings.setGymBubble(ctx, on) }
         })
     }
 
@@ -234,9 +233,10 @@ class AppSettingsFragment : Fragment() {
         et.setOnEditorActionListener { _, _, _ -> apply(); true }
     }
 
-    // ── O aplikaci ──────────────────────────────────────────────────────────
+    // ── Data a soukromí ─────────────────────────────────────────────────────
 
-    private fun buildAbout(box: LinearLayout) {
+    private fun buildData(box: LinearLayout) {
+        val ctx = requireContext()
         box.addView(row(box, R.drawable.ic_line_shield, "Soukromí a zdraví", "Jak zacházíme s daty a co aplikace není").also { r ->
             chevron(r); r.setOnClickListener { AboutInfo.show(requireContext()) }
         })
@@ -245,6 +245,18 @@ class AppSettingsFragment : Fragment() {
             chevron(r); r.setOnClickListener { exportData() }
         })
         box.addView(divider())
+        box.addView(row(box, R.drawable.ic_line_shield, "Hlášení pádů", "Když aplikace spadne, odešle se anonymní chybový záznam bez tvých údajů. Pomáhá nám to opravit chyby").also { r ->
+            switchOf(r, AppSettings.crashReports(ctx)) { on -> AppSettings.setCrashReports(ctx, on) }
+        })
+        box.addView(divider())
+        box.addView(row(box, R.drawable.ic_nav_info, "Ukázková data", "Naplní prázdnou aplikaci 14 dny jídla, vody a kroků na vyzkoušení").also { r ->
+            chevron(r); r.setOnClickListener { toggleDemo() }
+        })
+    }
+
+    // ── Testování ───────────────────────────────────────────────────────────
+
+    private fun buildTesting(box: LinearLayout) {
         box.addView(row(box, R.drawable.ic_nav_info, "Úvod pro testery", "Co Makroflow umí, co testovat a jak dát vědět").also { r ->
             chevron(r); r.setOnClickListener { TesterIntro.show(parentFragmentManager) }
         })
@@ -256,11 +268,11 @@ class AppSettingsFragment : Fragment() {
         box.addView(row(box, R.drawable.ic_line_pencil, "Napsat zpětnou vazbu", "Chyba, nápad nebo co tě štve, přečtu všechno").also { r ->
             chevron(r); r.setOnClickListener { sendFeedback() }
         })
-        box.addView(divider())
-        box.addView(row(box, R.drawable.ic_nav_info, "Ukázková data", "Naplní prázdnou aplikaci 14 dny jídla, vody a kroků na vyzkoušení").also { r ->
-            chevron(r); r.setOnClickListener { toggleDemo() }
-        })
-        box.addView(divider())
+    }
+
+    // ── O aplikaci ──────────────────────────────────────────────────────────
+
+    private fun buildAbout(box: LinearLayout) {
         box.addView(row(box, R.drawable.ic_nav_info, "Verze", "Makroflow ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"))
         if (BuildConfig.DEBUG) {
             box.addView(divider())
@@ -358,27 +370,31 @@ class AppSettingsFragment : Fragment() {
 
     private fun buildWearable(box: LinearLayout) {
         val ctx = requireContext()
-        val status = TextView(ctx).apply { textSize = 14f }
-        val setupBtn = com.google.android.material.button.MaterialButton(ctx)
-        val syncBtn = com.google.android.material.button.MaterialButton(ctx).apply { text = "Synchronizovat hodinky" }
-        val keyBtn = com.google.android.material.button.MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+        val statusRow = row(box, R.drawable.ic_line_chart, "Hodinky", "")
+        val setupRow = row(box, R.drawable.ic_line_gear, "Připojit hodinky", "Health Connect – kroky, spánek a tep z hodinek").also { chevron(it) }
+        val syncRow = row(box, R.drawable.ic_line_cloud, "Synchronizovat teď", "Stáhne z hodinek, co je nového").also { chevron(it) }
+        val keyRow = row(box, R.drawable.ic_nav_tools, "Garmin klíč (pro vývojáře)", "Osobní Personal API klíč, uložený šifrovaně v telefonu").also { chevron(it) }
         fun refresh() {
-            status.text = cz.uhk.macroflow.wearable.WearableHub.describe(ctx)
-            syncBtn.isEnabled = cz.uhk.macroflow.wearable.WearableHub.hasAny(ctx)
-            setupBtn.text = if (cz.uhk.macroflow.wearable.HealthConnectSource.isEnabled(ctx)) "Změnit hodinky" else "Připojit hodinky"
-            keyBtn.text = if (cz.uhk.macroflow.wearable.GarminKeyStore.hasKey(ctx)) "Změnit / smazat Garmin klíč (pro vývojáře)" else "Garmin klíč (pro vývojáře)"
+            statusRow.findViewById<TextView>(R.id.tvSettingSub)?.text = cz.uhk.macroflow.wearable.WearableHub.describe(ctx)
+            syncRow.isEnabled = cz.uhk.macroflow.wearable.WearableHub.hasAny(ctx)
+            syncRow.alpha = if (syncRow.isEnabled) 1f else 0.45f
+            setupRow.findViewById<TextView>(R.id.tvSettingTitle)?.text =
+                if (cz.uhk.macroflow.wearable.HealthConnectSource.isEnabled(ctx)) "Změnit hodinky" else "Připojit hodinky"
+            keyRow.findViewById<TextView>(R.id.tvSettingTitle)?.text =
+                if (cz.uhk.macroflow.wearable.GarminKeyStore.hasKey(ctx)) "Změnit / smazat Garmin klíč" else "Garmin klíč (pro vývojáře)"
         }
-        setupBtn.setOnClickListener { cz.uhk.macroflow.wearable.WatchSetupSheet.show(childFragmentManager) }
+        setupRow.setOnClickListener { cz.uhk.macroflow.wearable.WatchSetupSheet.show(childFragmentManager) }
         childFragmentManager.setFragmentResultListener("watch_setup", viewLifecycleOwner) { _, _ -> refresh() }
-        keyBtn.setOnClickListener {
+        keyRow.setOnClickListener {
             val input = TextInputEditText(ctx).apply { hint = "Klíč (prázdný = smazat)"; setSingleLine() }
             MaterialAlertDialogBuilder(ctx).setTitle("Garmin Personal API klíč").setView(input)
                 .setMessage("Osobní klíč z connect.garmin.com → Nastavení → Personal API. Slouží jen k tvým vlastním datům, ukládá se šifrovaně v telefonu.")
                 .setPositiveButton("Uložit") { _, _ -> cz.uhk.macroflow.wearable.GarminKeyStore.save(ctx, input.text?.toString().orEmpty()); refresh() }
                 .setNegativeButton("Zrušit", null).show()
         }
-        syncBtn.setOnClickListener {
-            syncBtn.isEnabled = false
+        syncRow.setOnClickListener {
+            if (!syncRow.isEnabled) return@setOnClickListener
+            syncRow.isEnabled = false
             viewLifecycleOwner.lifecycleScope.launch {
                 val msg = withContext(Dispatchers.IO) {
                     runCatching { cz.uhk.macroflow.wearable.WearableHub.run(ctx) }
@@ -388,7 +404,9 @@ class AppSettingsFragment : Fragment() {
                 refresh()
             }
         }
-        box.addView(status); box.addView(setupBtn); box.addView(syncBtn); box.addView(keyBtn)
+        box.addView(statusRow); box.addView(divider()); box.addView(setupRow); box.addView(divider()); box.addView(syncRow)
+        // vývojářský klíč jen v debug buildu – běžní uživatelé ho nepotřebují
+        if (BuildConfig.DEBUG) { box.addView(divider()); box.addView(keyRow) }
         refresh()
     }
 }

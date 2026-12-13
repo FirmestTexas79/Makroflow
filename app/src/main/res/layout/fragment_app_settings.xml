@@ -65,7 +65,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="4dp"
                 android:alpha="0.75"
-                android:text="Upozornění, zvuky a to, co se ti zobrazuje"
+                android:text="Upozornění, trénink, Makrosvět, hodinky a tvoje data"
                 android:textColor="@color/brand_primary"
                 android:textSize="13sp" />
 
@@ -106,51 +106,58 @@
             <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
                 <LinearLayout android:id="@+id/llNotifications" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
             </com.google.android.material.card.MaterialCardView>
-            <TextView style="@style/ProfileSection" android:text="ZVUK" />
+            <!-- skupiny Nastavení (docs/adr/0182) -->
+            <TextView style="@style/ProfileSection" android:text="TRÉNINK" />
             <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
-                <LinearLayout android:id="@+id/llSound" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
+                <LinearLayout android:id="@+id/llTraining" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
             </com.google.android.material.card.MaterialCardView>
-            <TextView style="@style/ProfileSection" android:text="ZOBRAZENÍ" />
+            <TextView style="@style/ProfileSection" android:text="MAKROSVĚT" />
             <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
-                <LinearLayout android:id="@+id/llDisplay" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
+                <LinearLayout android:id="@+id/llGame" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
             </com.google.android.material.card.MaterialCardView>
-            <TextView style="@style/ProfileSection" android:text="ODMĚNY" />
+            <TextView style="@style/ProfileSection" android:text="HODINKY A ZDRAVÍ" />
             <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="12dp">
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilPromo"
-                        style="@style/ProfileField"
-                        android:hint="Promo kód"
-                        app:startIconDrawable="@drawable/ic_line_gift"
-                        app:startIconTint="@color/brand_primary">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etPromo"
-                            style="@style/ProfileFieldInput"
-                            android:imeOptions="actionDone"
-                            android:inputType="textCapCharacters|textNoSuggestions" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPromo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="56dp"
-                        android:layout_marginStart="10dp"
-                        android:backgroundTint="@color/brand_dark"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="Uplatnit"
-                        android:textColor="@color/brand_cream"
-                        app:cornerRadius="14dp" />
+                <LinearLayout android:id="@+id/llWearable" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
+            </com.google.android.material.card.MaterialCardView>
+            <TextView style="@style/ProfileSection" android:text="DATA A SOUKROMÍ" />
+            <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
+                <LinearLayout android:id="@+id/llData" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="4dp" />
+            </com.google.android.material.card.MaterialCardView>
+            <TextView style="@style/ProfileSection" android:text="TESTOVÁNÍ" />
+            <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <LinearLayout android:id="@+id/llTesting" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="4dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPromo"
+                            style="@style/ProfileField"
+                            android:hint="Promo kód"
+                            app:startIconDrawable="@drawable/ic_line_gift"
+                            app:startIconTint="@color/brand_primary">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etPromo"
+                                style="@style/ProfileFieldInput"
+                                android:imeOptions="actionDone"
+                                android:inputType="textCapCharacters|textNoSuggestions" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPromo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="56dp"
+                            android:layout_marginStart="10dp"
+                            android:backgroundTint="@color/brand_dark"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Uplatnit"
+                            android:textColor="@color/brand_cream"
+                            app:cornerRadius="14dp" />
+                    </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView style="@style/ProfileSection" android:text="HODINKY" />
-            <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
-                <LinearLayout android:id="@+id/llWearable" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp" />
             </com.google.android.material.card.MaterialCardView>
             <TextView style="@style/ProfileSection" android:text="O APLIKACI" />
             <com.google.android.material.card.MaterialCardView style="@style/ProfileCard">
