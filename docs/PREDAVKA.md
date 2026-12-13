@@ -219,8 +219,13 @@ Další drobnosti z 3. 12.:
   (logika `RestCore` + testy), spouští ho každý `WorkoutRepository.log`, maže konec tréninku; okno tréninku, zápis série
   i mapa jen čtou; notifikace s odpočtem a tlačítky Zopakovat předešlou sérii / +30 s / Upravit, přesný budík na konec
   (bez oprávnění nepřesný), vibruje jednou (`claimAlert`). Ověřeno na emulátoru (+30 s, Zopakovat, Upravit, mapa).
-  **Dál: Q6 widgety a dlaždice** – Voda 1×1 + dlaždice „Začít trénink“ a „+1 voda“ → Rychlé přidání 1×1 →
-  Trénink 2×1 (čte `RestTimer`) → Parťák 2×2 (jen se zapnutou Herní částí).
+  **ADR 0187 Q6 hotovo celé (1071 testů, ověřeno na emulátoru, v telefonu)**: widgety Voda 1×1 (`WaterWidget`,
+  klepnutí = sklenice z Nastavení → Data → Sklenice vody), Rychlé přidání 1×1, Trénink 2×1 (`TrainingWidget` čte
+  `RestTimer`: odpočet Chronometer, +30 s, ↻ Znovu, Další série, jinak dnešní trénink), Parťák 2×2 (`PartnerWidget`,
+  jen s Herní částí); dlaždice `tiles/WaterTileService` (+1 voda) a `tiles/WorkoutTileService` (Začít / Zpět na
+  trénink → `PlanFragment.autoStart()` nebo rozdělaný trénink). Veškerá voda přes `water/WaterLog` (cloud se stejným
+  časem). Pozn.: `cmd statusbar click-tile` funguje jen u navázané dlaždice – zkoušet klepnutím v otevřeném panelu.
+  **Z předávky 13. 12. tím hotové body 1–6.** Další práce jen se Samuelovým souhlasem.
 - **9. 12. noc**: ADR 0166 – v rychlém přidání „＋ Nové“ (`IngredientFormSheet.forLog`: ručně / fotka tabulky, do deníku
   i do špajzky s balením), Moje jídla i s uloženými jídly (šablony MEAL, `MealRepeatRepository.mine`), v editoru
   „Kolik sníš: Celé/½/⅓/¼“ (`MealRepeat.scaleGroups`). 985 testů, ověřeno na emulátoru, v telefonu.
