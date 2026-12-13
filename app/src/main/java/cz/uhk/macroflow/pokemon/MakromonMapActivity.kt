@@ -78,7 +78,7 @@ class MakromonMapActivity : AppCompatActivity() {
     private lateinit var stepProgressBar:  StepProgressBar
     private lateinit var staminaBar: cz.uhk.macroflow.pokemon.stamina.StaminaBar
     private val hudViews by lazy {
-        listOf(R.id.btnExitMap, R.id.btnSound, R.id.btnArena, R.id.btnStartTutorial, R.id.btnOpenJournal,
+        listOf(R.id.btnExitMap, R.id.btnSound, R.id.btnArena, R.id.btnParty, R.id.btnStartTutorial, R.id.btnOpenJournal,
             R.id.staminaBar, R.id.restPill, R.id.companionBox).mapNotNull { findViewById<View>(it) }
     }
     private var hudFocus: View? = null
@@ -391,7 +391,7 @@ class MakromonMapActivity : AppCompatActivity() {
             override fun onChildViewRemoved(parent: View?, child: View?) { syncHud() }
         })
         // HUD: všechna tlačítka v dřevěném rámečku jako menu Makrosvěta (docs/adr/0080)
-        listOf(R.id.btnExitMap, R.id.btnSound, R.id.btnArena, R.id.btnStartTutorial, R.id.btnOpenJournal).forEach {
+        listOf(R.id.btnExitMap, R.id.btnSound, R.id.btnArena, R.id.btnParty, R.id.btnStartTutorial, R.id.btnOpenJournal).forEach {
             findViewById<View>(it).background = cz.uhk.macroflow.pokemon.skills.ui.WoodPanelDrawable(1.5f * resources.displayMetrics.density, parchment = false)
         }
 
@@ -565,6 +565,10 @@ class MakromonMapActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnArena).setOnClickListener {
             if (supportFragmentManager.backStackEntryCount == 0) { it.foreground = null; replaceMapContent(cz.uhk.macroflow.pokemon.trainer.ArenaFragment()) }
         }
+        // Parta: týdenní výzva a raid boss (docs/adr/0180)
+        findViewById<ImageButton>(R.id.btnParty).setOnClickListener {
+            if (supportFragmentManager.backStackEntryCount == 0) replaceMapContent(cz.uhk.macroflow.pokemon.party.PartyFragment())
+        }
         // Ladění shiny (jen debug build): podržením deníku bude příští setkání shiny
         // Ladicí menu (jen debug build): podržení deníku
         if (BuildConfig.DEBUG) findViewById<ImageButton>(R.id.btnOpenJournal).setOnLongClickListener {
@@ -704,6 +708,9 @@ class MakromonMapActivity : AppCompatActivity() {
             val show = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.trainer.Arena.hasNewReports(this@MakromonMapActivity) }
             btn.foreground = if (show) ArenaBadge(resources.displayMetrics.density) else null
         }
+        // neotevřená truhla party → tečka na tlačítku Parta
+        findViewById<ImageButton>(R.id.btnParty).foreground =
+            if (cz.uhk.macroflow.pokemon.party.PartySync.pending(this).isNotEmpty()) ArenaBadge(resources.displayMetrics.density) else null
     }
 
     private class ArenaBadge(private val dp: Float) : android.graphics.drawable.Drawable() {
@@ -5368,6 +5375,19 @@ class MakromonMapActivity : AppCompatActivity() {
         listOf("🗡" to cz.uhk.macroflow.pokemon.story.Finale.End.SPEAR, "🌸" to cz.uhk.macroflow.pokemon.story.Finale.End.BLOOM,
             "✨" to cz.uhk.macroflow.pokemon.story.Finale.End.WISH, "🌙" to cz.uhk.macroflow.pokemon.story.Finale.End.SECRET).forEach { (icon, end) ->
             list += act(DevTab.SCENES, "Konce hry (videa)", icon, "Konec ${end.roman} · ${end.title}", button = "▶") { debugEnding(end) }
+        }
+        // ── Tutoriály a úvody (docs/adr/0180) ──
+        list += act(DevTab.SCENES, "Tutoriály a úvody", "📖", "Úvod pro testery", "Šest stránek z prvního spuštění aplikace.", button = "▶") {
+            cz.uhk.macroflow.common.TesterIntro.show(supportFragmentManager)
+        }
+        list += act(DevTab.SCENES, "Tutoriály a úvody", "🧙", "Gudwinův tutoriál mapy", "Totéž co „?“ ve Městě.", button = "▶") { questDialogManager.startTutorial() }
+        list += act(DevTab.SCENES, "Tutoriály a úvody", "🎬", "Úvodní let Makrosvětem", button = "▶") { IntroFlyoverView.play(root) }
+        list += act(DevTab.SCENES, "Tutoriály a úvody", "♻", "Všechny úvody znovu jako nový hráč",
+            "Úvod pro testery po startu aplikace, let Makrosvětem při vstupu na mapu, uvedení Výhně, Alchymie a Oltáře vzpomínek.",
+            button = "Obnovit", danger = true) {
+            gamePrefs.edit().remove("intro_seen").remove(MEMORY_ALTAR_SEEN).remove(FORGE_INTRO_SEEN).remove(ALCHEMY_INTRO_SEEN).apply()
+            getSharedPreferences("AppSettings", Context.MODE_PRIVATE).edit().remove("tester_intro_seen_version").apply()
+            showMapToast("♻ Úvody se znovu ukážou – zavři mapu a otevři ji znovu")
         }
         list += act(DevTab.SCENES, "Testovací skoky", "⚗", "Alchymie (minihra)", button = "Otevřít") {
             startActivity(android.content.Intent(this, cz.uhk.macroflow.pokemon.alchemy.AlchemyActivity::class.java))

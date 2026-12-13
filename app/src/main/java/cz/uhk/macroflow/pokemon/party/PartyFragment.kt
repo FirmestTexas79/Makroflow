@@ -82,7 +82,7 @@ class PartyFragment : Fragment() {
         stage = PartyStage(ctx).apply { setOnClickListener { openPending() } }
         top.addView(stage, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val head = ui.column().apply { gravity = Gravity.CENTER_HORIZONTAL }
-        head.addView(ui.text("TÝDENNÍ VÝZVA", 40f, ui.cream, Gravity.CENTER).apply { setShadowLayer(0.01f, 3 * ui.dp, 3 * ui.dp, 0xFF0E0A10.toInt()) })
+        head.addView(ui.text("PARTA", 40f, ui.cream, Gravity.CENTER).apply { setShadowLayer(0.01f, 3 * ui.dp, 3 * ui.dp, 0xFF0E0A10.toInt()) })
         subtitle = ui.text("", 17f, 0xFFFFF2C8.toInt(), Gravity.CENTER).apply { setShadowLayer(0.01f, 2 * ui.dp, 2 * ui.dp, 0xFF0E0A10.toInt()) }
         head.addView(subtitle)
         top.addView(head, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP)
@@ -173,21 +173,31 @@ class PartyFragment : Fragment() {
         }
 
         body.removeAllViews()
+        val inParty = d.party != null
         if (pend != null) body.addView(ui.text(if (pend.isRaid) "✦ RAIDOVÁ TRUHLA ČEKÁ – KLEPNI NA NI ✦" else "✦ ${pend.rank.label.uppercase()} Z TÝDNE ${pend.weekNo} ČEKÁ – KLEPNI NA NI ✦", 16f, pend.rank.color, Gravity.CENTER)
             .apply { setShadowLayer(0.01f, ui.dp, ui.dp, 0xFF1A120C.toInt()); setPadding(0, 0, 0, ui.px(6f)); ArenaUi.pulse(this) })
 
+        // bez party: návod krok za krokem a hned volba party (docs/adr/0180)
+        if (!inParty) {
+            body.addView(guide(d))
+            body.addView(section("Začni tady", if (d.loggedIn || demo) "Vyber si, s kým budeš tento týden sbírat body." else null))
+            if (!d.loggedIn && !demo) body.addView(hint("Parta je jen s přihlášeným účtem: Nastavení → účet. Body se ti počítají už teď.", ui.ink))
+            else renderJoin(body)
+        }
+
         // body týdne + nabíjený ukazatel
+        body.addView(section("Truhla týdne", "Body celé party ji nabíjejí. V pondělí ji otevřete – čím víc, tím vzácnější."))
         body.addView(ui.row().apply {
             addView(ImageView(requireContext()).apply { setImageBitmap(PartyIcon.bitmap(resources, if (d.party != null) PartyIcon.TEAM else PartyIcon.ME, ui.px(24f))) },
                 LinearLayout.LayoutParams(ui.px(26f), ui.px(26f)))
             addView(ui.text(if (d.party != null) "BODY PARTY" else "TVOJE BODY", 18f, ui.inkSoft).apply { setPadding(ui.px(6f), 0, 0, 0) },
                 ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(ui.text("${sofar.points}", 30f, ui.ink))
+            addView(ui.text("${sofar.points}", 34f, ui.ink).apply { textSize = 36f })
             addView(ui.text(" / $full", 20f, ui.inkSoft))
         })
         body.addView(PartyBar(requireContext(), ui.dp).apply { set(fullShare) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(42f)).apply { topMargin = ui.px(2f) })
-        body.addView(ui.text(paceText(sofar), 15f, ui.inkSoft, Gravity.CENTER).apply { setPadding(0, ui.px(4f), 0, ui.px(6f)) })
+        body.addView(hint(paceText(sofar), ui.ink).apply { gravity = Gravity.CENTER; setPadding(0, ui.px(4f), 0, ui.px(8f)) })
 
         // odpočet do konce týdne
         body.addView(ui.row().apply {
@@ -202,6 +212,8 @@ class PartyFragment : Fragment() {
 
         // raid týdne (docs/adr/0175)
         val boss = cz.uhk.macroflow.pokemon.raid.Raid.bossFor(d.today)
+        body.addView(section("Raid boss týdne", "Bojuje se u Oltáře vzpomínek v Kryptě pod Městem (schody u plotu za domem). " +
+            "Porazte ho spolu do neděle a každý dostane raidovou truhlu."))
         body.addView(ui.row().apply {
             background = ArenaUi.tile(ArenaUi.darker(boss.light, 0.55f), ArenaUi.darker(boss.light, 0.3f), ui.dp)
             setPadding(ui.px(10f), ui.px(6f), ui.px(12f), ui.px(6f))
@@ -226,9 +238,11 @@ class PartyFragment : Fragment() {
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(8f) })
 
-        // záložky
-        body.addView(ui.row().apply {
-            setPadding(0, ui.px(10f), 0, ui.px(8f))
+        // záložky (bez party jen moje body – parta je nahoře v „Začni tady“)
+        body.addView(section(if (inParty) "Body" else "Tvoje body", null))
+        if (!inParty) tab = Tab.ME
+        if (inParty) body.addView(ui.row().apply {
+            setPadding(0, 0, 0, ui.px(8f))
             addView(tabButton("MOJE BODY", PartyIcon.ME, tab == Tab.ME) { tab = Tab.ME; render() }, ui.lp(0, ui.px(44f), 1f))
             addView(View(requireContext()), LinearLayout.LayoutParams(ui.px(8f), 1))
             addView(tabButton(if (d.party != null) "PARTA · ${d.party.members.size}" else "PARTA", PartyIcon.TEAM, tab == Tab.TEAM) { tab = Tab.TEAM; render() },
@@ -238,6 +252,58 @@ class PartyFragment : Fragment() {
         body.addView(content)
         if (tab == Tab.ME) renderMine(content, d) else renderTeam(content, d)
         ArenaUi.cascade(content, ui.dp)
+    }
+
+    // ── písmo: pixelové na nadpisy a čísla, obyčejné na vysvětlení (docs/adr/0180) ──
+
+    private val sans = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+    private val sansBold = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+
+    /** Vysvětlující text – obyčejné bezpatkové písmo, ať se liší od nadpisů a čísel. */
+    private fun hint(s: String, color: Int = ui.inkSoft, size: Float = 14f, bold: Boolean = false) = TextView(requireContext()).apply {
+        text = s; textSize = size; setTextColor(color); typeface = if (bold) sansBold else sans
+        setLineSpacing(0f, 1.15f)
+    }
+
+    /** Nadpis oddílu: rezavé verzálky mezi linkami a pod ním jedna věta, k čemu oddíl je. */
+    private fun section(title: String, about: String?) = ui.column().apply {
+        setPadding(0, ui.px(16f), 0, ui.px(6f))
+        addView(ui.row().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            fun line() = View(requireContext()).apply { setBackgroundColor(0x66BC6C25) }
+            addView(line(), ui.lp(ui.px(14f), ui.px(2f)))
+            addView(ui.text(title.uppercase(), 24f, ui.rust).apply { textSize = 24f; letterSpacing = 0.06f; setPadding(ui.px(8f), 0, ui.px(8f), 0) })
+            addView(line(), ui.lp(0, ui.px(2f), 1f))
+        })
+        about?.let { addView(hint(it).apply { setPadding(ui.px(2f), ui.px(4f), 0, 0) }) }
+    }
+
+    /** Návod pro nováčka: čtyři kroky, splněné odškrtnuté. */
+    private fun guide(d: Data) = ui.column().apply {
+        background = BevelDrawable.slot(1.5f * ui.dp).apply { selected = true }
+        setPadding(ui.px(12f), ui.px(10f), ui.px(12f), ui.px(10f))
+        addView(ui.text("JAK NA TO", 26f, ui.ink).apply { textSize = 26f })
+        addView(hint("Parta je tvoje týdenní skupina. Společně plníte denní cíle a bojujete s bossem.", ui.inkSoft).apply { setPadding(0, ui.px(2f), 0, ui.px(6f)) })
+        val pct = { r: PartyRank -> "${(r.share * 100).toInt()} %" }
+        listOf(
+            Triple(d.party != null, "Přidej se k partě", if (d.loggedIn || demo) "Náhodná parta na tento týden, nebo stálá s kamarády přes kód – hned níž."
+                else "Nejdřív se přihlas: Nastavení → účet."),
+            Triple(false, "Sbírej body každý den", "Jídlo, bílkoviny, trénink, kardio, kroky, voda a ranní rituál – až ${PartyScore.DAY_MAX} bodů denně, vždy podle tvých cílů."),
+            Triple(false, "V pondělí otevři truhlu", "Rozhoduje, kolik procent maxima parta nabila: ${pct(PartyRank.BRONZE)} bronzová, ${pct(PartyRank.SILVER)} stříbrná, ${pct(PartyRank.GOLD)} zlatá."),
+            Triple(false, "Porazte raid bosse", "Každý týden jiný, u Oltáře vzpomínek v Kryptě pod Městem. 2 pokusy denně, +1 za trénink.")
+        ).forEachIndexed { i, (done, title, sub) ->
+            addView(ui.row().apply {
+                gravity = Gravity.TOP
+                setPadding(0, ui.px(6f), 0, 0)
+                addView(ui.text(if (done) "✓" else "${i + 1}", 26f, if (done) ui.olive else ui.rust, Gravity.CENTER).apply { textSize = 26f },
+                    LinearLayout.LayoutParams(ui.px(30f), ViewGroup.LayoutParams.WRAP_CONTENT))
+                addView(ui.column().apply {
+                    addView(ui.text(title, 21f, if (done) ui.olive else ui.ink).apply { textSize = 21f })
+                    addView(hint(sub, size = 13.5f))
+                }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            })
+        }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(4f) }
     }
 
     private fun paceText(r: PartyEval.Result): String = when (r.rank) {
@@ -303,7 +369,7 @@ class PartyFragment : Fragment() {
             addView(ui.column().apply {
                 setPadding(ui.px(6f), 0, 0, 0)
                 addView(ui.text(c.label + if (c.bonus) " +" else "", 17f, ui.ink))
-                addView(ui.text("dnes $todayVal/${c.max}", 13f, if (todayVal >= c.max) ui.olive else ui.inkSoft))
+                addView(hint("dnes $todayVal/${c.max}", if (todayVal >= c.max) ui.olive else ui.inkSoft, 12f))
             }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.column().apply {
                 gravity = Gravity.END
@@ -388,7 +454,6 @@ class PartyFragment : Fragment() {
     }
 
     private fun renderJoin(box: LinearLayout) {
-        box.addView(note("Plňte své denní cíle a společně nabijte truhlu – bronzovou, stříbrnou, nebo zlatou."))
         box.addView(choice("🎲", "NÁHODNÁ PARTA", "Na tento týden s náhodnými hráči. Po vyhodnocení se rozpustí.", 0xFF6E9E3A.toInt()) { joinRandom() })
         box.addView(choice("👥", "PARTA KAMARÁDŮ", "Stálá parta, pozveš až 5 kamarádů kódem.", 0xFF6B4A8A.toInt()) { createFriends() })
         box.addView(choice("🔑", "PŘIPOJIT SE KÓDEM", "Kamarád ti dal kód party.", 0xFF8A6A2E.toInt()) { joinByCode() })
@@ -400,7 +465,7 @@ class PartyFragment : Fragment() {
         addView(ui.text(icon, 28f, ui.cream).apply { setPadding(0, 0, ui.px(10f), 0) })
         addView(ui.column().apply {
             addView(ui.text(title, 20f, ui.cream))
-            addView(ui.text(sub, 14f, 0xE6FEFAE0.toInt()))
+            addView(hint(sub, 0xF2FEFAE0.toInt(), 13.5f))
         }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         setOnClickListener { go() }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(8f) }
@@ -512,20 +577,22 @@ class PartyFragment : Fragment() {
 
     private fun showRules() {
         WorkshopMenus.show(requireView() as FrameLayout, "Jak to funguje", "Týden od pondělí do neděle") { u, b, close ->
-            fun p(s: String) = b.addView(u.text(s, 16f, u.ink).apply { setPadding(0, 0, 0, u.px(8f)) })
+            fun p(s: String) = b.addView(hint(s, u.ink, 15f).apply { setPadding(0, 0, 0, u.px(8f)) })
             p("Každý den můžeš získat až ${PartyScore.DAY_MAX} bodů – za jídlo, trénink, kroky, vodu a ranní rituál. Spánek je bonus.")
             p("Ukazatel se nabíjí body celé party. Na konci týdne rozhodne, kolik procent maxima jste nabili: " +
                 "50 % bronzová, 70 % stříbrná, 85 % zlatá truhla.")
             p("Kdo sám nedá ani ${(PartyEval.MIN_PERSONAL * 100).toInt()} % svého maxima, truhlu nedostane. Den pauzy (nemoc) se do maxima nepočítá.")
             p("V truhle je jistá odměna (Makrobally, léčení, nakopávače) a jeden hod na vzácnost. Šance na legendární klobouk: " +
                 "bronz ${pct(PartyRank.BRONZE)}, stříbro ${pct(PartyRank.SILVER)}, zlato ${pct(PartyRank.GOLD)}.")
+            p("Raid boss: každý týden jiný, bojuje se u Oltáře vzpomínek v Kryptě pod Městem. Co ukousnete, platí pro celou partu do neděle. " +
+                "Když padne, každý, kdo zaútočil, dostane raidovou truhlu.")
             b.addView(u.button("Rozumím") { close() })
         }
     }
 
     private fun pct(r: PartyRank) = "%.0f %%".format(Chest.probability(r, Chest.Tier.LEGENDARY) * 100)
 
-    private fun note(s: String) = ui.text(s, 14f, ui.inkSoft).apply { setPadding(ui.px(2f), ui.px(2f), 0, ui.px(8f)) }
+    private fun note(s: String) = hint(s).apply { setPadding(ui.px(2f), ui.px(4f), 0, ui.px(8f)) }
 
     // ── debug ──
 

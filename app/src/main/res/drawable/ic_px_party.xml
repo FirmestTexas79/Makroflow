@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixelová ikona HUD: parta (tři postavy) – týdenní výzva a raid boss (docs/adr/0180). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="16" android:viewportHeight="16">
+    <path android:fillColor="#FFFEFAE0" android:pathData="M6,1h4v1h-4zM5,2h6v1h-6zM1,3h2v1h-2zM5,3h6v1h-6zM13,3h2v1h-2zM0,4h4v1h-4zM5,4h6v1h-6zM12,4h4v1h-4zM0,5h4v1h-4zM6,5h4v1h-4zM12,5h4v1h-4zM1,6h2v1h-2zM13,6h2v1h-2zM1,8h2v1h-2zM5,8h6v1h-6zM13,8h2v1h-2zM0,9h3v1h-3zM4,9h8v1h-8zM13,9h3v1h-3zM0,10h3v1h-3zM4,10h8v1h-8zM13,10h3v1h-3zM0,11h3v1h-3zM4,11h8v1h-8zM13,11h3v1h-3zM0,12h2v1h-2zM4,12h8v1h-8zM14,12h2v1h-2zM4,13h8v1h-8z" />
+</vector>

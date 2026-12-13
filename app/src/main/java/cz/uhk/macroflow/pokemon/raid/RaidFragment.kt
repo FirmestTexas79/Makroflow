@@ -44,7 +44,7 @@ import java.time.LocalDate
 /**
  * Raid party (docs/adr/0175): předsíň vzpomínky (HP party, pokusy, kdo kolik ukousal, „?“ s pravidly) a souboj na výšku.
  * Nahoře [RaidView] (jmenovka, HP, boss, karty týmu), dole dřevěný panel: zpráva a příkazy. Do boje se vstupuje jen
- * u Oltáře vzpomínek v Kryptě pod Městem ([atAltar]); z Týdenní výzvy jde předsíň jen prohlédnout.
+ * u Oltáře vzpomínek v Kryptě pod Městem ([atAltar]); z Party jde předsíň jen prohlédnout.
  */
 class RaidFragment : Fragment() {
 
@@ -182,8 +182,8 @@ class RaidFragment : Fragment() {
         }
         val solo = { why: String -> Lobby(boss, null, week, Raid.maxHp(1), Raid.maxHp(1), emptyList(), team, emptyList(),
             RaidLocal.left(ctx, trained, today), trained, name, why) }
-        if (PartyRepository.uid == null) return solo("Vzpomínku sdílí parta. Přihlas se (Nastavení → účet) a přidej se k partě v Týdenní výzvě.")
-        val pid = PartySync.partyId(ctx) ?: return solo("Vzpomínku sdílí parta. Najdi si partu v Týdenní výzvě – boss pak čeká na vás všechny.")
+        if (PartyRepository.uid == null) return solo("Vzpomínku sdílí parta. Přihlas se (Nastavení → účet) a přidej se k partě (tlačítko Parta v HUD).")
+        val pid = PartySync.partyId(ctx) ?: return solo("Vzpomínku sdílí parta. Najdi si partu (tlačítko Parta v HUD) – boss pak čeká na vás všechny.")
         val (stuck, stuckErr) = flushUnsent(ctx)
         val party = PartyRepository.get(pid) ?: return solo("Parta už neexistuje.")
         val entries = RaidRepository.entries(pid, week)
@@ -234,7 +234,7 @@ class RaidFragment : Fragment() {
                 addView(ui.row().apply {
                     gravity = Gravity.CENTER_VERTICAL
                     addView(ui.text(if (down) "Poražen!" else "Ukousnuto $pct %", 20f, if (down) ui.olive else ui.ink), ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(ui.text(if (down) "truhla čeká v Týdenní výzvě" else "fáze ${Raid.phase(l.partyLeft, l.partyMax)} / 3", 14f, ui.inkSoft))
+                    addView(ui.text(if (down) "truhla čeká v Partě" else "fáze ${Raid.phase(l.partyLeft, l.partyMax)} / 3", 14f, ui.inkSoft))
                 })
                 // kdo kolik ukousal
                 val best = l.entries.maxOfOrNull { it.dmg }?.coerceAtLeast(1) ?: 1

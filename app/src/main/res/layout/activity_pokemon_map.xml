@@ -119,6 +119,8 @@
             <ImageButton android:id="@+id/btnSound" style="@style/MapHudButton" android:contentDescription="Zvuk" android:src="@drawable/ic_px_sound_on" />
             <!-- Aréna: souboje s trenéry a výměny (docs/adr/0078) -->
             <ImageButton android:id="@+id/btnArena" style="@style/MapHudButton" android:contentDescription="Aréna" android:src="@drawable/ic_px_swords" />
+            <!-- Parta: týdenní výzva a raid boss (docs/adr/0180) – samostatně, ne schované v Aréně -->
+            <ImageButton android:id="@+id/btnParty" style="@style/MapHudButton" android:contentDescription="Parta" android:src="@drawable/ic_px_party" />
             <ImageButton android:id="@+id/btnStartTutorial" style="@style/MapHudButton" android:contentDescription="Nápověda" android:src="@drawable/ic_px_help" />
 
 <ImageButton android:id="@+id/btnOpenJournal" style="@style/MapHudButton" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Deník" android:src="@drawable/ic_px_book" />
