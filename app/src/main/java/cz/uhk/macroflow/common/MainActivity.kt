@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.widget.ImageButton
@@ -74,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val REQ_NOTIFICATION_PERMISSION = 100
         private const val KEY_RESUME_SESSION = "resume_session"
+        private var peekedInProcess = false
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -133,6 +135,8 @@ class MainActivity : AppCompatActivity() {
 
         // ── Úvod pro testery při prvním spuštění (docs/adr/0136) – ukáže se v onResume ─────
         testerIntroForced = cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_tester_intro", false)
+        // Debug: vykukující Makromon hned (adb … --ez debug_peek true)
+        if (cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_peek", false)) { peekedInProcess = false; forcePeek = true }
 
         // ── Oprávnění + naplánování notifikací ────────────────────────
         requestPermissionsAndSchedule()
@@ -203,6 +207,7 @@ class MainActivity : AppCompatActivity() {
         }
         // Refresh Pokémona (mohl se změnit zatímco jsme byli v jiné aktivitě)
         updateMakromonVisibility()
+        schedulePeek()
         // Denní XP — controller si hlídá aby se nedalo vícekrát za den
         makromonXpController.awardDailyXp()
         // Zkontrolujeme zda je Ghost Plate stále aktivní
@@ -301,6 +306,7 @@ class MainActivity : AppCompatActivity() {
     fun openMakromonBattle() {
         if (portal != null) return   // přechod už běží
         lureSmokeController.stop()
+        MakrosvetGate.markEntered(this)
         // rozdělaný trénink si zapamatovat – po návratu z Makrosvěta se otevře znovu (docs/adr/0181)
         resumeSession = cz.uhk.macroflow.training.log.WorkoutSessionSheet.findIn(supportFragmentManager)?.arguments?.let { Bundle(it) }
         val root = window.decorView as android.view.ViewGroup
@@ -313,6 +319,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var portal: cz.uhk.macroflow.pokemon.PortalTransitionView? = null
+
+    /** Vykukování nejvýš jednou za spuštění aplikace (proces). */
+    private val peekedThisLaunch get() = peekedInProcess
 
     /** Argumenty tréninku, který byl otevřený při skoku do Makrosvěta (přežije i znovuvytvoření aktivity). */
     private var resumeSession: Bundle? = null
@@ -489,32 +498,101 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Touch listener pro detekci long pressu (2000ms)
+        // Podržení = portál do Makrosvěta s vlastní animací (docs/adr/0183); krátké klepnutí dál = Dashboard.
+        // Kroužek se ukáže až po chvilce, ať krátké klepnutí nebliká.
         fabHome.setOnTouchListener { v, event ->
-            when (event.action) {
+            when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     isLongPressTriggered = false
-                    v.animate().scaleX(0.85f).scaleY(0.85f).setDuration(150).start()
-
-                    holdRunnable = Runnable {
-                        isLongPressTriggered = true
-                        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start()
-                        openMakromonBattle()
-                        holdRunnable = null
+                    v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(150).start()
+                    if (MakrosvetGate.gameEnabled(this)) {
+                        holdRunnable = Runnable { holdRunnable = null; startPortalHold(v) }
+                        v.postDelayed(holdRunnable!!, 140L)
                     }
-                    v.postDelayed(holdRunnable!!, 2000L)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val slop = 3 * android.view.ViewConfiguration.get(this).scaledTouchSlop
+                    if (event.x < -slop || event.y < -slop || event.x > v.width + slop || event.y > v.height + slop) cancelPortalHold(v)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    // Zrušíme naplánovaný long press pokud uživatel pustil prst dřív
                     holdRunnable?.let { v.removeCallbacks(it); holdRunnable = null }
-                    if (!isLongPressTriggered) {
-                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(150).start()
-                    }
+                    if (holdView?.completed == true) isLongPressTriggered = true
+                    cancelPortalHold(v)
+                    if (!isLongPressTriggered) v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(150).start()
                 }
             }
             false // false = event propadne do onClickListeneru
         }
+    }
+
+    private var holdView: PortalHoldView? = null
+
+    private fun startPortalHold(fab: View) {
+        val root = window.decorView as ViewGroup
+        val loc = IntArray(2); fab.getLocationInWindow(loc)
+        val r = fab.width / 2f
+        val holds = MakrosvetGate.holds(this)
+        val sprite = MakrosvetGate.peekerSprite(this, (r * 1.25f).toInt().coerceAtLeast(8))
+        holdView = PortalHoldView(this, loc[0] + r, loc[1] + fab.height / 2f, r, sprite, hint = holds < MakrosvetGate.HINT_HOLDS).apply {
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            elevation = 50f
+            onComplete = {
+                isLongPressTriggered = true
+                MakrosvetGate.countHold(this@MainActivity)
+                fab.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start()
+                openMakromonBattle()
+            }
+        }
+        root.addView(holdView)
+    }
+
+    private fun cancelPortalHold(fab: View) {
+        holdRunnable?.let { fab.removeCallbacks(it); holdRunnable = null }
+        holdView?.let { if (!it.completed) it.cancel() }
+        holdView = null
+    }
+
+    // ── Vykukující Makromon (docs/adr/0183) ───────────────────────────────────
+
+    private var lastTouchAt = 0L
+    private var forcePeek = false
+    private val peekCheck = Runnable { maybePeek() }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        lastTouchAt = android.os.SystemClock.uptimeMillis()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun schedulePeek() {
+        if (peekedThisLaunch) return
+        window.decorView.removeCallbacks(peekCheck)
+        window.decorView.postDelayed(peekCheck, MakrosvetGate.PEEK_IDLE_MS)
+    }
+
+    /** Jen na Dashboardu, bez otevřeného okna, po chvilce klidu; jednou za spuštění a podle [MakrosvetGate.shouldPeek]. */
+    private fun maybePeek() {
+        if (isFinishing || isDestroyed || peekedThisLaunch || portal != null) return
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        val idle = android.os.SystemClock.uptimeMillis() - lastTouchAt
+        if (idle < MakrosvetGate.PEEK_IDLE_MS) { window.decorView.postDelayed(peekCheck, MakrosvetGate.PEEK_IDLE_MS - idle); return }
+        val onDashboard = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) is DashboardFragment
+        val dialogOpen = supportFragmentManager.fragments.any { it is androidx.fragment.app.DialogFragment } ||
+            drawerLayout.isDrawerOpen(GravityCompat.END)
+        if (!onDashboard || dialogOpen || !(forcePeek || MakrosvetGate.shouldPeek(this))) return
+        val fab = findViewById<FloatingActionButton>(R.id.fabHome) ?: return
+        if (!fab.isShown) return
+        val loc = IntArray(2); fab.getLocationInWindow(loc)
+        val r = fab.width / 2f
+        val sprite = MakrosvetGate.peekerSprite(this, (r * 2.6f).toInt()) ?: return
+        val fabRect = android.graphics.RectF(loc[0].toFloat(), loc[1].toFloat(), loc[0] + fab.width.toFloat(), loc[1] + fab.height.toFloat())
+        val corner = fab.shapeAppearanceModel.topLeftCornerSize.getCornerSize(android.graphics.RectF(0f, 0f, fab.width.toFloat(), fab.height.toFloat()))
+        peekedInProcess = true
+        MakrosvetGate.markPeeked(this)
+        val root = window.decorView as ViewGroup
+        root.addView(MakromonPeekView(this, loc[0] + r, loc[1] + fab.height / 2f, r, sprite, fabRect, corner).apply {
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            elevation = 40f
+        })
     }
 
     /**

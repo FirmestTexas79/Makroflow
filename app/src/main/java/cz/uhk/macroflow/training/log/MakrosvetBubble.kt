@@ -24,6 +24,7 @@ object MakrosvetBubble {
     /** [setsToday] = počet dnešních sérií včetně právě zapsané (+2 ⚡ jen do denního stropu). */
     fun show(anchor: View, setsToday: Int) {
         val ctx = anchor.context
+        if (!cz.uhk.macroflow.common.MakrosvetGate.gameEnabled(ctx)) return      // Herní část vypnutá (docs/adr/0183)
         val main = generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }
             .filterIsInstance<MainActivity>().firstOrNull() ?: return
         val dp = ctx.resources.displayMetrics.density

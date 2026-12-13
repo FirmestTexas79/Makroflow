@@ -193,7 +193,17 @@ class AppSettingsFragment : Fragment() {
 
     private fun buildGame(box: LinearLayout) {
         val ctx = requireContext()
+        val gameRows = mutableListOf<View>()
+        box.addView(row(box, R.drawable.ic_line_star, "Herní část", "Vypnutá = čistý fitness tracker: bez parťáka, bublin, vykukování a vstupu do Makrosvěta").also { r ->
+            switchOf(r, MakrosvetGate.gameEnabled(ctx)) { on ->
+                MakrosvetGate.setGameEnabled(ctx, on)
+                gameRows.forEach { it.alpha = if (on) 1f else 0.45f; it.findViewById<View>(R.id.swSetting).isEnabled = on }
+                (activity as? MainActivity)?.updateMakromonVisibility()
+            }
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_paw, "Parťák na obrazovce", "Aktivní Makromon se prochází po spodní liště").also { r ->
+            gameRows += r
             switchOf(r, AppSettings.companionOnScreen(ctx)) { on ->
                 AppSettings.setCompanionOnScreen(ctx, on)
                 (activity as? MainActivity)?.updateMakromonVisibility()
@@ -201,12 +211,15 @@ class AppSettingsFragment : Fragment() {
         })
         box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_music, "Hudba v Makrosvětě", "Melodie lokací – město, louka, hory, jeskyně").also { r ->
+            gameRows += r
             switchOf(r, AppSettings.musicEnabled(ctx)) { GameAudio.setMusicEnabled(ctx, it) }
         })
         box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_speaker, "Zvukové efekty", "Začátek souboje, chycení a vítězství").also { r ->
+            gameRows += r
             switchOf(r, AppSettings.sfxEnabled(ctx)) { AppSettings.setSfxEnabled(ctx, it) }
         })
+        if (!MakrosvetGate.gameEnabled(ctx)) gameRows.forEach { it.alpha = 0.45f; it.findViewById<View>(R.id.swSetting).isEnabled = false }
     }
 
     // ── Trénink ─────────────────────────────────────────────────────────────

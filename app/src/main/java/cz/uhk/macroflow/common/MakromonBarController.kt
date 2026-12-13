@@ -55,7 +55,7 @@ class MakromonBarController(
         val activeCaughtDate = prefs.getLong("currentOnBarCaughtDate", -1L)
 
         // Parťák jde v Nastavení schovat (zakrývá spodní část obrazovek) – docs/adr/0022
-        if (!acquired || activeCaughtDate == -1L || !AppSettings.companionOnScreen(activity)) {
+        if (!acquired || activeCaughtDate == -1L || !AppSettings.companionOnScreen(activity) || !MakrosvetGate.gameEnabled(activity)) {
             hide()
             return
         }
@@ -131,7 +131,7 @@ class MakromonBarController(
         }
         val gestures = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
-            override fun onSingleTapUp(e: MotionEvent): Boolean { behavior?.onSpriteClicked(); return true }
+            override fun onSingleTapUp(e: MotionEvent): Boolean { behavior?.onSpriteClicked(); showGateBubble(); return true }
             override fun onLongPress(e: MotionEvent) {
                 val (x, y) = point(e)
                 if (behavior?.grab(x, y) == true) {
@@ -151,6 +151,47 @@ class MakromonBarController(
             } else gestures.onTouchEvent(e)
             true
         }
+    }
+
+    private var gateBubble: android.widget.TextView? = null
+
+    /** Parťák jako brána (docs/adr/0183): po klepnutí na chvíli bublina „Jdeme do Makrosvěta? ▸“. */
+    private fun showGateBubble() {
+        if (gateBubble != null) return
+        val root = activity.window.decorView as android.view.ViewGroup
+        val dp = activity.resources.displayMetrics.density
+        val bubble = android.widget.TextView(activity).apply {
+            text = "Jdeme do Makrosvěta? ▸"
+            textSize = 14f
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(activity, R.font.jersey_15)
+            setTextColor(0xFFFEFAE0.toInt())
+            setPadding((14 * dp).toInt(), (8 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 12 * dp; setColor(0xF0131B0D.toInt()); setStroke((1.5f * dp).toInt(), 0xFFE9B072.toInt())
+            }
+            elevation = 30f
+            alpha = 0f
+            setOnClickListener {
+                it.performHapticFeedback(Haptics.CONFIRM)
+                dismissGateBubble()
+                activity.openMakromonBattle()
+            }
+        }
+        root.addView(bubble, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+        gateBubble = bubble
+        bubble.post {
+            val loc = IntArray(2); ivPokemon.getLocationInWindow(loc)
+            bubble.x = (loc[0] + ivPokemon.width / 2f - bubble.width / 2f).coerceIn(8 * dp, root.width - bubble.width - 8 * dp)
+            bubble.y = loc[1] - bubble.height - 6 * dp
+            bubble.animate().alpha(1f).setDuration(160).start()
+        }
+        bubble.postDelayed({ dismissGateBubble() }, 3500)
+    }
+
+    private fun dismissGateBubble() {
+        val b = gateBubble ?: return
+        gateBubble = null
+        b.animate().alpha(0f).setDuration(160).withEndAction { (b.parent as? android.view.ViewGroup)?.removeView(b) }.start()
     }
 
     private fun startBehavior(makromonId: String, shiny: Boolean) {
