@@ -88,7 +88,9 @@ object TrainingWidget {
         val dayName = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
         val kind = WorkoutTemplates.Kind.fromPlanType(
             ctx.getSharedPreferences("TrainingPrefs", Context.MODE_PRIVATE).getString("type_$dayName", "rest"))
-        val plan = kind?.let { WorkoutTemplates.label(WorkoutTemplates.key(it, WorkoutTemplates.variantForDays(it, days, todayDay))) }
+        // co se dnes opravdu cvičilo má přednost před plánem (jako karta v Plánu) – jinak „Dnes volno · dnes 2 série“
+        val trained = days.filter { it.day == todayDay }.maxByOrNull { it.sets }?.template?.let { WorkoutTemplates.label(it) }
+        val plan = trained ?: kind?.let { WorkoutTemplates.label(WorkoutTemplates.key(it, WorkoutTemplates.variantForDays(it, days, todayDay))) }
         return TrainingWidgetModel.build(rest, System.currentTimeMillis(), QuickWorkout.endedAt(ctx),
             rest?.exerciseId?.let { ExerciseLibrary.byId(it)?.name }, plan, doneToday)
     }
