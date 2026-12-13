@@ -44,16 +44,17 @@ object RestNotifier {
     fun update(ctx: Context, s: RestState?, status: RestStatus, postEnd: Boolean = true) {
         val nm = NotificationManagerCompat.from(ctx)
         // vypnuto v Nastavení → pauza jen v aplikaci, bez notifikace a budíku
-        when (if (cz.uhk.macroflow.common.AppSettings.restReminder(ctx)) status else RestStatus.None) {
+        val st = if (cz.uhk.macroflow.common.AppSettings.restReminder(ctx)) status else RestStatus.None
+        when (st) {
             is RestStatus.Running -> {
-                schedule(ctx, status.endAt)
+                schedule(ctx, st.endAt)
                 runCatching { nm.cancel(ID_END) }
-                post(ctx, ID_RUNNING, build(ctx, s ?: return, running = true, endAt = status.endAt))
+                post(ctx, ID_RUNNING, build(ctx, s ?: return, running = true, endAt = st.endAt))
             }
             is RestStatus.Over -> {
                 cancelAlarm(ctx)
                 runCatching { nm.cancel(ID_RUNNING) }
-                if (postEnd) post(ctx, ID_END, build(ctx, s ?: return, running = false, endAt = status.endAt))
+                if (postEnd) post(ctx, ID_END, build(ctx, s ?: return, running = false, endAt = st.endAt))
             }
             RestStatus.None -> {
                 cancelAlarm(ctx)
