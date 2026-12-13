@@ -166,6 +166,29 @@ class AppSettingsFragment : Fragment() {
         }
     }
 
+    /** Osa (jedna volba) a pak kotouče (víc voleb); uloží se a hned platí v zápisu série. */
+    private fun pickGymSetup(onDone: () -> Unit) {
+        val ctx = requireContext()
+        val g = cz.uhk.macroflow.training.equipment.GymSetup
+        val kg = cz.uhk.macroflow.training.equipment.RigMath::kg
+        var bar = g.barKg
+        MaterialAlertDialogBuilder(ctx).setTitle("Osa")
+            .setSingleChoiceItems(g.BAR_OPTIONS.map { "Osa ${kg(it)} kg" }.toTypedArray(), g.BAR_OPTIONS.indexOf(bar).coerceAtLeast(0)) { _, i -> bar = g.BAR_OPTIONS[i] }
+            .setNegativeButton("Zrušit", null)
+            .setPositiveButton("Dál") { _, _ ->
+                val checked = g.PLATE_OPTIONS.map { it in g.plates }.toBooleanArray()
+                MaterialAlertDialogBuilder(ctx).setTitle("Kotouče v posilovně")
+                    .setMultiChoiceItems(g.PLATE_OPTIONS.map { "${kg(it)} kg" }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+                    .setNegativeButton("Zrušit", null)
+                    .setPositiveButton("Uložit") { _, _ ->
+                        val plates = g.PLATE_OPTIONS.filterIndexed { i, _ -> checked[i] }
+                        if (plates.isEmpty()) { Toast.makeText(ctx, "Vyber aspoň jeden kotouč", Toast.LENGTH_SHORT).show(); return@setPositiveButton }
+                        AppSettings.saveGymSetup(ctx, bar, plates)
+                        onDone()
+                    }.show()
+            }.show()
+    }
+
     // ── Makrosvět ───────────────────────────────────────────────────────────
 
     private fun buildGame(box: LinearLayout) {
@@ -190,6 +213,21 @@ class AppSettingsFragment : Fragment() {
 
     private fun buildTraining(box: LinearLayout) {
         val ctx = requireContext()
+        box.addView(row(box, R.drawable.ic_ls_lift, "Osa a kotouče", "Co máš v posilovně – podle toho ukáže, co naložit na každou stranu").also { r ->
+            val value = r.findViewById<TextView>(R.id.tvSettingValue)
+            fun show() {
+                val g = cz.uhk.macroflow.training.equipment.GymSetup
+                value.visibility = View.VISIBLE
+                value.text = "${cz.uhk.macroflow.training.equipment.RigMath.kg(g.barKg)} kg · ${g.plates.size} kotoučů"
+            }
+            show(); chevron(r)
+            r.setOnClickListener { pickGymSetup { show() } }
+        })
+        box.addView(divider())
+        box.addView(row(box, R.drawable.ic_line_sun, "Nezhasínat obrazovku", "Během rozdělaného tréninku zůstane displej rozsvícený").also { r ->
+            switchOf(r, AppSettings.keepAwakeInWorkout(ctx)) { on -> AppSettings.setKeepAwakeInWorkout(ctx, on) }
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_ls_lift, "Série z kamery do deníku", "Po sérii naměřené kamerou se sama zapíše váha, opakování, tempo i RIR").also { r ->
             switchOf(r, AppSettings.cameraToDiary(ctx)) { on -> AppSettings.setCameraToDiary(ctx, on) }
         })

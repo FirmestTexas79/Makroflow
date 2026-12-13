@@ -31,6 +31,9 @@ enum class Rig(val label: String, val weightHint: String) {
 
     val usesPlates: Boolean get() = this == OLYMPIC_BAR || this == MACHINE_BOTH || this == MACHINE_ONE
 
+    /** Popisek pole váhy – u osy podle osy z Nastavení ([GymSetup]). */
+    val hint: String get() = if (this == OLYMPIC_BAR) "Celkem včetně osy ${RigMath.kg(GymSetup.barKg)} kg" else weightHint
+
     companion object {
         const val OLYMPIC_BAR_KG = 20.0
         const val STACK_BLOCK_KG = 5.0
@@ -73,6 +76,19 @@ enum class Rig(val label: String, val weightHint: String) {
     }
 }
 
+/**
+ * Vybavení tvé posilovny (docs/adr/0184): váha osy a kotouče, které tam mají. Nastavuje se v Nastavení → Trénink,
+ * výchozí = olympijská osa 20 kg a kotouče 20 / 10 / 5 / 2,5 / 1,25.
+ */
+object GymSetup {
+    val BAR_OPTIONS = listOf(20.0, 15.0, 10.0)
+    val PLATE_OPTIONS = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25, 0.5)
+    @Volatile var barKg: Double = Rig.OLYMPIC_BAR_KG
+    @Volatile var plates: List<Double> = Rig.PLATES
+
+    fun reset() { barKg = Rig.OLYMPIC_BAR_KG; plates = Rig.PLATES }
+}
+
 /** Výpočty pro obrázek a popisek. */
 object RigMath {
 
@@ -82,7 +98,7 @@ object RigMath {
 
     /** Váha na jednu stranu k naložení (osa: bez osy, stroj na obě strany: půlka, na jednu: celá). */
     fun perSideKg(rig: Rig, weightKg: Double): Double = when (rig) {
-        Rig.OLYMPIC_BAR -> ((weightKg - Rig.OLYMPIC_BAR_KG) / 2).coerceAtLeast(0.0)
+        Rig.OLYMPIC_BAR -> ((weightKg - GymSetup.barKg) / 2).coerceAtLeast(0.0)
         Rig.MACHINE_BOTH -> (weightKg / 2).coerceAtLeast(0.0)
         Rig.MACHINE_ONE -> weightKg.coerceAtLeast(0.0)
         else -> 0.0
@@ -92,7 +108,7 @@ object RigMath {
      * Kotouče na jednu stranu – od největšího (jako se nakládají). [remainderKg] = co nejde
      * poskládat (např. 21 kg na osu: 0,5 kg na stranu chybí).
      */
-    fun plates(perSideKg: Double, inventory: List<Double> = Rig.PLATES): Plates {
+    fun plates(perSideKg: Double, inventory: List<Double> = GymSetup.plates): Plates {
         var left = (perSideKg * 100).roundToInt()          // v setinách kg, bez chyb plovoucí čárky
         val out = mutableListOf<Double>()
         for (p in inventory.sortedDescending()) {
@@ -138,8 +154,8 @@ object RigMath {
             Rig.DUMBBELL_SINGLE -> "1 × ${kg(w)} kg"
             Rig.STRAIGHT_BAR, Rig.EZ_BAR -> "${rig.label} ${kg(w)} kg"
             Rig.OLYMPIC_BAR -> {
-                if (w < Rig.OLYMPIC_BAR_KG) "Jen osa 20 kg (zapsáno ${kg(w)} kg)"
-                else platesText(plates(rig, w), "osa 20 kg")
+                if (w < GymSetup.barKg) "Jen osa ${kg(GymSetup.barKg)} kg (zapsáno ${kg(w)} kg)"
+                else platesText(plates(rig, w), "osa ${kg(GymSetup.barKg)} kg")
             }
             Rig.MACHINE_BOTH -> platesText(plates(rig, w), "celkem ${kg(w)} kg")
             Rig.MACHINE_ONE -> platesText(plates(rig, w), "jen jedna strana")

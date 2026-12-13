@@ -132,7 +132,7 @@ object LogSetSheet {
         val chipsEq = v.findViewById<ChipGroup>(R.id.chipsEquipment)
         fun subText() = when {
             bodyweight -> "Váha = přidaná zátěž (vesta, kotouč); 0 = jen vlastní váha"
-            rig != null -> rig!!.weightHint
+            rig != null -> rig!!.hint
             exercise.equipment == Equipment.DUMBBELL -> "Váha jedné jednoručky"
             exercise.equipment == Equipment.BARBELL -> "Celková váha včetně osy"
             else -> "Váha na stroji / kladce"

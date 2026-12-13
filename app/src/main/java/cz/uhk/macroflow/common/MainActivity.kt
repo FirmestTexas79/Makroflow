@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav.itemActiveIndicatorColor = null
 
         // ── Výchozí fragment ──────────────────────────────────────────
+        AppSettings.loadGymSetup(this)
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
         resumeSession = savedInstanceState?.getBundle(KEY_RESUME_SESSION)
 

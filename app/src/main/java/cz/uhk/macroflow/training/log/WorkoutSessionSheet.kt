@@ -23,6 +23,7 @@ import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.data.WorkoutSetEntity
 import cz.uhk.macroflow.training.atlas.ExerciseDetailSheet
 import cz.uhk.macroflow.training.exercises.ExerciseLibrary
+import cz.uhk.macroflow.training.exercises.Exercise
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -143,6 +144,9 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             // tahem při scrollování se trénink zavíral – jen křížkem / zpět (docs/adr/0159)
             d.behavior.isDraggable = false
+            // obrazovka během tréninku nezhasne (docs/adr/0184, Q2) – příznak zmizí sám se zavřením okna
+            if (cz.uhk.macroflow.common.AppSettings.keepAwakeInWorkout(requireContext()))
+                d.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 
@@ -183,7 +187,9 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     /** Co okno potřebuje, spočítané mimo hlavní vlákno (docs/adr/0141). [byExercise] = historie cviků šablony. */
     private class SessionData(
         val entities: List<WorkoutSetEntity>, val ids: List<String>,
-        val byExercise: Map<String, List<LoggedSet>>, val insights: Map<String, ExerciseInsight>, val lastOther: LoggedSet?
+        val byExercise: Map<String, List<LoggedSet>>, val insights: Map<String, ExerciseInsight>, val lastOther: LoggedSet?,
+        /** Dnešní náhrady za obsazené stroje: původní → náhrada (docs/adr/0184). */
+        val subs: Map<String, String> = emptyMap()
     )
 
     /**
@@ -198,20 +204,25 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         val custom = customIds
         val defaults = WorkoutTemplates.DEFAULTS[key()].orEmpty()
         val sameKind = if (custom != null) "-" else "${kind.name}_%"
+        val app = requireContext().applicationContext
+        val session = editKey ?: key()
         observeJob = viewLifecycleOwner.lifecycleScope.launch {
             dao.template(editKey ?: key())
                 .map { rows -> rows.map { it.exerciseId }.let { saved -> custom?.let { saved.ifEmpty { it } } ?: saved.ifEmpty { defaults } } }
                 .distinctUntilChanged()
-                .flatMapLatest { ids ->
+                .flatMapLatest { planned ->
                     val today = LocalDate.now()
-                    dao.forSession(ids, today.toString(), sameKind).distinctUntilChanged().map { sets -> prepare(sets, ids, today, custom != null) }
+                    val subs = Substitutes.today(app, today.toString(), session)
+                    val ids = Substitutes.apply(planned, subs)
+                    dao.forSession(ids, today.toString(), sameKind).distinctUntilChanged().map { sets -> prepare(sets, ids, today, custom != null, subs) }
                 }
                 .flowOn(Dispatchers.Default)
                 .collect { render(it) }
         }
     }
 
-    private fun prepare(entities: List<WorkoutSetEntity>, ids: List<String>, today: LocalDate, custom: Boolean): SessionData {
+    private fun prepare(entities: List<WorkoutSetEntity>, ids: List<String>, today: LocalDate, custom: Boolean,
+                        subs: Map<String, String> = emptyMap()): SessionData {
         val todayDay = today.toEpochDay().toInt()
         val logged = WorkoutRepository.toLogged(entities)
         val byExercise = logged.groupBy { it.exerciseId }
@@ -219,7 +230,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             .associate { e -> e.id to ExerciseInsight.of(e, byExercise[e.id].orEmpty(), todayDay) }
         val lastOther = if (custom) null
             else logged.filter { WorkoutTemplates.parse(it.template)?.first == kind && it.day < todayDay }.maxByOrNull { it.day }
-        return SessionData(entities, ids, byExercise, insights, lastOther)
+        return SessionData(entities, ids, byExercise, insights, lastOther, subs)
     }
 
     private fun render(data: SessionData) {
@@ -270,7 +281,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             val readyW = insight.readyWeightKg?.let { loopAdjust(it, Progression.increment(e), tr) }
             val row = layoutInflater.inflate(R.layout.item_session_exercise, box, false)
             row.findViewById<TextView>(R.id.tvSxIndex).text = (i + 1).toString()
-            row.findViewById<TextView>(R.id.tvSxName).text = e.name
+            val replaced = data.subs.entries.firstOrNull { it.value == e.id }?.key?.let { ExerciseLibrary.byId(it) }
+            row.findViewById<TextView>(R.id.tvSxName).text = if (replaced != null) "${e.name} ⇄" else e.name
             val range = Progression.repRange(e)
             val todaySets = entities.filter { it.exerciseId == e.id && it.date == today.toString() }.sortedBy { it.createdAt }
             row.findViewById<TextView>(R.id.tvSxModel).text = insight.estimate?.let { est ->
@@ -279,7 +291,9 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 "1RM ≈ ${LogSetSheet.rm(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno"
             } ?: ("Rozsah ${range.min}–${range.max} opakování · " +
                 if (todaySets.isEmpty()) "zatím bez zápisu" else "první zápis dnes, odhad 1RM od příště")
+            if (replaced != null) row.findViewById<TextView>(R.id.tvSxModel).let { it.text = "Náhrada za ${replaced.name} (jen dnes) · " + it.text }
             row.findViewById<View>(R.id.rowExHeader).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }
+            row.findViewById<View>(R.id.btnSxSwap).setOnClickListener { pickSubstitute(replaced ?: e, current = e, inSession = ids.toSet()) }
 
             row.findViewById<TextView>(R.id.tvSxReady).text = readyW?.let { "${LogSetSheet.kg(it)} kg × ${insight.readyReps}" }
                 ?: if (Progression.increment(e) == 0.0) "${insight.readyReps} opakování" else "${range.min}–${range.max} ×"
@@ -315,6 +329,30 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             }
             box.addView(row)
         }
+    }
+
+    /**
+     * Stroj obsazený (docs/adr/0184): až tři cviky na stejnou partii; u náhrady i „Zpět na původní“.
+     * Platí jen dnes v tomhle tréninku, šablona se nemění.
+     */
+    private fun pickSubstitute(original: Exercise, current: Exercise, inSession: Set<String>) {
+        val ctx = requireContext()
+        val options = Substitutes.forExercise(original, exclude = inSession - current.id)
+        val labels = mutableListOf<String>()
+        val targets = mutableListOf<String?>()
+        if (current.id != original.id) { labels += "↩ Zpět na ${original.name}"; targets += null }
+        options.filter { it.id != current.id }.forEach { o ->
+            labels += "${o.name} · ${o.equipment.label}"; targets += o.id
+        }
+        if (targets.isEmpty()) { android.widget.Toast.makeText(ctx, "Na tuhle partii jinou náhradu nemám", android.widget.Toast.LENGTH_SHORT).show(); return }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle("Náhrada za ${original.name}")
+            .setItems(labels.toTypedArray()) { _, i ->
+                Substitutes.set(ctx, LocalDate.now().toString(), editKey ?: key(), original.id, targets[i])
+                observe()
+            }
+            .setNegativeButton("Zrušit", null)
+            .show()
     }
 
     /** Křížek u série je v posilovně snadné trefit omylem – smaže hned, ale dá se vrátit (jako „Co jsem snědl“). */

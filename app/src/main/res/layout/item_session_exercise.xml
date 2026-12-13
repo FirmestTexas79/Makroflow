@@ -116,11 +116,18 @@
             android:layout_marginTop="4dp"
             app:chipSpacingHorizontal="6dp" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSxLog"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="46dp"
-            android:layout_marginTop="6dp"
             android:backgroundTint="@color/brand_dark"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -130,5 +137,23 @@
             app:icon="@drawable/ic_line_plus"
             app:iconGravity="textStart"
             app:iconTint="@color/brand_cream" />
+
+        <!-- Stroj obsazený → náhrada na stejnou partii jen pro dnešek (docs/adr/0184) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSxSwap"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:contentDescription="Náhrada za obsazený stroj"
+            android:text="Náhrada"
+            android:textColor="@color/brand_dark"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_line_swap"
+            app:iconTint="@color/brand_dark"
+            app:strokeColor="@color/brand_dark_alpha12" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -92,4 +92,17 @@ class RigTest {
         assertEquals("EZ činka 30 kg", RigMath.summary(Rig.EZ_BAR, 30.0))
         assertEquals("Na stranu 1,25 kg (chybí 0,5 kg na stranu) · osa 20 kg", RigMath.summary(Rig.OLYMPIC_BAR, 23.5))
     }
+
+    @Test fun `vlastni osa a kotouce z Nastaveni`() {
+        try {
+            GymSetup.barKg = 15.0
+            GymSetup.plates = listOf(25.0, 15.0, 5.0, 1.25)
+            // 85 kg na 15kg ose = 35 na stranu = 25 + 5 + 5
+            val p = RigMath.plates(Rig.OLYMPIC_BAR, 85.0)
+            org.junit.Assert.assertEquals(listOf(25.0, 5.0, 5.0), p.perSide)
+            org.junit.Assert.assertEquals(0.0, p.remainderKg, 1e-9)
+            org.junit.Assert.assertTrue(RigMath.summary(Rig.OLYMPIC_BAR, 85.0).endsWith("osa 15 kg"))
+            org.junit.Assert.assertEquals("Celkem včetně osy 15 kg", Rig.OLYMPIC_BAR.hint)
+        } finally { GymSetup.reset() }
+    }
 }

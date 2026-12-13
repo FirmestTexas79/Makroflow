@@ -57,6 +57,22 @@ object AppSettings {
 
     // ── Posilovna ↔ Makrosvět (docs/adr/0065, bod 5) ─────────────────────────
 
+    /** Osa a kotouče tvé posilovny (docs/adr/0184) – načte se do [GymSetup] při startu a po změně. */
+    fun loadGymSetup(ctx: Context) {
+        val p = prefs(ctx)
+        cz.uhk.macroflow.training.equipment.GymSetup.barKg = p.getFloat("gym_bar_kg", 20f).toDouble()
+        p.getString("gym_plates", null)?.split(',')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.isNotEmpty() }
+            ?.let { cz.uhk.macroflow.training.equipment.GymSetup.plates = it }
+    }
+    fun saveGymSetup(ctx: Context, barKg: Double, plates: List<Double>) {
+        prefs(ctx).edit().putFloat("gym_bar_kg", barKg.toFloat()).putString("gym_plates", plates.joinToString(",")).apply()
+        loadGymSetup(ctx)
+    }
+
+    /** Během rozdělaného tréninku nezhasínat obrazovku (docs/adr/0184). */
+    fun keepAwakeInWorkout(ctx: Context) = prefs(ctx).getBoolean("keep_awake_workout", true)
+    fun setKeepAwakeInWorkout(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("keep_awake_workout", on).apply()
+
     /** Bublina „+2 ⚡ · Skok do Makrosvěta“ po zápisu série. */
     fun gymBubble(ctx: Context) = prefs(ctx).getBoolean("gym_bubble", true)
     fun setGymBubble(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("gym_bubble", on).apply()
