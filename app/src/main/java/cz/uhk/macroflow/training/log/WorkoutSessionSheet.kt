@@ -275,6 +275,17 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 16 * d; setColor(ContextCompat.getColor(requireContext(), R.color.brand_primary_alpha10)) }
             layoutParams = android.view.ViewGroup.MarginLayoutParams(-1, -2).apply { bottomMargin = (8 * d).toInt() }
         })
+        // tréninková mapa: opakovaná bolest u partie za 4 týdny (docs/adr/0185)
+        val pain = TrainingMap.painful(TrainingMap.of(data.byExercise.values.flatten(), today.toEpochDay().toInt()))
+        if (pain.isNotEmpty()) box.addView(TextView(requireContext()).apply {
+            val d = resources.displayMetrics.density
+            text = "🤕 Za poslední 4 týdny jsi u " + pain.joinToString(", ") { (m, n) -> "${m.label} ${n}× označil bolest" } +
+                ". U těch cviků váhu nepřidávám – když to bolí dál, zvol Náhradu nebo lehčí den."
+            textSize = 13.5f; setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_dark))
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 16 * d; setColor(0x22E5392F) }
+            layoutParams = android.view.ViewGroup.MarginLayoutParams(-1, -2).apply { bottomMargin = (8 * d).toInt() }
+        })
         ids.mapNotNull { ExerciseLibrary.byId(it) }.forEachIndexed { i, e ->
             val history = data.byExercise[e.id].orEmpty()
             val insight = data.insights[e.id] ?: return@forEachIndexed
@@ -309,7 +320,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             val chips = row.findViewById<ChipGroup>(R.id.chipsSxToday)
             todaySets.forEachIndexed { n, s ->
                 chips.addView(Chip(requireContext()).apply {
-                    text = "${n + 1}.  ${label(s.weightKg, s.reps, s.slowEccentric, s.rir, s.setKind)}"
+                    text = "${n + 1}.  ${label(s.weightKg, s.reps, s.slowEccentric, s.rir, s.setKind)}" +
+                        SetTag.decode(s.tags).joinToString("") { " " + it.emoji }
                     isCloseIconVisible = true
                     closeIconContentDescription = "Smazat sérii"
                     chipBackgroundColor = ContextCompat.getColorStateList(requireContext(), R.color.brand_primary_alpha10)

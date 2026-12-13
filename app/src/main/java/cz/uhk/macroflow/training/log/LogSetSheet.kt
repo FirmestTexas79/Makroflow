@@ -240,6 +240,24 @@ object LogSetSheet {
         v.findViewById<View>(R.id.btnRirPlus).setOnClickListener { rir = (rir + 1).coerceAtMost(StrengthModel.MAX_RIR); refresh() }
 
         // ── Druh série: rozehřívací a dojížděcí jedou s menším procentem pracovní váhy ──
+        // štítky (docs/adr/0185): víc najednou; „do selhání“ zároveň nastaví 0 opakování v rezervě
+        val tags = mutableSetOf<SetTag>()
+        val chipsTags = v.findViewById<ChipGroup>(R.id.chipsSetTags)
+        SetTag.entries.forEach { t ->
+            chipsTags.addView(Chip(ctx).apply {
+                text = "${t.emoji} ${t.label}"
+                isCheckable = true; isCheckedIconVisible = false
+                chipBackgroundColor = ColorStateList(states, intArrayOf(dark, ctx.getColor(R.color.brand_primary_alpha10)))
+                setTextColor(ColorStateList(states, intArrayOf(cream, dark)))
+                chipStrokeWidth = 0f
+                textSize = 13f
+                setOnCheckedChangeListener { _, on ->
+                    if (on) tags += t else tags -= t
+                    if (on && t == SetTag.FAILURE) { rir = 0; refresh() }
+                }
+            })
+        }
+
         val chipsKind = v.findViewById<ChipGroup>(R.id.chipsSetKind)
         val po = ProgressiveOverload.DEFAULT
         SetKind.entries.forEach { k ->
@@ -278,7 +296,8 @@ object LogSetSheet {
             val entity = WorkoutSetEntity(
                 date = LocalDate.now().toString(), createdAt = System.currentTimeMillis(),
                 exerciseId = exercise.id, weightKg = weight, reps = reps,
-                slowEccentric = swSlow.isChecked, template = template, rir = rir, kind = kind.name
+                slowEccentric = swSlow.isChecked, template = template, rir = rir, kind = kind.name,
+                tags = SetTag.encode(tags)
             )
             val e1 = StrengthModel.setEstimate(entity.toLogged())
             val isPr = kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest)

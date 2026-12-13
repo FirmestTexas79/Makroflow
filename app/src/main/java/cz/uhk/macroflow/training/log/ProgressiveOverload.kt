@@ -85,8 +85,31 @@ object ProgressiveOverload {
         sets.filter { it.exerciseId == exerciseId && it.day < today }.groupBy { it.day }.toSortedMap().values
             .map { day -> workingSets(day) }.filter { it.isNotEmpty() }
 
-    /** Návrh na příští trénink, nebo null bez historie. */
+    /** Návrh na příští trénink, nebo null bez historie. Štítky posledního tréninku ho můžou zbrzdit (docs/adr/0185). */
     fun decide(e: Exercise, sets: List<LoggedSet>, today: Int, p: Params = DEFAULT): Decision? {
+        val d = decideBase(e, sets, today, p) ?: return null
+        val work = sessions(sets, e.id, today).lastOrNull() ?: return d
+        val flagged = sets.filter { it.exerciseId == e.id && it.day == work.first().day }.flatMap { it.tags }.toSet()
+        return withTags(d, work.first().weightKg, flagged)
+    }
+
+    /**
+     * Bolest nebo technika minule: váha se nepřidá (zůstane, případně odlehčí), důvod to řekne.
+     * Ostatní štítky návrh nemění (lehké a do selhání už vyjadřují opakování a RIR).
+     */
+    fun withTags(d: Decision, lastWeight: Double, flagged: Set<SetTag>): Decision {
+        val why = when {
+            SetTag.PAIN in flagged -> "Minule jsi označil bolest"
+            SetTag.FORM in flagged -> "Minule jsi označil techniku"
+            else -> return d
+        }
+        val grows = d.weightKg > lastWeight || d.kind == Kind.ADD_WEIGHT || d.kind == Kind.HARDER_VARIANT
+        if (!grows) return d.copy(reason = "$why. ${d.reason}")
+        val tail = if (SetTag.PAIN in flagged) "a když to bolí dál, zvol Náhradu." else "a zpevni provedení – přidáme příště."
+        return d.copy(weightKg = lastWeight, kind = Kind.HOLD, reason = "$why – váhu zatím nepřidávej, drž ${LogSetSheet.kg(lastWeight)} kg $tail")
+    }
+
+    private fun decideBase(e: Exercise, sets: List<LoggedSet>, today: Int, p: Params): Decision? {
         val history = sessions(sets, e.id, today)
         val work = history.lastOrNull() ?: return null
         val w = work.first().weightKg

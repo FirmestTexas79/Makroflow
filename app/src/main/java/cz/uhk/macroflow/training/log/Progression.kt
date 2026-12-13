@@ -21,7 +21,8 @@ data class LoggedSet(
     val slowEccentric: Boolean = false,
     val template: String? = null,
     val rir: Int = StrengthModel.DEFAULT_RIR,
-    val kind: SetKind = SetKind.WORK
+    val kind: SetKind = SetKind.WORK,
+    val tags: Set<SetTag> = emptySet()
 )
 
 /**

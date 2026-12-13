@@ -48,10 +48,11 @@ object DataExport {
                 listOf(it.date, it.time, it.name, num(it.grams), it.calories.toString(), num(it.p), num(it.s), num(it.t), num(it.fiber),
                     num(it.sugar), num(it.satFat), num(it.salt), it.mealContext)
             }),
-        Table("trenink.csv", listOf("datum", "cvik_id", "cvik", "vaha_kg", "opakovani", "rir", "druh_serie", "pomale_spousteni", "sablona"),
+        Table("trenink.csv", listOf("datum", "cvik_id", "cvik", "vaha_kg", "opakovani", "rir", "druh_serie", "pomale_spousteni", "sablona", "stitky"),
             sets.sortedWith(compareBy({ it.date }, { it.createdAt })).map {
                 listOf(it.date, it.exerciseId, ExerciseLibrary.byId(it.exerciseId)?.name ?: "", num(it.weightKg), it.reps.toString(),
-                    it.rir.toString(), it.kind, if (it.slowEccentric) "1" else "0", it.template ?: "")
+                    it.rir.toString(), it.kind, if (it.slowEccentric) "1" else "0", it.template ?: "",
+                    cz.uhk.macroflow.training.log.SetTag.decode(it.tags).joinToString(" ") { t -> t.label })
             }),
         Table("checkin.csv", listOf("datum", "vaha_kg", "energie", "spanek", "hlad", "nalada"),
             checkIns.sortedBy { it.date }.map {

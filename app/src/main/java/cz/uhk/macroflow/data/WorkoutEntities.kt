@@ -32,14 +32,17 @@ data class WorkoutSetEntity(
     val template: String? = null,
     val rir: Int = 2,
     @androidx.room.ColumnInfo(defaultValue = "WORK") val kind: String = "WORK",
-    @androidx.room.ColumnInfo(defaultValue = "0") val totalWeight: Boolean = true
+    @androidx.room.ColumnInfo(defaultValue = "0") val totalWeight: Boolean = true,
+    /** Štítky série (SetTag, čárkou: PAIN,FORM…) – docs/adr/0185. */
+    @androidx.room.ColumnInfo(defaultValue = "") val tags: String = ""
 ) {
     val setKind get() = cz.uhk.macroflow.training.log.SetKind.entries.firstOrNull { it.name == kind } ?: cz.uhk.macroflow.training.log.SetKind.WORK
 
     fun toLogged(order: Int = 0) = LoggedSet(
         id = id, day = java.time.LocalDate.parse(date).toEpochDay().toInt(),
         exerciseId = exerciseId, weightKg = weightKg, reps = reps, order = order,
-        slowEccentric = slowEccentric, template = template, rir = rir, kind = setKind
+        slowEccentric = slowEccentric, template = template, rir = rir, kind = setKind,
+        tags = cz.uhk.macroflow.training.log.SetTag.decode(tags)
     )
 }
 

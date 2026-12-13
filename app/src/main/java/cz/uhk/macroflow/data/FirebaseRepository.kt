@@ -262,7 +262,7 @@ object FirebaseRepository {
             "date" to set.date, "createdAt" to set.createdAt, "exerciseId" to set.exerciseId,
             "weightKg" to set.weightKg, "reps" to set.reps,
             "slowEccentric" to set.slowEccentric, "template" to set.template, "rir" to set.rir, "kind" to set.kind,
-            "totalWeight" to set.totalWeight
+            "totalWeight" to set.totalWeight, "tags" to set.tags
         )
         userDoc().collection("workout_sets").document(set.createdAt.toString()).set(data, SetOptions.merge()).await()
     }
@@ -286,7 +286,8 @@ object FirebaseRepository {
                 rir = (doc.getLong("rir") ?: 2L).toInt(),
                 kind = doc.getString("kind") ?: "WORK",
                 // chybí = zápis ze staré verze (stroj: váha na stranu) – převede MachineWeightUpgrade
-                totalWeight = doc.getBoolean("totalWeight") ?: false
+                totalWeight = doc.getBoolean("totalWeight") ?: false,
+                tags = doc.getString("tags") ?: ""
             )
         }
     }
