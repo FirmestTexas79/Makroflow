@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parťák 2×2 (docs/adr/0187); obnova po odchodu z aplikace, při přepnutí Herní části a jednou za 30 min. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_partner_description"
+    android:initialLayout="@layout/widget_partner"
+    android:previewLayout="@layout/widget_partner"
+    android:previewImage="@drawable/ic_logo_black"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="90dp"
+    android:minResizeHeight="90dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

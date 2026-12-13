@@ -152,6 +152,18 @@
                 android:resource="@xml/widget_training_info" />
         </receiver>
 
+        <receiver
+            android:name=".widget.PartnerWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_partner_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_partner_info" />
+        </receiver>
+
         <service
             android:name=".tiles.WorkoutTileService"
             android:exported="true"

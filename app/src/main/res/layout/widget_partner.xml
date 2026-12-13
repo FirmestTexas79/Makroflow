@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Parťák 2×2 (docs/adr/0187): celý obsah je bitmapa z PartnerWidgetRenderer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/imgWidgetPartner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_quick_bg"
+        android:contentDescription="Makroflow – parťák"
+        android:padding="28dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_logo_black" />
+</FrameLayout>

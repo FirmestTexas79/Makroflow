@@ -26,7 +26,10 @@ object MakrosvetGate {
 
     /** Herní část: vypnutá = čistý fitness tracker (bez parťáka, bublin, vykukování a vstupu přes tlačítko). */
     fun gameEnabled(ctx: Context) = prefs(ctx).getBoolean("game_enabled", true)
-    fun setGameEnabled(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("game_enabled", on).apply()
+    fun setGameEnabled(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean("game_enabled", on).commit()
+        cz.uhk.macroflow.widget.PartnerWidget.refresh(ctx)   // widget Parťák se schová / ukáže (docs/adr/0187)
+    }
 
     fun holds(ctx: Context) = prefs(ctx).getInt("holds", 0)
     fun countHold(ctx: Context) = prefs(ctx).edit().putInt("holds", holds(ctx) + 1).apply()

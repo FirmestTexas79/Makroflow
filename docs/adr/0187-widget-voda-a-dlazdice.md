@@ -35,3 +35,11 @@ Schválené pořadí Q6: Voda 1×1 + dlaždice → Rychlé přidání 1×1 → T
     „Začít trénink“.
 - Klepnutí během tréninku otevře rozdělaný trénink. Překreslení: každá změna pauzy, konec pauzy (budík pauzy
   i vlastní nepřesný budík widgetu), konec okna tréninku, odchod z aplikace, půlnoc.
+
+## Doplněk (13. 12.): widget Parťák 2×2 – tím je Q6 kompletní
+- Aktivní Makromon jako ostrý pixel art (ořez průhledných okrajů, celé násobky zvětšení, stín vpravo dole –
+  světlo zleva shora), jméno, „Lv 30“, lišta XP a „do levelu 31: 1 250 XP“.
+- **Jen s Herní částí** (0183): vypnutá → tichá karta „Herní část je vypnutá“; bez parťáka → „Parťáka najdeš
+  v Makrosvětě“. Přepnutí Herní části widget hned překreslí.
+- Klepnutí otevře aplikaci – do Makrosvěta se dál vstupuje portálem (podržení), widget ho neobchází.
+- Obnova: odchod z aplikace (XP, výměna parťáka), přepnutí Herní části, systémově jednou za 30 min.

@@ -280,6 +280,7 @@ class MainActivity : AppCompatActivity() {
         cz.uhk.macroflow.widget.MacroWidget.refresh(this)
         cz.uhk.macroflow.widget.WaterWidget.refresh(this)
         cz.uhk.macroflow.widget.TrainingWidget.refresh(this)
+        cz.uhk.macroflow.widget.PartnerWidget.refresh(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
