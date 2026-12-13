@@ -22,7 +22,10 @@ class RestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val ctx = context.applicationContext
         when (intent.action) {
-            ACTION_END -> if (RestTimer.claimAlert(ctx)) RestNotifier.vibrate(ctx)
+            ACTION_END -> {
+                if (RestTimer.claimAlert(ctx)) RestNotifier.vibrate(ctx)
+                cz.uhk.macroflow.widget.TrainingWidget.refresh(ctx)
+            }
             ACTION_PLUS -> RestTimer.plus30(ctx)
             ACTION_REPEAT -> {
                 val pending = goAsync()

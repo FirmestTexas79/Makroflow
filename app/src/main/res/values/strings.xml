@@ -230,6 +230,8 @@
     <string name="widget_water_description">Sklenice s dnešní vodou – klepnutím přidáš sklenici</string>
     <string name="widget_quick_add_label">Přidat jídlo</string>
     <string name="widget_quick_add_description">Jedním klepnutím rovnou do Rychlého přidání jídla</string>
+    <string name="widget_training_label">Trénink</string>
+    <string name="widget_training_description">Pauza s odpočtem, +30 s a Zopakovat sérii; jinak dnešní trénink</string>
     <string name="tile_workout_label">Začít trénink</string>
     <string name="tile_water_label">+1 voda</string>
 </resources>

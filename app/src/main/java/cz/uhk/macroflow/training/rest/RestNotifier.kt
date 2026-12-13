@@ -99,6 +99,12 @@ object RestNotifier {
         return b.build()
     }
 
+    /** Tlačítko notifikace / widgetu Trénink (+30 s, Zopakovat). */
+    fun action(ctx: Context, action: String): PendingIntent = broadcast(ctx, action)
+
+    /** Otevře rozdělaný trénink (s [edit] rovnou zápis další série). */
+    fun openSession(ctx: Context, edit: Boolean): PendingIntent = activity(ctx, if (edit) 2 else 1, edit)
+
     private fun broadcast(ctx: Context, action: String) = PendingIntent.getBroadcast(ctx, action.hashCode(),
         Intent(ctx, RestReceiver::class.java).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 

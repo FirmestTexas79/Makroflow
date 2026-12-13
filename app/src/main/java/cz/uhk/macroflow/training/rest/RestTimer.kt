@@ -45,6 +45,7 @@ object RestTimer {
         }.commit()
         _version.value = _version.value + 1
         RestNotifier.update(ctx.applicationContext, s, status(ctx))
+        runCatching { cz.uhk.macroflow.widget.TrainingWidget.refresh(ctx) }   // docs/adr/0187
     }
 
     private inline fun mutate(ctx: Context, f: (RestState?) -> RestState?) = synchronized(lock) {

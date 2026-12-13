@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Trénink 2×1 (docs/adr/0187): pauza s živým odpočtem (Chronometer – nic neběží na pozadí),
+     +30 s a Zopakovat; po pauze „Další série“; jinak dnešní trénink. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/areaTraining"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_quick_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvWtLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:text="TRÉNINK"
+            android:textColor="#BC6C25"
+            android:textSize="10sp" />
+
+        <Chronometer
+            android:id="@+id/chWtTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:textColor="@color/widget_fg"
+            android:textSize="26sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvWtTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            android:text="Začít trénink"
+            android:textColor="@color/widget_fg"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tvWtSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/widget_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/colWtButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnWtPlus"
+            android:layout_width="64dp"
+            android:layout_height="28dp"
+            android:background="@drawable/widget_pill_soft"
+            android:contentDescription="Přidat 30 sekund pauzy"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:text="+30 s"
+            android:textColor="@color/widget_fg"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btnWtRepeat"
+            android:layout_width="64dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/widget_pill_accent"
+            android:contentDescription="Zopakovat předešlou sérii"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:text="↻ Znovu"
+            android:textColor="#FEFAE0"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

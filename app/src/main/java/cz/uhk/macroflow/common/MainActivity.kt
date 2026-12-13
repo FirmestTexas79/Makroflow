@@ -279,6 +279,7 @@ class MainActivity : AppCompatActivity() {
         // Widget Makra: po odchodu z aplikace ukáže aktuální stav (jídlo, cíle, check-in)
         cz.uhk.macroflow.widget.MacroWidget.refresh(this)
         cz.uhk.macroflow.widget.WaterWidget.refresh(this)
+        cz.uhk.macroflow.widget.TrainingWidget.refresh(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

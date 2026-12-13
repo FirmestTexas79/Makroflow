@@ -25,3 +25,13 @@ Schválené pořadí Q6: Voda 1×1 + dlaždice → Rychlé přidání 1×1 → T
 - Miska s plusem na oranžovém kolečku a „Přidat jídlo“; klepnutí otevře aplikaci rovnou v Rychlém přidání
   (`QuickFoodSheet`). Obsah se nemění, takže widget nic nepočítá ani neobnovuje.
 - Barvy widgetů na ploše jsou v `widget_bg` / `widget_fg` (krémová ve dne, tmavě olivová v noci).
+
+## Doplněk (13. 12.): widget Trénink 2×1
+- Čte společnou pauzu (0186), tři stavy (`TrainingWidgetModel`, testy):
+  - **pauza běží**: „PAUZA · CVIK“, živý odpočet (systémový Chronometer – bez služby a bez častého překreslování),
+    „minule 80 kg × 9“, tlačítka „+30 s“ a „↻ Znovu“ (Zopakovat předešlou sérii, stejně jako v notifikaci);
+  - **pauza doběhla, trénink běží** (do 45 min od poslední série): „Další série“ s cvikem a minulou sérií, stejná tlačítka;
+  - **jinak**: dnešní trénink z plánu („Push A“ / „Dnes volno“, počet dnešních sérií) – klepnutí jako dlaždice
+    „Začít trénink“.
+- Klepnutí během tréninku otevře rozdělaný trénink. Překreslení: každá změna pauzy, konec pauzy (budík pauzy
+  i vlastní nepřesný budík widgetu), konec okna tréninku, odchod z aplikace, půlnoc.

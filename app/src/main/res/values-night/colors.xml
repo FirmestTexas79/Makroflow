@@ -3,4 +3,6 @@
     <!-- Widgety na ploše v tmavém motivu (docs/adr/0187) -->
     <color name="widget_bg">#283618</color>
     <color name="widget_fg">#FEFAE0</color>
+    <color name="widget_muted">#B3FEFAE0</color>
+    <color name="widget_soft">#26FEFAE0</color>
 </resources>

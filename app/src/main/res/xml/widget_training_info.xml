@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trénink 2×1 (docs/adr/0187); obnova po každé změně pauzy, na jejím konci a po půlnoci. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_training_description"
+    android:initialLayout="@layout/widget_training"
+    android:previewLayout="@layout/widget_training"
+    android:previewImage="@drawable/ic_ls_lift"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />
