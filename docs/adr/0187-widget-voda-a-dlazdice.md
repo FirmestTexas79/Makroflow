@@ -20,3 +20,8 @@ Schválené pořadí Q6: Voda 1×1 + dlaždice → Rychlé přidání 1×1 → T
 
 ## Důsledky
 - Achievementy za vodu z widgetu/dlaždice se vyhodnotí až při další návštěvě aplikace.
+
+## Doplněk (13. 12.): widget Rychlé přidání 1×1
+- Miska s plusem na oranžovém kolečku a „Přidat jídlo“; klepnutí otevře aplikaci rovnou v Rychlém přidání
+  (`QuickFoodSheet`). Obsah se nemění, takže widget nic nepočítá ani neobnovuje.
+- Barvy widgetů na ploše jsou v `widget_bg` / `widget_fg` (krémová ve dne, tmavě olivová v noci).

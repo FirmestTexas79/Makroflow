@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Rychlé přidání 1×1 (docs/adr/0187): klepnutí otevře rovnou Rychlé přidání jídla. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/areaQuickAdd"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_quick_bg"
+    android:contentDescription="Přidat jídlo"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <ImageView
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="@drawable/widget_quick_badge"
+        android:importantForAccessibility="no"
+        android:padding="9dp"
+        android:src="@drawable/ic_line_bowl_plus"
+        android:tint="@color/brand_cream" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif-black"
+        android:maxLines="1"
+        android:text="Přidat jídlo"
+        android:textColor="@color/widget_fg"
+        android:textSize="11sp" />
+</LinearLayout>

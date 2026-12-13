@@ -190,6 +190,15 @@ class MainActivity : AppCompatActivity() {
 
     /** Z notifikace pauzy: otevře rozdělaný trénink, u „Upravit“ rovnou zápis další série s minulou váhou. */
     private fun handleRestIntent(i: Intent?) {
+        // widget Rychlé přidání (docs/adr/0187)
+        if (i?.getBooleanExtra(cz.uhk.macroflow.widget.QuickAddWidgetProvider.EXTRA_QUICK_ADD, false) == true) {
+            i.removeExtra(cz.uhk.macroflow.widget.QuickAddWidgetProvider.EXTRA_QUICK_ADD)
+            window.decorView.postDelayed({
+                if (!isFinishing && !isDestroyed && !supportFragmentManager.isStateSaved)
+                    cz.uhk.macroflow.nutrition.QuickFoodSheet.show(supportFragmentManager)
+            }, 350)
+            return
+        }
         // dlaždice „Začít trénink“ (docs/adr/0187): rozdělaný trénink, jinak Plán s dnešním tréninkem
         if (i?.getBooleanExtra(cz.uhk.macroflow.tiles.WorkoutTileService.EXTRA_START_TRAINING, false) == true) {
             i.removeExtra(cz.uhk.macroflow.tiles.WorkoutTileService.EXTRA_START_TRAINING)

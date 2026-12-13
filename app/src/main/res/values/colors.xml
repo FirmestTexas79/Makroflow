@@ -6,6 +6,9 @@
     <color name="brand_primary">#606C38</color>
     <color name="brand_dark">#283618</color>
     <color name="brand_cream">#FEFAE0</color>
+    <!-- Widgety na ploše (docs/adr/0187): krémové ve dne, tmavě olivové v noci -->
+    <color name="widget_bg">#FEFAE0</color>
+    <color name="widget_fg">#283618</color>
 
     <color name="brand_accent_warm_light">#D7AB8A</color>
     <color name="brand_accent_warm">#E9B072</color>
