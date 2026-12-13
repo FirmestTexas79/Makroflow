@@ -747,11 +747,9 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
-    // ── Pauza mezi sériemi (docs/adr/0065, bod 5) ───────────────────────────
-    private var lastSetAt = 0L
-    private var lastSetExercise: String? = null
-    private var restExtra = 0L
-    private var restAlertedFor = 0L
+    // ── Pauza mezi sériemi (docs/adr/0065, bod 5; společný stav 0186) ───────
+    /** Konec pauzy, u kterého pilulka už poskočila (vibraci hlídá RestTimer.claimAlert – jen jednou v celé aplikaci). */
+    private var restBouncedFor = 0L
     private val restPill by lazy { findViewById<View>(R.id.restPill) }
     private val restBgCount by lazy { cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable(2f * resources.displayMetrics.density, 0xFF606C38.toInt(), 0xFF8C9C5B.toInt(), 0xFF283618.toInt(), 0xFF2E1B0E.toInt()) }
     private val restBgOver by lazy { cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable(2f * resources.displayMetrics.density, 0xFFBC6C25.toInt(), 0xFFE9B072.toInt(), 0xFF7A4416.toInt(), 0xFF2E1B0E.toInt()) }
@@ -762,26 +760,26 @@ class MakromonMapActivity : AppCompatActivity() {
 
     private fun startRestTimer() {
         restPill.removeCallbacks(restTick)
-        lifecycleScope.launch {
-            val set = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                runCatching { cz.uhk.macroflow.data.AppDatabase.getDatabase(this@MakromonMapActivity).workoutDao().lastSet() }.getOrNull()
-            }
-            val last = set?.createdAt ?: 0L
-            lastSetExercise = set?.exerciseId
-            // Debug: pauza, ze které zbývá N s (adb … --ei debug_rest_left 5)
-            val dbg = if (BuildConfig.DEBUG) intent.getIntExtra("debug_rest_left", -1) else -1
-            val use = if (dbg >= 0) System.currentTimeMillis() - cz.uhk.macroflow.common.AppSettings.restSecondsFor(this@MakromonMapActivity, lastSetExercise) * 1000L + dbg * 1000L else last
-            if (use != lastSetAt) { lastSetAt = use; restExtra = 0 }
-            restTick.run()
-        }
+        // Debug: pauza, ze které zbývá N s (adb … --ei debug_rest_left 5)
+        val dbg = if (BuildConfig.DEBUG) intent.getIntExtra("debug_rest_left", -1) else -1
+        if (dbg >= 0) { intent.removeExtra("debug_rest_left"); cz.uhk.macroflow.training.rest.RestTimer.debugSeed(this, dbg * 1000L) }
+        (cz.uhk.macroflow.training.rest.RestTimer.status(this) as? cz.uhk.macroflow.training.rest.RestStatus.Over)
+            ?.let { if (restBouncedFor == 0L) restBouncedFor = it.endAt }   // doběhla dřív, než ses sem dostal
+        restTick.run()
     }
 
     /** Během pauzy odpočet; po jejím konci jantarová výzva „Zpět na trénink“ (+30 s jednou za pauzu). */
     private fun renderRest() {
-        val left = cz.uhk.macroflow.training.QuickWorkout.restLeft(lastSetAt, System.currentTimeMillis(), restExtra,
-            cz.uhk.macroflow.training.QuickWorkout.endedAt(this), cz.uhk.macroflow.common.AppSettings.restSecondsFor(this, lastSetExercise) * 1000L)
-            ?.takeIf { cz.uhk.macroflow.common.AppSettings.restReminder(this) }
-        if (left == null) { restPill.visibility = View.GONE; return }
+        val timer = cz.uhk.macroflow.training.rest.RestTimer
+        // v Makrosvětu výzva „Zpět“ svítí, dokud trénink běží (ne jen 90 s jako v okně tréninku)
+        val st = timer.status(this, overShownMs = cz.uhk.macroflow.training.rest.RestCore.ACTIVE_WINDOW_MS)
+        val left = when (st) {
+            is cz.uhk.macroflow.training.rest.RestStatus.Running -> st.leftMs
+            is cz.uhk.macroflow.training.rest.RestStatus.Over -> -st.agoMs
+            else -> null
+        }?.takeIf { cz.uhk.macroflow.common.AppSettings.restReminder(this) }
+        val rs = timer.state(this)
+        if (left == null || rs == null) { restPill.visibility = View.GONE; return }
         val tv = findViewById<TextView>(R.id.tvRest)
         val more = findViewById<TextView>(R.id.tvRestMore)
         restPill.visibility = View.VISIBLE
@@ -795,15 +793,16 @@ class MakromonMapActivity : AppCompatActivity() {
         }
         tv.text = "Konec pauzy · Zpět ▸"
         if (restPill.background !== restBgOver) restPill.background = restBgOver
-        more.visibility = if (restExtra == 0L) View.VISIBLE else View.GONE
+        more.visibility = if (rs.extraMs == 0L) View.VISIBLE else View.GONE
         if (more.background == null) more.background = restBgMore()
-        more.setOnClickListener { restExtra = 30_000; renderRest() }
+        more.setOnClickListener { timer.plus30(this); renderRest() }
         restPill.setOnClickListener {
             it.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             finish()
         }
-        if (restAlertedFor != lastSetAt + restExtra) {
-            restAlertedFor = lastSetAt + restExtra
+        if (timer.claimAlert(this)) cz.uhk.macroflow.training.rest.RestNotifier.vibrate(this)
+        if (restBouncedFor != rs.endAt) {
+            restBouncedFor = rs.endAt
             restPill.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             restPill.scaleX = 0.7f; restPill.scaleY = 0.7f
             restPill.animate().scaleX(1f).scaleY(1f).setInterpolator(android.view.animation.OvershootInterpolator(3f)).setDuration(420).start()

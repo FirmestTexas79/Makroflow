@@ -40,7 +40,25 @@ object LogSetSheet {
      * Pauza z okna tréninku (docs/adr/0163): [left] = zbývá ms (≤ 0 = skončila, null = žádná),
      * [total] = celková délka pauzy, [onMore] = +30 s. Vibraci na konci obstará okno tréninku pod panelem.
      */
-    class RestLink(val left: () -> Long?, val total: () -> Long, val onMore: () -> Unit)
+    class RestLink(val left: () -> Long?, val total: () -> Long, val onMore: () -> Unit) {
+        companion object {
+            /** Společná pauza celé aplikace (docs/adr/0186) – +30 s tady platí i v okně, mapě a notifikaci. */
+            fun shared(ctx: Context): RestLink {
+                val app = ctx.applicationContext
+                val timer = cz.uhk.macroflow.training.rest.RestTimer
+                return RestLink(
+                    left = {
+                        when (val st = timer.status(app)) {
+                            is cz.uhk.macroflow.training.rest.RestStatus.Running -> st.leftMs
+                            is cz.uhk.macroflow.training.rest.RestStatus.Over -> -st.agoMs
+                            else -> null
+                        }
+                    },
+                    total = { timer.state(app)?.totalMs ?: 1L },
+                    onMore = { timer.plus30(app) })
+            }
+        }
+    }
 
     fun show(
         ctx: Context,

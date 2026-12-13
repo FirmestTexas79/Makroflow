@@ -51,8 +51,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         /** Šablona zapsaná u sérií z vlastního výběru cviků („Jiný trénink“). */
         const val CUSTOM_TEMPLATE = "OTHER"
         private const val TAG = "WorkoutSessionSheet"
-        /** Jak dlouho po konci pauzy ještě svítí „Další série“. */
-        private const val OVER_SHOWN_MS = 90_000L
+        /** Z notifikace pauzy „Upravit“: po otevření hned zápis série předvyplněný minulou sérií. */
+        const val ARG_EDIT_LAST = "editLast"
 
         fun show(fm: FragmentManager, kind: WorkoutTemplates.Kind, variant: Char) {
             if (fm.findFragmentByTag(TAG) != null) return
@@ -76,6 +76,15 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             WorkoutSessionSheet().apply { arguments = Bundle(args) }.show(fm, TAG)
         }
 
+        /** Notifikace pauzy (docs/adr/0186): otevře rozdělaný trénink, s [editLast] rovnou zápis další série. */
+        fun openFromRest(fm: FragmentManager, args: Bundle?, editLast: Boolean) {
+            if (fm.isStateSaved) return
+            val open = findIn(fm)
+            if (open != null) { if (editLast) open.editLastSet(); return }
+            if (args == null) return
+            WorkoutSessionSheet().apply { arguments = Bundle(args).apply { putBoolean(ARG_EDIT_LAST, editLast) } }.show(fm, TAG)
+        }
+
         /** Klíč upraveného seznamu cviků pro „Jiný trénink“ podle kombinace partií. */
         fun customKey(muscles: Collection<String>) = CUSTOM_TEMPLATE + ":" + muscles.sorted().joinToString(",")
     }
@@ -88,12 +97,12 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     private var variant = 'A'
     private var observeJob: Job? = null
 
-    // ── Pauza po sérii (docs/adr/0071) ──────────────────────────────────────
-    /** Poslední dnes zapsaná série – podle jejího cviku se počítá délka pauzy. */
-    private var lastSet: WorkoutSetEntity? = null
-    private var restExtraMs = 0L
-    private var restSkippedFor = 0L
-    private var restAlertedFor = 0L
+    // ── Pauza po sérii (docs/adr/0071, společný stav 0186) ───────────────────
+    /** Konec pauzy, u kterého už lišta „poskočila“ (vibraci hlídá [RestTimer.claimAlert]). */
+    private var restBouncedFor = 0L
+    /** Otevření zápisu série podle cviku – pro „Upravit“ z notifikace. */
+    private val logOpeners = mutableMapOf<String, (Double?, Int?) -> Unit>()
+    private var pendingEditLast = false
     private val restTick = object : Runnable {
         override fun run() { renderRest(); view?.postDelayed(this, 500) }
     }
@@ -106,6 +115,12 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         editKey = requireArguments().getString(ARG_EDIT_KEY)
         kind = WorkoutTemplates.Kind.valueOf(requireArguments().getString(ARG_KIND) ?: WorkoutTemplates.Kind.PUSH.name)
         variant = (savedInstanceState?.getString(ARG_VARIANT) ?: requireArguments().getString(ARG_VARIANT) ?: "A").first()
+        // trénink je rozdělaný – „Upravit“ z notifikace pauzy ví, kam se vrátit
+        cz.uhk.macroflow.training.rest.RestTimer.rememberSession(requireContext(), requireArguments())
+        if (savedInstanceState == null && requireArguments().getBoolean(ARG_EDIT_LAST)) {
+            pendingEditLast = true
+            requireArguments().remove(ARG_EDIT_LAST)
+        }
 
         view.findViewById<View>(R.id.btnCloseSession).setOnClickListener { dismiss() }
         view.findViewById<View>(R.id.btnFinishSession).setOnClickListener { finishWorkout() }
@@ -217,7 +232,10 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                     dao.forSession(ids, today.toString(), sameKind).distinctUntilChanged().map { sets -> prepare(sets, ids, today, custom != null, subs) }
                 }
                 .flowOn(Dispatchers.Default)
-                .collect { render(it) }
+                .collect {
+                    render(it)
+                    if (pendingEditLast) { pendingEditLast = false; editLastSet() }
+                }
         }
     }
 
@@ -240,16 +258,9 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         val today = LocalDate.now()
 
         val todayCount = entities.count { it.date == today.toString() }
-        entities.filter { it.date == today.toString() }.maxByOrNull { it.createdAt }.let { newest ->
-            if (newest?.createdAt != lastSet?.createdAt) {
-                // smazaná poslední série: pauza se vrací k předchozí – ta už doběhla, nevibrovat znovu
-                val older = newest != null && lastSet != null && newest.createdAt < lastSet!!.createdAt
-                lastSet = newest; restExtraMs = 0
-                if (older) restAlertedFor = newest!!.createdAt
-                // pauza, která skončila ještě před otevřením okna, už nevibruje
-                val restMs = cz.uhk.macroflow.common.AppSettings.restSecondsFor(requireContext(), newest?.exerciseId) * 1000L
-                if (newest != null && System.currentTimeMillis() >= newest.createdAt + restMs && lastTodayCount == null) restAlertedFor = newest.createdAt
-            }
+        if (lastTodayCount == null) {
+            // pauza, která doběhla ještě před otevřením okna, už lištou neposkočí
+            (cz.uhk.macroflow.training.rest.RestTimer.status(requireContext()) as? cz.uhk.macroflow.training.rest.RestStatus.Over)?.let { restBouncedFor = it.endAt }
         }
         v.removeCallbacks(restTick); restTick.run()
         v.findViewById<View>(R.id.btnFinishSession).visibility = if (todayCount > 0) View.VISIBLE else View.GONE
@@ -330,14 +341,15 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                     setOnCloseIconClickListener { deleteWithUndo(s, e.name) }
                 })
             }
+            val openLog: (Double?, Int?) -> Unit = { w, r ->
+                LogSetSheet.show(requireContext(), viewLifecycleOwner.lifecycleScope, e, key(), history, todaySets,
+                    prefillWeight = w ?: readyW ?: insight.suggestion?.weightKg, prefillReps = r ?: insight.readyReps,
+                    rest = LogSetSheet.RestLink.shared(requireContext()))
+            }
+            logOpeners[e.id] = openLog
             row.findViewById<TextView>(R.id.btnSxLog).apply {
                 text = if (todaySets.isEmpty()) "Zapsat sérii" else "Zapsat ${todaySets.size + 1}. sérii"
-                setOnClickListener {
-                    LogSetSheet.show(requireContext(), viewLifecycleOwner.lifecycleScope, e, key(), history, todaySets,
-                        prefillWeight = readyW ?: insight.suggestion?.weightKg, prefillReps = insight.readyReps,
-                        rest = LogSetSheet.RestLink(left = { restLeftNow() }, total = { restTotalMs() },
-                            onMore = { restExtraMs += 30_000; renderRest() }))
-                }
+                setOnClickListener { openLog(null, null) }
             }
             box.addView(row)
         }
@@ -384,41 +396,41 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         }
     }
 
-    /** Délka pauzy po poslední sérii včetně přidaných +30 s. */
-    private fun restTotalMs(): Long {
-        val ctx = context ?: return 1L
-        return cz.uhk.macroflow.common.AppSettings.restSecondsFor(ctx, lastSet?.exerciseId) * 1000L + restExtraMs
+    /** „Upravit“ z notifikace pauzy: zápis série cviku minulé série, předvyplněný její váhou a opakováními. */
+    fun editLastSet() {
+        val ctx = context ?: return
+        val last = cz.uhk.macroflow.training.rest.RestTimer.state(ctx)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val set = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                cz.uhk.macroflow.data.AppDatabase.getDatabase(ctx).workoutDao().lastSet()
+            }?.takeIf { last == null || it.createdAt == last.setAt || it.exerciseId == last.exerciseId }
+            val open = set?.let { logOpeners[it.exerciseId] }
+            if (set != null && open != null) open(set.weightKg.takeIf { it > 0.0 }, set.reps)
+        }
     }
 
-    /** Kolik zbývá z pauzy (≤ 0 = skončila, ještě chvíli se ukazuje), null = žádná – stejně jako lišta dole. */
-    private fun restLeftNow(): Long? {
-        val ctx = context ?: return null
-        val set = lastSet?.takeIf { it.createdAt != restSkippedFor } ?: return null
-        val restMs = cz.uhk.macroflow.common.AppSettings.restSecondsFor(ctx, set.exerciseId) * 1000L
-        return cz.uhk.macroflow.training.QuickWorkout.restLeft(set.createdAt, System.currentTimeMillis(), restExtraMs,
-            cz.uhk.macroflow.training.QuickWorkout.endedAt(ctx), restMs)?.takeIf { it > -OVER_SHOWN_MS }
-    }
-
-    /** Odpočet pauzy dole v okně; po jejím konci zavibruje a nabídne další sérii. */
+    /** Odpočet pauzy dole v okně; po jejím konci zavibruje (jen jednou, ať to ohlásí kdokoli) a nabídne další sérii. */
     private fun renderRest() {
         val v = view ?: return
         val bar = v.findViewById<View>(R.id.restBar)
-        val set = lastSet
         val ctx = requireContext()
-        val restMs = cz.uhk.macroflow.common.AppSettings.restSecondsFor(ctx, set?.exerciseId) * 1000L
-        val now = System.currentTimeMillis()
-        val left = set?.takeIf { it.createdAt != restSkippedFor }?.let {
-            cz.uhk.macroflow.training.QuickWorkout.restLeft(it.createdAt, now, restExtraMs, cz.uhk.macroflow.training.QuickWorkout.endedAt(ctx), restMs)
-        }?.takeIf { it > -OVER_SHOWN_MS }
-        if (set == null || left == null) { bar.visibility = View.GONE; return }
+        val timer = cz.uhk.macroflow.training.rest.RestTimer
+        val st = timer.status(ctx)
+        val rs = timer.state(ctx)
+        if (rs == null || st == cz.uhk.macroflow.training.rest.RestStatus.None) { bar.visibility = View.GONE; return }
+        val left = when (st) {
+            is cz.uhk.macroflow.training.rest.RestStatus.Running -> st.leftMs
+            is cz.uhk.macroflow.training.rest.RestStatus.Over -> -st.agoMs
+            else -> 0L
+        }
         bar.visibility = View.VISIBLE
-        val name = ExerciseLibrary.byId(set.exerciseId)?.name ?: "série"
+        val name = ExerciseLibrary.byId(rs.exerciseId)?.name ?: "série"
         val label = v.findViewById<TextView>(R.id.tvRestLabel)
         val time = v.findViewById<TextView>(R.id.tvRestTime)
         val more = v.findViewById<TextView>(R.id.btnRestMore)
         val progress = v.findViewById<View>(R.id.restProgress)
-        more.setOnClickListener { restExtraMs += 30_000; it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); renderRest() }
-        v.findViewById<View>(R.id.btnRestSkip).setOnClickListener { restSkippedFor = set.createdAt; renderRest() }
+        more.setOnClickListener { timer.plus30(ctx); it.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); renderRest() }
+        v.findViewById<View>(R.id.btnRestSkip).setOnClickListener { timer.skip(ctx); renderRest() }
         if (left > 0) {
             val sec = (left + 999) / 1000
             label.text = "PAUZA · ${name.uppercase()}"
@@ -426,7 +438,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             bar.backgroundTintList = ContextCompat.getColorStateList(ctx, R.color.brand_dark)
             label.setTextColor(ContextCompat.getColor(ctx, R.color.brand_accent_warm))
             time.setTextColor(ContextCompat.getColor(ctx, R.color.brand_cream))
-            progress.scaleX = (1f - left.toFloat() / (restMs + restExtraMs)).coerceIn(0f, 1f)
+            progress.scaleX = (1f - left.toFloat() / rs.totalMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
             bar.contentDescription = "Pauza, zbývá $sec sekund"
             bar.setOnClickListener(null)
             return
@@ -438,24 +450,16 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         time.setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark))
         progress.scaleX = 1f
         bar.contentDescription = "Pauza skončila"
-        bar.setOnClickListener { restSkippedFor = set.createdAt; renderRest() }
-        val key = set.createdAt + restExtraMs
-        if (restAlertedFor != key) {
-            restAlertedFor = key
-            vibrate()
+        bar.setOnClickListener { timer.skip(ctx); renderRest() }
+        if (timer.claimAlert(ctx)) vibrate()
+        if (restBouncedFor != rs.endAt) {
+            restBouncedFor = rs.endAt
             bar.scaleX = 0.92f; bar.scaleY = 0.92f
             bar.animate().scaleX(1f).scaleY(1f).setInterpolator(android.view.animation.OvershootInterpolator(3f)).setDuration(380).start()
         }
     }
 
-    private fun vibrate() {
-        val ctx = requireContext()
-        @Suppress("DEPRECATION")
-        val vib = if (android.os.Build.VERSION.SDK_INT >= 31)
-            (ctx.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
-        else ctx.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-        vib?.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 260), -1))
-    }
+    private fun vibrate() = cz.uhk.macroflow.training.rest.RestNotifier.vibrate(requireContext())
 
     override fun onDestroyView() {
         view?.removeCallbacks(restTick)

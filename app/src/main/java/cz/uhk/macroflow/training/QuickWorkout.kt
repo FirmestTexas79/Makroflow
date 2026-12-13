@@ -126,7 +126,10 @@ object QuickWorkout {
     fun endedAt(ctx: Context): Long = prefs(ctx).getLong(K_ENDED, 0)
 
     /** Označí konec tréninku (zastaví pauzu v Makrosvětu), aniž by existoval záznam rychlého tréninku. */
-    fun markEnded(ctx: Context) = prefs(ctx).edit().putLong(K_ENDED, System.currentTimeMillis()).apply()
+    fun markEnded(ctx: Context) {
+        prefs(ctx).edit().putLong(K_ENDED, System.currentTimeMillis()).commit()
+        cz.uhk.macroflow.training.rest.RestTimer.clear(ctx)
+    }
 
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun today() = LocalDate.now().toString()
@@ -208,14 +211,15 @@ object QuickWorkout {
     suspend fun finish(ctx: Context, done: Boolean): Int {
         val e = today(ctx) ?: return 0
         val now = System.currentTimeMillis()
-        if (!done) { prefs(ctx).edit().remove(K_DAY).putLong(K_ENDED, now).apply(); return e.minutes() }
+        if (!done) { prefs(ctx).edit().remove(K_DAY).putLong(K_ENDED, now).commit(); cz.uhk.macroflow.training.rest.RestTimer.clear(ctx); return e.minutes() }
         val db = AppDatabase.getDatabase(ctx)
         // posilování skončilo poslední sérií (+ chvíle) – pozdní „Hotovo“ nesmí natáhnout délku ani výdej v modelu
         val lastSet = if (e.kind == CARDIO) null
             else withContext(Dispatchers.IO) { db.workoutDao().lastSetAt(today()) }?.takeIf { it >= e.startedAt }
         val end = endOf(now, lastSet)
         val minutes = e.minutes(end)
-        prefs(ctx).edit().putLong(K_FINISHED, end).putLong(K_ENDED, now).apply()
+        prefs(ctx).edit().putLong(K_FINISHED, end).putLong(K_ENDED, now).commit()
+        cz.uhk.macroflow.training.rest.RestTimer.clear(ctx)
         when {
             e.kind != CARDIO -> GameEvents.record(db, GameEventType.WORKOUT_DONE, payload = e.kind)
             minutes >= CARDIO_MIN -> GameEvents.record(db, GameEventType.CARDIO_DONE, payload = minutes.toString())

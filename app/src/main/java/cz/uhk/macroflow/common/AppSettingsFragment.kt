@@ -245,8 +245,11 @@ class AppSettingsFragment : Fragment() {
             switchOf(r, AppSettings.cameraToDiary(ctx)) { on -> AppSettings.setCameraToDiary(ctx, on) }
         })
         box.addView(divider())
-        val restRow = row(box, R.drawable.ic_line_bell, "Konec pauzy v Makrosvětu", "Odpočet pauzy a výzva „Zpět na trénink“. Délka podle cviku (dřep 4 min, upažování 1 min), klepnutím nastavíš pevnou")
-        switchOf(restRow, AppSettings.restReminder(ctx)) { on -> AppSettings.setRestReminder(ctx, on) }
+        val restRow = row(box, R.drawable.ic_line_bell, "Pauza na zamčeném displeji", "Odpočet v notifikaci (Zopakovat sérii, +30 s) i v Makrosvětu, na konci zavibruje. Délka podle cviku (dřep 4 min, upažování 1 min), klepnutím nastavíš pevnou")
+        switchOf(restRow, AppSettings.restReminder(ctx)) { on ->
+            AppSettings.setRestReminder(ctx, on)
+            cz.uhk.macroflow.training.rest.RestTimer.refresh(ctx)
+        }
         restRow.findViewById<TextView>(R.id.tvSettingValue).apply {
             fun fmt(s: Int) = if (s == AppSettings.REST_AUTO) "Podle cviku" else "${s / 60}:${String.format(java.util.Locale.US, "%02d", s % 60)}"
             visibility = View.VISIBLE

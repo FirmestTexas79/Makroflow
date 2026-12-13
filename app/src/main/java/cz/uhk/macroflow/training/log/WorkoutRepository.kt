@@ -29,11 +29,14 @@ object WorkoutRepository {
 
     suspend fun log(ctx: Context, set: WorkoutSetEntity) = withContext(Dispatchers.IO) {
         dao(ctx).insert(set)
+        // každý zápis série (i z notifikace pauzy) rozběhne společnou pauzu (docs/adr/0186)
+        runCatching { cz.uhk.macroflow.training.rest.RestTimer.onSetLogged(ctx.applicationContext, set) }
         runCatching { FirebaseRepository.uploadWorkoutSet(set) }
     }
 
     suspend fun delete(ctx: Context, set: WorkoutSetEntity) = withContext(Dispatchers.IO) {
         dao(ctx).delete(set)
+        runCatching { cz.uhk.macroflow.training.rest.RestTimer.onSetDeleted(ctx.applicationContext, set) }
         runCatching { FirebaseRepository.deleteWorkoutSet(set.createdAt) }
     }
 

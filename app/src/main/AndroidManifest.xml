@@ -115,6 +115,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- pauza mezi sériemi: budík na konec a tlačítka notifikace (docs/adr/0186) -->
+        <receiver
+            android:name=".training.rest.RestReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".common.BootReceiver"
             android:exported="true">

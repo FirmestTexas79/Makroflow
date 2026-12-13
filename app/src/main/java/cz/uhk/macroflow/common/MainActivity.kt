@@ -138,6 +138,11 @@ class MainActivity : AppCompatActivity() {
         // Debug: vykukující Makromon hned (adb … --ez debug_peek true)
         if (cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_peek", false)) { peekedInProcess = false; forcePeek = true }
 
+        // ── Notifikace pauzy: „Upravit“ / klepnutí → rozdělaný trénink (docs/adr/0186) ─
+        if (cz.uhk.macroflow.BuildConfig.DEBUG) intent.getIntExtra("debug_rest_left", -1).takeIf { it >= 0 }
+            ?.let { cz.uhk.macroflow.training.rest.RestTimer.debugSeed(this, it * 1000L) }
+        handleRestIntent(intent)
+
         // ── Oprávnění + naplánování notifikací ────────────────────────
         requestPermissionsAndSchedule()
 
@@ -177,11 +182,31 @@ class MainActivity : AppCompatActivity() {
         updateMakromonVisibility()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleRestIntent(intent)
+    }
+
+    /** Z notifikace pauzy: otevře rozdělaný trénink, u „Upravit“ rovnou zápis další série s minulou váhou. */
+    private fun handleRestIntent(i: Intent?) {
+        if (i?.getBooleanExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_OPEN_SESSION, false) != true) return
+        val edit = i.getBooleanExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_EDIT_LAST, false)
+        i.removeExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_OPEN_SESSION)
+        val args = cz.uhk.macroflow.training.rest.RestTimer.sessionArgs(this)
+        resumeSession = null
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed)
+                cz.uhk.macroflow.training.log.WorkoutSessionSheet.openFromRest(supportFragmentManager, args, edit)
+        }, 450)
+    }
+
     /** Debug: úvod pro testery i když už byl viděn (adb … --ez debug_tester_intro true). */
     private var testerIntroForced = false
 
     override fun onResume() {
         super.onResume()
+        runCatching { cz.uhk.macroflow.training.rest.RestTimer.refresh(applicationContext) }
         // týdenní výzva party (docs/adr/0173): body se nahrají nejvýš jednou za 20 min
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { cz.uhk.macroflow.pokemon.party.PartySync.sync(applicationContext) } }
         // nové roadmapy útoků (docs/adr/0176): jednou srovná sady útoků chycených Makromonů
