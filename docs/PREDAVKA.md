@@ -68,7 +68,8 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
   - `debug_dig DIG_*`, `debug_saria FINDS|SELL|CRATES|RESTORE`, `debug_arch_seed 1`
   - **Vaření:** `debug_cook seed|station|finish|book|innkeeper|table` (`table` dá všem jídlům ranky 1–30 – jen emulátor!). `seed` dá 12× každé koření a otevře stanici 1;
     `finish` dokončí objevování na stanici 1.
-- `MainActivity`: `debug_tester_intro`, `debug_exercise`.
+- `MainActivity`: `debug_tester_intro`, `debug_exercise`, `debug_peek`, `debug_portal`,
+  `--ei debug_rest_left N` (pauza, ze které zbývá N s – i v `MakromonMapActivity`).
 
 ## 4. Architektura hry – kde co je
 ### Mapy
@@ -213,6 +214,13 @@ Další drobnosti z 3. 12.:
   katalogová položka se hvězdičkou uloží do špajzky.
 - **9. 12. 19:30**: ADR 0167 – energie z etikety pod 50 % maker se ignoruje (`FoodEnergy.labelPlausible`), sken OFF
   vybírá kJ/kcal podle maker, `EnergyRepair` jednou opraví data (Samuelovo „Racio Cornies“ 20 → ~247 kcal). 989 testů.
+- **13. 12. večer (v telefonu, 1063 testů)**: ADR 0183 vstup do Makrosvěta (podržení portálu, vykukující Makromon,
+  parťák jako brána, přepínač „Herní část“). **ADR 0186 robustní pauza**: jediný stav `training/rest/RestTimer`
+  (logika `RestCore` + testy), spouští ho každý `WorkoutRepository.log`, maže konec tréninku; okno tréninku, zápis série
+  i mapa jen čtou; notifikace s odpočtem a tlačítky Zopakovat předešlou sérii / +30 s / Upravit, přesný budík na konec
+  (bez oprávnění nepřesný), vibruje jednou (`claimAlert`). Ověřeno na emulátoru (+30 s, Zopakovat, Upravit, mapa).
+  **Dál: Q6 widgety a dlaždice** – Voda 1×1 + dlaždice „Začít trénink“ a „+1 voda“ → Rychlé přidání 1×1 →
+  Trénink 2×1 (čte `RestTimer`) → Parťák 2×2 (jen se zapnutou Herní částí).
 - **9. 12. noc**: ADR 0166 – v rychlém přidání „＋ Nové“ (`IngredientFormSheet.forLog`: ručně / fotka tabulky, do deníku
   i do špajzky s balením), Moje jídla i s uloženými jídly (šablony MEAL, `MealRepeatRepository.mine`), v editoru
   „Kolik sníš: Celé/½/⅓/¼“ (`MealRepeat.scaleGroups`). 985 testů, ověřeno na emulátoru, v telefonu.
