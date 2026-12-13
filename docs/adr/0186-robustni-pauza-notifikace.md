@@ -16,7 +16,7 @@ zamčeným telefonem nevibrovalo nic – v posilovně je přitom telefon větši
 - **Notifikace** i na zamčeném displeji: systémový odpočet (chronometr, žádná služba na pozadí), tlačítka
   „Zopakovat předešlou sérii“ (zapíše stejný cvik, váhu, opakování a druh série a spustí novou pauzu), „+30 s“,
   „Upravit“ (otevře rozdělaný trénink a zápis série předvyplněný minulou sérií). Na konci vibrace (0-180-120-260)
-  a „Konec pauzy – další série“. Kanály „Pauza mezi sériemi“ (tichý) a „Konec pauzy“ (vysoká důležitost, bez zvuku).
+  a „Konec pauzy – další série“. Kanály „Pauza mezi sériemi“ (běžná důležitost bez zvuku – tichý by Android schoval mezi „Tiché“ a na zamčeném displeji) a „Konec pauzy“ (vysoká důležitost, bez zvuku).
 - **Konec pauzy budíkem – varianta A s pojistkou C:** `setExactAndAllowWhileIdle`, když to Android dovolí
   (`canScheduleExactAlarms`), jinak `setAndAllowWhileIdle` (konec může přijít o desítky vteřin později).
 - Přepínač v Nastavení se jmenuje „Pauza na zamčeném displeji“: vypnuto = pauza jen v aplikaci (bez notifikace,

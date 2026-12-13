@@ -20,7 +20,8 @@ import cz.uhk.macroflow.training.exercises.ExerciseLibrary
  */
 object RestNotifier {
 
-    const val CH_REST = "rest_timer"
+    /** Běžná důležitost bez zvuku: tichý kanál by systém schoval mezi „Tiché“ a na zamčeném displeji často vůbec. */
+    const val CH_REST = "rest_timer_v2"
     const val CH_REST_END = "rest_timer_end"
     private const val ID_RUNNING = 4701
     private const val ID_END = 4702
@@ -30,13 +31,17 @@ object RestNotifier {
     private fun channels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        if (nm.getNotificationChannel("rest_timer") != null) nm.deleteNotificationChannel("rest_timer")
         if (nm.getNotificationChannel(CH_REST) == null) nm.createNotificationChannel(
-            NotificationChannel(CH_REST, "Pauza mezi sériemi", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CH_REST, "Pauza mezi sériemi", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Odpočet pauzy s tlačítky Zopakovat sérii a +30 s"; setShowBadge(false)
+                setSound(null, null); enableVibration(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             })
         if (nm.getNotificationChannel(CH_REST_END) == null) nm.createNotificationChannel(
             NotificationChannel(CH_REST_END, "Konec pauzy", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Konec pauzy – další série (vibrace obstará aplikace)"; setSound(null, null); enableVibration(false); setShowBadge(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             })
     }
 
