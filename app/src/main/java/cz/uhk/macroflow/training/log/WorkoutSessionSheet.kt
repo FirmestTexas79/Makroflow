@@ -65,6 +65,16 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             WorkoutSessionSheet().apply { arguments = bundleOf(ARG_TITLE to title, ARG_IDS to ArrayList(exerciseIds), ARG_EDIT_KEY to editKey) }.show(fm, TAG)
         }
 
+        /** Otevřený trénink kdekoli v aktivitě (i ve vnořeném FragmentManageru Plánu). */
+        fun findIn(fm: FragmentManager): WorkoutSessionSheet? =
+            fm.findFragmentByTag(TAG) as? WorkoutSessionSheet ?: fm.fragments.firstNotNullOfOrNull { findIn(it.childFragmentManager) }
+
+        /** Návrat z Makrosvěta (docs/adr/0181): rozdělaný trénink se otevře znovu, pokud mezitím zmizel. */
+        fun reopen(fm: FragmentManager, args: Bundle) {
+            if (findIn(fm) != null || fm.isStateSaved) return
+            WorkoutSessionSheet().apply { arguments = Bundle(args) }.show(fm, TAG)
+        }
+
         /** Klíč upraveného seznamu cviků pro „Jiný trénink“ podle kombinace partií. */
         fun customKey(muscles: Collection<String>) = CUSTOM_TEMPLATE + ":" + muscles.sorted().joinToString(",")
     }

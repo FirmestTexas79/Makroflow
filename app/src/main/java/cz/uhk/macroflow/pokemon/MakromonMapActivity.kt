@@ -70,8 +70,15 @@ class MakromonMapActivity : AppCompatActivity() {
     private val decorViews = mutableListOf<View>()
     private var crystalGlow: View? = null
     private val crystalAnimators = mutableListOf<android.animation.Animator>()
-    /** Během přechodu do/z jeskyně se na mapu neklepe. */
-    private var transitionRunning = false
+    /**
+     * Během přechodu (lokace, jeskyně, obřady) se nikam neklepe. Zámek si pamatuje, odkdy drží: když se konec
+     * přechodu nezavolá (zrušená animace), dřív zůstal navždy a spolkl úplně každý dotek – mrtvé menu i HUD,
+     * pomohlo jen zabít aplikaci. Teď ho [TransitionLock] po čase uvolní sám (docs/adr/0181).
+     */
+    private var transitionSince = 0L
+    private var transitionRunning: Boolean
+        get() = transitionSince != 0L
+        set(v) { transitionSince = if (v) android.os.SystemClock.uptimeMillis() else 0L }
     private lateinit var movementEngine:   MovementEngine
     private lateinit var questDialogManager: QuestDialogManager
     private lateinit var companionManager: CompanionManager
@@ -952,7 +959,11 @@ class MakromonMapActivity : AppCompatActivity() {
     private var lastFreeTapTime = 0L
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (transitionRunning) return true
+        if (transitionRunning) {
+            if (!TransitionLock.stale(transitionSince, android.os.SystemClock.uptimeMillis())) return true
+            android.util.Log.w("MapTouch", "zámek přechodu držel ${android.os.SystemClock.uptimeMillis() - transitionSince} ms – uvolňuji")
+            releaseStuckTransition()
+        }
         // otevřená obrazovka přes mapu (raid, aréna…) – klepnutí patří jí, ne dekoracím a cestám pod ní
         if (supportFragmentManager.backStackEntryCount != 0) return super.dispatchTouchEvent(event)
         when (event.action) {
@@ -986,6 +997,15 @@ class MakromonMapActivity : AppCompatActivity() {
             }
         }
         return super.dispatchTouchEvent(event)
+    }
+
+    /** Zaseknutý přechod: pryč se zámkem i se zbytky překryvů, ať jde zase klepat. */
+    private fun releaseStuckTransition() {
+        transitionRunning = false
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        (0 until root.childCount).map { root.getChildAt(it) }
+            .filter { it is cz.uhk.macroflow.pokemon.transition.LocationTransitionView || it is CaveTransitionView }
+            .forEach { root.removeView(it) }
     }
 
     /** Klepnutí na klikací dekoraci pod prstem (nejvýš ležící vyhrává); vrací true, když nějakou spustilo. */
@@ -1820,10 +1840,14 @@ class MakromonMapActivity : AppCompatActivity() {
         }
         overlay.onCovered = onCovered
         overlay.onFinished = {
-            overlay.animate().alpha(0f).setDuration(if (exiting) 420 else 520).withEndAction {
-                root.removeView(overlay)
-                transitionRunning = false
-            }.start()
+            // listener místo withEndAction: konec přijde i při zrušené animaci (withEndAction by se nezavolal)
+            overlay.animate().alpha(0f).setDuration(if (exiting) 420 else 520).setListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    overlay.animate().setListener(null)
+                    root.removeView(overlay)
+                    transitionRunning = false
+                }
+            }).start()
         }
         root.addView(overlay)
         overlay.post { overlay.start() }

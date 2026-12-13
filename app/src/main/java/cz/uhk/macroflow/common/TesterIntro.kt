@@ -331,9 +331,10 @@ class IntroSceneView(ctx: Context) : View(ctx) {
             val target = h * 0.34f
             val appear = if (shownAt == 0L) 1f else ((now - shownAt) / 420f).coerceIn(0f, 1f)
             sprites.forEachIndexed { i, bmp ->
-                // celým násobkem, aby se vešli vedle sebe (do šířky) i nad tráva (do výšky)
+                // vejít se vedle sebe (do šířky) i nad trávu (do výšky): malé sprity celým násobkem, velké
+                // (640 px) zmenšit – dřív je „aspoň 1×“ nechalo v plné velikosti a překrývaly se (docs/adr/0181)
                 val fit = minOf(target / bmp.height, w * 0.74f / n / bmp.width)
-                val scale = maxOf(1, fit.toInt()).toFloat()
+                val scale = if (fit >= 1f) fit.toInt().toFloat() else fit
                 val sw = bmp.width * scale; val sh = bmp.height * scale
                 val cx = w * (i + 1f) / (n + 1f)
                 val delay = (i * 0.18f)
@@ -347,7 +348,9 @@ class IntroSceneView(ctx: Context) : View(ctx) {
                 c.drawRect(cx - sw * 0.15f, feet - 2 * u, cx + sw * 0.15f, feet + 2 * u, p)
                 p.alpha = (255 * a).toInt()
                 val top = feet - sh - bob - hop
+                p.isFilterBitmap = scale < 1f          // zmenšený velký sprite vyhladit, malé zůstanou ostré
                 c.drawBitmap(bmp, Rect(0, 0, bmp.width, bmp.height), RectF(cx - sw / 2, top, cx + sw / 2, top + sh), p)
+                p.isFilterBitmap = false
                 p.alpha = 255
             }
         }

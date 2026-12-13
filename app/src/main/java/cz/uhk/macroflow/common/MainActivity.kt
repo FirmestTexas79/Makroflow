@@ -73,6 +73,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_NOTIFICATION_PERMISSION = 100
+        private const val KEY_RESUME_SESSION = "resume_session"
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -127,6 +128,7 @@ class MainActivity : AppCompatActivity() {
 
         // ── Výchozí fragment ──────────────────────────────────────────
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
+        resumeSession = savedInstanceState?.getBundle(KEY_RESUME_SESSION)
 
         // ── Úvod pro testery při prvním spuštění (docs/adr/0136) – ukáže se v onResume ─────
         testerIntroForced = cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_tester_intro", false)
@@ -190,6 +192,13 @@ class MainActivity : AppCompatActivity() {
         if (cz.uhk.macroflow.pokemon.PortalTransitionView.pendingExitReveal) {
             cz.uhk.macroflow.pokemon.PortalTransitionView.pendingExitReveal = false
             cz.uhk.macroflow.pokemon.PortalTransitionView.reveal(window.decorView as android.view.ViewGroup, exit = true)
+            // zpět z Makrosvěta: rozdělaný trénink znovu na obrazovku, ne Dashboard pod ním
+            resumeSession?.let { args ->
+                resumeSession = null
+                window.decorView.postDelayed({
+                    if (!isFinishing && !isDestroyed) cz.uhk.macroflow.training.log.WorkoutSessionSheet.reopen(supportFragmentManager, args)
+                }, 350)
+            }
         }
         // Refresh Pokémona (mohl se změnit zatímco jsme byli v jiné aktivitě)
         updateMakromonVisibility()
@@ -291,6 +300,8 @@ class MainActivity : AppCompatActivity() {
     fun openMakromonBattle() {
         if (portal != null) return   // přechod už běží
         lureSmokeController.stop()
+        // rozdělaný trénink si zapamatovat – po návratu z Makrosvěta se otevře znovu (docs/adr/0181)
+        resumeSession = cz.uhk.macroflow.training.log.WorkoutSessionSheet.findIn(supportFragmentManager)?.arguments?.let { Bundle(it) }
         val root = window.decorView as android.view.ViewGroup
         portal = cz.uhk.macroflow.pokemon.PortalTransitionView.cover(root) {
             startActivity(Intent(this, MakromonMapActivity::class.java).putExtra(MakromonMapActivity.EXTRA_PORTAL, true))
@@ -301,6 +312,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var portal: cz.uhk.macroflow.pokemon.PortalTransitionView? = null
+
+    /** Argumenty tréninku, který byl otevřený při skoku do Makrosvěta (přežije i znovuvytvoření aktivity). */
+    private var resumeSession: Bundle? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        resumeSession?.let { outState.putBundle(KEY_RESUME_SESSION, it) }
+    }
 
     /**
      * Přidá fragment do nav_host_fragment s fade animací.
