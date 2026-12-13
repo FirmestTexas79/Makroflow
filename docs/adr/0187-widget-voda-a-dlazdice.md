@@ -1,0 +1,22 @@
+# 0187 – Widget Voda a dlaždice v rychlém nastavení
+
+## Kontext (QOL Q6, Samuel 13. 12. – „Vše co napsal schvaluju“)
+Napít se a začít trénink jsou nejčastější drobné akce dne; obě dnes chtějí otevřít aplikaci a proklikat se.
+Schválené pořadí Q6: Voda 1×1 + dlaždice → Rychlé přidání 1×1 → Trénink 2×1 (po pauze 0186) → Parťák 2×2.
+
+## Rozhodnutí
+- **Widget Voda 1×1**: sklenice s dnešní hladinou (po splnění cíle zlatá), pod ní litry „1,25 l / z 2,5 l“,
+  vpravo nahoře „+250“. Klepnutí přidá sklenici bez otevření aplikace. Kreslí se do bitmapy jako widget Makra
+  (`WaterWidgetRenderer`, světlo zleva shora – odlesk na levé stěně), světlý i tmavý motiv. Obnova po zápisu vody,
+  po odchodu z aplikace, chvíli po půlnoci a systémově jednou za 30 min.
+- **Sklenice v Nastavení** (Data → „Sklenice vody“, 150–500 ml, výchozí 250 ml).
+- **Jediný zápis vody `water/WaterLog`**: okno Vody, widget i dlaždice. Do cloudu se nahrává stejný záznam
+  (stejný čas) – dřív Dashboard nahrával kopii s jiným časem než lokální záznam.
+- **Dlaždice „+1 voda“**: klepnutí přidá sklenici, podtitulek „1,25 l z 2,5 l“; po splnění cíle zhasne.
+- **Dlaždice „Začít trénink“**: otevře aplikaci v Plánu a sama klepne na „Začít trénink“ (ve volný den „Vybrat
+  trénink“). Běží-li pauza z rozdělaného tréninku, jmenuje se „Zpět na trénink“ a vrátí do něj. Na zamčeném
+  telefonu si nejdřív řekne o odemčení.
+- Model widgetu (`WaterWidgetModel`) je čistý a testovaný.
+
+## Důsledky
+- Achievementy za vodu z widgetu/dlaždice se vyhodnotí až při další návštěvě aplikace.

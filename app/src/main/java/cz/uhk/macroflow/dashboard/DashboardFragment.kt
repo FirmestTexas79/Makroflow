@@ -156,19 +156,7 @@ class DashboardFragment : Fragment() {
             dialog.onWaterLogged = { addedMl ->
                 waterCurrentMl += addedMl
                 updateWaterPill(view)
-
-                if (FirebaseRepository.isLoggedIn) {
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        try {
-                            val waterEntity = cz.uhk.macroflow.data.WaterEntity(
-                                date = today,
-                                amountMl = addedMl,
-                                timestamp = System.currentTimeMillis()
-                            )
-                            FirebaseRepository.uploadWater(waterEntity)
-                        } catch (e: Exception) { e.printStackTrace() }
-                    }
-                }
+                // do cloudu to nahrál už WaterLog – se stejným časem jako lokální záznam (docs/adr/0187)
             }
             dialog.show(parentFragmentManager, "WaterDialog")
         }

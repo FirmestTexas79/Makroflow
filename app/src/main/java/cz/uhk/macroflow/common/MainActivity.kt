@@ -190,6 +190,21 @@ class MainActivity : AppCompatActivity() {
 
     /** Z notifikace pauzy: otevře rozdělaný trénink, u „Upravit“ rovnou zápis další série s minulou váhou. */
     private fun handleRestIntent(i: Intent?) {
+        // dlaždice „Začít trénink“ (docs/adr/0187): rozdělaný trénink, jinak Plán s dnešním tréninkem
+        if (i?.getBooleanExtra(cz.uhk.macroflow.tiles.WorkoutTileService.EXTRA_START_TRAINING, false) == true) {
+            i.removeExtra(cz.uhk.macroflow.tiles.WorkoutTileService.EXTRA_START_TRAINING)
+            val args = cz.uhk.macroflow.training.rest.RestTimer.sessionArgs(this)
+                ?.takeIf { cz.uhk.macroflow.training.rest.RestTimer.status(this, overShownMs = cz.uhk.macroflow.training.rest.RestCore.ACTIVE_WINDOW_MS) != cz.uhk.macroflow.training.rest.RestStatus.None }
+            window.decorView.postDelayed({
+                if (isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@postDelayed
+                if (args != null) cz.uhk.macroflow.training.log.WorkoutSessionSheet.openFromRest(supportFragmentManager, args, false)
+                else if (cz.uhk.macroflow.training.log.WorkoutSessionSheet.findIn(supportFragmentManager) == null) {
+                    replaceFragment(cz.uhk.macroflow.training.PlanFragment.autoStart())
+                    findViewById<BottomNavigationView>(R.id.bottomNavigation)?.menu?.findItem(R.id.nav_plan)?.isChecked = true
+                }
+            }, 450)
+            return
+        }
         if (i?.getBooleanExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_OPEN_SESSION, false) != true) return
         val edit = i.getBooleanExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_EDIT_LAST, false)
         i.removeExtra(cz.uhk.macroflow.training.rest.RestNotifier.EXTRA_OPEN_SESSION)
@@ -254,6 +269,7 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         // Widget Makra: po odchodu z aplikace ukáže aktuální stav (jídlo, cíle, check-in)
         cz.uhk.macroflow.widget.MacroWidget.refresh(this)
+        cz.uhk.macroflow.widget.WaterWidget.refresh(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

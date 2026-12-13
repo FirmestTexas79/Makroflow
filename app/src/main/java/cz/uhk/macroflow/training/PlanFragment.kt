@@ -49,6 +49,12 @@ import java.util.*
 
 class PlanFragment : Fragment() {
 
+    companion object {
+        private const val ARG_AUTO_START = "autoStart"
+        /** Plán, který po otevření sám klepne na „Začít trénink“ / „Vybrat trénink“ (dlaždice, docs/adr/0187). */
+        fun autoStart() = PlanFragment().apply { arguments = android.os.Bundle().apply { putBoolean(ARG_AUTO_START, true) } }
+    }
+
     private val daysMap = listOf(
         Triple("Monday",    R.string.day_monday,    "PO"),
         Triple("Tuesday",   R.string.day_tuesday,   "ÚT"),
@@ -478,14 +484,24 @@ class PlanFragment : Fragment() {
                 summaryBtn.visibility = if (doneToday > 0) View.VISIBLE else View.GONE
                 summaryBtn.setOnClickListener { cz.uhk.macroflow.training.log.WorkoutSummarySheet.show(childFragmentManager, title.text.toString(), key) }
                 start.setOnClickListener { WorkoutSessionSheet.show(childFragmentManager, kind, variant) }
+                consumeAutoStart(start)
             } else {
                 title.text = "Dnes volno"
                 sub.text = "V plánu dnes nemáš silový trénink. Chceš si i tak zacvičit? Vyber si Push, Pull, Nohy nebo Celé tělo."
                 start.text = "Vybrat trénink"
                 start.setOnClickListener { pickWorkout(history, todayDay) }
+                consumeAutoStart(start)
             }
             view.findViewById<View>(R.id.btnPickWorkout).setOnClickListener { pickWorkout(history, todayDay) }
         }
+    }
+
+    /** Dlaždice „Začít trénink“ (docs/adr/0187): po otevření rovnou dnešní trénink (nebo výběr ve volný den). */
+    private fun consumeAutoStart(start: View) {
+        val args = arguments ?: return
+        if (!args.getBoolean(ARG_AUTO_START)) return
+        args.remove(ARG_AUTO_START)
+        start.post { if (isAdded) start.performClick() }
     }
 
     private fun pickWorkout(history: List<cz.uhk.macroflow.training.log.TemplateDay>, todayDay: Int) {

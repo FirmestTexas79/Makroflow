@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Voda 1×1 (docs/adr/0187): celý obsah je bitmapa z WaterWidgetRenderer, klepnutí přidá sklenici. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/imgWidgetWater"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Makroflow – voda dnes, klepnutím přidáš sklenici"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_water_preview" />
+</FrameLayout>

@@ -77,6 +77,11 @@ object AppSettings {
     fun gymBubble(ctx: Context) = prefs(ctx).getBoolean("gym_bubble", true)
     fun setGymBubble(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("gym_bubble", on).apply()
 
+    /** Sklenice vody pro widget Voda a dlaždici „+1 voda“ (docs/adr/0187). */
+    val GLASS_OPTIONS = listOf(150, 200, 250, 300, 330, 400, 500)
+    fun glassMl(ctx: Context) = prefs(ctx).getInt("glass_ml", 250)
+    fun setGlassMl(ctx: Context, ml: Int) = prefs(ctx).edit().putInt("glass_ml", ml).apply()
+
     /** Odpočet pauzy a výzva „Zpět na trénink“ v Makrosvětu. */
     fun restReminder(ctx: Context) = prefs(ctx).getBoolean("rest_reminder", true)
     fun setRestReminder(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("rest_reminder", on).apply()

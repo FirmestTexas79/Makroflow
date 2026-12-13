@@ -291,6 +291,22 @@ class AppSettingsFragment : Fragment() {
 
     private fun buildData(box: LinearLayout) {
         val ctx = requireContext()
+        box.addView(row(box, R.drawable.ic_line_drop, "Sklenice vody", "Kolik přidá jedno klepnutí na widget Voda a dlaždici „+1 voda“").also { r ->
+            val value = r.findViewById<TextView>(R.id.tvSettingValue)
+            fun show() { value.visibility = View.VISIBLE; value.text = "${AppSettings.glassMl(ctx)} ml"; value.contentDescription = "Sklenice ${AppSettings.glassMl(ctx)} mililitrů, klepnutím změníš" }
+            show()
+            val pick = View.OnClickListener {
+                val opts = AppSettings.GLASS_OPTIONS
+                MaterialAlertDialogBuilder(ctx).setTitle("Sklenice vody")
+                    .setSingleChoiceItems(opts.map { "$it ml" }.toTypedArray(), opts.indexOf(AppSettings.glassMl(ctx)).coerceAtLeast(0)) { d, i ->
+                        AppSettings.setGlassMl(ctx, opts[i]); show(); d.dismiss()
+                        cz.uhk.macroflow.widget.WaterWidget.refresh(ctx)
+                    }
+                    .setNegativeButton("Zrušit", null).show()
+            }
+            r.setOnClickListener(pick); value.setOnClickListener(pick)
+        })
+        box.addView(divider())
         box.addView(row(box, R.drawable.ic_line_shield, "Soukromí a zdraví", "Jak zacházíme s daty a co aplikace není").also { r ->
             chevron(r); r.setOnClickListener { AboutInfo.show(requireContext()) }
         })

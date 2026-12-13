@@ -114,12 +114,11 @@ class WaterDialog : DialogFragment() {
             if (ml <= 0) { dismiss(); return@setOnClickListener }
 
             btnConfirm.isEnabled = false
+            val app = requireContext().applicationContext
             glassView.triggerVortex {
                 lifecycleScope.launch(Dispatchers.IO) {
                     // 1. Ulož vodu
-                    db.waterDao().insertWater(
-                        WaterEntity(date = today, amountMl = ml)
-                    )
+                    cz.uhk.macroflow.water.WaterLog.add(app, ml)   // i cloud a widget (docs/adr/0187)
 
                     // 2. Zkontroluj achievementy — po uložení vody
                     val newAchievements = AchievementEngine.checkAll(requireContext())

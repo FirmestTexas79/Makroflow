@@ -115,6 +115,41 @@
             </intent-filter>
         </receiver>
 
+        <!-- Voda 1×1 a dlaždice v rychlém nastavení (docs/adr/0187) -->
+        <receiver
+            android:name=".widget.WaterWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_water_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_water_info" />
+        </receiver>
+
+        <service
+            android:name=".tiles.WorkoutTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_ls_lift"
+            android:label="@string/tile_workout_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tiles.WaterTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_line_drop"
+            android:label="@string/tile_water_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- pauza mezi sériemi: budík na konec a tlačítka notifikace (docs/adr/0186) -->
         <receiver
             android:name=".training.rest.RestReceiver"
