@@ -64,7 +64,9 @@ class RaidFragment : Fragment() {
         val entries: List<RaidRepository.Entry>, val team: List<Makromon>, val ghosts: List<Pair<String, Makromon>>,
         val left: Int, val trained: Boolean, val myName: String, val reason: String?,
         /** Tajný boss pro hráče bez zvoleného konce: jen tma a šest očí. */
-        val veiled: Boolean = false
+        val veiled: Boolean = false,
+        /** Pokusy, které se nepovedlo zapsat do party (proč se HP nehýbe). */
+        val unsent: String? = null
     )
 
     private var lobby: Lobby? = null
@@ -182,7 +184,7 @@ class RaidFragment : Fragment() {
             RaidLocal.left(ctx, trained, today), trained, name, why) }
         if (PartyRepository.uid == null) return solo("Vzpomínku sdílí parta. Přihlas se (Nastavení → účet) a přidej se k partě v Týdenní výzvě.")
         val pid = PartySync.partyId(ctx) ?: return solo("Vzpomínku sdílí parta. Najdi si partu v Týdenní výzvě – boss pak čeká na vás všechny.")
-        flushUnsent(ctx)
+        val (stuck, stuckErr) = flushUnsent(ctx)
         val party = PartyRepository.get(pid) ?: return solo("Parta už neexistuje.")
         val entries = RaidRepository.entries(pid, week)
         val max = Raid.maxHp(party.members.size)
@@ -193,7 +195,8 @@ class RaidFragment : Fragment() {
         }
         val mine = entries.firstOrNull { it.uid == PartyRepository.uid }
         RaidLocal.grantIfDefeated(ctx, pid, week, left, mine?.attempts ?: 0)
-        return Lobby(boss, pid, week, max, left, entries, team, ghosts, RaidLocal.left(ctx, trained, today), trained, name, null)
+        return Lobby(boss, pid, week, max, left, entries, team, ghosts, RaidLocal.left(ctx, trained, today), trained, name, null,
+            unsent = if (stuck > 0) "⚠ $stuck ${if (stuck == 1) "pokus čeká" else "pokusy čekají"} na zápis do party: ${stuckErr?.take(90) ?: "?"}" else null)
     }
 
     private fun section(title: String) = ui.text(title.uppercase(), 13f, ui.inkSoft).apply {
@@ -219,6 +222,7 @@ class RaidFragment : Fragment() {
             addView(helpButton(), LinearLayout.LayoutParams(ui.px(42f), ui.px(42f)))
         })
 
+        l.unsent?.let { panel.addView(card().apply { addView(ui.text(it, 15f, ui.ink)) }, matchWrap(top = 10f)) }
         l.reason?.let { why ->
             panel.addView(card().apply { addView(ui.text(why, 16f, ui.ink)) }, matchWrap(top = 10f))
         }
@@ -561,16 +565,24 @@ class RaidFragment : Fragment() {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             // nejdřív zapsat, ať předsíň po pokusu ukáže nové HP party
-            if (!demo && devBoss == null && l.pid != null && l.reason == null) withContext(Dispatchers.IO) {
-                runCatching { RaidRepository.record(l.pid, l.week, l.myName, units) }.onFailure { saveUnsent(ctx, l.pid, l.week, units) }
+            val note = when {
+                demo || devBoss != null -> "🧪 Zkušební boss – do party se nic nezapisuje."
+                l.pid == null || l.reason != null -> "Bez party se nic nezapisuje."
+                else -> withContext(Dispatchers.IO) {
+                    runCatching { RaidRepository.record(l.pid, l.week, l.myName, units) }.fold({ null }, { e ->
+                        android.util.Log.w("Raid", "zápis pokusu selhal", e)
+                        saveUnsent(ctx, l.pid, l.week, units)
+                        "⚠ Zápis do party se nepovedl (${e.message?.take(90) ?: e.javaClass.simpleName}). Zkusím ho znovu při příštím otevření předsíně."
+                    })
+                }
             }
             if (!isAdded) return@launch
-            if (reason == RaidFight.EndReason.BODY_DOWN) { say("${f.boss.label} ustupuje!"); stage.bossDown { result(reason, units) } }
-            else result(reason, units)
+            if (reason == RaidFight.EndReason.BODY_DOWN) { say("${f.boss.label} ustupuje!"); stage.bossDown { result(reason, units, note) } }
+            else result(reason, units, note)
         }
     }
 
-    private fun result(reason: RaidFight.EndReason, units: Int) {
+    private fun result(reason: RaidFight.EndReason, units: Int, note: String? = null) {
         if (!isAdded) return
         val l = lobby ?: return
         val pct = units * 100.0 / l.partyMax.coerceAtLeast(1)
@@ -585,21 +597,34 @@ class RaidFragment : Fragment() {
         }) { u, b, close ->
             b.addView(u.text("$units", 44f, u.ink, Gravity.CENTER))
             b.addView(u.text("ukousnutých jednotek · %.1f %% HP vzpomínky".format(pct), 16f, u.inkSoft, Gravity.CENTER))
+            note?.let { b.addView(u.text(it, 15f, u.ink, Gravity.CENTER).apply { setPadding(0, u.px(8f), 0, 0) }) }
             b.addView(u.spacer(10f))
             b.addView(u.button("Zpět do předsíně") { close() })
         }
     }
 
-    // výsledek, který se nepodařilo zapsat, se zkusí znovu při příští předsíni
-    private fun saveUnsent(ctx: Context, pid: String, week: String, units: Int) =
-        ctx.getSharedPreferences("RaidPrefs", Context.MODE_PRIVATE).edit().putString("unsent", "$pid|$week|$units").apply()
-
-    private suspend fun flushUnsent(ctx: Context) {
+    // výsledky, které se nepodařilo zapsat, se zkusí znovu při příští předsíni (každý řádek = jeden pokus; dřív se přepisovaly)
+    private fun saveUnsent(ctx: Context, pid: String, week: String, units: Int) {
         val p = ctx.getSharedPreferences("RaidPrefs", Context.MODE_PRIVATE)
-        val s = p.getString("unsent", null)?.split('|') ?: return
-        if (s.size != 3) { p.edit().remove("unsent").apply(); return }
+        val old = p.getString("unsent", null)?.takeIf { it.isNotBlank() }
+        p.edit().putString("unsent", listOfNotNull(old, "$pid|$week|$units").joinToString("\n")).apply()
+    }
+
+    /** Pošle čekající pokusy; vrátí, kolik jich pořád čeká (a poslední chybu). */
+    private suspend fun flushUnsent(ctx: Context): Pair<Int, String?> {
+        val p = ctx.getSharedPreferences("RaidPrefs", Context.MODE_PRIVATE)
+        val lines = p.getString("unsent", null)?.lines()?.filter { it.isNotBlank() } ?: return 0 to null
         val name = Arena.arenaName(ctx, FirebaseRepository.currentUser?.displayName)
-        runCatching { RaidRepository.record(s[0], s[1], name, s[2].toInt()) }.onSuccess { p.edit().remove("unsent").apply() }
+        var err: String? = null
+        val left = lines.filter { line ->
+            val s = line.split('|')
+            if (s.size != 3 || s[2].toIntOrNull() == null) return@filter false
+            runCatching { RaidRepository.record(s[0], s[1], name, s[2].toInt()) }
+                .onFailure { e -> android.util.Log.w("Raid", "opakovaný zápis selhal", e); err = e.message ?: e.javaClass.simpleName }
+                .isFailure
+        }
+        p.edit().putString("unsent", left.joinToString("\n")).apply()
+        return left.size to err
     }
 }
 
