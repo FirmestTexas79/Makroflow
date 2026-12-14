@@ -189,7 +189,12 @@ Další drobnosti z 3. 12.:
   (normalizované souřadnice), vchod do Krypty (`town/crypt_entrance.py`), záhony, stůl, strom, most do hor.
   Navázané: miniatury `assets/zone/MEADOW.png`, `TOWN.png`, `head_*.png` (gen_zone.py), úvodní průlet
   `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
-- **14. 12. – čeká na PC, pak marketing (Samuel):** po ověření nové Louky a Města v emulátoru natočit znovu
+- **14. 12. – HOTOVO (17:45):** nový trailer (Reel s popiskem, hledáme testery) a storka naplánované v Metricoolu
+  (Instagram makroflow, Story 17:45, Reel 17:46). Soubory na Disku ve složce „Makro“:
+  `Makroflow_trailer_2026-12-14.mp4` (zmenšený 2 průchody na 800 kb/s, 6,9 MB – **konektor Google Drive bere
+  jen soubory do ~7 MB**, delší videa vždy přeenkódovat) a `Makroflow_story_2026-12-14.mp4`; oba „kdokoli s odkazem“.
+  Samuel smaže starou storku/příspěvek s vodoznakem. Storka: `tools/trailer/story.py`.
+- *(původní zadání)* **14. 12. – čeká na PC, pak marketing (Samuel):** po ověření nové Louky a Města v emulátoru natočit znovu
   klipy traileru se starými mapami (`m_TOWN`, `rec1`, `rec2`, `rec4` podle obsahu, screenshot `shots/meadow.jpg`),
   přerenderovat trailer (`tools/trailer`, README) a storku ve stylu té staré („NOVÝ TRAILER · Jídlo a trénink
   hýbou hrou · Podívej se na profil · telefon s trailerem · HLEDÁM TESTERY“), nahrát přes Metricool

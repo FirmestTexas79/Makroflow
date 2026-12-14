@@ -11,3 +11,7 @@ Video 1080 × 1920 na výšku (~60 s) pro Reels / TikTok / Shorts: hlas ER + hud
 2. **Obraz:** `python3 render.py shots <clips> build_video.mp4` (titulky, telefon, přechody, legendární nástroje z `MaterialArt.kt`).
 3. **Zvuk:** `python3 mix.py audio ../../app/src/main/res/raw build_audio.m4a` (střih hlasu, tlumené intro, ducking, tma).
 4. **Spojení:** `ffmpeg -i build_video.mp4 -i build_audio.m4a -map 0:v -map 1:a -c:v libx264 -crf 23 -c:a copy -movflags +faststart trailer.mp4`
+5. **Storka:** `python3 story.py trailer.mp4 story.mp4 [start_s]` (15 s, „NOVÝ TRAILER“, telefon s výřezem traileru od 24,35 s, „HLEDÁM TESTERY“).
+6. **Nahrání:** přes Google Disk, složka „Makro“ → Metricool. Konektor Disku bere jen do ~7 MB, trailer proto zmenšit:
+   `ffmpeg -i trailer.mp4 -c:v libx264 -preset medium -tune animation -b:v 800k -maxrate 1600k -bufsize 3200k -pass 1 -an -f null /dev/null`
+   a pak totéž s `-pass 2 -c:a aac -b:a 96k -movflags +faststart trailer_ig.mp4`.
