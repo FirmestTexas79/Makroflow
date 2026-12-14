@@ -175,7 +175,9 @@ def main():
     n, e = screen_graph("TOWN_GRAPH", 384, 624)
     build("town", os.path.join(RES, "drawable/poketown.webp"), lush, 6, n, e, corridor_r=7, **TOWN_FIX)
     n, e = screen_graph("MEADOW_GRAPH", 688, 1536)
-    build("meadow", os.path.join(RES, "drawable/meadow.png"), lush, 12, n, e, corridor_r=16, **MEADOW_FIX)
+    # Louka (docs/adr/0189): průchozí plochu kreslí generátor mapy (tools/mapgen/gen_meadow.py → meadow_walk.png)
+    build("meadow", os.path.join(ROOT, "tools/mapgen/meadow_walk.png"), lambda c: c[0] > 128, 12, n, e,
+          corridor_r=16, **MEADOW_FIX)
     n, e = screen_graph("MOUNTAINS_GRAPH", 688, 1536)
     build("mountains", os.path.join(RES, "drawable/mountains.png"), mountain, 12, n, e, corridor_r=16, **MOUNTAIN_FIX)
     for var, img, fname in (("OPEN", "cave_open", "cave_open"), ("MAZE", "cave_maze", "cave_maze")):
