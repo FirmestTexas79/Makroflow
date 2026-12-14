@@ -194,7 +194,8 @@ Další drobnosti z 3. 12.:
   přerenderovat trailer (`tools/trailer`, README) a storku ve stylu té staré („NOVÝ TRAILER · Jídlo a trénink
   hýbou hrou · Podívej se na profil · telefon s trailerem · HLEDÁM TESTERY“), nahrát přes Metricool
   **jako Story i jako příspěvek (Reel) na účet makroflow**; Samuel pak sám smaže starou verzi s vodoznakem.
-  Média potřebují veřejnou URL (Metricool je stáhne).
+  Média (videa, fotky) se předávají přes **Google Disk, složka „Makro“** (Samuelovo pravidlo) – Metricool je
+  odtud stáhne; konektor Google Drive v Claude musí být připojený.
 - **Marketing (Samuel, 14. 12.):** Instagram „makroflow“ přes Metricool a Vercel. Vercel je v Claude připojený
   (účet firmesttexas79, tým `team_zNvTe3pVfMWyoKlMt9bM2OpI`, projekty `macroflow-web`, `the-last-sweep`,
   `emgt-nap`; web `macroflow-web-six.vercel.app`). Metricool připojený: značka `7441160` („mad.sam_“,
