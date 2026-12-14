@@ -189,6 +189,12 @@ Další drobnosti z 3. 12.:
   (normalizované souřadnice), vchod do Krypty (`town/crypt_entrance.py`), záhony, stůl, strom, most do hor.
   Navázané: miniatury `assets/zone/MEADOW.png`, `TOWN.png`, `head_*.png` (gen_zone.py), úvodní průlet
   `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
+- **14. 12. – čeká na PC, pak marketing (Samuel):** po ověření nové Louky a Města v emulátoru natočit znovu
+  klipy traileru se starými mapami (`m_TOWN`, `rec1`, `rec2`, `rec4` podle obsahu, screenshot `shots/meadow.jpg`),
+  přerenderovat trailer (`tools/trailer`, README) a storku ve stylu té staré („NOVÝ TRAILER · Jídlo a trénink
+  hýbou hrou · Podívej se na profil · telefon s trailerem · HLEDÁM TESTERY“), nahrát přes Metricool
+  **jako Story i jako příspěvek (Reel) na účet makroflow**; Samuel pak sám smaže starou verzi s vodoznakem.
+  Média potřebují veřejnou URL (Metricool je stáhne).
 - **Marketing (Samuel, 14. 12.):** Instagram „makroflow“ přes Metricool a Vercel. Vercel je v Claude připojený
   (účet firmesttexas79, tým `team_zNvTe3pVfMWyoKlMt9bM2OpI`, projekty `macroflow-web`, `the-last-sweep`,
   `emgt-nap`; web `macroflow-web-six.vercel.app`). Metricool připojený: značka `7441160` („mad.sam_“,
