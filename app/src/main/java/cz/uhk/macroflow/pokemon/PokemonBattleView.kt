@@ -90,6 +90,8 @@ class PokemonBattleView @JvmOverloads constructor(
     )
     internal val party = mutableListOf<PartyMember>()
     internal var partyIdx = 0
+    /** Nepovedené pokusy o útěk v tomhle souboji – každý zvedne šanci (BattleEngine.escapeChance). */
+    internal var escapeTries = 0
     /** Tréninkový bonus (docs/adr/0082). */
     internal var bonus = TrainingBonus.NONE
     /** Menu týmu je vynucené (bojující Makromon omdlel) – nejde zavřít. */

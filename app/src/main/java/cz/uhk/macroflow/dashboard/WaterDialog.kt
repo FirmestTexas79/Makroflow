@@ -131,7 +131,7 @@ class WaterDialog : DialogFragment() {
                         newAchievements.forEach { ach ->
                             Toast.makeText(
                                 requireContext(),
-                                "🏆 Achievement odemčen: ${ach.titleCs}",
+                                "🏆 Úspěch odemčen: ${ach.titleCs}",
                                 Toast.LENGTH_LONG
                             ).show()
                         }

@@ -35,3 +35,9 @@ FIGHT / MKRM / ITEM / RUN, hranaté závorky u HP, hlášky „WILD X APPEARED!�
 - Pravidla souboje, čísla i uložená data se nemění; testy `MoveNamesTest` hlídají, že každý útok má
   krátký a jedinečný český název.
 - Nový útok = přidat i jeho český název do `MoveNames` (jinak test spadne).
+
+## Dodatek – útěk (Samuel, 14. 12.: „strašně často nejde utéct“)
+- Útěk počítal vzorec z Game Boye i s přetečením `% 256`: při stejné rychlosti vyšlo ~24 %, proti rychlému
+  soupeři skoro nic. Nově (`BattleEngine.escapeChance`): stejně rychlý nebo rychlejší Makromon uteče vždy,
+  pomalejší má 60–90 % podle poměru rychlostí a každý nepovedený pokus v tomtéž souboji přidá 15 %.
+- Bossové, legendy, Gudwinův zápas a trenéři zůstávají bez útěku (hláška „Odsud se neuteče!“ apod.).

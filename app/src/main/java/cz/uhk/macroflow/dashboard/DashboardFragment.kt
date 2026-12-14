@@ -255,7 +255,7 @@ class DashboardFragment : Fragment() {
             Toast.makeText(context, "Rituál úspěšně uložen!", Toast.LENGTH_SHORT).show()
 
             newAchievements.forEach { ach ->
-                Toast.makeText(context, "🏆 Achievement odemčen: ${ach.titleCs}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "🏆 Úspěch odemčen: ${ach.titleCs}", Toast.LENGTH_LONG).show()
             }
 
             // XP za check-in přes MakromonXpEngine

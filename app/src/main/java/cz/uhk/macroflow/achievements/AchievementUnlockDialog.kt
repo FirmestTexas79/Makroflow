@@ -148,7 +148,7 @@ class AchievementUnlockDialog(
         }
 
         val labelTv = TextView(context).apply {
-            text = "✦  ACHIEVEMENT ODEMČEN  ✦"
+            text = "✦  ÚSPĚCH ODEMČEN  ✦"
             textSize = 11f
             typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
             setTextColor(Color.parseColor(tierGlowColor()))

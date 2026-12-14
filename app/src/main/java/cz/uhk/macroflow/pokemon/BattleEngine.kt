@@ -196,10 +196,20 @@ object BattleEngine {
         return Pair(success, wobbles)
     }
 
-    fun tryEscape(playerSpeed: Int, enemySpeed: Int): Boolean {
-        if (playerSpeed > enemySpeed) return true
-        return Random.nextInt(256) < ((playerSpeed * 32) / (enemySpeed + 1) + 30) % 256
+    /**
+     * Šance utéct z divokého setkání (docs/adr/0190). Dřív platil vzorec z Game Boye i s přetečením
+     * `% 256`: při stejné rychlosti vycházelo ~24 % a rychlý soupeř skoro nešel setřást. Teď: rychlejší
+     * nebo stejně rychlý Makromon uteče vždy, pomalejší má 60–90 % podle poměru rychlostí a každý
+     * nepovedený pokus přidá 15 %. Bossové a trenéři se řeší zvlášť – z nich utéct nejde vůbec.
+     */
+    fun escapeChance(playerSpeed: Int, enemySpeed: Int, failedTries: Int = 0): Double {
+        if (playerSpeed >= enemySpeed) return 1.0
+        val ratio = playerSpeed.coerceAtLeast(0).toDouble() / enemySpeed.coerceAtLeast(1)
+        return (0.6 + 0.3 * ratio + 0.15 * failedTries.coerceAtLeast(0)).coerceAtMost(1.0)
     }
+
+    fun tryEscape(playerSpeed: Int, enemySpeed: Int, failedTries: Int = 0, roll: Double = Random.nextDouble()): Boolean =
+        roll < escapeChance(playerSpeed, enemySpeed, failedTries)
 
     /**
      * Náhodný útok s PP. Čistě stavový útok nepoužije, když by nic neudělal

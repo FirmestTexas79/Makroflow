@@ -87,10 +87,11 @@ internal fun PokemonBattleView.doRun() {
     busy = true
     // Paralýza půlí rychlost i při útěku
     val speed = (gs.player.speed * cz.uhk.macroflow.pokemon.status.StatusRules.speedMultiplier(playerCond)).toInt()
-    if (BattleEngine.tryEscape(speed, gs.enemy.speed)) {
+    if (BattleEngine.tryEscape(speed, gs.enemy.speed, escapeTries)) {
         gs.phase = BattlePhase.ESCAPED
         setText("ÚTĚK SE", "POVEDL!")
     } else {
+        escapeTries++
         setText("NEPODAŘILO SE UTÉCT!", "")
         scheduleAfterText { enemyTurn() }
     }
