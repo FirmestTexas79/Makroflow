@@ -177,6 +177,19 @@ Další drobnosti z 3. 12.:
 - Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
 - Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
+- **14. 12. – čeká na PC:** ADR 0188 (zápis série na jednu obrazovku, štítky jako dlaždice) je jen commit
+  v kontejneru, nesestavené – build, emulátor (i s běžící pauzou), pak push a telefon.
+- **14. 12. – Louka a Město překreslit (Samuel):** `res/drawable/meadow.png` (688 × 1536) je obrázek z Gemini
+  s vodoznakem (hvězdička vpravo dole) – v traileru na Instagramu to celé aplikaci dává nálepku „AI“.
+  `res/drawable/poketown.webp` (384 × 624, Město) taky není z našich generátorů a připomíná známou hru.
+  Obě překreslit generátorem ve stylu zbytku světa (`tools/mapgen`, vzor Ozvěna `city/gen_city.py`,
+  hostinec `gen_tavern.py`), **stejné rozložení** – body `MEADOW_GRAPH` / `TOWN_GRAPH` v BiomeRegistry
+  (normalizované souřadnice), vchod do Krypty (`town/crypt_entrance.py`), záhony, stůl, strom, most do hor.
+  Navázané: miniatury `assets/zone/MEADOW.png`, `TOWN.png`, `head_*.png` (gen_zone.py), úvodní průlet
+  `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
+- **Marketing (Samuel, 14. 12.):** Instagram „makroflow“ přes Metricool a Vercel. Vercel je v Claude připojený
+  (účet firmesttexas79, tým `team_zNvTe3pVfMWyoKlMt9bM2OpI`, projekty `macroflow-web`, `the-last-sweep`,
+  `emgt-nap`); Metricool konektor zatím nepřipojený (Samuel ho připojí v claude.ai).
 
 ## 6d. Trénink „během dne“ (ADR 0154) – hotovo 8. 12.
 - Plán dne: otázka „Kdy?“ s volbami 🌤 Během dne (výchozí = žádná hodina) / 🕐 V určitý čas (otevře výběr hodiny).
