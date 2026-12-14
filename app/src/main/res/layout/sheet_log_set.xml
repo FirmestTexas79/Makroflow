@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zápis série do tréninkového deníku (docs/adr/0023): váha a opakování s krokováním, RIR, tempo, odhad 1RM. -->
+<!-- Zápis série do tréninkového deníku (docs/adr/0023): váha a opakování s krokováním, RIR, tempo, odhad 1RM.
+     Tlačítko Uložit je pevně dole a formulář nad ním se vejde na jednu obrazovku (docs/adr/0188); posouvá se,
+     jen když se nevejde (malý displej, klávesnice). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet_cream"
-    android:orientation="vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingBottom="24dp">
+    android:orientation="vertical">
+
+    <!-- wrap_content + váha: když je obsah vyšší než displej, LinearLayout ho zmenší a posouvá se jen on -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollLogSet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fillViewport="false"
+        android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="4dp">
 
     <!-- Bez madla: panel nejde stáhnout tahem (docs/adr/0159), zavírá se křížkem -->
     <ImageButton
@@ -127,43 +143,12 @@
         app:selectionRequired="true"
         app:singleSelection="true" />
 
-    <!-- Automatický převod: váha se zadává v librách, ukládá a ukazuje v kg (dvě desetinná místa) -->
-    <LinearLayout
-        android:id="@+id/rowLogLbs"
-        android:layout_width="match_parent"
+    <!-- Automatický převod lb → kg: přepíná se klepnutím na jednotku u váhy (docs/adr/0188); přepínač drží stav -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/swLogLbs"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_stat_tile"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="8dp"
-        android:paddingVertical="6dp">
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="Automatický převod"
-                android:textColor="@color/brand_dark"
-                android:textSize="14sp" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:alpha="0.6"
-                android:text="píšeš v librách (lb), uloží se v kg"
-                android:textColor="@color/brand_dark"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swLogLbs"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+        android:visibility="gone" />
 
     <!-- Náčiní (docs/adr/0028): animovaný obrázek podle váhy, volba náčiní a rozpis kotoučů -->
     <LinearLayout
@@ -180,7 +165,7 @@
         <cz.uhk.macroflow.training.equipment.EquipmentView
             android:id="@+id/equipmentView"
             android:layout_width="match_parent"
-            android:layout_height="150dp" />
+            android:layout_height="118dp" />
 
         <TextView
             android:id="@+id/tvEquipmentSummary"
@@ -210,7 +195,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:letterSpacing="0.1"
         android:text="VÁHA"
         android:textColor="@color/brand_primary"
@@ -219,12 +204,12 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/bg_search_soft"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="6dp">
 
         <ImageButton
             android:id="@+id/btnWeightMinus"
@@ -252,14 +237,19 @@
             android:textColor="@color/brand_dark"
             android:textSize="28sp" />
 
+        <!-- jednotka je zároveň přepínač kg ⇄ lb (dřív samostatný řádek „Automatický převod“) -->
         <TextView
             android:id="@+id/tvWeightUnit"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:text="kg"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="@color/brand_primary_alpha10"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="kg ⇄"
             android:textColor="@color/brand_primary"
-            android:textSize="15sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <ImageButton
@@ -277,7 +267,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="10dp"
         android:letterSpacing="0.1"
         android:text="OPAKOVÁNÍ"
         android:textColor="@color/brand_primary"
@@ -286,12 +276,12 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/bg_search_soft"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="6dp">
 
         <ImageButton
             android:id="@+id/btnRepsMinus"
@@ -347,7 +337,7 @@
         android:id="@+id/rowLogRir"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/bg_stat_tile"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -410,66 +400,47 @@
             app:tint="@color/brand_dark" />
     </LinearLayout>
 
-    <!-- Tempo: pomalé spouštění snižuje počet opakování při stejné váze – model to přepočítá -->
-    <LinearLayout
-        android:id="@+id/rowLogSlow"
-        android:layout_width="match_parent"
+    <!-- Pomalé spouštění drží stav pro model; ovládá se dlaždicí „pomalu“ v řadě níž (docs/adr/0188) -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/swLogSlow"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_stat_tile"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="8dp"
-        android:paddingVertical="6dp">
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="Pomalé spouštění"
-                android:textColor="@color/brand_dark"
-                android:textSize="14sp" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:alpha="0.6"
-                android:text="negativní fáze asi 3 s a déle"
-                android:textColor="@color/brand_dark"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swLogSlow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+        android:visibility="gone" />
 
-    <!-- Štítky série jedním klepnutím (docs/adr/0185) – skládá se z nich tréninková mapa -->
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chipsSetTags"
+    <!-- Jak šla série – jedna řada dlaždic (pomalu + štítky docs/adr/0185), staví se v kódu (docs/adr/0188) -->
+    <LinearLayout
+        android:id="@+id/rowSetToggles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        app:chipSpacingHorizontal="6dp" />
+        android:orientation="horizontal" />
+    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Pevně dole – vidět vždycky, i když se formulář nad ním posouvá -->
+    <LinearLayout
+        android:id="@+id/footerLogSet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="18dp">
 
     <TextView
         android:id="@+id/tvLogSetE1rm"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:gravity="center"
+        android:maxLines="2"
         android:textColor="@color/brand_dark"
-        android:textSize="13sp" />
+        android:textSize="12.5sp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnLogSetSave"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:layout_marginTop="14dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="8dp"
         android:backgroundTint="@color/brand_dark"
         android:fontFamily="sans-serif-black"
         android:insetTop="0dp"
@@ -481,4 +452,5 @@
         app:icon="@drawable/ic_check_circle"
         app:iconGravity="textStart"
         app:iconTint="@color/brand_cream" />
+    </LinearLayout>
 </LinearLayout>

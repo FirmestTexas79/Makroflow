@@ -16,7 +16,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import android.content.res.ColorStateList
-import androidx.core.widget.NestedScrollView
 import cz.uhk.macroflow.training.equipment.EquipmentView
 import cz.uhk.macroflow.training.equipment.Rig
 import cz.uhk.macroflow.training.equipment.RigMath
@@ -73,8 +72,8 @@ object LogSetSheet {
     ) {
         val dialog = BottomSheetDialog(ctx)
         val v = View.inflate(ctx, R.layout.sheet_log_set, null)
-        // s obrázkem náčiní je panel vyšší – na menších displejích se musí dát posouvat
-        dialog.setContentView(NestedScrollView(ctx).apply { addView(v) })
+        // formulář se posouvá uvnitř (jen když se nevejde), tlačítko Uložit je pevně dole (docs/adr/0188)
+        dialog.setContentView(v)
         dialog.setOnShowListener {
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(Color.TRANSPARENT)
             dialog.behavior.skipCollapsed = true; dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
@@ -175,7 +174,6 @@ object LogSetSheet {
         val etR = v.findViewById<EditText>(R.id.etReps)
         val swSlow = v.findViewById<MaterialSwitch>(R.id.swLogSlow)
         swSlow.isChecked = lastToday?.slowEccentric ?: false
-        v.findViewById<View>(R.id.rowLogSlow).setOnClickListener { swSlow.toggle() }
         val tvRir = v.findViewById<TextView>(R.id.tvRir)
         var rir = (lastToday?.rir ?: StrengthModel.DEFAULT_RIR).coerceIn(0, StrengthModel.MAX_RIR)
         val tvE = v.findViewById<TextView>(R.id.tvLogSetE1rm)
@@ -221,7 +219,9 @@ object LogSetSheet {
                 kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest) -> "Odhad 1RM ${rm(e1)} kg – nový rekord 🏆"
                 else -> "Odhad 1RM ${rm(e1)} kg"
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
-            tvUnit.text = if (swLbs.isChecked) "lb" else "kg"
+            tvUnit.text = if (swLbs.isChecked) "lb ⇄" else "kg ⇄"
+            tvUnit.contentDescription = if (swLbs.isChecked) "Píšeš v librách, uloží se v kilogramech. Klepnutím přepneš na kilogramy"
+                else "Kilogramy. Klepnutím přepneš na libry, uloží se v kilogramech"
             // bez váhy jde uložit jen cvik s vlastní vahou – „0 kg“ u osy/stroje je skoro vždy nedopsané pole
             v.findViewById<View>(R.id.btnLogSetSave).apply {
                 isEnabled = r() > 0 && (bodyweight || w() > 0.0)
@@ -251,7 +251,12 @@ object LogSetSheet {
             val kgNow = if (on) typed() else (exactKg ?: Lbs.toKg(typed()))
             if (on) setWeight(plain(Lbs.fromKg(kgNow)), exact = kgNow) else setWeight(plain(kgNow))
         }
-        v.findViewById<View>(R.id.rowLogLbs).setOnClickListener { swLbs.toggle() }
+        // jednotka u váhy přepíná kg ⇄ lb (docs/adr/0188); poprvé řekne, co se děje
+        tvUnit.setOnClickListener {
+            swLbs.toggle()
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            Toast.makeText(ctx, if (swLbs.isChecked) "Píšeš v librách – uloží se v kg" else "Zpátky v kilogramech", Toast.LENGTH_SHORT).show()
+        }
         v.findViewById<View>(R.id.btnRepsMinus).setOnClickListener { etR.setText((r() - 1).coerceAtLeast(1).toString()) }
         v.findViewById<View>(R.id.btnRepsPlus).setOnClickListener { etR.setText((r() + 1).toString()) }
         v.findViewById<View>(R.id.btnRirMinus).setOnClickListener { rir = (rir - 1).coerceAtLeast(0); refresh() }
@@ -259,20 +264,15 @@ object LogSetSheet {
 
         // ── Druh série: rozehřívací a dojížděcí jedou s menším procentem pracovní váhy ──
         // štítky (docs/adr/0185): víc najednou; „do selhání“ zároveň nastaví 0 opakování v rezervě
+        // jedna řada dlaždic (docs/adr/0188): pomalé spouštění + štítky, linkové ikony místo emoji
         val tags = mutableSetOf<SetTag>()
-        val chipsTags = v.findViewById<ChipGroup>(R.id.chipsSetTags)
+        val toggles = v.findViewById<android.widget.LinearLayout>(R.id.rowSetToggles)
+        toggles.addView(SetToggleTile.create(ctx, R.drawable.ic_line_hourglass, "pomalu",
+            "Pomalé spouštění, negativní fáze asi 3 sekundy a déle", swSlow.isChecked) { on -> swSlow.isChecked = on })
         SetTag.entries.forEach { t ->
-            chipsTags.addView(Chip(ctx).apply {
-                text = "${t.emoji} ${t.label}"
-                isCheckable = true; isCheckedIconVisible = false
-                chipBackgroundColor = ColorStateList(states, intArrayOf(dark, ctx.getColor(R.color.brand_primary_alpha10)))
-                setTextColor(ColorStateList(states, intArrayOf(cream, dark)))
-                chipStrokeWidth = 0f
-                textSize = 13f
-                setOnCheckedChangeListener { _, on ->
-                    if (on) tags += t else tags -= t
-                    if (on && t == SetTag.FAILURE) { rir = 0; refresh() }
-                }
+            toggles.addView(SetToggleTile.create(ctx, SetToggleTile.icon(t), SetToggleTile.shortLabel(t), "Štítek ${t.label}", false) { on ->
+                if (on) tags += t else tags -= t
+                if (on && t == SetTag.FAILURE) { rir = 0; refresh() }
             })
         }
 

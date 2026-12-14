@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vlastní linková ikona (styl aplikace) – štítky série, docs/adr/0188 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:rotation="-45" android:pivotX="12" android:pivotY="12">
+        <path android:pathData="M6,8.5 H18 A3.5,3.5 0 0,1 18,15.5 H6 A3.5,3.5 0 0,1 6,8.5 Z" android:strokeColor="#283618" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+        <path android:pathData="M9.5,8.5 V15.5 M14.5,8.5 V15.5" android:strokeColor="#283618" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    </group>
+    <path android:pathData="M11.3,11.3 h0.01 M12.7,12.7 h0.01" android:strokeColor="#283618" android:strokeWidth="1.6" android:strokeLineCap="round" />
+</vector>
