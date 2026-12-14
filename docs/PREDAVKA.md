@@ -189,6 +189,13 @@ Další drobnosti z 3. 12.:
   (normalizované souřadnice), vchod do Krypty (`town/crypt_entrance.py`), záhony, stůl, strom, most do hor.
   Navázané: miniatury `assets/zone/MEADOW.png`, `TOWN.png`, `head_*.png` (gen_zone.py), úvodní průlet
   `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
+- **14. 12. večer – HOTOVO, v telefonu (1080 testů):** ADR 0190 souboj ve stylu Makrosvěta a česky (dřevěné panely,
+  kostky ÚTOK/TÝM/KAPSA/ÚTĚK, písmo s diakritikou, `MoveNames` = české názvy všech útoků, klíče v datech beze změny),
+  útěk z divokého souboje 60–100 % (dřív GB vzorec s přetečením ~24 %), Gudwin bez „Town/Meadow“.
+  ADR 0191 první spuštění: oprávnění po úvodu, offline volba se pamatuje, karta „Nastav si profil“, Přehled dne
+  se obnoví po zápisu jídla, zpět → Přehled dne, Gudwinova prohlídka po úvodním letu.
+  **Otevřené (Samuel rozhodne):** ohnivá ještěrka v úvodu pro testery (`TesterIntro`) silně připomíná známou postavu;
+  řazení katalogu jídel („kure“ → nahoře párky).
 - **14. 12. – HOTOVO (17:45):** nový trailer (Reel s popiskem, hledáme testery) a storka naplánované v Metricoolu
   (Instagram makroflow, Story 17:45, Reel 17:46). Soubory na Disku ve složce „Makro“:
   `Makroflow_trailer_2026-12-14.mp4` (zmenšený 2 průchody na 800 kb/s, 6,9 MB – **konektor Google Drive bere
