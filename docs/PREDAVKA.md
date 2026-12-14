@@ -189,7 +189,8 @@ Další drobnosti z 3. 12.:
   `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
 - **Marketing (Samuel, 14. 12.):** Instagram „makroflow“ přes Metricool a Vercel. Vercel je v Claude připojený
   (účet firmesttexas79, tým `team_zNvTe3pVfMWyoKlMt9bM2OpI`, projekty `macroflow-web`, `the-last-sweep`,
-  `emgt-nap`); Metricool konektor zatím nepřipojený (Samuel ho připojí v claude.ai).
+  `emgt-nap`; web `macroflow-web-six.vercel.app`). Metricool připojený: značka `7441160` („mad.sam_“,
+  časové pásmo Europe/Prague) s Instagramem a TikTokem `makroflow`, YouTube kanálem a Facebook stránkou.
 
 ## 6d. Trénink „během dne“ (ADR 0154) – hotovo 8. 12.
 - Plán dne: otázka „Kdy?“ s volbami 🌤 Během dne (výchozí = žádná hodina) / 🕐 V určitý čas (otevře výběr hodiny).
