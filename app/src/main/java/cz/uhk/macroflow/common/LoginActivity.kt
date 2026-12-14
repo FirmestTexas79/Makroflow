@@ -21,6 +21,11 @@ import kotlinx.coroutines.withContext
 
 class LoginActivity : AppCompatActivity() {
 
+    companion object {
+        /** Uživatel zvolil offline režim (maže se s UserPrefs při odhlášení / smazání účtu). */
+        const val PREF_GUEST = "guest_mode"
+    }
+
     private val RC_SIGN_IN = 9001
     private lateinit var auth: FirebaseAuth
 
@@ -34,6 +39,13 @@ class LoginActivity : AppCompatActivity() {
             startAutoLogin()
             return
         }
+        // Kdo už jednou zvolil „Pokračovat bez účtu“, tomu se přihlášení při spuštění z ikony znovu neukazuje.
+        // Z Nastavení („Přihlásit se“) se aktivita otevírá bez ACTION_MAIN, takže přihlášení tam dál jde.
+        val prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE)
+        if (prefs.getBoolean(PREF_GUEST, false) && intent?.action == Intent.ACTION_MAIN) {
+            goToMain()
+            return
+        }
 
         // 2. NASTAVENÍ UI (Tento kód proběhne, jen když uživatel NENÍ přihlášen)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -45,6 +57,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btnContinueOffline).setOnClickListener {
+            prefs.edit().putBoolean(PREF_GUEST, true).apply()
             goToMain()
         }
     }

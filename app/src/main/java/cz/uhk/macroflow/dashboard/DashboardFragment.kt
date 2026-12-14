@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.slider.Slider
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,6 +71,13 @@ class DashboardFragment : Fragment() {
         sleepCardRefresh = cz.uhk.macroflow.wearable.SleepCard.attach(coachCard, this)
         learningPillRefresh = cz.uhk.macroflow.learning.LearningPill.attach(coachCard, this)
         loopCardRefresh = cz.uhk.macroflow.loop.LoopCard.attach(coachCard, this) { view?.let { refreshAllData(it) } }
+        // Jídlo zapsané odkudkoli (miska nahoře → QuickFoodSheet) se hned propíše do karty energie (docs/adr/0191);
+        // dřív se Přehled dne obnovil až po přepnutí obrazovky
+        viewLifecycleOwner.lifecycleScope.launch {
+            AppDatabase.getDatabase(requireContext()).consumedSnackDao().getConsumedByDate(today)
+                .drop(1)
+                .collect { view?.let { refreshAllData(it) } }
+        }
         val btnSave = view.findViewById<MaterialButton>(R.id.btnSaveRitual)
 
         val tvTodaySteps = view.findViewById<TextView>(R.id.tvTotalStepsCount)
@@ -187,6 +195,11 @@ class DashboardFragment : Fragment() {
 
             updateCoachUI(advice)
             updateCoachCta(view, checkIn != null)
+            val profile = withContext(Dispatchers.IO) { db.userProfileDao().getProfileSync() }
+            view.findViewById<View>(R.id.cardProfileBanner)?.apply {
+                visibility = if (cz.uhk.macroflow.profile.ProfileSetup.needsSetup(context, profile)) View.VISIBLE else View.GONE
+                setOnClickListener { (activity as? cz.uhk.macroflow.common.MainActivity)?.replaceFragment(cz.uhk.macroflow.profile.ProfileFragment()) }
+            }
             updateStreak(view)
             updateMacrosUI(view, status)
             updateWaterUI(view, status)

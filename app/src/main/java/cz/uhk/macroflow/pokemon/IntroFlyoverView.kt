@@ -601,11 +601,11 @@ class IntroFlyoverView(context: Context) : View(context) {
 
         fun shouldPlay(ctx: Context) = !ctx.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE).getBoolean(PREF, false)
 
-        /** Přehraje úvod přes [root] (mapa už je pod ním) a na konci ho odebere. */
-        fun play(root: ViewGroup) {
+        /** Přehraje úvod přes [root] (mapa už je pod ním), na konci ho odebere a zavolá [then]. */
+        fun play(root: ViewGroup, then: (() -> Unit)? = null) {
             root.context.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE).edit().putBoolean(PREF, true).apply()
             val v = IntroFlyoverView(root.context)
-            v.onDone = { root.removeView(v) }
+            v.onDone = { root.removeView(v); then?.invoke() }
             root.addView(v, ViewGroup.LayoutParams(-1, -1))
         }
     }

@@ -201,7 +201,11 @@ class MakromonMapActivity : AppCompatActivity() {
         // první vstup: dlouhý úvod (docs/adr/0072), jinak krátké odkrytí (0070)
         val debugIntro = BuildConfig.DEBUG && intent.getBooleanExtra("debug_intro", false)
         if (savedInstanceState == null && (debugIntro || intent.getBooleanExtra(EXTRA_PORTAL, false))) {
-            if (debugIntro || IntroFlyoverView.shouldPlay(this)) IntroFlyoverView.play(findViewById(android.R.id.content))
+            // Po prvním úvodu rovnou Gudwinova prohlídka Města (docs/adr/0191) – dřív byla jen pod „?“
+            // a nový hráč nevěděl, kam jít
+            if (debugIntro || IntroFlyoverView.shouldPlay(this)) IntroFlyoverView.play(findViewById(android.R.id.content)) {
+                if (!isFinishing && ::questDialogManager.isInitialized && currentBiome == BiomeType.TOWN) questDialogManager.startTutorial()
+            }
             else PortalTransitionView.reveal(findViewById(android.R.id.content))
         }
 

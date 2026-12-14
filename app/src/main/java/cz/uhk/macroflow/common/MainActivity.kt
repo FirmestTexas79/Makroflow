@@ -144,7 +144,9 @@ class MainActivity : AppCompatActivity() {
         handleRestIntent(intent)
 
         // ── Oprávnění + naplánování notifikací ────────────────────────
-        requestPermissionsAndSchedule()
+        // Při prvním spuštění až po úvodu (docs/adr/0191): dřív vyskočily dva systémové dotazy dřív, než
+        // člověk vůbec věděl, co je to za aplikaci. Úvod pak zavolá [onTesterIntroClosed].
+        if (!TesterIntro.shouldShow(this)) requestPermissionsAndSchedule()
 
         // ── Pokemon bar (po prvním layoutu, aby měly views rozměry) ──
         window.decorView.post { updateMakromonVisibility() }
@@ -162,8 +164,12 @@ class MainActivity : AppCompatActivity() {
 
         // ── Back press — zavře drawer místo navigace zpět ─────────────
         onBackPressedDispatcher.addCallback(this) {
+            val current = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
             if (drawerLayout.isDrawerOpen(GravityCompat.END)) {
                 drawerLayout.closeDrawer(GravityCompat.END)
+            } else if (current != null && current !is DashboardFragment && supportFragmentManager.backStackEntryCount == 0) {
+                // Zpět z jiné obrazovky (Profil, Plán, Nastavení…) vede na Přehled dne, ne ven z aplikace (docs/adr/0191)
+                replaceFragment(DashboardFragment())
             } else {
                 // dočasně vypnout, předat dál a zase zapnout – jinak by po prvním „zpět“ (např. z Tréninku)
                 // už zpět nezavíralo otevřené boční menu
@@ -501,6 +507,8 @@ class MainActivity : AppCompatActivity() {
      */
     fun checkAchievementsDelayed(delayMs: Long = 1500L) {
         Handler(Looper.getMainLooper()).postDelayed({
+            // Při prvním spuštění nejdřív úvod, oslava „Vítej v Makroflow!“ až po něm (docs/adr/0191)
+            if (TesterIntro.shouldShow(this)) { achievementsAfterIntro = true; return@postDelayed }
             lifecycleScope.launch {
                 val db = AppDatabase.getDatabase(this@MainActivity)
                 val newlyUnlocked = withContext(Dispatchers.IO) {
@@ -865,6 +873,15 @@ class MainActivity : AppCompatActivity() {
      * Na Android 10+ jen ACTIVITY_RECOGNITION.
      * Na starších verzích rovnou naplánuje notifikace.
      */
+    /** Kontrola úspěchů čeká, až se zavře úvod. */
+    private var achievementsAfterIntro = false
+
+    /** Úvod pro testery se zavřel – teď je čas zeptat se na oprávnění a ukázat odemčené úspěchy. */
+    fun onTesterIntroClosed() {
+        requestPermissionsAndSchedule()
+        if (achievementsAfterIntro) { achievementsAfterIntro = false; checkAchievementsDelayed(600L) }
+    }
+
     private fun requestPermissionsAndSchedule() {
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {

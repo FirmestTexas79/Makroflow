@@ -248,6 +248,7 @@ class ProfileFragment : Fragment() {
                     val current = db.userProfileDao().getProfileSync() ?: UserProfileEntity(id = 1)
                     val updated = change(current)
                     db.userProfileDao().saveProfile(updated)
+                    ProfileSetup.markSaved(appContext)
                     if (updated.weight != current.weight) {
                         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                         db.checkInDao().getCheckInByDateSync(today)?.let { db.checkInDao().insertCheckIn(it.copy(weight = updated.weight)) }

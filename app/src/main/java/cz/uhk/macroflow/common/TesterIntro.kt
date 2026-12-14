@@ -224,6 +224,11 @@ class TesterIntro : DialogFragment() {
         markSeen(requireContext().applicationContext)
         dismissAllowingStateLoss()
     }
+
+    override fun onDismiss(dialog: android.content.DialogInterface) {
+        super.onDismiss(dialog)
+        (activity as? MainActivity)?.onTesterIntroClosed()
+    }
 }
 
 /**

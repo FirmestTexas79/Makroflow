@@ -139,7 +139,7 @@
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:text="⚡ POWER"
+                    android:text="⚡ SÍLA"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:paddingHorizontal="28dp"
