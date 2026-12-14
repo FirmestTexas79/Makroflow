@@ -10,7 +10,13 @@ generátorů a připomíná známou hru.
 - **Louka:** nový `tools/mapgen/gen_meadow.py` ve stylu Popelavé pláně, Ozvěny a hostince: dlaždice trávy
   16 × 16 (`ashplain/tiles.py`), hliněné cesty, rybník s lávkou (`tower/water_parts.py`, světlejší voda),
   potok s mostkem u vstupu z Města, stromy a keře jako sprity s obrysem a stínem zleva shora, vpravo skalní
-  plošina v barvách Hor s terasami a dřevěnými schody. 172 × 384 art px zvětšené 4× → 688 × 1536 jako Hory.
+  plošina v barvách Hor s terasami. 172 × 384 art px zvětšené 4× → 688 × 1536 jako Hory.
+- **Cesta do Hor** (Samuel: „prkno postavené v cestě“): skála se u bodu `hory` rozestoupí v průrvu, stezka
+  v ní stoupá po nízkých hliněných stupních k pravému okraji, u vstupu balvany. Žádné dřevěné schody.
+- **Zahrada** (Samuel: „záhony jsou strašný“): vyvýšené záhony s teplým dřevěným rámem a předním prknem,
+  kyprá hlína v hřbetech a brázdách, štěrková cestička se šlapáky, plaňkový plot s vrátky (vpravo skála).
+  `GardenView` už přes obrázek nekreslí plochou cestičku ani otevřené záhony – jen zamčené záhony, rostliny,
+  časovače a kapky.
 - **Rozložení se nemění**: uzly `MEADOW_GRAPH`, stůl a záhony `MeadowLayout`, dub ke kácení (kreslí aplikace),
   keře setkání na `krovi1` / `krovi2`, lávka u `voda`, schody u `hory`, most u `vstup_z_town`.
   Kód aplikace se neměnil.

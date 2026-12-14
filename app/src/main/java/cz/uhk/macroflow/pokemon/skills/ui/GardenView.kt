@@ -64,14 +64,15 @@ class GardenView(context: Context, private val scale: Float) : View(context) {
     private fun nowSec() = System.currentTimeMillis() / 1000
 
     override fun onDraw(canvas: Canvas) {
-        drawPath(canvas)
+        // cestičku a otevřené záhony kreslí obrázek Louky (tools/mapgen/gen_meadow.py, docs/adr/0189);
+        // tady jen zamčené záhony, rostliny a časovače
         val now = nowSec()
         var anyGrowing = false
         var anyReady = false
         MeadowLayout.PLOTS.forEachIndexed { i, r ->
             val open = Garden.isOpen(i, plotsOpen)
             val dst = RectF(vx(r.x0.toFloat()), vy(r.y0.toFloat()), vx(r.x1.toFloat()), vy(r.y1.toFloat()))
-            canvas.drawBitmap(bmp("plot$open", SkillArt.PLOT_W, SkillArt.PLOT_H) { SkillArt.plot(!open) }, null, dst, px)
+            if (!open) canvas.drawBitmap(bmp("plot$open", SkillArt.PLOT_W, SkillArt.PLOT_H) { SkillArt.plot(true) }, null, dst, px)
             val plot = plots.getOrNull(i) ?: return@forEachIndexed
             val berry = plot.berry
             if (!open || berry == null) return@forEachIndexed
@@ -96,7 +97,8 @@ class GardenView(context: Context, private val scale: Float) : View(context) {
         }
     }
 
-    /** Hliněná cesta ve tvaru plus s tmavším lemem. */
+    /** Hliněná cesta ve tvaru plus s tmavším lemem – dnes ji kreslí obrázek Louky; nechává se pro náhledy. */
+    @Suppress("unused")
     private fun drawPath(c: Canvas) {
         val edge = 2f * scale
         for (r in listOf(MeadowLayout.PATH_H, MeadowLayout.PATH_V)) {

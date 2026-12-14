@@ -53,7 +53,8 @@ LUSH = [c(0x34522C), c(0x426634), c(0x52783E), c(0x648C4C), c(0x92B478)]
 LIGHT = [c(0x426634), c(0x5A8444), c(0x6C9A52), c(0x82AE62), c(0xA8C886)]       # světlá tráva u stolu
 TG = [c(0x1E3A1E), c(0x2E5428), c(0x3E6C32), c(0x56883E), c(0x7AA65A)]          # vysoká tráva
 DIRT = dict(base=c(0xC2A27A), shade=c(0xB0906A), edge=c(0x8A6E4E), dark=c(0x6E563C), hi=c(0xD6BA92), peb=c(0x9A8264))
-SOIL = [c(0x3A2818), c(0x523A24), c(0x6A4C30), c(0x84603E)]
+SOIL = [c(0x22160E), c(0x34221A), c(0x4A3222), c(0x66462C), c(0x82603C)]
+WOOD_BED = [c(0x4A3018), c(0x7A5228), c(0xA4743E), c(0xC89654), c(0xE2B870)]   # světlejší, teplejší rám (odliší se od hlíny)
 LEAF = [c(0x16301E), c(0x24482A), c(0x386636), c(0x528446), c(0x76A45E)]
 LEAF_TOP = c(0x9CC27A)
 BARK = [c(0x2E2018), c(0x4A3424), c(0x6A4C34), c(0x8A6A4A)]
@@ -121,7 +122,7 @@ tiles.draw_tall_grass(img, tg, (90, 12, 122, 50), seed=4, TG=TG)
 V = {k: A(k) for k in N}
 path = np.zeros((AH, AW), bool)
 path |= stroke([(84, -6), V["les_sever"], (86, 70), V["cesta_sever"], (88, 136), V["rozcesti"]], 7.0, 0.10, 1)
-path |= stroke([V["rozcesti"], (104, 162), V["meadow_npc"], (124, 166), V["hory"]], 6.5, 0.08, 2)
+path |= stroke([V["rozcesti"], (104, 162), V["meadow_npc"], (124, 166), V["hory"], (152, 163), (180, 160)], 6.5, 0.08, 2)
 path |= stroke([V["rozcesti"], (78, 186), (66, 212), (60, 232), V["vstup_z_town"]], 7.0, 0.10, 3)
 path |= stroke([V["vstup_z_town"], (59, 262), (58, 300), (60, 340), (59, 390)], 6.5, 0.06, 4)
 path |= stroke([(80, 150), (66, 140), (52, 130), V["voda"]], 6.0, 0.10, 5)                   # k rybníku
@@ -214,11 +215,18 @@ for y in range(CL_Y0, CL_Y1):
     t = min((y - CL_Y0) / 14, (CL_Y1 - y) / 10, 1.0)
     ex = cliff_edge(y) + (1 - math.sqrt(max(0.0, t))) * 26
     cliff[y, int(ex):] = True
-FACE_H = 12                                            # jižní čelo plošiny (vidět ve 3/4 pohledu)
-top = cliff.copy()
-top[CL_Y1 - FACE_H:, :] = False
-for y in range(CL_Y1 - FACE_H - 1, CL_Y0, -1):           # horní plocha končí nad čelem
-    top[y] &= cliff[min(AH - 1, y + FACE_H)]
+# průrva do hor: skála se u bodu „hory“ rozestoupí, cesta stoupá po kamenných stupních k pravému okraji
+HX, HY = A("hory")
+for x in range(118, AW):
+    n0 = HY - 9 - (x - 130) * 0.10 + 1.2 * math.sin(x * 0.5)
+    n1 = HY + 10 + (x - 130) * 0.06 + 1.0 * math.sin(x * 0.7 + 1)
+    for y in range(int(n0), int(n1) + 1):
+        cliff[y, x] = False
+FACE_H = 10                                            # jižní čela (vidět ve 3/4 pohledu)
+below = np.zeros((AH, AW), int)                        # kolik skály je pod pixelem (včetně něj)
+for y in range(AH - 1, -1, -1):
+    below[y] = np.where(cliff[y], (below[y + 1] if y + 1 < AH else 0) + 1, 0)
+top = cliff & (below > FACE_H)
 face = cliff & ~top
 for y, x in zip(*np.nonzero(top)):
     n = (x * 5 + y * 3) % 17
@@ -256,7 +264,7 @@ for (bx_, by_) in ((150, 98), (160, 146), (146, 176), (164, 205), (141, 120)):
             if top[by_ + 3, bx_ + xx_]:
                 img[by_ + 3, bx_ + xx_] = CL_FACE[1]
 for y, x in zip(*np.nonzero(face)):
-    k = y - (CL_Y1 - FACE_H)
+    k = FACE_H - below[y, x]
     col = CL_FACE[4] if k < 2 else CL_FACE[3] if k < 6 else CL_FACE[2]
     if (x * 5) % 7 == 0 and k > 1:
         col = CL_FACE[1]
@@ -276,28 +284,35 @@ for y in range(CL_Y0, CL_Y1):
             img[y, x0 + 2] = CL_TOP[3]
     elif x0 + 1 < AW:
         img[y, x0 + 1] = CL_FACE[1]
-for y in range(CL_Y1, min(AH, CL_Y1 + 3)):              # stín pod čelem
-    for x in np.nonzero(cliff[CL_Y1 - 1])[0]:
-        img[y, x, :3] = (img[y, x, :3] * (0.62 + 0.1 * (y - CL_Y1))).astype(np.uint8)
+for y in range(1, AH - 3):                              # stín pod čely (i v průrvě)
+    for x in np.nonzero(cliff[y - 1] & ~cliff[y])[0]:
+        for d in range(3):
+            img[y + d, x, :3] = (img[y + d, x, :3] * (0.62 + 0.1 * d)).astype(np.uint8)
 blocked |= cliff
 
-# dřevěné schody nahoru na plošinu u bodu „hory“
-hx, hy = V["hory"]
-SX0, SX1 = int(hx) - 6, int(hx) + 9
-SY0, SY1 = int(hy) - 16, int(hy) + 12
-for y in range(SY0, SY1):
-    for x in range(SX0, SX1):
-        k = (y - SY0) % 4
-        col = WOOD[4] if k == 0 else WOOD[3] if k == 1 else WOOD[2] if k == 2 else WOOD[1]
-        if x in (SX0, SX1 - 1):
-            col = WOOD[1] if x == SX1 - 1 else WOOD[3]
-        img[y, x] = col
-for x in (SX0, SX1 - 1):                                 # zábradlí se sloupky
-    for y in range(SY0 - 4, SY1):
-        img[y, x] = WOOD[0] if x == SX1 - 1 else WOOD[2]
-    for y in (SY0 - 4, SY0 + 8, SY1 - 2):
-        img[y, x] = WOOD[4]
-blocked[SY0:SY1, SX0 + 1:SX1 - 1] = False
+# stezka v průrvě stoupá: nízké hliněné stupně (stín a světlá hrana v barvě cesty), kamínky po krajích
+gorge = path & ~cliff & (xx >= 136)
+for xs in range(141, AW, 9):
+    for y in range(AH):
+        if gorge[y, xs]:
+            img[y, xs - 1] = DIRT["edge"]
+            img[y, xs] = DIRT["hi"]
+ge = gorge & ~(np.roll(gorge, 1, 0) & np.roll(gorge, -1, 0))
+for y, x in zip(*np.nonzero(ge)):
+    if (x * 3 + y) % 4 == 0:
+        img[y, x] = STONE[3]
+        if gorge[min(AH - 1, y + 1), x]:
+            img[min(AH - 1, y + 1), x] = STONE[1]
+# balvany u vstupu do průrvy
+for (bx_, by_, r_) in ((126, int(HY) - 12, 4.5), (128, int(HY) + 13, 3.8)):
+    for yy_ in range(-4, 5):
+        for xx_ in range(-5, 6):
+            if (xx_ / r_) ** 2 + (yy_ / (r_ * 0.8)) ** 2 <= 1:
+                lit = (-xx_ - yy_ * 1.4)
+                img[by_ + yy_, bx_ + xx_] = STONE[4] if lit > 3 else STONE[3] if lit > 0 else STONE[2] if lit > -3 else STONE[1]
+                blocked[by_ + yy_, bx_ + xx_] = True
+    for xx_ in range(-4, 6):
+        img[by_ + int(r_ * 0.8) + 1, bx_ + xx_, :3] = (img[by_ + int(r_ * 0.8) + 1, bx_ + xx_, :3] * 0.7).astype(np.uint8)
 
 # ── Potok pod louky s mostkem u vstupu z Města ─────────────────────────────
 brook = stroke([(-6, 246), (24, 249), (58, 246), (92, 250), (122, 245), (150, 241)], 4.2, 0.18, 12)
@@ -332,19 +347,110 @@ for x in (BX0, BX1 - 1):
         img[y - 1, x] = WOOD[0]
 blocked[BY0:BY1, BX0 + 2:BX1 - 2] = False
 
-# ── Zahrada (záhony kreslí aplikace – GardenView; tady jen hlína pod nimi) ────
+# ── Zahrada: vyvýšené záhony, kamenná cestička, plaňkový plot (docs/adr/0189) ─────
+# Aplikace (GardenView) přes ně kreslí jen rostliny, časovače a zamčené záhony.
 gx0, gy0, gx1, gy1 = [int(round(v)) for v in GARDEN]
-for (x0, y0, x1, y1) in PLOTS:
-    for y in range(int(y0), int(y1)):
-        for x in range(int(x0), int(x1)):
-            k = 1 if (y - int(y0)) % 3 == 2 else 2
-            if x in (int(x0), int(x1) - 1) or y in (int(y0), int(y1) - 1):
-                k = 0
-            img[y, x] = SOIL[k]
+# cestička ve tvaru plus: drobný štěrk a ploché šlapáky
+GRAVEL = [c(0x8E8470), c(0xA89C84), c(0xC0B49A), c(0xD4CAB0)]
 for (x0, y0, x1, y1) in (PATH_H, PATH_V):
-    for y in range(int(y0), int(y1)):
-        for x in range(int(x0), int(x1)):
-            img[y, x] = DIRT["base"] if (x + y) % 7 else DIRT["hi"]
+    for y in range(int(y0), int(round(y1))):
+        for x in range(int(x0), int(round(x1))):
+            h = (x * 73 + y * 151) % 7
+            img[y, x] = GRAVEL[1] if h < 3 else GRAVEL[2] if h < 6 else GRAVEL[0]
+def flat_stone(cx, cy, w=4, h=3):
+    for y in range(cy, cy + h):
+        for x in range(cx, cx + w):
+            corner = (x in (cx, cx + w - 1)) and (y in (cy, cy + h - 1))
+            if corner:
+                continue
+            col = STONE[3]
+            if y == cy or x == cx:
+                col = STONE[4]
+            if y == cy + h - 1 or x == cx + w - 1:
+                col = STONE[2]
+            img[y, x] = col
+    for x in range(cx + 1, cx + w):
+        img[cy + h, x, :3] = (img[cy + h, x, :3] * 0.72).astype(np.uint8)
+vx0 = int(PATH_V[0]) + 1
+for y in range(gy0 + 1, gy1 - 3, 6):
+    flat_stone(vx0 + (y // 6) % 2, y)
+hy0 = int(PATH_H[1]) + 1
+for x in range(gx0 + 1, gx1 - 4, 6):
+    if abs(x - vx0) > 3:
+        flat_stone(x, hy0 + (x // 6) % 2)
+
+
+def raised_bed(x0, y0, x1, y1):
+    """Vyvýšený záhon ve 3/4: rám z prken (horní a levá hrana na světle), přední prkno vidět,
+    hlína v brázdách (hřbet světlý vlevo nahoře), rohové sloupky, stín vpravo dole."""
+    x0, y0, x1, y1 = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
+    W_, H_ = x1 - x0, y1 - y0
+    s = Spr(W_, H_)
+    FRONT = 3
+    for y in range(H_):
+        for x in range(W_):
+            if y >= H_ - FRONT:                                   # přední prkno
+                k = y - (H_ - FRONT)
+                col = WOOD_BED[3] if k == 0 else WOOD_BED[2] if k == 1 else WOOD_BED[1]
+                if x % 6 == 5 and k > 0:
+                    col = WOOD_BED[1]
+            elif y == 0 or x == 0:
+                col = WOOD_BED[4]                                     # horní a levá hrana rámu
+            elif x == W_ - 1:
+                col = WOOD_BED[1]
+            elif y == 1 or x == 1:
+                col = WOOD_BED[2]                                     # vnitřní hrana (stín v rámu)
+            else:                                                 # kyprá hlína: hřbety a brázdy, hrudky
+                r_ = (y - 2) % 4
+                k = 3 if r_ == 0 else 2 if r_ == 1 else 1 if r_ == 2 else 0
+                h = (x * 73 + y * 37) % 11
+                if h == 0:
+                    k = min(4, k + 1)
+                elif h == 5:
+                    k = max(0, k - 1)
+                if r_ == 0 and x > W_ * 0.6:
+                    k -= 1                                        # světlo zleva: hřbety vpravo tmavší
+                if y == 2:
+                    k = 0                                         # stín horní hrany rámu
+                col = SOIL[max(0, min(4, k))]
+            s.px(x, y, col)
+    for (px_, cap) in ((0, WOOD_BED[4]), (W_ - 1, WOOD_BED[2])):          # rohové sloupky
+        for y in range(H_ - FRONT - 1, H_):
+            s.px(px_, y, WOOD_BED[1] if px_ else WOOD_BED[2])
+        s.px(px_, H_ - FRONT - 1, cap)
+    outline(s, OUT)
+    for x in range(x0 + 2, x1 + 1):                               # stín vpravo dole
+        for y in (y1, y1 + 1):
+            if 0 <= x < AW and 0 <= y < AH:
+                img[y, x, :3] = (img[y, x, :3] * (0.66 if y == y1 else 0.8)).astype(np.uint8)
+    for y in range(y0 + 2, y1):
+        if x1 < AW:
+            img[y, x1, :3] = (img[y, x1, :3] * 0.75).astype(np.uint8)
+    paste(img, s, x0, y0)
+
+
+for r in PLOTS:
+    raised_bed(*r)
+
+# plaňkový plot kolem zahrady (vpravo je skála), vrátka nahoře u cestičky
+def picket(x, y):
+    img[y - 4, x] = WOOD[4]
+    for k in range(-3, 1):
+        img[y + k, x] = WOOD[3] if k < 0 else WOOD[1]
+    img[y - 4, x + 1] = OUT; img[y - 3:y + 1, x + 1] = WOOD[1]
+    blocked[y - 4:y + 1, x:x + 2] = True
+FY_T, FY_B, FX_L = gy0 - 2, gy1 + 2, gx0 - 3
+for x in range(FX_L, gx1 - 1, 3):                                 # horní (s vrátky) a dolní řada
+    if not (int(PATH_V[0]) - 2 <= x <= int(PATH_V[2]) + 1):
+        picket(x, FY_T)
+    picket(x, FY_B)
+for y in range(FY_T + 3, FY_B, 3):                                # levá řada
+    if not (int(PATH_H[1]) - 1 <= y <= int(PATH_H[3]) + 2):
+        picket(FX_L, y)
+for (ya, yb, xa, xb) in ((FY_T - 2, FY_T - 2, FX_L, gx1 - 1), (FY_B - 2, FY_B - 2, FX_L, gx1 - 1)):
+    for x in range(xa, xb):
+        if img[ya, x, 0] != WOOD[4][0] and not (ya == FY_T - 2 and int(PATH_V[0]) - 2 <= x <= int(PATH_V[2]) + 1):
+            img[ya, x] = WOOD[2]
 
 # ── Kytičky ───────────────────────────────────────────────────────────────
 def flowers(cx, cy, rx, ry, n, seed, keep_off=None):
