@@ -44,7 +44,7 @@ internal fun PokemonBattleView.throwBall(b: cz.uhk.macroflow.pokemon.balls.Makro
     if (gs.enemy.currentHp <= 0) return
     // Strážce ani legendu chytit nejde – ball se nespotřebuje
     special?.let { sp -> val (l1, l2) = sp.noCatchLines; say(l1, l2) { showMain() }; return }
-    if (trainer != null) { say("THE TRAINER", "BLOCKED THE BALL!") { showMain() }; return }
+    if (trainer != null) { say("TRENÉR TI", "BALL ODRAZIL!") { showMain() }; return }
     ball = b; busy = true; gs.phase = BattlePhase.BALL_THROW
     ballCounts[b] = ((ballCounts[b] ?: 1) - 1).coerceAtLeast(0)
     Thread {
@@ -53,7 +53,7 @@ internal fun PokemonBattleView.throwBall(b: cz.uhk.macroflow.pokemon.balls.Makro
         handler.post { gs.ballCount = total }
     }.start()
 
-    setText("THREW A", "${b.label.uppercase()}!")
+    setText("HÁZÍŠ", "${b.label.uppercase()}!")
 
     // Let obloukem od hráče ke středu soupeře; ball se při letu točí
     val sx = 30f; val sy = 64f
@@ -141,10 +141,10 @@ internal fun PokemonBattleView.afterBreakFree() {
 
     if (Random.nextDouble() < flee) {
         gs.phase = BattlePhase.ESCAPED
-        setText("${gs.enemy.name}", "RAN AWAY!")
+        setText("${gs.enemy.name}", "UTEKL!")
         pendingAction = { onCaught?.invoke() }
     } else {
-        setText("${gs.enemy.name}", "BROKE FREE!")
+        setText("${gs.enemy.name}", "SE VYPROSTIL!")
         gs.phase = BattlePhase.TEXT_WAIT
         pendingAction = { showMain() }
     }

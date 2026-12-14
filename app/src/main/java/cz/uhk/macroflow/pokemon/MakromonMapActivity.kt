@@ -1615,7 +1615,7 @@ class MakromonMapActivity : AppCompatActivity() {
             speakerResource = R.drawable.gudwin_oliver,
             speakerName = "Gudwin Oliver",
             stageName = "Cesta uzavřena",
-            text = "Zadrž! Ještě jsi nesplnil vše, co jsem tě učil. Dokonči mé úkoly v Town, než se vydáš do nebezpečného Meadow!",
+            text = "Zadrž! Ještě jsi nesplnil vše, co jsem tě učil. Dokonči mé úkoly ve Městě, než se vydáš na nebezpečnou Louku!",
             totalSteps = 1,
             currentStepIndex = 0
         )

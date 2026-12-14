@@ -58,14 +58,14 @@ enum class SpecialBattle(
     val canCatch: Boolean get() = false
     val canRun: Boolean get() = false
 
-    /** Úvodní hláška místo „WILD X APPEARED!“ (max. 23 znaků na řádek). */
+    /** Úvodní hláška místo „DIVOKÝ X SE OBJEVIL!“ (max. 24 znaků na řádek). */
     fun appearLines(name: String): Pair<String, String> = when {
-        this == FOREST_ROT -> "$name ROSE FROM" to "THE ROTTEN ROOTS!"
-        chained -> "$name LIES" to "BOUND IN CHAINS!"
-        this == DRAKIRRA_FINAL -> "$name BARS" to "THE WAY TO THE TREE!"
-        friendly -> "$name WANTS A" to "FRIENDLY SPAR!"
-        kind == Kind.BOSS -> "GUARDIAN $name" to "BLOCKS THE WAY!"
-        else -> "LEGENDARY $name" to "HAS AWAKENED!"
+        this == FOREST_ROT -> "$name POVSTAL" to "Z PROHNILÝCH KOŘENŮ!"
+        chained -> "$name LEŽÍ" to "SPOUTANÝ ŘETĚZY!"
+        this == DRAKIRRA_FINAL -> "$name TI BRÁNÍ" to "V CESTĚ KE STROMU!"
+        friendly -> "$name CHCE" to "PŘÁTELSKÝ ZÁPAS!"
+        kind == Kind.BOSS -> "STRÁŽCE $name" to "TI STOJÍ V CESTĚ!"
+        else -> "LEGENDÁRNÍ $name" to "SE PROBUDIL!"
     }
 
     /** Legendu nelze porazit: HP po zásahu neklesne pod 1. */
@@ -74,16 +74,16 @@ enum class SpecialBattle(
     /** Hlášky, když hráč zkusí hodit ball nebo utéct. */
     val noCatchLines: Pair<String, String>
         get() = when (kind) {
-            Kind.LEGEND -> "IT DEFLECTED" to "THE BALL!"
-            Kind.SPARRING -> "GUDWIN LAUGHED:" to "NOT TODAY, FRIEND!"
-            else -> "THE GUARDIAN" to "SWATTED THE BALL!"
+            Kind.LEGEND -> "BALL SE OD NĚJ" to "ODRAZIL!"
+            Kind.SPARRING -> "GUDWIN SE ZASMÁL:" to "DNESKA NE, PŘÍTELI!"
+            else -> "STRÁŽCE BALL" to "ODMRŠTIL!"
         }
     val noRunLines: Pair<String, String>
-        get() = if (friendly) "GUDWIN: FINISH" to "THE SPAR FIRST!" else "THERE IS" to "NO ESCAPE!"
+        get() = if (friendly) "GUDWIN: NEJDŘÍV" to "DOHRAJEME ZÁPAS!" else "ODSUD SE" to "NEUTEČE!"
 
     /** Konec souboje s legendou (hráčův Makromon padl): legenda odletí. */
     fun fleeLines(name: String): List<Pair<String, String>> =
-        listOf("$name LET OUT" to "A MIGHTY ROAR!", "$name FLEW AWAY" to "OVER THE FOREST!")
+        listOf("$name MOCNĚ" to "ZAŘVAL!", "$name ODLETĚL" to "NAD LES!")
 
     companion object {
         /** Klíč v GamePrefs: souboj, který se má spustit místo divokého setkání. */

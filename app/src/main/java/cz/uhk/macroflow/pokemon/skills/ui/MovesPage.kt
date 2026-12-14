@@ -1,5 +1,6 @@
 package cz.uhk.macroflow.pokemon.skills.ui
 
+import cz.uhk.macroflow.pokemon.MoveNames
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -80,7 +81,7 @@ object MovesPage {
             addView(ui.row().apply {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(pill(ui, MoveLearning.typeLabel(m.type), typeColor(m.type)))
-                addView(ui.text(m.name, 17f, ui.ink).apply { setPadding(ui.px(8f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(ui.text(m.label, 17f, ui.ink).apply { setPadding(ui.px(8f), 0, 0, 0) }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 state?.let { addView(ui.text(it, 14f, stateColor)) }
             })
             val nums = (if (m.power > 0) "Síla ${m.power} · " else "") + "Přesnost ${m.accuracy} % · PP ${m.maxPp}"
@@ -112,7 +113,7 @@ object MovesPage {
 
     private fun take(root: FrameLayout, m: CapturedMakromonEntity, current: List<String>, move: String, onChanged: () -> Unit) {
         if (current.size < MovePool.MAX_MOVES) { save(root, m, MoveLearning.learn(current, move), onChanged); return }
-        WorkshopMenus.show(root, "Za co vyměnit?", "${m.name} umí ${MovePool.MAX_MOVES} útoky. Který zapomene, aby se naučil $move?") { ui, body, _ ->
+        WorkshopMenus.show(root, "Za co vyměnit?", "${m.name} umí ${MovePool.MAX_MOVES} útoky. Který zapomene, aby se naučil ${MoveNames.cz(move)}?") { ui, body, _ ->
             current.forEachIndexed { i, n ->
                 Moves.find(n)?.let { body.addView(moveRow(ui, it, "zapomenout ▸", ui.rust, false) { save(root, m, MoveLearning.replace(current, i, move), onChanged) }) }
             }

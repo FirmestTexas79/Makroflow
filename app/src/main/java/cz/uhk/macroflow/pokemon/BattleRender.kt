@@ -182,92 +182,164 @@ internal fun PokemonBattleView.renderFrame() {
     drawBottomUI(c)
 }
 
-internal fun PokemonBattleView.drawEnemyHUD(c: Canvas) {
-    val x = 1; val y = 1; val w = 76; val h = 28; drawHudBox(c, x, y, w, h, rightBracket = true)
-    hudText(c, gs.enemy.name.take(7), x+3, y+3)
-    hudText(c, ":L${gs.enemy.level}", x+48, y+3)
-    hudText(c, "HP", x+3, y+13)
-    drawHPBar(c, x+16, y+13, 54, 5, gs.enemy.currentHp, gs.enemy.maxHp)
-    // Třetí řádek: stupně statistik (A = útok, D = obrana), jinak štítek shiny
-    val stages = enemyCond.stagesLabel
-    if (stages != null) hudText(c, stages, x+3, y+20, 0xFF9EC0FF.toInt())
-    else if (gs.isEnemyShiny) hudText(c, "*SHINY", x+3, y+20, 0xFFFFD54F.toInt())
-    enemyCond.tag?.let { drawStatusTag(c, it, x + 51, y + 19) }
+// ── Vzhled Makrosvěta (docs/adr/0190) ───────────────────────────────────────────
+// Dřevěný rám s pergamenem (stejný jako dřevěná menu hry, WoodPanelDrawable), tlačítka jako barevné
+// „kostky“ s ikonou. Plátno má dvojnásobné rozlišení, takže rám a hrany kostek mají půl herního pixelu
+// – stejně jemné jako dřevěná menu v kapse. Písmo zůstává 1 herní pixel.
+
+private val woodFrame = cz.uhk.macroflow.pokemon.skills.ui.WoodPanelDrawable(0.5f)
+private const val INK = 0xFF3B2A1A.toInt()
+private const val INK_SOFT = 0xFF7A5C3E.toInt()
+private const val CREAM = 0xFFFEFAE0.toInt()
+private const val OUTLINE = 0xFF2E1B0E.toInt()
+private const val T_FIGHT = 0xFFBC6C25.toInt()
+private const val T_TEAM = 0xFF606C38.toInt()
+private const val T_BAG = 0xFF93602C.toInt()
+private const val T_RUN = 0xFF4E6A7A.toInt()
+
+/** Ikony 7 × 7 na kostky (1 = pixel). */
+private val ICON_SWORD = arrayOf("0000011", "0000111", "0001110", "1011100", "0111000", "0110000", "1001000")
+private val ICON_BAG = arrayOf("0011100", "0100010", "1111111", "1000001", "1011101", "1000001", "1111111")
+private val ICON_RUN = arrayOf("0001000", "0001100", "1111110", "1111111", "1111110", "0001100", "0001000")
+private val ICON_BACK = arrayOf("0001000", "0011000", "0111111", "1111111", "0111111", "0011000", "0001000")
+
+private fun mix(c: Int, to: Int, t: Float): Int {
+    fun ch(s: Int) = (((c shr s) and 0xFF) * (1 - t) + ((to shr s) and 0xFF) * t).toInt().coerceIn(0, 255)
+    return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
 }
 
-/** Štítek stavu (SLP, PAR, PSN, BRN, CNF) v barevném rámečku. */
-internal fun PokemonBattleView.drawStatusTag(c: Canvas, tag: String, x: Int, y: Int) {
-    fp.color = when (tag) {
-        "SLP" -> 0xFF8A8A8A.toInt(); "PAR" -> 0xFFC8960E.toInt(); "PSN" -> 0xFF8E44AD.toInt()
-        "BRN" -> 0xFFE0592A.toInt(); else -> 0xFFE84F9A.toInt()
-    }
-    c.drawRect(x.toFloat(), y.toFloat(), (x + 21).toFloat(), (y + 9).toFloat(), fp)
-    PokemonSprites.drawText(c, tag, x + 2, y + 1, 0xFFFFFFFF.toInt(), fp)
+/** Barva typu útoku (stejná jako štítky v Kapse → Útoky). */
+internal fun battleTypeColor(t: MakromonType): Int = when (t) {
+    MakromonType.NORMAL -> 0xFF8C8270; MakromonType.FIRE -> 0xFFC8552E; MakromonType.WATER -> 0xFF2E6FB0
+    MakromonType.GRASS -> 0xFF4E8A2A; MakromonType.ELECTRIC -> 0xFFC9A21A; MakromonType.BUG -> 0xFF7A8A1E
+    MakromonType.FLYING -> 0xFF6A7FC0; MakromonType.GHOST -> 0xFF5A3F8A; MakromonType.GROUND -> 0xFF8A6A3A
+    MakromonType.PSYCHIC -> 0xFFB0477A; MakromonType.DRAGON -> 0xFF4A3FA8; MakromonType.POISON -> 0xFF7A3B8A
+    MakromonType.FAIRY -> 0xFFC06A9A; MakromonType.ICE -> 0xFF3FA6B8; MakromonType.FIGHTING -> 0xFFA8402E
+}.toInt()
+
+internal fun PokemonBattleView.rectF(c: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
+    fp.color = color; c.drawRect(x0, y0, x1, y1, fp)
 }
 
-internal fun PokemonBattleView.drawPlayerHUD(c: Canvas) {
-    val x = 84; val y = 58; val w = 75; val h = 37; drawHudBox(c, x, y, w, h, rightBracket = false)
-    hudText(c, gs.player.name.take(7), x+3, y+3)
-    hudText(c, ":L${gs.player.level}", x+42, y+3)
-    hudText(c, "HP", x+3, y+13)
-    drawHPBar(c, x+16, y+13, 54, 5, gs.player.currentHp, gs.player.maxHp)
-    val hp = "${gs.player.currentHp}/${gs.player.maxHp}"
-    hudText(c, hp, x+w-3-hp.length*6, y+22)
-    playerCond.tag?.let { drawStatusTag(c, it, x + 3, y + 21) }
-    playerCond.stagesLabel?.let { hudText(c, it, x + 3, y + 29, 0xFF9EC0FF.toInt()) }
+/** Dřevěný rám s pergamenem; obsah začíná 2 px od okraje. */
+internal fun PokemonBattleView.woodPanel(c: Canvas, x: Int, y: Int, w: Int, h: Int) {
+    woodFrame.setBounds(x, y, x + w, y + h); woodFrame.draw(c)
 }
 
-/** Text HUDu nad arénou: bílý s tmavým stínem, aby byl čitelný na každém pozadí. */
-internal fun PokemonBattleView.hudText(c: Canvas, s: String, x: Int, y: Int, color: Int = C_HUD_TEXT) {
-    PokemonSprites.drawText(c, s, x + 1, y + 1, C_HUD_SHADOW, fp)
+/** Text se stínem o půl pixelu (na barevných kostkách). */
+internal fun PokemonBattleView.shadowText(c: Canvas, s: String, x: Int, y: Int, color: Int, shadow: Int) {
+    c.save(); c.translate(0.5f, 0.5f); PokemonSprites.drawText(c, s, x, y, shadow, fp); c.restore()
     PokemonSprites.drawText(c, s, x, y, color, fp)
 }
 
-/** Průsvitný panel HUDu s „hranatou závorkou“ ve stylu Game Boye (spodní hrana + jedna svislá). */
-internal fun PokemonBattleView.drawHudBox(c: Canvas, x: Int, y: Int, w: Int, h: Int, rightBracket: Boolean) {
-    fp.color = C_HUD_BG; c.drawRect(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat(), fp)
-    fp.color = C_HUD_LINE
-    c.drawRect((x + 2).toFloat(), (y + h - 2).toFloat(), (x + w - 2).toFloat(), (y + h - 1).toFloat(), fp)
-    val vx = if (rightBracket) x + w - 3 else x + 2
-    c.drawRect(vx.toFloat(), (y + h / 2).toFloat(), (vx + 1).toFloat(), (y + h - 1).toFloat(), fp)
-    // šipka na konci závorky
-    val tip = if (rightBracket) x + 2 else x + w - 3
-    val dir = if (rightBracket) 1 else -1
-    c.drawRect(tip.toFloat(), (y + h - 3).toFloat(), (tip + 1).toFloat(), (y + h - 2).toFloat(), fp)
-    c.drawRect((tip + dir).toFloat(), (y + h - 4).toFloat(), (tip + dir + 1).toFloat(), (y + h - 3).toFloat(), fp)
+internal fun PokemonBattleView.drawIcon(c: Canvas, icon: Array<String>, x: Int, y: Int, color: Int, shadow: Int) {
+    for (pass in 0..1) {
+        val off = if (pass == 0) 0.5f else 0f
+        fp.color = if (pass == 0) shadow else color
+        for (r in icon.indices) for (col in icon[r].indices) if (icon[r][col] == '1')
+            c.drawRect(x + col + off, y + r + off, x + col + 1 + off, y + r + 1 + off, fp)
+    }
+}
+
+/** Vystouplá barevná kostka: obrys, světlá horní hrana, tmavší spodní lem. */
+internal fun PokemonBattleView.drawTile(c: Canvas, x: Int, y: Int, w: Int, h: Int, base: Int) {
+    val l = x.toFloat(); val t = y.toFloat(); val r = (x + w).toFloat(); val b = (y + h).toFloat()
+    val out = mix(base, OUTLINE, 0.7f)
+    rectF(c, l + 0.5f, t, r - 0.5f, b, out); rectF(c, l, t + 0.5f, r, b - 0.5f, out)
+    rectF(c, l + 0.5f, t + 0.5f, r - 0.5f, b - 0.5f, mix(base, OUTLINE, 0.35f))      // spodní lem
+    rectF(c, l + 0.5f, t + 0.5f, r - 0.5f, b - 2f, base)
+    rectF(c, l + 1f, t + 1f, r - 1f, t + 1.5f, mix(base, CREAM, 0.4f))                // světlo shora
+    rectF(c, l + 1f, t + 1.5f, l + 1.5f, b - 2.5f, mix(base, CREAM, 0.2f))            // a zleva
+}
+
+/** Kostka s ikonou nahoře a popiskem dole (hlavní nabídka souboje). */
+internal fun PokemonBattleView.drawCommandTile(c: Canvas, x: Int, y: Int, w: Int, h: Int, base: Int, label: String, icon: Array<String>?, ball: Boolean = false) {
+    drawTile(c, x, y, w, h, base)
+    val shadow = mix(base, OUTLINE, 0.6f)
+    val ix = x + (w - 7) / 2
+    if (ball) {
+        c.save(); c.translate(ix.toFloat(), y + 0.75f); c.scale(7f / 12f, 7f / 12f)
+        cz.uhk.macroflow.pokemon.balls.BallSprites.draw(c, cz.uhk.macroflow.pokemon.balls.Makroball.MAKRO, 6f, 6f)
+        c.restore()
+    } else if (icon != null) drawIcon(c, icon, ix, y + 1, CREAM, shadow)
+    val tw = label.length * 6 - 1
+    shadowText(c, label, x + (w - tw + 1) / 2, y + h - 9, CREAM, shadow)
+}
+
+/** Malá kostka „ZPĚT“ vpravo dole (seznamy v nabídkách). */
+internal fun PokemonBattleView.drawBackTile(c: Canvas, onBack: () -> Unit) {
+    val x = 124; val y = 129; val w = 33; val h = 13
+    drawTile(c, x, y, w, h, T_RUN)
+    shadowText(c, "ZPĚT", x + 5, y + 4, CREAM, mix(T_RUN, OUTLINE, 0.6f))
+    zones.add(Zone(Rect(x - 2, y - 4, x + w, y + h)) { if (!busy) onBack() })
 }
 
 internal fun PokemonBattleView.drawHPBar(c: Canvas, x: Int, y: Int, w: Int, h: Int, cur: Int, max: Int) {
-    fp.color = C_HP_BG; c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
-    val frac = (cur.toFloat()/max).coerceIn(0f,1f); val fw = (w*frac).toInt()
-    if (fw > 0) {
-        fp.color = if (frac > 0.5f) C_HP_G else if (frac > 0.25f) C_HP_Y else C_HP_R
-        c.drawRect(x.toFloat(), y.toFloat(), (x+fw).toFloat(), (y+h).toFloat(), fp)
+    val l = x.toFloat(); val t = y.toFloat(); val r = (x + w).toFloat(); val b = (y + h).toFloat()
+    rectF(c, l - 0.5f, t - 0.5f, r + 0.5f, b + 0.5f, OUTLINE)
+    rectF(c, l, t, r, b, C_HP_BG)
+    val frac = (cur.toFloat() / max).coerceIn(0f, 1f)
+    if (frac > 0f) {
+        val col = if (frac > 0.5f) C_HP_G else if (frac > 0.25f) C_HP_Y else C_HP_R
+        val fr = l + ((w * frac * 2f).toInt().coerceAtLeast(1)) / 2f
+        rectF(c, l, t, fr, b, col)
+        rectF(c, l, t, fr, t + 1f, mix(col, CREAM, 0.45f))
     }
-    fp.color = C_BORDER
-    c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), y+1f, fp)
-    c.drawRect(x.toFloat(), (y+h-1).toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
-    c.drawRect(x.toFloat(), y.toFloat(), x+1f, (y+h).toFloat(), fp)
-    c.drawRect((x+w-1).toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
 }
 
-internal fun PokemonBattleView.drawUIBox(c: Canvas, x: Int, y: Int, w: Int, h: Int) {
-    fp.color = C_UI_BG; c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
-    fp.color = C_BORDER
-    c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+1).toFloat(), fp)
-    c.drawRect(x.toFloat(), (y+h-1).toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
-    c.drawRect(x.toFloat(), y.toFloat(), (x+1).toFloat(), (y+h).toFloat(), fp)
-    c.drawRect((x+w-1).toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
-    fp.color = C_UI_BG
-    c.drawRect(x.toFloat(), y.toFloat(), (x+1).toFloat(), (y+1).toFloat(), fp)
-    c.drawRect((x+w-1).toFloat(), y.toFloat(), (x+w).toFloat(), (y+1).toFloat(), fp)
-    c.drawRect(x.toFloat(), (y+h-1).toFloat(), (x+1).toFloat(), (y+h).toFloat(), fp)
-    c.drawRect((x+w-1).toFloat(), (y+h-1).toFloat(), (x+w).toFloat(), (y+h).toFloat(), fp)
+/** Štítek stavu (SPÍ, OCHR, JED, HOŘÍ, ZMAT) v barevném rámečku. */
+internal fun PokemonBattleView.drawStatusTag(c: Canvas, tag: String, x: Int, y: Int) {
+    val base = when (tag) {
+        "SPÍ" -> 0xFF7D7A74.toInt(); "OCHR" -> 0xFFC8960E.toInt(); "JED" -> 0xFF8E44AD.toInt()
+        "HOŘÍ" -> 0xFFE0592A.toInt(); else -> 0xFFD8508E.toInt()
+    }
+    val w = tag.length * 6 + 3
+    rectF(c, x.toFloat(), y + 0.5f, (x + w).toFloat(), y + 9.5f, mix(base, OUTLINE, 0.6f))
+    rectF(c, x + 0.5f, y + 1f, x + w - 0.5f, y + 9f, base)
+    PokemonSprites.drawText(c, tag, x + 2, y + 2, CREAM, fp)
 }
 
+internal fun PokemonBattleView.levelText(level: Int) = "Lv$level"
+
+/** Jméno a level v jednom řádku: jméno se zkrátí, aby se level vešel. */
+internal fun PokemonBattleView.nameRow(c: Canvas, name: String, level: Int, x: Int, right: Int, y: Int) {
+    val lv = levelText(level)
+    val lvX = right - lv.length * 6 + 1
+    val room = ((lvX - 3 - x) / 6).coerceAtLeast(3)
+    PokemonSprites.drawText(c, name.take(room), x, y, INK, fp)
+    PokemonSprites.drawText(c, lv, lvX, y, INK_SOFT, fp)
+}
+
+internal fun PokemonBattleView.drawEnemyHUD(c: Canvas) {
+    val x = 1; val y = 1; val w = 86; val h = 30
+    woodPanel(c, x, y, w, h)
+    nameRow(c, gs.enemy.name, gs.enemy.level, x + 4, x + w - 4, y + 4)
+    PokemonSprites.drawText(c, "HP", x + 4, y + 13, INK_SOFT, fp)
+    drawHPBar(c, x + 17, y + 14, w - 22, 4, gs.enemy.currentHp, gs.enemy.maxHp)
+    // Třetí řádek: stupně statistik (Ú = útok, O = obrana, R = rychlost), jinak štítek shiny
+    val stages = enemyCond.stagesLabel
+    if (stages != null) PokemonSprites.drawText(c, stages, x + 4, y + 21, 0xFF3F5E8C.toInt(), fp)
+    else if (gs.isEnemyShiny) PokemonSprites.drawText(c, "*SHINY", x + 4, y + 21, 0xFFB07A10.toInt(), fp)
+    enemyCond.tag?.let { drawStatusTag(c, it, x + w - 4 - (it.length * 6 + 3), y + 19) }
+}
+
+internal fun PokemonBattleView.drawPlayerHUD(c: Canvas) {
+    val x = 73; val y = 57; val w = 86; val h = 38
+    woodPanel(c, x, y, w, h)
+    nameRow(c, gs.player.name, gs.player.level, x + 4, x + w - 4, y + 4)
+    PokemonSprites.drawText(c, "HP", x + 4, y + 13, INK_SOFT, fp)
+    drawHPBar(c, x + 17, y + 14, w - 22, 4, gs.player.currentHp, gs.player.maxHp)
+    val hp = "${gs.player.currentHp}/${gs.player.maxHp}"
+    PokemonSprites.drawText(c, hp, x + w - 3 - hp.length * 6, y + 22, INK, fp)
+    playerCond.tag?.let { drawStatusTag(c, it, x + 3, y + 20) }
+    playerCond.stagesLabel?.let { PokemonSprites.drawText(c, it, x + 4, y + 30, 0xFF3F5E8C.toInt(), fp) }
+}
+
+/** Spodní panel: dřevěný rám s pergamenem přes celou šířku. */
 internal fun PokemonBattleView.drawBottomUI(c: Canvas) {
-    fp.color = C_UI_BG; c.drawRect(0f, 96f, 160f, 144f, fp)
-    fp.color = C_BORDER; c.drawRect(0f, 96f, 160f, 97f, fp)
+    rectF(c, 0f, 96f, 160f, 144f, OUTLINE)
+    woodPanel(c, 0, 96, 160, 48)
+    zones.clear()
     if (partyMenu) { drawPartyMenu(c); return }
     when (gs.phase) {
         BattlePhase.MAIN_MENU, BattlePhase.INTRO -> drawMainMenu(c)
@@ -277,73 +349,64 @@ internal fun PokemonBattleView.drawBottomUI(c: Canvas) {
     }
 }
 
+/** Řádky seznamů v nabídkách (11 px od sebe, aby se diakritika nedotýkala řádku nad ní). */
+private val LIST_Y = intArrayOf(99, 110, 121, 133)
+
 /** Tým: 2 sloupce × 3 řádky, bojující má šipku, omdlelí šedě. */
 internal fun PokemonBattleView.drawPartyMenu(c: Canvas) {
-    val bx = 2; val by = 97; val bw = 156; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    zones.clear()
     party.forEachIndexed { i, m ->
         val col = i / 3; val row = i % 3
-        val x = bx + 3 + col * 76; val y = by + 4 + row * 11
+        val x = 5 + col * 76; val y = LIST_Y[row]
         val alive = m.mon.currentHp > 0
-        val color = if (alive) C_TEXT else 0xFF9A9A9A.toInt()
-        if (i == partyIdx) PokemonSprites.drawText(c, ">", x, y, C_TEXT, fp)
-        PokemonSprites.drawText(c, "${m.mon.name.take(7)} L${m.mon.level}", x + 7, y, color, fp)
+        val color = if (alive) INK else 0xFFA8957A.toInt()
+        if (i == partyIdx) PokemonSprites.drawText(c, ">", x, y, T_FIGHT, fp)
+        PokemonSprites.drawText(c, "${m.mon.name.take(7)} Lv${m.mon.level}", x + 7, y, color, fp)
         // mini ukazatel HP
         val frac = m.mon.currentHp.toFloat() / m.mon.maxHp.coerceAtLeast(1)
-        fp.color = C_HP_BG; c.drawRect((x + 7).toFloat(), (y + 7).toFloat(), (x + 67).toFloat(), (y + 8).toFloat(), fp)
-        fp.color = if (frac > 0.5f) C_HP_G else if (frac > 0.2f) C_HP_Y else C_HP_R
-        c.drawRect((x + 7).toFloat(), (y + 7).toFloat(), x + 7 + 60 * frac, (y + 8).toFloat(), fp)
+        rectF(c, (x + 7).toFloat(), y + 7.5f, (x + 67).toFloat(), y + 8.5f, C_HP_BG)
+        rectF(c, (x + 7).toFloat(), y + 7.5f, x + 7 + 60 * frac, y + 8.5f, if (frac > 0.5f) C_HP_G else if (frac > 0.2f) C_HP_Y else C_HP_R)
         zones.add(Zone(Rect(x - 1, y - 2, x + 74, y + 9)) { if (!busy) switchTo(i) })
     }
-    if (!partyForced) {
-        PokemonSprites.drawText(c, "BACK", bx+bw-28, by+37, C_TEXT, fp)
-        zones.add(Zone(Rect(bx+bw-32, by+33, bx+bw, by+bh)) { if (!busy) { partyMenu = false; showMain() } })
-    } else {
-        PokemonSprites.drawText(c, "CHOOSE NEXT!", bx + 4, by + 37, C_TEXT, fp)
-    }
+    if (!partyForced) drawBackTile(c) { partyMenu = false; showMain() }
+    else PokemonSprites.drawText(c, "VYBER DALŠÍHO!", 5, LIST_Y[3], T_FIGHT, fp)
 }
 
 internal fun PokemonBattleView.drawMainMenu(c: Canvas) {
-    PokemonSprites.drawText(c, "WHAT WILL", 4, 101, C_TEXT, fp)
-    PokemonSprites.drawText(c, "${gs.player.name} DO?", 4, 112, C_TEXT, fp)
-    val bx = 88; val by = 97; val bw = 70; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    if (cursorOn) {
-        fp.color = C_TEXT
-        c.drawRect(bx+3f, by+11f, bx+5f, by+13f, fp)
-        c.drawRect(bx+5f, by+10f, bx+7f, by+14f, fp)
-    }
-    PokemonSprites.drawText(c, "FIGHT", bx+8,  by+9,  C_TEXT, fp)
-    PokemonSprites.drawText(c, "MKRM",  bx+44, by+9,  C_TEXT, fp)
-    PokemonSprites.drawText(c, "ITEM",  bx+8,  by+26, C_TEXT, fp)
-    PokemonSprites.drawText(c, "RUN",   bx+44, by+26, C_TEXT, fp)
-    fp.color = C_BORDER
-    c.drawRect((bx+40).toFloat(), (by+2).toFloat(), (bx+41).toFloat(), (by+bh-2).toFloat(), fp)
-    c.drawRect((bx+2).toFloat(), (by+22).toFloat(), (bx+bw-2).toFloat(), (by+23).toFloat(), fp)
-    zones.clear()
-    zones.add(Zone(Rect(bx,    by,    bx+40, by+22)) { if (!busy) startFight() })
-    zones.add(Zone(Rect(bx+40, by,    bx+bw, by+22)) { if (!busy) showPkmn()  })
-    zones.add(Zone(Rect(bx,    by+22, bx+40, by+bh)) { if (!busy) startItem() })
-    zones.add(Zone(Rect(bx+40, by+22, bx+bw, by+bh)) { if (!busy) doRun()    })
+    PokemonSprites.drawText(c, "CO UDĚLÁ", 6, 105, INK_SOFT, fp)
+    PokemonSprites.drawText(c, "${gs.player.name.take(11)}?", 6, 119, INK, fp)
+    val w = 36; val h = 20
+    val x0 = 84; val x1 = 121; val y0 = 99; val y1 = 121
+    drawCommandTile(c, x0, y0, w, h, T_FIGHT, "ÚTOK", ICON_SWORD)
+    drawCommandTile(c, x1, y0, w, h, T_TEAM, "TÝM", null, ball = true)
+    drawCommandTile(c, x0, y1, w, h, T_BAG, "KAPSA", ICON_BAG)
+    drawCommandTile(c, x1, y1, w, h, T_RUN, "ÚTĚK", ICON_RUN)
+    zones.add(Zone(Rect(x0, y0, x0 + w, y0 + h)) { if (!busy) startFight() })
+    zones.add(Zone(Rect(x1, y0, x1 + w, y0 + h)) { if (!busy) showPkmn()  })
+    zones.add(Zone(Rect(x0, y1, x0 + w, y1 + h)) { if (!busy) startItem() })
+    zones.add(Zone(Rect(x1, y1, x1 + w, y1 + h)) { if (!busy) doRun()    })
 }
 
+/** Útoky: 4 řádky (barva typu, český název, PP), vpravo kostka Zpět. */
 internal fun PokemonBattleView.drawFightMenu(c: Canvas) {
-    val bx = 2; val by = 97; val bw = 104; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    val ys = listOf(by+5, by+16, by+27, by+38)
     gs.player.moves.forEachIndexed { i, mv ->
-        PokemonSprites.drawText(c, mv.name.take(10), bx+8, ys[i], C_TEXT, fp)
+        val top = 98 + i * 11
+        if (i > 0) rectF(c, 4f, top - 0.5f, 121f, top.toFloat(), 0xFFDCC59C.toInt())
+        val empty = mv.pp <= 0
+        val tc = battleTypeColor(mv.type)
+        rectF(c, 4f, top + 2.5f, 8f, top + 9.5f, mix(tc, OUTLINE, 0.55f))
+        rectF(c, 4.5f, top + 3f, 7.5f, top + 9f, tc)
+        rectF(c, 4.5f, top + 3f, 7.5f, top + 3.5f, mix(tc, CREAM, 0.45f))
+        PokemonSprites.drawText(c, mv.label.take(MoveNames.MAX), 11, top + 3, if (empty) 0xFFA8957A.toInt() else INK, fp)
         val pp = "${mv.pp}/${mv.maxPp}"
-        PokemonSprites.drawText(c, pp, bx+bw-pp.length*6-4, ys[i], C_TEXT, fp)
+        PokemonSprites.drawText(c, pp, 121 - pp.length * 6 + 1, top + 3, if (empty) C_HP_R else INK_SOFT, fp)
+        zones.add(Zone(Rect(2, top, 122, top + 11)) { if (!busy) playerMove(i) })
     }
-    val tx = 108; val ty = 97; val tw = 50; val th = 46; drawUIBox(c, tx, ty, tw, th)
-    PokemonSprites.drawText(c, "TYPE/", tx+3, ty+5, C_TEXT, fp)
-    PokemonSprites.drawText(c, gs.player.speciesType.name.take(7), tx+3, ty+15, C_TEXT, fp)
-    PokemonSprites.drawText(c, "BACK", tx+3, ty+38, C_TEXT, fp)
-    zones.clear()
-    gs.player.moves.forEachIndexed { i, _ ->
-        val zy = by + i * 11
-        zones.add(Zone(Rect(bx, zy, bx+bw, zy+11)) { if (!busy) playerMove(i) })
-    }
-    zones.add(Zone(Rect(tx, ty+32, tx+tw, ty+th)) { if (!busy) showMain() })
+    val x = 124; val y = 99; val w = 33; val h = 42
+    drawTile(c, x, y, w, h, T_RUN)
+    val sh = mix(T_RUN, OUTLINE, 0.6f)
+    drawIcon(c, ICON_BACK, x + 13, y + 11, CREAM, sh)
+    shadowText(c, "ZPĚT", x + 5, y + 24, CREAM, sh)
+    zones.add(Zone(Rect(x, y, x + w, y + h)) { if (!busy) showMain() })
 }
 
 internal fun PokemonBattleView.drawItemMenu(c: Canvas) {
@@ -355,66 +418,56 @@ internal fun PokemonBattleView.drawItemMenu(c: Canvas) {
 }
 
 internal fun PokemonBattleView.drawItemCategories(c: Canvas) {
-    val bx = 2; val by = 97; val bw = 156; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    zones.clear()
-    c.save(); c.translate((bx + 3).toFloat(), (by + 3).toFloat()); c.scale(8f / 12f, 8f / 12f)
+    c.save(); c.translate(5f, (LIST_Y[0] - 1).toFloat()); c.scale(8f / 12f, 8f / 12f)
     cz.uhk.macroflow.pokemon.balls.BallSprites.draw(c, cz.uhk.macroflow.pokemon.balls.Makroball.MAKRO, 6f, 6f)
     c.restore()
-    PokemonSprites.drawText(c, "MAKROBALLY", bx + 14, by + 4, C_TEXT, fp)
-    c.save(); c.translate((bx + 3).toFloat(), (by + 14).toFloat()); c.scale(8f / 12f, 8f / 12f)
+    PokemonSprites.drawText(c, "MAKROBALLY", 16, LIST_Y[0], INK, fp)
+    c.save(); c.translate(5f, (LIST_Y[1] - 1).toFloat()); c.scale(8f / 12f, 8f / 12f)
     cz.uhk.macroflow.pokemon.balls.BallSprites.drawPixels(c, cz.uhk.macroflow.pokemon.status.MedItem.MULTIVITAMIN.pixels, 12, 0f, 0f)
     c.restore()
-    PokemonSprites.drawText(c, "LEKARNICKA", bx + 14, by + 15, C_TEXT, fp)
-    PokemonSprites.drawText(c, "BACK", bx+bw-28, by+37, C_TEXT, fp)
-    zones.add(Zone(Rect(bx, by + 1, bx + bw, by + 12)) { if (!busy) { itemPage = 1; invalidate() } })
-    zones.add(Zone(Rect(bx, by + 12, bx + bw, by + 23)) { if (!busy) { itemPage = 2; invalidate() } })
-    zones.add(Zone(Rect(bx+bw-32, by+33, bx+bw, by+bh)) { if (!busy) showMain() })
+    PokemonSprites.drawText(c, "LÉKÁRNIČKA", 16, LIST_Y[1], INK, fp)
+    zones.add(Zone(Rect(2, LIST_Y[0] - 2, 158, LIST_Y[0] + 8)) { if (!busy) { itemPage = 1; invalidate() } })
+    zones.add(Zone(Rect(2, LIST_Y[1] - 2, 158, LIST_Y[1] + 8)) { if (!busy) { itemPage = 2; invalidate() } })
+    drawBackTile(c) { showMain() }
 }
 
 internal fun PokemonBattleView.drawBallMenu(c: Canvas) {
-    val bx = 2; val by = 97; val bw = 156; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    zones.clear()
     // Počty se čtou z mezipaměti – dřív se sahalo do DB při každém překreslení
     cz.uhk.macroflow.pokemon.balls.Makroball.entries.forEachIndexed { i, b ->
-        val y = by + 4 + i * 11
+        val y = LIST_Y[i.coerceAtMost(3)]
         val n = ballCounts[b] ?: 0
-        c.save(); c.translate((bx + 3).toFloat(), (y - 1).toFloat()); c.scale(8f / 12f, 8f / 12f)
+        c.save(); c.translate(5f, (y - 1).toFloat()); c.scale(8f / 12f, 8f / 12f)
         cz.uhk.macroflow.pokemon.balls.BallSprites.draw(c, b, 6f, 6f)
         c.restore()
-        PokemonSprites.drawText(c, "${b.label.uppercase()} X$n", bx + 14, y, if (n > 0) C_TEXT else 0xFF9A9A9A.toInt(), fp)
-        zones.add(Zone(Rect(bx, y - 2, bx + bw - 34, y + 9)) { if (!busy && n > 0) throwBall(b) })
+        PokemonSprites.drawText(c, "${b.label.uppercase()} ×$n", 16, y, if (n > 0) INK else 0xFFA8957A.toInt(), fp)
+        zones.add(Zone(Rect(2, y - 2, 120, y + 8)) { if (!busy && n > 0) throwBall(b) })
     }
-    PokemonSprites.drawText(c, "BACK", bx+bw-28, by+37, C_TEXT, fp)
-    zones.add(Zone(Rect(bx+bw-32, by+33, bx+bw, by+bh)) { if (!busy) { itemPage = 0; invalidate() } })
+    drawBackTile(c) { itemPage = 0; invalidate() }
 }
 
 /** Lékárnička: 2 sloupce × 3 řádky, šedě co nemáš. */
 internal fun PokemonBattleView.drawMedMenu(c: Canvas) {
-    val bx = 2; val by = 97; val bw = 156; val bh = 46; drawUIBox(c, bx, by, bw, bh)
-    zones.clear()
     cz.uhk.macroflow.pokemon.status.MedItem.entries.forEachIndexed { i, m ->
         val col = i / 3; val row = i % 3
-        val x = bx + 3 + col * 76; val y = by + 4 + row * 11
+        val x = 5 + col * 76; val y = LIST_Y[row]
         val n = medCounts[m] ?: 0
         c.save(); c.translate(x.toFloat(), (y - 1).toFloat()); c.scale(8f / 12f, 8f / 12f)
         cz.uhk.macroflow.pokemon.balls.BallSprites.drawPixels(c, m.pixels, 12, 0f, 0f)
         c.restore()
-        PokemonSprites.drawText(c, "${m.short} X$n", x + 10, y, if (n > 0) C_TEXT else 0xFF9A9A9A.toInt(), fp)
-        zones.add(Zone(Rect(x - 1, y - 2, x + 74, y + 9)) { if (!busy && n > 0) useMed(m) })
+        PokemonSprites.drawText(c, "${m.short} ×$n", x + 10, y, if (n > 0) INK else 0xFFA8957A.toInt(), fp)
+        zones.add(Zone(Rect(x - 1, y - 2, x + 74, y + 8)) { if (!busy && n > 0) useMed(m) })
     }
-    PokemonSprites.drawText(c, "BACK", bx+bw-28, by+37, C_TEXT, fp)
-    zones.add(Zone(Rect(bx+bw-32, by+33, bx+bw, by+bh)) { if (!busy) { itemPage = 0; invalidate() } })
+    drawBackTile(c) { itemPage = 0; invalidate() }
 }
 
 internal fun PokemonBattleView.drawTextPanel(c: Canvas) {
-    PokemonSprites.drawText(c, gs.textLine1, 6, 104, C_TEXT, fp)
+    PokemonSprites.drawText(c, gs.textLine1, 7, 105, INK, fp)
     if (gs.textLine2.isNotEmpty())
-        PokemonSprites.drawText(c, gs.textLine2, 6, 118, C_TEXT, fp)
+        PokemonSprites.drawText(c, gs.textLine2, 7, 119, INK, fp)
     if (gs.phase == BattlePhase.TEXT_WAIT && cursorOn) {
-        fp.color = C_TEXT
-        c.drawRect(150f, 136f, 154f, 137f, fp)
-        c.drawRect(151f, 137f, 153f, 138f, fp)
-        c.drawRect(152f, 138f, 153f, 139f, fp)
+        rectF(c, 149f, 134f, 155f, 135f, T_FIGHT)
+        rectF(c, 150f, 135f, 154f, 136f, T_FIGHT)
+        rectF(c, 151f, 136f, 153f, 137f, T_FIGHT)
     }
 }
 

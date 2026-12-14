@@ -502,7 +502,7 @@ class RaidView(ctx: Context) : View(ctx) {
         if (!a.alive) label(c, "PADL", b.centerX(), b.top + 30 * dp, 14f, 0xFFE0503A.toInt())
         a.status?.let { st ->
             val w = 24 * dp
-            fill.color = if (st == "BRN") 0xFFE0602A.toInt() else 0xFFA04AC8.toInt()
+            fill.color = if (st == "HOŘÍ") 0xFFE0602A.toInt() else 0xFFA04AC8.toInt()
             c.drawRect(b.right - w - 4 * dp, b.top + 7 * dp, b.right - 4 * dp, b.top + 19 * dp, fill)
             label(c, st, b.right - w / 2 - 4 * dp, b.top + 17 * dp, 10f, Color.WHITE)
         }

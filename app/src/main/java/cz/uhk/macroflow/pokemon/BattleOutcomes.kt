@@ -24,10 +24,10 @@ internal fun PokemonBattleView.trainerWon() {
     trainerFinished = true
     Thread { cz.uhk.macroflow.pokemon.trainer.Arena.recordResult(context, t, won = false) }.start()
     val rank = if (t.ranked) rankedOutcome(won = false) else null
-    say(gs.player.name, "FAINTED!") {
+    say(gs.player.name, "OMDLEL!") {
         val end = {
             gs.phase = BattlePhase.PLAYER_FAINTED
-            setText(t.battleName, "WON THE BATTLE!")
+            setText(t.battleName, "VYHRÁL SOUBOJ!")
             busy = false
             pendingAction = { onCaught?.invoke() }
         }
@@ -43,7 +43,7 @@ internal fun PokemonBattleView.trainerMonFainted() {
     val next = (enemyIdx + 1 until enemyTeam.size).firstOrNull { enemyTeam[it].first.currentHp > 0 }
     if (next != null) {
         gs.enemyVisible = false; invalidate()
-        say(fallen.name, "FAINTED!") {
+        say(fallen.name, "OMDLEL!") {
             enemyIdx = next
             val (mon, shiny) = enemyTeam[next]
             gs.enemy = mon
@@ -51,7 +51,7 @@ internal fun PokemonBattleView.trainerMonFainted() {
             enemyCond = cz.uhk.macroflow.pokemon.status.Condition()
             loadMakromonSprite(mon, isPlayer = false)
             gs.enemyVisible = true
-            say("${t.battleName} SENT", "OUT ${mon.name}!") { showMain() }
+            say("${t.battleName} POSÍLÁ", "DO BOJE ${mon.name}!") { showMain() }
         }
         return
     }
@@ -59,7 +59,7 @@ internal fun PokemonBattleView.trainerMonFainted() {
     cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(context, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.VICTORY)
     gs.enemyVisible = false
     gs.phase = BattlePhase.ENEMY_FAINTED
-    setText(fallen.name, "FAINTED!")
+    setText(fallen.name, "OMDLEL!")
     trainerFinished = true
     val rank = if (t.ranked) rankedOutcome(won = true) else null
     Thread {
@@ -67,9 +67,9 @@ internal fun PokemonBattleView.trainerMonFainted() {
         val coins = daily + (rank?.coins ?: 0)
         if (coins > 0) db.coinDao().addCoins(coins)
         handler.post {
-            val lines = mutableListOf("YOU DEFEATED" to t.battleName)
+            val lines = mutableListOf("PORAZIL JSI" to "${t.battleName}!")
             if (rank != null) lines += rankLines(rank)
-            if (coins > 0) lines += "YOU GOT" to "$coins MAKRO COINS!"
+            if (coins > 0) lines += "ZÍSKAL JSI" to coinsLine(coins)
             lines.forEachIndexed { i, (a, b) ->
                 handler.postDelayed({
                     setText(a, b)
@@ -111,10 +111,10 @@ internal fun PokemonBattleView.rankLines(o: cz.uhk.macroflow.pokemon.trainer.Ran
     val r = o.result
     val tier = R.tierOf(r.after)
     val sign = if (r.delta >= 0) "+" else ""
-    val out = mutableListOf("RANKED $sign${r.delta} PTS" to "${tier.ascii} ${r.after} PTS")
-    if (r.promoted) out += "PROMOTED TO" to "${tier.ascii} RANK!"
-    if (o.newBest == cz.uhk.macroflow.pokemon.cosmetic.HatDrops.OFFICER_TIER) out += "NEW HAT" to "OFFICER CAP!"
-    if (r.demoted) out += "DROPPED TO" to "${tier.ascii} RANK"
+    val out = mutableListOf("ŽEBŘÍČEK $sign${r.delta} B." to "${tier.label.uppercase()}: ${r.after} B.")
+    if (r.promoted) out += "POSTUPUJEŠ DO LIGY" to "${tier.label.uppercase()}!"
+    if (o.newBest == cz.uhk.macroflow.pokemon.cosmetic.HatDrops.OFFICER_TIER) out += "NOVÁ ČEPICE:" to "SLUŽEBNÍ ČEPICE!"
+    if (r.demoted) out += "SESTUPUJEŠ DO LIGY" to tier.label.uppercase()
     return out
 }
 
@@ -132,7 +132,7 @@ internal fun PokemonBattleView.enemyFainted() {
         gamePrefs().edit().putBoolean(cz.uhk.macroflow.pokemon.cutscene.StoryCutscenes.SOULORD_PENDING, true).apply()
     gs.enemyVisible = false
     gs.phase = BattlePhase.ENEMY_FAINTED
-    if (special?.friendly == true) setText("GUDWIN: WELL FOUGHT,", "YOU WIN THE SPAR!") else setText("${gs.enemy.name}", "FAINTED!")
+    if (special?.friendly == true) setText("GUDWIN: DOBŘE ZVLÁDNUTO,", "ZÁPAS JE TVŮJ!") else setText("${gs.enemy.name}", "OMDLEL!")
 
     // --- QUEST SYSTÉM: OZNÁMENÍ VÝHRY ---
     // Zjistíme typ nepřítele (bereme typ prvního útoku, jak to máš v dmg výpočtu)
@@ -165,7 +165,7 @@ internal fun PokemonBattleView.enemyFainted() {
         handler.post {
             // Makro penízky za výhru (1–5) a kořist postupně, pak zpět na mapu
             val lines = mutableListOf<Pair<String, String>>()
-            if (coins > 0) lines += "YOU GOT" to (if (coins == 1) "1 MAKRO COIN!" else "$coins MAKRO COINS!")
+            if (coins > 0) lines += "ZÍSKAL JSI" to coinsLine(coins)
             lines += dropLines(drops)
             lines.forEachIndexed { i, (a, b) ->
                 handler.postDelayed({
@@ -197,26 +197,29 @@ internal fun PokemonBattleView.grantDrops(caught: Boolean): List<cz.uhk.macroflo
     return drops
 }
 
-/** Název kořisti pro pixelové písmo (bez diakritiky, velkými). */
+/** Název kořisti pro pixelové písmo (velkými, písmo umí českou diakritiku). */
 internal fun PokemonBattleView.dropLabel(id: String): String {
     val label = cz.uhk.macroflow.pokemon.skills.Resource.from(id)?.label
         ?: cz.uhk.macroflow.pokemon.skills.Gear.from(id)?.label ?: cz.uhk.macroflow.pokemon.cosmetic.Hat.from(id)?.label ?: id.replace('_', ' ')
-    return java.text.Normalizer.normalize(label, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").uppercase()
+    return label.uppercase()
 }
 
-internal const val LEGENDARY_LINE = "* LEGENDARY *"
+/** „3 MINCE“ / „5 MINCÍ“ – česky skloňované. */
+internal fun coinsLine(n: Int): String = when (n) { 1 -> "1 MINCI!"; in 2..4 -> "$n MINCE!"; else -> "$n MINCÍ!" }
+
+internal const val LEGENDARY_LINE = "* LEGENDÁRNÍ *"
 
 internal fun PokemonBattleView.dropLines(drops: List<cz.uhk.macroflow.pokemon.skills.Drops.Drop>) =
     drops.map { d ->
         val legendary = cz.uhk.macroflow.pokemon.skills.Gear.from(d.itemId)?.legendary == true
-        (if (legendary) LEGENDARY_LINE else "FOUND") to ((if (d.amount > 1) "${d.amount}X " else "") + dropLabel(d.itemId) + "!")
+        (if (legendary) LEGENDARY_LINE else "KOŘIST:") to ((if (d.amount > 1) "${d.amount}× " else "") + dropLabel(d.itemId) + "!")
     }
 
 internal fun PokemonBattleView.skillLines(r: cz.uhk.macroflow.pokemon.skills.SkillStore.XpResult?): List<Pair<String, String>> {
     if (r == null || r.gained <= 0) return emptyList()
-    val name = r.skill.name
-    val out = mutableListOf("$name SKILL" to "GAINED ${r.gained} XP!")
-    if (r.leveledUp) out += "$name LV ${r.newLevel}!" to (if (r.newPoints > 0) "GOT A SKILL POINT!" else "")
+    val name = r.skill.label.uppercase()
+    val out = mutableListOf("DOVEDNOST $name" to "+${r.gained} XP!")
+    if (r.leveledUp) out += "$name LV ${r.newLevel}!" to (if (r.newPoints > 0) "+1 BOD DOVEDNOSTÍ!" else "")
     return out
 }
 
@@ -275,8 +278,8 @@ internal fun PokemonBattleView.caught() {
         val drops = grantDrops(caught = true)
 
         handler.post {
-            val caughtLine = (if (gs.isEnemyShiny) "CAUGHT *" else "CAUGHT ") + "${gs.enemy.name.take(7)}!" to
-                (if (gs.isEnemyShiny) "SHINY!" else "")
+            val caughtLine = "MÁŠ HO! ${gs.enemy.name}" to
+                (if (gs.isEnemyShiny) "*SHINY*!" else "")
             busy = false
 
             if (isAcquired) {

@@ -25,6 +25,9 @@ data class Move(
     /** Kolik % způsobeného poškození si útočník vezme zpět do HP (GIGA DRAIN…). */
     val drain: Int = 0
 ) {
+    /** Název, který vidí hráč (česky, docs/adr/0190); [name] zůstává klíčem v uložených datech. */
+    val label: String get() = MoveNames.cz(name)
+
     /**
      * Efekt, se kterým souboj počítá: explicitní [effect], jinak starší [statEffect]
      * převedený na snížení útoku / obrany soupeře o 1 stupeň (100 %).

@@ -47,19 +47,20 @@ class QuestDialogManager(
 
     private val tutorialSpots = listOf(
         RectF(0f, 0f, 0f, 0f),
-        RectF(0.40f, 0.05f, 0.60f, 0.20f),
-        RectF(0.12f, 0.22f, 0.33f, 0.34f),
-        RectF(0.64f, 0.22f, 0.85f, 0.34f),
-        RectF(0.58f, 0.40f, 0.82f, 0.52f),
+        // výřezy podle mapy Města z tools/mapgen/gen_town.py (docs/adr/0189)
+        RectF(0.36f, 0.02f, 0.56f, 0.17f),
+        RectF(0.07f, 0.17f, 0.33f, 0.32f),
+        RectF(0.55f, 0.14f, 0.83f, 0.32f),
+        RectF(0.47f, 0.35f, 0.85f, 0.50f),
         RectF(0f, 0f, 0f, 0f),
         RectF(0f, 0f, 0f, 0f)
     )
     private val tutorialSteps = listOf(
         "Zzz... Oh? Ahoj! Já jsem Gudwin Oliver. Vítej v našem městě!",
-        "Nahoře se rozprostírá Les. Tam se schovávají divocí Makromoni.",
+        "Nahoře vede cesta na Louku. Tam se schovávají divocí Makromoni.",
         "Vlevo najdeš svůj Domov. Tam si odpočineš a spravíš inventář.",
-        "Vpravo je tvůj věrný Pokedex. Ukáže ti vše, co jsi chytil.",
-        "A támhle dole je Market! Tam utratíš těžce vydřené coiny.",
+        "Vpravo je Archiv s tvým Makrodexem. Ukáže ti vše, co jsi chytil.",
+        "A támhle dole je Obchod! Tam utratíš těžce vydřené mince.",
         "Kdykoliv budeš tápat, klikni na otazník! Teď už běž makat!"
     )
 

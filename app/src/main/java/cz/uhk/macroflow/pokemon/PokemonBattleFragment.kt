@@ -51,7 +51,8 @@ class PokemonBattleFragment : Fragment() {
         isShiny = !forced && (debugShiny || cz.uhk.macroflow.pokemon.shiny.ShinyPalette.roll())
 
         val root = FrameLayout(ctx).apply {
-            setBackgroundColor(Color.BLACK)
+            // tmavé dřevo jako rám spodního panelu souboje (docs/adr/0190)
+            setBackgroundColor(Color.parseColor("#2E1B0E"))
             isClickable = true   // v aréně leží souboj přes celou aplikaci – dotyky nesmí propadnout dolů
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -72,16 +73,16 @@ class PokemonBattleFragment : Fragment() {
 
         val titleTv = TextView(ctx).apply {
             text      = when {
-                trainer?.kind == cz.uhk.macroflow.pokemon.trainer.Trainer.Kind.GHOST -> "☾  GHOST TRAINER  ☾"
-                trainer != null -> "⚔  ARENA  ⚔"
-                special?.kind == cz.uhk.macroflow.pokemon.legend.SpecialBattle.Kind.LEGEND -> "✦  LEGENDARY  ✦"
-                special?.friendly == true -> "✋  FRIENDLY SPAR  ✋"
-                special != null -> "⚔  GUARDIAN  ⚔"
-                isShiny -> "✦  SHINY ENCOUNTER  ✦"
-                else -> "★  ENCOUNTER  ★"
+                trainer?.kind == cz.uhk.macroflow.pokemon.trainer.Trainer.Kind.GHOST -> "☾  TRENÉR DUCHŮ  ☾"
+                trainer != null -> "⚔  ARÉNA  ⚔"
+                special?.kind == cz.uhk.macroflow.pokemon.legend.SpecialBattle.Kind.LEGEND -> "✦  LEGENDA  ✦"
+                special?.friendly == true -> "✋  PŘÁTELSKÝ ZÁPAS  ✋"
+                special != null -> "⚔  STRÁŽCE  ⚔"
+                isShiny -> "✦  SHINY SETKÁNÍ  ✦"
+                else -> "★  SETKÁNÍ  ★"
             }
             textSize  = 10f
-            typeface  = Typeface.MONOSPACE
+            typeface  = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.jersey_15)
             setTextColor(Color.parseColor(if (isShiny || special?.kind == cz.uhk.macroflow.pokemon.legend.SpecialBattle.Kind.LEGEND) "#FFD54F" else if (special != null) "#FF8A80" else "#A8C8F8"))
             gravity   = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
@@ -119,10 +120,10 @@ class PokemonBattleFragment : Fragment() {
         }
 
         val closeBtn = TextView(ctx).apply {
-            text      = "[ CLOSE ]"
-            textSize  = 9f
-            typeface  = Typeface.MONOSPACE
-            setTextColor(Color.parseColor("#686868"))
+            text      = "✕  Zavřít"
+            textSize  = 13f
+            typeface  = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.jersey_15)
+            setTextColor(Color.parseColor("#C9AE84"))
             gravity   = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -138,7 +139,7 @@ class PokemonBattleFragment : Fragment() {
         battleView.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         titleTv.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP)
             .also { it.topMargin = (44 * dp).toInt() }
-        titleTv.textSize = 12f
+        titleTv.textSize = 16f
         titleTv.setShadowLayer(4f, 0f, 1.5f, Color.parseColor("#CC000000"))
         arenaFrame.addView(battleView)
         arenaFrame.addView(titleTv)

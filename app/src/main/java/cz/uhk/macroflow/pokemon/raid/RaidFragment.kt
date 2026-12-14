@@ -374,7 +374,7 @@ class RaidFragment : Fragment() {
         f.fighters.forEachIndexed { i, fi ->
             stage.allies.getOrNull(i)?.let { a ->
                 a.hp = shownHp.getOrElse(i) { fi.mon.currentHp }.coerceAtLeast(0); a.maxHp = fi.mon.maxHp
-                a.status = when (fi.cond.major) { StatusKind.BURN -> "BRN"; StatusKind.POISON -> "PSN"; else -> null }
+                a.status = when (fi.cond.major) { StatusKind.BURN -> "HOŘÍ"; StatusKind.POISON -> "JED"; else -> null }
             }
         }
     }
@@ -401,9 +401,9 @@ class RaidFragment : Fragment() {
                             addView(View(requireContext()), ui.lp(0, 1, 1f))
                             addView(ui.text("PP ${mv.pp}/${mv.maxPp}", 12f, 0xD0FEFAE0.toInt()))
                         })
-                        addView(ui.text(mv.name, 19f, ui.cream).apply { maxLines = 1; setPadding(0, ui.px(3f), 0, 0) })
+                        addView(ui.text(mv.label, 19f, ui.cream).apply { maxLines = 1; setPadding(0, ui.px(3f), 0, 0) })
                         alpha = if (mv.pp > 0) 1f else 0.45f
-                        contentDescription = "${mv.name}, ${MoveLearning.typeLabel(mv.type)}, PP ${mv.pp}"
+                        contentDescription = "${mv.label}, ${MoveLearning.typeLabel(mv.type)}, PP ${mv.pp}"
                         setOnClickListener { if (!busy && mv.pp > 0) act { f.attack(idx) } }
                     }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 }
@@ -445,11 +445,11 @@ class RaidFragment : Fragment() {
         when (e) {
             is RaidFight.Ev.Text -> { say(e.line); stage.postDelayed(next, 900) }
             is RaidFight.Ev.Hit -> {
-                say(if (e.from == RaidFight.BOSS) "${nameOf(e.from)} útočí na ${nameOf(e.to)}: ${e.move.name}!" else "${nameOf(e.from)} používá ${e.move.name}!")
+                say(if (e.from == RaidFight.BOSS) "${nameOf(e.from)} útočí na ${nameOf(e.to)}: ${e.move.label}!" else "${nameOf(e.from)} používá ${e.move.label}!")
                 if (e.move.power == 0 && !e.miss) stage.postDelayed(next, 500)
                 else stage.hit(e.from, e.to, e.move.type, e.dmg, e.crit, e.miss, e.eff, next)
             }
-            is RaidFight.Ev.Aoe -> { say("${fight?.boss?.label}: ${e.move.name}! Zasáhne celý tým!"); stage.aoe(e.move.type, e.hits, next) }
+            is RaidFight.Ev.Aoe -> { say("${fight?.boss?.label}: ${e.move.label}! Zasáhne celý tým!"); stage.aoe(e.move.type, e.hits, next) }
             is RaidFight.Ev.Charge -> { say(e.line); stage.chargeUp(next) }
             is RaidFight.Ev.Status -> {
                 val who = nameOf(e.target)

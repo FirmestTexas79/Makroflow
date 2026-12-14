@@ -293,7 +293,7 @@ class TradeSheet(private val host: Fragment, private val onFinished: () -> Unit)
                     background = cz.uhk.macroflow.pokemon.trainer.ArenaUi.pill(rust, dp); setPadding(px(8), px(2), px(8), px(3))
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
                 addView(text((sp?.displayName ?: o.speciesId) + if (o.shiny) " ✦" else "", 24f, dark, font))
-                addView(text("Lv ${o.level}" + if (o.moves.isNotEmpty()) " · " + o.moves.joinToString(", ") { it.lowercase() } else "", 12f, olive))
+                addView(text("Lv ${o.level}" + if (o.moves.isNotEmpty()) " · " + o.moves.joinToString(", ") { cz.uhk.macroflow.pokemon.MoveNames.cz(it) } else "", 12f, olive))
                 evolvesTo?.let { id -> addView(text("✨ Výměnou se vyvine v ${SpeciesRegistry.byId(id)?.displayName}!", 12f, rust)) }
             })
         }

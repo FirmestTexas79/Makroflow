@@ -31,11 +31,6 @@ class PokemonBattleView @JvmOverloads constructor(
     internal val GBH = 144
 
     internal val C_BG     = 0xFFF8F8F8.toInt()
-    // HUD nad 3D arénou: průsvitný tmavý panel, bílé písmo se stínem (docs/adr/0038)
-    internal val C_HUD_BG   = 0x9E0C1420.toInt()
-    internal val C_HUD_LINE = 0xFFF0F0F0.toInt()
-    internal val C_HUD_TEXT = 0xFFF8F8F8.toInt()
-    internal val C_HUD_SHADOW = 0xFF101418.toInt()
 
     /** Hráčův Makromon: stojí blíž kameře, nohy má pod dolním okrajem scény. */
     internal val PLAYER_FOOT_Y = cz.uhk.macroflow.pokemon.arena.Arenas.PLAYER_Y / 3f
@@ -46,20 +41,23 @@ class PokemonBattleView @JvmOverloads constructor(
     internal var arenaTheme = cz.uhk.macroflow.pokemon.arena.ArenaTheme.MEADOW
     internal val arenaDst = RectF()
     internal val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x5A000000 }
-    internal val C_UI_BG  = 0xFFF8F8F8.toInt()
-    internal val C_BORDER = 0xFF181818.toInt()
-    internal val C_TEXT   = 0xFF181818.toInt()
-    internal val C_HP_G   = 0xFF00B000.toInt()
-    internal val C_HP_Y   = 0xFFB8B000.toInt()
-    internal val C_HP_R   = 0xFFB80000.toInt()
-    internal val C_HP_BG  = 0xFF282828.toInt()
+    // Ukazatel HP v barvách Makrosvěta (docs/adr/0190)
+    internal val C_HP_G   = 0xFF5FA84A.toInt()
+    internal val C_HP_Y   = 0xFFD9A93A.toInt()
+    internal val C_HP_R   = 0xFFC8442E.toInt()
+    internal val C_HP_BG  = 0xFF4F3016.toInt()
 
-    internal val gbBmp = Bitmap.createBitmap(GBW, GBH, Bitmap.Config.ARGB_8888)
-    internal val gbCvs = Canvas(gbBmp)
+    /**
+     * Herní plátno 160 × 144 se kreslí v dvojnásobném rozlišení (docs/adr/0190): souřadnice zůstávají
+     * v herních pixelech, ale rámy a hrany tlačítek můžou mít půl pixelu jako dřevěná menu hry.
+     */
+    internal val GB_HI = 2
+    internal val gbBmp = Bitmap.createBitmap(GBW * GB_HI, GBH * GB_HI, Bitmap.Config.ARGB_8888)
+    internal val gbCvs = Canvas(gbBmp).apply { scale(GB_HI.toFloat(), GB_HI.toFloat()) }
     internal val fp    = Paint().apply { style = Paint.Style.FILL; isAntiAlias = false }
     internal val sp    = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     internal val spSmooth = Paint().apply { isAntiAlias = true; isFilterBitmap = true }
-    internal val srcR  = Rect(0, 0, GBW, GBH)
+    internal val srcR  = Rect(0, 0, GBW * GB_HI, GBH * GB_HI)
     internal var dstR  = RectF()
 
     internal lateinit var gs: BattleState

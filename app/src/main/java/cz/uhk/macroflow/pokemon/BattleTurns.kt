@@ -30,12 +30,12 @@ internal fun PokemonBattleView.setText(l1: String, l2: String) {
 internal fun PokemonBattleView.startIntro() {
     busy = true
     if (trainer != null) {
-        setText(trainer.battleName, "WANTS TO BATTLE!")
-        pendingAction = { say("${trainer.battleName} SENT", "OUT ${gs.enemy.name}!") { showMain() } }
+        setText(trainer.battleName, "CHCE SE UTKAT!")
+        pendingAction = { say("${trainer.battleName} POSÍLÁ", "DO BOJE ${gs.enemy.name}!") { showMain() } }
     }
     else if (special != null) special.appearLines(gs.enemy.name).let { (a, b) -> setText(a, b) }
-    else if (gs.isEnemyShiny) setText("*SHINY* ${gs.enemy.name}", "APPEARED!")
-    else setText("WILD ${gs.enemy.name}", "APPEARED!")
+    else if (gs.isEnemyShiny) setText("*SHINY* ${gs.enemy.name}", "SE OBJEVIL!")
+    else setText("DIVOKÝ ${gs.enemy.name}", "SE OBJEVIL!")
     val startTime = System.currentTimeMillis()
     val duration  = 1000L
 
@@ -54,10 +54,10 @@ internal fun PokemonBattleView.startIntro() {
 
 internal fun PokemonBattleView.showMain()    { busy = false; pendingEnemyMove = null; pendingPlayerAct = null; gs.phase = BattlePhase.MAIN_MENU; zones.clear(); invalidate() }
 
-internal fun PokemonBattleView.startFight()  { if (gs.player.moves.all { it.pp <= 0 }) { setText("NO PP LEFT!", ""); return }; gs.phase = BattlePhase.FIGHT_MENU; invalidate() }
+internal fun PokemonBattleView.startFight()  { if (gs.player.moves.all { it.pp <= 0 }) { setText("VŠECHNY ÚTOKY", "JSOU VYČERPANÉ!"); return }; gs.phase = BattlePhase.FIGHT_MENU; invalidate() }
 
 internal fun PokemonBattleView.showPkmn() {
-    if (party.size <= 1) { setText("ONLY ${gs.player.name}", "IN PARTY!"); return }
+    if (party.size <= 1) { setText("V TÝMU JE JEN", "${gs.player.name}!"); return }
     partyForced = false; partyMenu = true; gs.phase = BattlePhase.MAIN_MENU; invalidate()
 }
 
@@ -75,23 +75,23 @@ internal fun PokemonBattleView.switchTo(i: Int) {
     playerCond = m.cond
     loadMakromonSprite(m.mon, isPlayer = true)
     busy = true
-    if (forced) say("GO ${m.mon.name}!", "") { showMain() }
-    else say("COME BACK $old!", "GO ${m.mon.name}!") { enemyTurn() }
+    if (forced) say("DO TOHO, ${m.mon.name}!", "") { showMain() }
+    else say("$old, ZPÁTKY!", "DO TOHO, ${m.mon.name}!") { enemyTurn() }
 }
 
 internal fun PokemonBattleView.startItem()   { itemPage = 0; gs.phase = BattlePhase.ITEM_MENU; zones.clear(); invalidate() }
 
 internal fun PokemonBattleView.doRun() {
     special?.let { sp -> val (a, b) = sp.noRunLines; say(a, b) { showMain() }; return }
-    if (trainer != null) { say("NO RUNNING FROM", "A TRAINER BATTLE!") { showMain() }; return }
+    if (trainer != null) { say("Z TRENÉRSKÉHO SOUBOJE", "SE NEUTÍKÁ!") { showMain() }; return }
     busy = true
     // Paralýza půlí rychlost i při útěku
     val speed = (gs.player.speed * cz.uhk.macroflow.pokemon.status.StatusRules.speedMultiplier(playerCond)).toInt()
     if (BattleEngine.tryEscape(speed, gs.enemy.speed)) {
         gs.phase = BattlePhase.ESCAPED
-        setText("GOT AWAY", "SAFELY!")
+        setText("ÚTĚK SE", "POVEDL!")
     } else {
-        setText("CANT ESCAPE!", "")
+        setText("NEPODAŘILO SE UTÉCT!", "")
         scheduleAfterText { enemyTurn() }
     }
     invalidate()
@@ -119,7 +119,7 @@ internal fun PokemonBattleView.selfHitDamage(isPlayer: Boolean): Int {
 
 internal fun PokemonBattleView.playerMove(idx: Int) {
     val mv = gs.player.moves[idx]
-    if (mv.pp <= 0) { setText("NO PP LEFT!", ""); return }
+    if (mv.pp <= 0) { setText("TENHLE ÚTOK", "JE VYČERPANÝ!"); return }
     busy = true; gs.phase = BattlePhase.ANIMATING
     // Pořadí (docs/adr/0176): priorita útoku, pak rychlost – rychlejší soupeř táhne dřív
     val enemyMv = chooseEnemyMove()
@@ -157,19 +157,19 @@ internal fun PokemonBattleView.handleBeforeMove(isPlayer: Boolean, pre: cz.uhk.m
     val name = monOf(isPlayer).name
     when (pre) {
         is cz.uhk.macroflow.pokemon.status.BeforeMove.CanAct -> act()
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.Flinched -> say(name, "FLINCHED!", skip)
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.StillAsleep -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP); say(name, "IS FAST ASLEEP.", skip) }
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.WokeUp -> say(name, "WOKE UP!", act)
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.FullyParalyzed -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE); say(name, "IS PARALYZED!", skip) }
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.SnappedOut -> say(name, "SNAPPED OUT OF IT!", act)
-        is cz.uhk.macroflow.pokemon.status.BeforeMove.ConfusedButActs -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE); say(name, "IS CONFUSED!", act) }
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.Flinched -> say(name, "ZAVÁHAL!", skip)
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.StillAsleep -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP); say(name, "TVRDĚ SPÍ.", skip) }
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.WokeUp -> say(name, "SE PROBUDIL!", act)
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.FullyParalyzed -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE); say(name, "JE OCHROMENÝ!", skip) }
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.SnappedOut -> say(name, "SE VZPAMATOVAL!", act)
+        is cz.uhk.macroflow.pokemon.status.BeforeMove.ConfusedButActs -> { statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE); say(name, "JE ZMATENÝ!", act) }
         is cz.uhk.macroflow.pokemon.status.BeforeMove.HurtItself -> {
             statusFx(isPlayer, cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE)
-            say(name, "IS CONFUSED!") {
+            say(name, "JE ZMATENÝ!") {
                 doFlash {
                     val m = monOf(isPlayer)
                     hurt(isPlayer, pre.damage); invalidate()
-                    say("IT HURT ITSELF", "IN CONFUSION!") { perkThen {
+                    say("VE ZMATKU ZRANIL", "SÁM SEBE!") { perkThen {
                         if (m.currentHp <= 0) { if (isPlayer) playerFainted() else enemyFainted() } else skip()
                     } }
                 }
@@ -184,10 +184,10 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
     val atk = monOf(isPlayer); val def = monOf(!isPlayer)
     val defCond = condOf(!isPlayer)
     busy = true; gs.phase = BattlePhase.ANIMATING
-    setText(atk.name, "USED ${mv.name}!"); invalidate()
+    setText(atk.name, "POUŽIL ${mv.label}!"); invalidate()
     handler.postDelayed({
         if (Random.nextInt(100) >= mv.accuracy) {
-            say(atk.name, "MISSED!") { afterAction(isPlayer) }; return@postDelayed
+            say(atk.name, "MINUL!") { afterAction(isPlayer) }; return@postDelayed
         }
         when {
             mv.power > 0 -> {
@@ -216,11 +216,11 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
                             val eff = BattleEngine.effectiveness(mv.type, def)
                             val next = { onHitPerk(isPlayer) { contactAbility(isPlayer) { applyMoveEffect(isPlayer, mv, statusOnly = false) } } }
                             when {
-                                eff == 0f -> say("IT DOESNT AFFECT", def.name) { afterAction(isPlayer) }
-                                eff > 1f -> say("SUPER EFFECTIVE!", "$dmg DAMAGE!") { next() }
-                                eff < 1f -> say("NOT VERY EFFECTIVE", "$dmg DAMAGE...") { next() }
-                                crit -> say("CRITICAL HIT!", "$dmg DAMAGE!") { next() }
-                                else -> say("IT DEALT", "$dmg DAMAGE!") { next() }
+                                eff == 0f -> say("NA ${def.name}", "TO NEPŮSOBÍ!") { afterAction(isPlayer) }
+                                eff > 1f -> say("SUPER ÚČINNÉ!", "POŠKOZENÍ $dmg!") { next() }
+                                eff < 1f -> say("MÁLO ÚČINNÉ.", "POŠKOZENÍ JEN $dmg.") { next() }
+                                crit -> say("KRITICKÝ ZÁSAH!", "POŠKOZENÍ $dmg!") { next() }
+                                else -> say("ZÁSAH!", "POŠKOZENÍ $dmg.") { next() }
                             }
                         }
                     } }, 400)
@@ -234,15 +234,15 @@ internal fun PokemonBattleView.useMove(isPlayer: Boolean, mv: Move) {
 internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, statusOnly: Boolean) {
     val eff = mv.fullEffect
     if (eff == null) {
-        if (statusOnly) say("BUT NOTHING", "HAPPENED!") { afterAction(isPlayer) } else afterAction(isPlayer)
+        if (statusOnly) say("ALE NIC SE", "NESTALO!") { afterAction(isPlayer) } else afterAction(isPlayer)
         return
     }
     if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.HEAL) {
         val me = monOf(isPlayer)
         val h = (me.maxHp / 2).coerceAtMost(me.maxHp - me.currentHp)
-        if (h <= 0) { say(me.name, "HP IS FULL!") { afterAction(isPlayer) }; return }
+        if (h <= 0) { say(me.name, "MÁ PLNÉ HP!") { afterAction(isPlayer) }; return }
         me.currentHp += h; statusFx(isPlayer, null); invalidate()
-        say(me.name, "RESTORED $h HP!".take(24)) { afterAction(isPlayer) }
+        say(me.name, "SI DOPLNIL $h HP!".take(24)) { afterAction(isPlayer) }
         return
     }
     if (eff.kind.isStatChange) { applyStatChange(isPlayer, eff, statusOnly); return }
@@ -253,7 +253,7 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
         && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH) {
         bonus.shield = false
         condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
-        say("MACRO SHIELD", "BLOCKED IT!") { afterAction(isPlayer) }
+        say("MAKRO ŠTÍT", "ÚTOK ZASTAVIL!") { afterAction(isPlayer) }
         return
     }
     // Ochranný lektvar z Alchymie (docs/adr/0125): šance, že tým stav odrazí
@@ -261,7 +261,7 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
         && eff.kind != cz.uhk.macroflow.pokemon.status.EffectKind.FLINCH && rng.nextDouble() < (alchemy?.wardFor(eff.kind) ?: 0.0) + (forge?.ward(eff.kind) ?: 0.0) +
             (if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.POISON) cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.POISON) else 0.0)) {
         condOf(true).apply { if (eff.kind == cz.uhk.macroflow.pokemon.status.EffectKind.CONFUSE) confusedTurns = 0 else { major = null; sleepTurns = 0 } }
-        say("ALCHEMY WARD", "SHRUGGED IT OFF!") { afterAction(isPlayer) }
+        say("ALCHYMICKÁ OCHRANA", "TO ODRAZILA!") { afterAction(isPlayer) }
         return
     }
     when (res) {
@@ -272,9 +272,9 @@ internal fun PokemonBattleView.applyMoveEffect(isPlayer: Boolean, mv: Move, stat
             say(def.name, statusText(eff.kind)) { afterAction(isPlayer) }
         }
         cz.uhk.macroflow.pokemon.status.InflictResult.IMMUNE ->
-            if (statusOnly) say("IT DOESNT AFFECT", def.name) { afterAction(isPlayer) } else afterAction(isPlayer)
+            if (statusOnly) say("NA ${def.name}", "TO NEPŮSOBÍ!") { afterAction(isPlayer) } else afterAction(isPlayer)
         cz.uhk.macroflow.pokemon.status.InflictResult.ALREADY ->
-            if (statusOnly) say("BUT IT", "FAILED!") { afterAction(isPlayer) } else afterAction(isPlayer)
+            if (statusOnly) say("ALE NEPOVEDLO", "SE TO!") { afterAction(isPlayer) } else afterAction(isPlayer)
         cz.uhk.macroflow.pokemon.status.InflictResult.FAILED_CHANCE -> afterAction(isPlayer)
     }
 }
@@ -287,26 +287,27 @@ internal fun PokemonBattleView.applyStatChange(isPlayer: Boolean, eff: cz.uhk.ma
     val onSelf = eff.kind.targetsSelf
     val targetIsPlayer = if (onSelf) isPlayer else !isPlayer
     val target = monOf(targetIsPlayer)
-    val stat = when (eff.kind) {
-        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_ATK -> "ATTACK"
-        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_SPD -> "SPEED"
-        else -> "DEFENSE"
+    // statistika a koncovka slovesa (útok stoupl / obrana stoupla)
+    val (stat, a) = when (eff.kind) {
+        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_ATK, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_ATK -> "ÚTOK" to ""
+        cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD, cz.uhk.macroflow.pokemon.status.EffectKind.RAISE_SPD -> "RYCHLOST" to "A"
+        else -> "OBRANA" to "A"
     }
     val up = onSelf
     when (cz.uhk.macroflow.pokemon.status.StatusRules.tryInflict(condOf(targetIsPlayer), typeOf(target), eff, rng, if (onSelf) null else target.ability)) {
         cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED -> {
             statFx(targetIsPlayer, up)
             val text = when {
-                up && eff.stages >= 2 -> "$stat SHARPLY ROSE!"
-                up -> "$stat ROSE!"
-                eff.stages >= 2 -> "$stat HARSHLY FELL!"
-                else -> "$stat FELL!"
+                up && eff.stages >= 2 -> "$stat PRUDCE STOUPL$a!"
+                up -> "$stat STOUPL$a!"
+                eff.stages >= 2 -> "$stat PRUDCE KLESL$a!"
+                else -> "$stat KLESL$a!"
             }
             invalidate()
             say(target.name, text.take(24)) { afterAction(isPlayer) }
         }
         else ->
-            if (statusOnly) say(target.name, if (up) "$stat WONT GO HIGHER!" else "$stat WONT GO LOWER!") { afterAction(isPlayer) }
+            if (statusOnly) say(target.name, if (up) "$stat UŽ NESTOUPNE!" else "$stat UŽ NEKLESNE!") { afterAction(isPlayer) }
             else afterAction(isPlayer)
     }
 }
@@ -331,7 +332,7 @@ internal fun PokemonBattleView.contactAbility(attackerIsPlayer: Boolean, next: (
     if (r != cz.uhk.macroflow.pokemon.status.InflictResult.APPLIED) return next()
     if (e.kind.isStatChange) statFx(attackerIsPlayer, false) else statusFx(attackerIsPlayer, e.kind)
     invalidate()
-    val line = if (e.kind.isStatChange) (if (e.kind == cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD) "SPEED FELL!" else "ATTACK FELL!") else statusText(e.kind)
+    val line = if (e.kind.isStatChange) (if (e.kind == cz.uhk.macroflow.pokemon.status.EffectKind.LOWER_SPD) "RYCHLOST KLESLA!" else "ÚTOK KLESL!") else statusText(e.kind)
     say(def.ability!!.label.uppercase().take(24), "${att.name} ${line}".take(24), next)
 }
 
@@ -341,7 +342,7 @@ internal fun PokemonBattleView.abilityRegen(isPlayer: Boolean, next: () -> Unit)
     val h = Abilities.regen(m)
     if (h <= 0) return next()
     m.currentHp += h; invalidate()
-    say(m.name, "REGENERATED $h HP!".take(24), next)
+    say(m.name, "SI DOPLNIL $h HP!".take(24), next)
 }
 
 /** Konec kola: omráčení vyprší, otrava a popálení zraní (nejdřív hráče, pak soupeře). */
@@ -351,11 +352,11 @@ internal fun PokemonBattleView.endOfRound() {
 }
 
 internal fun statusText(kind: cz.uhk.macroflow.pokemon.status.EffectKind) = when (kind) {
-    cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP -> "FELL ASLEEP!"
-    cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE -> "IS PARALYZED!"
-    cz.uhk.macroflow.pokemon.status.EffectKind.POISON -> "WAS POISONED!"
-    cz.uhk.macroflow.pokemon.status.EffectKind.BURN -> "WAS BURNED!"
-    else -> "BECAME CONFUSED!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.SLEEP -> "USNUL!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.PARALYZE -> "JE OCHROMENÝ!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.POISON -> "JE OTRÁVENÝ!"
+    cz.uhk.macroflow.pokemon.status.EffectKind.BURN -> "MÁ POPÁLENINY!"
+    else -> "JE ZMATENÝ!"
 }
 
 // ── bonusy z kruhů Výhně a Alchymie (docs/adr/0118, 0125) ──
@@ -416,7 +417,7 @@ internal fun PokemonBattleView.regenPerk(next: () -> Unit) {
     if (r <= 0.0 || m.currentHp <= 0 || m.currentHp >= m.maxHp) return next()
     val h = maxOf(1, (m.maxHp * r).toInt()).coerceAtMost(m.maxHp - m.currentHp)
     m.currentHp += h; invalidate()
-    say(m.name, "REGENERATED $h HP!", next)
+    say(m.name, "SI DOPLNIL $h HP!".take(24), next)
 }
 
 internal fun PokemonBattleView.residual(isPlayer: Boolean, next: () -> Unit) {
@@ -426,7 +427,7 @@ internal fun PokemonBattleView.residual(isPlayer: Boolean, next: () -> Unit) {
     hurt(isPlayer, d)
     statusFx(isPlayer, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) cz.uhk.macroflow.pokemon.status.EffectKind.POISON else cz.uhk.macroflow.pokemon.status.EffectKind.BURN)
     invalidate()
-    say(m.name, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) "IS HURT BY POISON!" else "IS HURT BY ITS BURN!") { perkThen {
+    say(m.name, if (c.major == cz.uhk.macroflow.pokemon.status.StatusKind.POISON) "TRPÍ OTRAVOU!" else "TRPÍ POPÁLENINAMI!") { perkThen {
         if (m.currentHp <= 0) { if (isPlayer) playerFainted() else enemyFainted() } else next()
     } }
 }
@@ -439,9 +440,9 @@ internal fun PokemonBattleView.hurt(isPlayer: Boolean, dmg: Int) {
     if (isPlayer && m.currentHp <= 0) {
         // Nezlomný (Výheň) a Fénixův elixír (Alchymie): jednou za souboj
         if (forge?.lastStand == true && !lastStandUsed) {
-            lastStandUsed = true; m.currentHp = 1; perkLine = "UNBREAKABLE!" to "${m.name} HELD ON!".take(24)
+            lastStandUsed = true; m.currentHp = 1; perkLine = "NEZLOMNÝ!" to "${m.name} VYDRŽEL!".take(24)
         } else if ((alchemy?.revive ?: 0.0) > 0.0 && !reviveUsed) {
-            reviveUsed = true; m.currentHp = maxOf(1, (m.maxHp * alchemy!!.revive).toInt()); perkLine = "PHOENIX ELIXIR!" to "${m.name} ROSE AGAIN!".take(24)
+            reviveUsed = true; m.currentHp = maxOf(1, (m.maxHp * alchemy!!.revive).toInt()); perkLine = "FÉNIXŮV ELIXÍR!" to "${m.name} POVSTAL!".take(24)
         }
     }
 }
@@ -455,7 +456,7 @@ internal fun PokemonBattleView.playerFainted() {
         // po návratu na mapu se přehraje cutscéna „Oči“ (docs/adr/0098)
         gamePrefs().edit().putBoolean(cz.uhk.macroflow.pokemon.cutscene.StoryCutscenes.DRAKIRRA_PENDING, true).apply()
         val (roar, flee) = special.fleeLines(gs.enemy.name)
-        say(gs.player.name, "FAINTED!") {
+        say(gs.player.name, "OMDLEL!") {
             say(roar.first, roar.second) {
                 gs.enemyVisible = false; invalidate()
                 gs.phase = BattlePhase.PLAYER_FAINTED
@@ -469,7 +470,7 @@ internal fun PokemonBattleView.playerFainted() {
     if (trainer != null && party.none { it.mon.currentHp > 0 }) { trainerWon(); return }
     if (party.any { it.mon.currentHp > 0 }) {
         // Další člen týmu nastoupí
-        say("${gs.player.name}", "FAINTED!") {
+        say("${gs.player.name}", "OMDLEL!") {
             partyForced = true; partyMenu = true; busy = false
             gs.phase = BattlePhase.MAIN_MENU; invalidate()
         }
@@ -477,16 +478,16 @@ internal fun PokemonBattleView.playerFainted() {
     }
     if (special?.friendly == true) {
         // přátelský sparing (docs/adr/0177): prohra nic nestojí
-        say("${gs.player.name}", "FAINTED!") {
+        say("${gs.player.name}", "OMDLEL!") {
             gs.phase = BattlePhase.PLAYER_FAINTED
-            setText("GUDWIN: GOOD SPAR!", "COME BACK STRONGER!")
+            setText("GUDWIN: DOBRÝ ZÁPAS!", "VRAŤ SE SILNĚJŠÍ!")
             busy = false
             pendingAction = { onCaught?.invoke() }
         }
         return
     }
     gs.phase = BattlePhase.PLAYER_FAINTED
-    setText("${gs.player.name}", "FAINTED!")
+    setText("${gs.player.name}", "OMDLEL!")
     busy = false
     // Padl celý tým → po zavření souboje mapa přehraje smrt postavy (docs/adr/0052)
     context.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE).edit()
@@ -499,7 +500,7 @@ internal fun PokemonBattleView.playerFainted() {
 /** Lék z lékárničky: bez účinku se nespotřebuje a tah nepropadne; jinak stojí tah. */
 internal fun PokemonBattleView.useMed(m: cz.uhk.macroflow.pokemon.status.MedItem) {
     if (!m.helps(playerCond)) {
-        say("IT WONT HAVE", "ANY EFFECT.") { itemPage = 2; gs.phase = BattlePhase.ITEM_MENU; busy = false; invalidate() }
+        say("TO BY NEMĚLO", "ŽÁDNÝ ÚČINEK.") { itemPage = 2; gs.phase = BattlePhase.ITEM_MENU; busy = false; invalidate() }
         return
     }
     busy = true
@@ -508,15 +509,15 @@ internal fun PokemonBattleView.useMed(m: cz.uhk.macroflow.pokemon.status.MedItem
     m.apply(playerCond)
     statusFx(true, null)
     val cure = when (m) {
-        cz.uhk.macroflow.pokemon.status.MedItem.CAFFEINE -> "WOKE UP!"
-        cz.uhk.macroflow.pokemon.status.MedItem.ELECTROLYTE -> "CAN MOVE AGAIN!"
-        cz.uhk.macroflow.pokemon.status.MedItem.CHARCOAL -> "POISON IS GONE!"
-        cz.uhk.macroflow.pokemon.status.MedItem.ALOE -> "BURN IS HEALED!"
-        cz.uhk.macroflow.pokemon.status.MedItem.COLD_SHOWER -> "SNAPPED OUT OF IT!"
-        cz.uhk.macroflow.pokemon.status.MedItem.MULTIVITAMIN -> "IS FULLY CURED!"
+        cz.uhk.macroflow.pokemon.status.MedItem.CAFFEINE -> "SE PROBUDIL!"
+        cz.uhk.macroflow.pokemon.status.MedItem.ELECTROLYTE -> "SE ZASE HÝBE!"
+        cz.uhk.macroflow.pokemon.status.MedItem.CHARCOAL -> "JE BEZ JEDU!"
+        cz.uhk.macroflow.pokemon.status.MedItem.ALOE -> "JE ZAHOJENÝ!"
+        cz.uhk.macroflow.pokemon.status.MedItem.COLD_SHOWER -> "SE VZPAMATOVAL!"
+        cz.uhk.macroflow.pokemon.status.MedItem.MULTIVITAMIN -> "JE ÚPLNĚ ZDRÁVÝ!"
     }
     invalidate()
-    say("USED ${m.short}!", "${gs.player.name} ${cure}".take(24)) { enemyTurn() }
+    say("POUŽIL JSI ${m.short}!", "${gs.player.name} ${cure}".take(24)) { enemyTurn() }
 }
 
 internal fun PokemonBattleView.scheduleAfterText(action: () -> Unit) {

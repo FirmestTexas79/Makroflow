@@ -269,17 +269,17 @@ class EvolutionDialog(
     private fun offerMove(move: Move) {
         show { p ->
             p.addView(outlined(ui.text("Nový útok", 24f, GOLD)))
-            p.addView(typed("$newName se může naučit ${move.name}. Chceš, aby se ho naučil?", 18f))
+            p.addView(typed("$newName se může naučit ${move.label}. Chceš, aby se ho naučil?", 18f))
             p.addView(moveCard(move, highlight = true), cardLp())
-            p.addView(wide("Naučit ${move.name}") {
+            p.addView(wide("Naučit ${move.label}") {
                 when (MoveLearning.situation(currentMoves(), move.name)) {
                     MoveLearning.Situation.FREE_SLOT -> {
                         mon.moveListStr = MoveLearning.learn(currentMoves(), move.name).joinToString(",")
                         save {}
-                        done("$newName se naučil ${move.name}!", learned = move)
+                        done("$newName se naučil ${move.label}!", learned = move)
                     }
                     MoveLearning.Situation.MUST_REPLACE -> chooseForget(move, selected = null)
-                    MoveLearning.Situation.ALREADY_KNOWN -> done("${move.name} už umí.", learned = null)
+                    MoveLearning.Situation.ALREADY_KNOWN -> done("${move.label} už umí.", learned = null)
                 }
             })
             p.addView(redButton("Nenaučit") { confirmSkip(move) })
@@ -288,9 +288,9 @@ class EvolutionDialog(
 
     private fun confirmSkip(move: Move) {
         show { p ->
-            p.addView(typed("Opravdu? Tuhle šanci ${move.name} naučit už nedostane.", 18f))
+            p.addView(typed("Opravdu? Tuhle šanci ${move.label} naučit už nedostane.", 18f))
             p.addView(moveCard(move, highlight = false), cardLp())
-            p.addView(redButton("Ano, nenaučit") { done("$newName se ${move.name} nenaučil.", learned = null) })
+            p.addView(redButton("Ano, nenaučit") { done("$newName se ${move.label} nenaučil.", learned = null) })
             p.addView(wide("Zpět") { offerMove(move) })
         }
     }
@@ -301,7 +301,7 @@ class EvolutionDialog(
         val moves = currentMoves()
         show { p ->
             p.addView(outlined(ui.text("Plná sada útoků", 22f, GOLD)))
-            p.addView(ui.text("$newName už umí ${MoveLearning.MAX_MOVES} útoky. Vyber, který zapomene, aby se naučil ${move.name}.", 16f, ui.ink).apply {
+            p.addView(ui.text("$newName už umí ${MoveLearning.MAX_MOVES} útoky. Vyber, který zapomene, aby se naučil ${move.label}.", 16f, ui.ink).apply {
                 setPadding(0, ui.px(2f), 0, ui.px(4f))
             })
             p.addView(ui.text("Nový", 13f, ui.olive))
@@ -313,11 +313,11 @@ class EvolutionDialog(
                     setOnClickListener { chooseForget(move, if (selected == i) null else i) }
                 }, cardLp(2f))
             }
-            if (selected != null) p.addView(wide("Zapomenout ${moves[selected]} → ${move.name}") {
-                val forgotten = moves[selected]
+            if (selected != null) p.addView(wide("Zapomenout ${MoveNames.cz(moves[selected])} → ${move.label}") {
+                val forgotten = MoveNames.cz(moves[selected])
                 mon.moveListStr = MoveLearning.replace(moves, selected, move.name).joinToString(",")
                 save {}
-                done("Raz, dva, tři… a hotovo! $newName zapomněl $forgotten a naučil se ${move.name}.", learned = move)
+                done("Raz, dva, tři… a hotovo! $newName zapomněl $forgotten a naučil se ${move.label}.", learned = move)
             })
             else p.addView(wide("Vyber útok k zapomenutí", enabled = false) {})
             p.addView(redButton("Zpět") { offerMove(move) })
@@ -370,7 +370,7 @@ class EvolutionDialog(
             setPadding(ui.px(6f), ui.px(1f), ui.px(6f), ui.px(3f))
             minWidth = ui.px(64f)
         })
-        top.addView(ui.text(m.name, if (compact) 17f else 21f, if (forget) Color.parseColor("#8E3B2E") else ui.ink).apply {
+        top.addView(ui.text(m.label, if (compact) 17f else 21f, if (forget) Color.parseColor("#8E3B2E") else ui.ink).apply {
             setPadding(ui.px(8f), 0, 0, ui.px(1f))
             if (forget) paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
         }, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

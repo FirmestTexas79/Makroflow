@@ -135,14 +135,55 @@ object PokemonSprites {
         '.' to arrayOf("00000","00000","00000","00000","00000","00100","00100"),
         '-' to arrayOf("00000","00000","00000","11111","00000","00000","00000"),
         // Hvězdička pro shiny Makromony
-        '*' to arrayOf("00100","00100","11111","01110","01110","11011","00000")
+        '*' to arrayOf("00100","00100","11111","01110","01110","11011","00000"),
+        ',' to arrayOf("00000","00000","00000","00000","00110","00100","01000"),
+        '+' to arrayOf("00000","00100","00100","11111","00100","00100","00000"),
+        '\'' to arrayOf("00100","00100","01000","00000","00000","00000","00000"),
+        '(' to arrayOf("00010","00100","01000","01000","01000","00100","00010"),
+        ')' to arrayOf("01000","00100","00010","00010","00010","00100","01000"),
+        '>' to arrayOf("01000","00100","00010","00001","00010","00100","01000"),
+        '<' to arrayOf("00010","00100","01000","10000","01000","00100","00010"),
+        '%' to arrayOf("11001","11010","00010","00100","01000","01011","10011"),
+        '×' to arrayOf("00000","10001","01010","00100","01010","10001","00000")
     )
+
+    /**
+     * Česká diakritika (docs/adr/0190): písmeno se nakreslí ze základního tvaru a znaménko leží
+     * s mezerou 1 px nad ním (řádky textu jsou od sebe aspoň 11 px, takže se nic nepřekrývá).
+     */
+    private val ACCENT: Map<Char, Pair<Char, Array<String>>> by lazy {
+        val acute = arrayOf("00010", "00100")
+        val caron = arrayOf("01010", "00100")
+        val ring = arrayOf("00100", "01010", "00100")
+        mapOf(
+            'Á' to ('A' to acute), 'É' to ('E' to acute), 'Í' to ('I' to acute), 'Ó' to ('O' to acute),
+            'Ú' to ('U' to acute), 'Ý' to ('Y' to acute),
+            'Č' to ('C' to caron), 'Ď' to ('D' to caron), 'Ě' to ('E' to caron), 'Ň' to ('N' to caron),
+            'Ř' to ('R' to caron), 'Š' to ('S' to caron), 'Ť' to ('T' to caron), 'Ž' to ('Z' to caron),
+            'Ů' to ('U' to ring)
+        )
+    }
+
+    /** Šířka textu v herních pixelech (6 na znak). */
+    fun textWidth(text: String): Int = text.length * 6
+
+    /** Znak, který písmo nezná, se nakreslí bez diakritiky (ä → A); jinak mezera. */
+    private fun fallback(ch: Char): Char =
+        java.text.Normalizer.normalize(ch.toString(), java.text.Normalizer.Form.NFD).firstOrNull() ?: ' '
 
     fun drawText(canvas: Canvas, text: String, x: Int, y: Int, color: Int, paint: Paint) {
         paint.color = color
         var cx = x
         for (ch in text.uppercase()) {
-            val glyph = FONT[ch] ?: FONT[' ']!!
+            val accent = ACCENT[ch]
+            val base = accent?.first ?: ch
+            val glyph = FONT[base] ?: FONT[fallback(base)] ?: FONT[' ']!!
+            accent?.second?.let { a ->
+                for (row in a.indices) for (col in 0 until 5) if (a[row][col] == '1') {
+                    val ay = y - a.size - 1 + row
+                    canvas.drawRect((cx + col).toFloat(), ay.toFloat(), (cx + col + 1).toFloat(), (ay + 1).toFloat(), paint)
+                }
+            }
             for (row in glyph.indices) {
                 for (col in 0 until 5) {
                     if (glyph[row][col] == '1') {

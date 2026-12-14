@@ -8,10 +8,10 @@ import kotlin.random.Random
  * Pravidla vycházejí z Pokémonů (Gen 5+), zjednodušená pro souboj 1 na 1.
  */
 enum class StatusKind(val tag: String, val label: String, val catchBonus: Float) {
-    SLEEP("SLP", "SPI", 2.5f),
-    PARALYSIS("PAR", "JE PARALYZOVAN", 1.5f),
-    POISON("PSN", "JE OTRAVEN", 1.5f),
-    BURN("BRN", "MA POPALENINY", 1.5f);
+    SLEEP("SPÍ", "SPÍ", 2.5f),
+    PARALYSIS("OCHR", "JE OCHROMENÝ", 1.5f),
+    POISON("JED", "JE OTRÁVENÝ", 1.5f),
+    BURN("HOŘÍ", "MÁ POPÁLENINY", 1.5f);
 }
 
 /** Co může útok způsobit a s jakou šancí (%). */
@@ -78,14 +78,14 @@ class Condition {
 
     fun clearAll() { major = null; sleepTurns = 0; confusedTurns = 0; flinched = false; atkStage = 0; defStage = 0; spdStage = 0 }
 
-    /** Krátký popis stupňů do HUD (A = útok, D = obrana), např. „A-1 D+2“; null když jsou na nule. */
+    /** Krátký popis stupňů do HUD (Ú = útok, O = obrana, R = rychlost), např. „Ú-1 O+2“; null když jsou na nule. */
     val stagesLabel: String? get() {
         fun part(name: String, s: Int) = if (s == 0) null else name + (if (s > 0) "+$s" else "$s")
-        return listOfNotNull(part("A", atkStage), part("D", defStage), part("S", spdStage)).joinToString(" ").ifEmpty { null }
+        return listOfNotNull(part("Ú", atkStage), part("O", defStage), part("R", spdStage)).joinToString(" ").ifEmpty { null }
     }
 
     /** Štítek do rámečku HP: hlavní stav, jinak zmatení. */
-    val tag: String? get() = major?.tag ?: if (confused) "CNF" else null
+    val tag: String? get() = major?.tag ?: if (confused) "ZMAT" else null
 }
 
 /** Výsledek kontroly před tahem. */

@@ -65,9 +65,9 @@ object MoveLearning {
     /** Krátké oznámení pro hráče; null = nic nového. */
     fun notice(r: LevelUp): String? = when {
         r.learned.isEmpty() && r.waiting.isEmpty() -> null
-        r.waiting.isEmpty() -> "Naučil se: " + r.learned.joinToString(", ")
-        else -> (if (r.learned.isNotEmpty()) "Naučil se: " + r.learned.joinToString(", ") + " · " else "") +
-            "Může se naučit: " + r.waiting.joinToString(", ") + " (Kapsa → Útoky)"
+        r.waiting.isEmpty() -> "Naučil se: " + r.learned.joinToString(", ") { cz.uhk.macroflow.pokemon.MoveNames.cz(it) }
+        else -> (if (r.learned.isNotEmpty()) "Naučil se: " + r.learned.joinToString(", ") { cz.uhk.macroflow.pokemon.MoveNames.cz(it) } + " · " else "") +
+            "Může se naučit: " + r.waiting.joinToString(", ") { cz.uhk.macroflow.pokemon.MoveNames.cz(it) } + " (Kapsa → Útoky)"
     }
 
     /** Typ útoku česky (štítek na kartě útoku). */

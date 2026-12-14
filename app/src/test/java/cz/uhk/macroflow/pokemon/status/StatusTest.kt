@@ -169,7 +169,7 @@ class StatusTest {
         val c = Condition()
         StatStages.change(c, EffectKind.RAISE_DEF, 1)
         StatStages.change(c, EffectKind.LOWER_ATK, 1)
-        assertEquals("A-1 D+1", c.stagesLabel)
+        assertEquals("Ú-1 O+1", c.stagesLabel)
         assertNull(Condition().stagesLabel)
     }
 

@@ -79,11 +79,11 @@ object QuestRegistry {
     val TOWN_INTRO_QUEST = QuestDefinition(
         id = "town_intro_oliver",
         chapter = "I · MĚSTO",
-        farewell = "Město už znáš jako své boty. Cesta do Meadow je volná – a kdyby něco, víš, kde mě najdeš!",
+        farewell = "Město už znáš jako své boty. Cesta na Louku je volná – a kdyby něco, víš, kde mě najdeš!",
         stages = listOf(
             QuestStage(
                 title = "První kroky městem",
-                text = "Vítej v Town, hrdino! Já jsem tvůj Makromom Gudwin, ale přátelé mi říkají Olivere. Než se vydáš do divočiny, musíš vědět, kde co je. Projdi si své zázemí – mrkni domů, prohlédni si Makrodex a nezapomeň se stavit v Obchodě. Až budeš mít mapu v malíčku, přijď za mnou!",
+                text = "Vítej ve Městě, hrdino! Já jsem tvůj Makromom Gudwin, ale přátelé mi říkají Olivere. Než se vydáš do divočiny, musíš vědět, kde co je. Projdi si své zázemí – mrkni domů, prohlédni si Makrodex a nezapomeň se stavit v Obchodě. Až budeš mít mapu v malíčku, přijď za mnou!",
                 speakerResId = R.drawable.gudwin_oliver,
                 speakerName = GUDWIN,
                 requirementType = RequirementType.VISIT_NODE,
@@ -101,7 +101,7 @@ object QuestRegistry {
             ),
             QuestStage(
                 title = "Dechberoucí túra",
-                text = "Tvůj parťák je plný energie a Meadow je ještě daleko. Abych tě mohl pustit dál, musím vědět, že na to máš kondici. Rozhýbej nohy! Jakmile ujdeme společně 3000 kroků, cesta se ti otevře.",
+                text = "Tvůj parťák je plný energie a Louka je ještě daleko. Abych tě mohl pustit dál, musím vědět, že na to máš kondici. Rozhýbej nohy! Jakmile ujdeme společně 3000 kroků, cesta se ti otevře.",
                 speakerResId = R.drawable.gudwin_oliver,
                 speakerName = GUDWIN,
                 requirementType = RequirementType.WALK_STEPS,
@@ -117,7 +117,7 @@ object QuestRegistry {
         stages = listOf(
             QuestStage(
                 title = "Příprava na cestu",
-                text = "Hej, ty! Meadow je zrádná louka. Pokud chceš přežít, musíš mít energii. Ukaž mi svůj jídelníček! Zapiš si dnes 5 různých jídel, ať vím, že nehladovíš.",
+                text = "Hej, ty! Louka je zrádná. Pokud chceš přežít, musíš mít energii. Ukaž mi svůj jídelníček! Zapiš si dnes 5 různých jídel, ať vím, že nehladovíš.",
                 speakerResId = R.drawable.npc_bush,
                 requirementType = RequirementType.LOG_MEAL,
                 targetValue = 5
@@ -132,7 +132,7 @@ object QuestRegistry {
             ),
             QuestStage(
                 title = "Dálkový průzkum",
-                text = "Tvé svaly tuhnou, trenére. Abychom se dostali na konec louky, musíme se pořádně projít. 5000 kroků by mělo stačit k tomu, abys prozkoumal všechna skrytá zákoutí Meadow.",
+                text = "Tvé svaly tuhnou, trenére. Abychom se dostali na konec louky, musíme se pořádně projít. 5000 kroků by mělo stačit k tomu, abys prozkoumal všechna skrytá zákoutí Louky.",
                 speakerResId = R.drawable.npc_bush,
                 requirementType = RequirementType.WALK_STEPS,
                 targetValue = 5000

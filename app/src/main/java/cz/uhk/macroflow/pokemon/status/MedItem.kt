@@ -7,7 +7,7 @@ package cz.uhk.macroflow.pokemon.status
  */
 enum class MedItem(
     val id: String,
-    /** Krátký název do menu souboje (max. 7 znaků, pixelový font bez diakritiky). */
+    /** Krátký název do menu souboje (max. 7 znaků, pixelové písmo umí diakritiku). */
     val short: String,
     val label: String,
     val price: Int,
@@ -56,7 +56,7 @@ enum class MedItem(
         mapOf('K' to 0xFF0E1A26, 'W' to 0xFFF4F7FA, 'B' to 0xFF2E86DE, 'b' to 0xFF1B5FA6, 'Y' to 0xFFFFD54F)
     ),
     CHARCOAL(
-        "item_charcoal", "UHLI", "Aktivní uhlí", 30, "Vyčistí otravu.",
+        "item_charcoal", "UHLÍ", "Aktivní uhlí", 30, "Vyčistí otravu.",
         setOf(StatusKind.POISON), false,
         listOf(
             "............",
