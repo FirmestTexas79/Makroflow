@@ -186,7 +186,7 @@ object BiomeRegistry {
 
     val DEFINITIONS: Map<BiomeType, BiomeDefinition> by lazy {
         listOf(
-            BiomeDefinition(BiomeType.TOWN, R.drawable.poketown, TOWN_GRAPH, QuestRegistry.TOWN_INTRO_QUEST.id),
+            BiomeDefinition(BiomeType.TOWN, R.drawable.town, TOWN_GRAPH, QuestRegistry.TOWN_INTRO_QUEST.id),
             BiomeDefinition(BiomeType.MEADOW, R.drawable.meadow, MEADOW_GRAPH, QuestRegistry.MEADOW_QUEST.id,
                 stepGoalFor = BiomeType.MOUNTAINS),
             BiomeDefinition(BiomeType.MOUNTAINS, R.drawable.mountains, MOUNTAINS_GRAPH, QuestRegistry.MOUNTAINS_QUEST.id),

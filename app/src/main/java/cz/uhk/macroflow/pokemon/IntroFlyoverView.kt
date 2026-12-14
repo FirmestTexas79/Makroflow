@@ -99,7 +99,7 @@ class IntroFlyoverView(context: Context) : View(context) {
             fun dec(id: Int, o: BitmapFactory.Options = alpha) = BitmapFactory.decodeResource(res, id, o)
             fun asset(name: String) = runCatching { context.assets.open(name).use { BitmapFactory.decodeStream(it) } }.getOrNull()
             maps[0] = dec(R.drawable.sky_pass, opaque); maps[1] = dec(R.drawable.mountains, opaque)
-            maps[2] = dec(R.drawable.meadow, opaque); maps[3] = dec(R.drawable.poketown, opaque)
+            maps[2] = dec(R.drawable.meadow, opaque); maps[3] = dec(R.drawable.town, opaque)
             mines = dec(R.drawable.mines, opaque)
             gudwin = dec(R.drawable.gudwin_oliver)
             bush = dec(R.drawable.portal_bush_a)

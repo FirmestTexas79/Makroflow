@@ -25,7 +25,20 @@ generátorů a připomíná známou hru.
   (přechod do Města je bod `vstup_z_town`).
 - Přegenerovaná mapa Zóny 1 (`gen_zone.py`): nová Louka; miniatura Hor byla zastaralá od přesunu kovárny
   (28. 11.), opravila se při tom.
-- **Město:** stejným postupem v dalším kroku (`TOWN_GRAPH`, vchod do Krypty, domy Gudwina, obchodu…).
+- **Město** (Samuel: „je vážně kopie z Pokémonů“): nový `tools/mapgen/gen_town.py`, domy ze stavebnice Ozvěny
+  (`city/city_parts.py`) – hrázděný domek s červenou střechou (domov), kamenný dvoupatrový Archiv s měděnkovou
+  střechou (uzel `pokedex`), krámek s břidlicovou střechou, markýzou, výlohou s lahvičkami a vývěsním štítem;
+  dlážděné uličky, studna na návsi, lampy, nástěnka, lavička a strom v Gudwinově zahrádce, vchod do Krypty
+  vzpomínek (kamenný rám, schody do tmy, fialové krystaly), plot, dole rybník s mólem, loďkou, rákosím
+  a ostrůvkem s vrbou, kolem les.
+  - Obrázek má teď **poměr stran telefonu** (172 × 384 art px → 688 × 1536 jako Louka a Hory), takže zlomky
+    `TOWN_GRAPH` = zlomky obrázku; dřív 384 × 624 s ořezem po stranách. Dveře domů leží přesně na uzlech
+    `domov`, `pokedex`, `obchod`, schody Krypty na `krypta`. Kód uzlů se neměnil.
+  - Soubor se jmenuje `town.png` (dřív `poketown.webp`); `BiomeRegistry`, `activity_pokemon_map.xml`,
+    `IntroFlyoverView`, nástroje. Zrušené `town/crypt_entrance.py` a `poketown_orig.png` (Krypta je v generátoru).
+  - Mapa chůze z `town_walk.png` (buňka 12 px jako Louka), Zóna 1 přegenerovaná.
+  - Konce **Kopí** a **Probuzení** (záběry Města) přerenderované s novým Městem (`ending_spear.py`,
+    `ending_wake.py` – nové souřadnice Gudwina, domku, okna a cesty).
 
 ## Důsledky
 - Úvodní průlet, cutscény a nástroje traileru berou obrázek Louky z `res/drawable` – mají novou Louku samy.

@@ -40,7 +40,7 @@ LOC = {
     "MEADOW":       dict(img="meadow",       outdoor=True,  x=42,  y=430,  h=470),
     "MOUNTAINS":    dict(img="mountains",    outdoor=True,  x=520, y=360,  h=500),
     "CAVE_OPEN":    dict(img="cave_open",    outdoor=False, x=800, y=440,  h=270),
-    "TOWN":         dict(img="poketown",     outdoor=True,  x=60,  y=970,  h=260),
+    "TOWN":         dict(img="town",         outdoor=True,  x=60,  y=970,  h=260),
     "MINES":        dict(img="mines",        outdoor=False, x=398, y=40,   h=300),
     "CAVE_MAZE":    dict(img="cave_maze",    outdoor=False, x=402, y=400,  h=260),
 }
@@ -86,7 +86,7 @@ TITLE = (745, 1110)
 # terén pod lokací: výřez obrázku lokace (x, y, š, v px), který se dlaždicuje zrcadlením.
 # Bez záznamu = největší čtverec obrázku daleko od chozeného území (stromy, skály, hornina).
 TEX = {
-    "TOWN": (0, 400, 100, 200),          # stromy vlevo dole
+    "TOWN": (0, 1424, 500, 110),         # les pod rybníkem
     "MEADOW": (0, 1110, 500, 420),       # les v dolní části louky
     "MOUNTAINS": (598, 560, 90, 240),    # skalní stěna vpravo
     "SKY_PASS": (0, 250, 55, 180),       # sutě se sněhem

@@ -179,6 +179,8 @@ Další drobnosti z 3. 12.:
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
 - **14. 12. – čeká na PC:** ADR 0188 (zápis série na jednu obrazovku, štítky jako dlaždice) je jen commit
   v kontejneru, nesestavené – build, emulátor (i s běžící pauzou), pak push a telefon.
+- **14. 12. – HOTOVO (ADR 0189, viz tam):** Louka i Město kreslí vlastní generátory (`gen_meadow.py`,
+  `gen_town.py`), Město je `town.png` v poměru telefonu. Původní zadání:
 - **14. 12. – Louka a Město překreslit (Samuel):** `res/drawable/meadow.png` (688 × 1536) je obrázek z Gemini
   s vodoznakem (hvězdička vpravo dole) – v traileru na Instagramu to celé aplikaci dává nálepku „AI“.
   `res/drawable/poketown.webp` (384 × 624, Město) taky není z našich generátorů a připomíná známou hru.

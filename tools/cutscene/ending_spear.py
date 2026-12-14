@@ -45,7 +45,7 @@ _mp = os.path.join(B, "trpitel_rel_3.0_mat.npy")
 MAT = np.load(_mp) if os.path.exists(_mp) else np.full(REL[-1].shape[:2], -1, np.int8)
 FACE = [_pose(f"trpitel_face_{v:.1f}.png", np.zeros((300, 360, 4), np.float32)) for v in (0.0, 0.5, 0.7)]
 LOBBY = C.res("tower_lobby")
-TOWN = C.res("poketown")
+TOWN = C.res("town")[::2, ::2]          # Město (docs/adr/0189): 4× zvětšené → 2 px na art pixel
 OZV = C.res("ozvena")
 IGNAR = C.shrink(C.res("makromon_01_ignar"), 26)
 GUDWIN = C.shrink(C.res("gudwin_oliver"), 34)
@@ -358,12 +358,12 @@ def s8_montage(t, _):
     if t < 8.0:                                                           # Město, Gudwin
         tt = t - 4.0
         base = TOWN.copy()
-        gx, gy = 46, 330
+        gx, gy = 41, 399                                                  # uzel „gudwin“ (0,12 × 0,52)
         base = with_sprite(base, GUDWIN, gx - GUDWIN.shape[1] // 2, gy - GUDWIN.shape[0])
-        hx = 175 - 100 * C.ease(tt / 3.0); hy = 110 + 210 * C.ease(tt / 3.0)
+        hx = 156 - 86 * C.ease(tt / 3.0); hy = 115 + 281 * C.ease(tt / 3.0)    # od lesa dolů ke Gudwinovi
         newcomer = tint(C.hero("walk_s" if tt < 3.0 else "idle_w", int(tt * 10)), (1.15, 0.9, 0.85))
         base = with_sprite(base, newcomer, int(hx) - 32, int(hy) - 38)
-        img = C.view(base, 120, 260, zoom=2)
+        img = C.view(base, 100, 300, zoom=2)
         k = 1 - tt / 0.5 if tt < 0.5 else ((tt - 3.5) / 0.5 if tt > 3.5 else 0)
         return C.fade(img, k)
     tt = t - 8.0                                                          # Věž, tabule 213 → 214

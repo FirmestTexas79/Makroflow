@@ -29,7 +29,7 @@ FOREST = C.res("root_forest")
 SIGNAL = C.res("root_signal")
 LOBBY = C.res("tower_lobby")
 OZV = C.res("ozvena")
-TOWN = C.res("poketown")
+TOWN = C.res("town")[::2, ::2]          # Město (docs/adr/0189): 4× zvětšené → 2 px na art pixel
 
 
 def mon(name, size=64):
@@ -380,9 +380,10 @@ def s4e_ozvena(t, _):
 
 # ── 5) Město v noci ───────────────────────────────────────────────────────
 TOWN_N = tintmap(TOWN, (0.34, 0.4, 0.66))
-DOOR = (102, 188)
-WIN = (123, 182)
-TOWN_PATH = [(135, 330), (135, 212), (102, 212), (102, 192)]
+DOOR = (69, 230)                       # uzel „domov“
+WIN = (88, 197)                        # pravé okno domku (sklo 12 × 10 px)
+TOWN_PATH = [(129, 470), (129, 262), (69, 262), (69, 234)]   # západní ulicí nahoru, příčnou ulicí k domku
+CAM = (110, 330)
 
 
 def path_at(pts, k):
@@ -404,13 +405,13 @@ def s5_town(t, _):
     x, y, name = path_at(TOWN_PATH, k)
     lit = t > 5.0
     if lit:                                                               # v okně se rozsvítí
-        b[WIN[1] - 4:WIN[1] + 3, WIN[0] - 5:WIN[0] + 6, :3] = (255, 214, 130)
+        b[WIN[1] - 5:WIN[1] + 5, WIN[0] - 6:WIN[0] + 6, :3] = (255, 214, 130)
     if t < 4.6:
         hero_at(b, name, t, int(x), int(y), 1.0)
-    img = C.view(b, 120, 250, zoom=2)
+    img = C.view(b, CAM[0], CAM[1], zoom=2)
     if lit:
-        img = glow(img, (WIN[0] - 120) * 2 + W / 2, (WIN[1] - 250) * 2 + H / 2, 70, 60, GOLD, 0.35 * C.ease((t - 5.0) / 0.6))
-    img = glow(img, (x - 120) * 2 + W / 2, (y - 250) * 2 + H / 2 - 20, 40, 40, (200, 210, 255), 0.08 if t < 4.6 else 0)
+        img = glow(img, (WIN[0] - CAM[0]) * 2 + W / 2, (WIN[1] - CAM[1]) * 2 + H / 2, 70, 60, GOLD, 0.35 * C.ease((t - 5.0) / 0.6))
+    img = glow(img, (x - CAM[0]) * 2 + W / 2, (y - CAM[1]) * 2 + H / 2 - 20, 40, 40, (200, 210, 255), 0.08 if t < 4.6 else 0)
     return edge_fade(img, t, 7, 0.4, 0.5)
 
 

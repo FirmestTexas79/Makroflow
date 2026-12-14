@@ -5,7 +5,7 @@ R='/home/claude/Makroflow/app/src/main/'
 OUT=sys.argv[1]; FPS=int(sys.argv[2]) if len(sys.argv)>2 else 12
 W,H=360,780
 def L(p,mode='RGBA'): return Image.open(R+p).convert(mode)
-maps=[L('res/drawable-nodpi/sky_pass.png','RGB'),L('res/drawable/mountains.png','RGB'),L('res/drawable/meadow.png','RGB'),L('res/drawable/poketown.webp','RGB')]
+maps=[L('res/drawable-nodpi/sky_pass.png','RGB'),L('res/drawable/mountains.png','RGB'),L('res/drawable/meadow.png','RGB'),L('res/drawable/town.png','RGB')]
 SKY,MOUNT,MEAD,TOWN=0,1,2,3
 mines=L('res/drawable-nodpi/mines.png','RGB')
 gud=L('res/drawable/gudwin_oliver.png'); bush=L('res/drawable-nodpi/portal_bush_a.png')

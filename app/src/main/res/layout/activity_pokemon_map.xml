@@ -23,7 +23,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@drawable/poketown" />
+                android:src="@drawable/town" />
 
             <ImageView android:importantForAccessibility="no"
                 android:id="@+id/ashView"
