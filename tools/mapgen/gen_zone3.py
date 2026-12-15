@@ -49,7 +49,7 @@ Z.LINKS = [
     (("ROOT_THRESHOLD", "pr_vetev", "e"), ("ROOT_TRUNK", "kn_vstup", "s"), False),
     (("ROOT_TRUNK", "kn_stred", "e"), ("ROOT_HEART", "st_vstup", "n"), False),
 ]
-Z.LABEL = {"ROOT_CAMP": (330, 120), "ROOT_WATCH": (330, 600), "ROOT_SIGNAL": (520, 280), "ROOT_BRIDGE": (800, 46),
+Z.LABEL = {"ROOT_CAMP": (330, 120), "ROOT_WATCH": (350, 520), "ROOT_SIGNAL": (520, 280), "ROOT_BRIDGE": (800, 46),
            "ROOT_SLOPECAMP": (250, 990), "ROOT_NAMELESS": (640, 1060), "ROOT_TEMPLE": (790, 1160), "ROOT_FOREST": (120, 1640), "ROOT_THRESHOLD": (840, 1630), "ROOT_TRUNK": (1040, 1230), "ROOT_HEART": (1050, 2080)}
 Z.LABEL_SIZE = 56                            # zóna 3 je velká – v okně by jména byla drobná
 Z.TITLE = (930, 960)   # růžice v moři vpravo nad středem, mimo lokace

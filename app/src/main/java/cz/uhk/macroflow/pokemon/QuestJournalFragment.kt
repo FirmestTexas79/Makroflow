@@ -369,21 +369,22 @@ class QuestJournalFragment : Fragment() {
     }
 
     /**
-     * Záložka Mapa: mapa vybrané zóny přes celou stránku, vlevo nahoře přes ni svislý sloupec
-     * záložek zón (Zóna 1, Zóna 2 – klepnutím se přepne).
+     * Záložka Mapa: nahoře řádek záložek zón (Zóna 1, 2, 3 – klepnutím se přepne), pod ním mapa vybrané zóny.
+     * Dřív byly záložky svislý sloupec přes levý horní roh mapy a v zóně 3 zakrývaly Stanici 8 (docs/adr/0194).
      */
     private fun buildMapPage(page: android.widget.FrameLayout, zone: Int): cz.uhk.macroflow.pokemon.zone.ZoneMapView {
         val ctx = requireContext()
         val dp = resources.displayMetrics.density
         val font = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.jersey_15)
         val map = cz.uhk.macroflow.pokemon.zone.ZoneMapView(ctx, zone).apply { tag = "zone_map" }
-        page.addView(map, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val tabs = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; elevation = 2 * dp }
+        page.addView(map, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            .apply { topMargin = (40 * dp).toInt() })
+        val tabs = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 2 * dp }
         cz.uhk.macroflow.pokemon.zone.ZoneOne.ZONES.forEach { (num, title) ->
             tabs.addView(zoneTab(title, num == zone, font, dp).apply {
                 setOnClickListener { if (num != zone) { selectedZone = num; renderZone() } }
             }, LinearLayout.LayoutParams(
-                (72 * dp).toInt(), (32 * dp).toInt()).apply { bottomMargin = (5 * dp).toInt() })
+                (72 * dp).toInt(), (32 * dp).toInt()).apply { marginEnd = (6 * dp).toInt() })
         }
         page.addView(tabs, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.START).apply { topMargin = (4 * dp).toInt(); marginStart = (4 * dp).toInt() })

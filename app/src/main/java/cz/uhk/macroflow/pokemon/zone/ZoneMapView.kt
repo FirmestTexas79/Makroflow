@@ -206,18 +206,6 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
             if (!ZoneOne.linkShown(k.a, k.b, current, seen)) continue
             listOf(k.a to k.aPos, k.b to k.bPos).forEach { (b, p) -> if (state[b] != ZoneOne.Shown.FOG) door(canvas, p) }
         }
-        // jména
-        for ((id, loc) in locs) {
-            val st = state[id] ?: continue
-            if (st == ZoneOne.Shown.HIDDEN) continue
-            val name = if (st == ZoneOne.Shown.FOG) "???" else ZoneOne.NAMES[id] ?: id
-            text.textSize = labelSize; halo.textSize = labelSize
-            text.color = if (st == ZoneOne.Shown.HERE) rust else ink
-            val half = text.measureText(name) / 2f + 6f                  // celé jméno uvnitř plátna
-            val lx = if (2 * half < cw) loc.label.x.coerceIn(half, cw - half) else cw / 2f
-            canvas.drawText(name, lx, loc.label.y, halo)
-            canvas.drawText(name, lx, loc.label.y, text)
-        }
         // hlavy NPC
         for (n in npcs) {
             val st = state[n.biome]
@@ -237,6 +225,18 @@ class ZoneMapView(context: Context, val zone: Int = 1) : View(context) {
                 canvas.drawBitmap(it, null, RectF(px - it.width * q / 2f, py - it.height * q / 2f, px + it.width * q / 2f, py + it.height * q / 2f), bmpPaint)
             }
             stroke.color = ink; stroke.strokeWidth = 4f * k; canvas.drawCircle(px, py, 22f * k, stroke)
+        }
+        // jména až nad ikonami a hlavami NPC, aby je nic nezakrylo (docs/adr/0194)
+        for ((id, loc) in locs) {
+            val st = state[id] ?: continue
+            if (st == ZoneOne.Shown.HIDDEN) continue
+            val name = if (st == ZoneOne.Shown.FOG) "???" else ZoneOne.NAMES[id] ?: id
+            text.textSize = labelSize; halo.textSize = labelSize
+            text.color = if (st == ZoneOne.Shown.HERE) rust else ink
+            val half = text.measureText(name) / 2f + 6f                  // celé jméno uvnitř plátna
+            val lx = if (2 * half < cw) loc.label.x.coerceIn(half, cw - half) else cw / 2f
+            canvas.drawText(name, lx, loc.label.y, halo)
+            canvas.drawText(name, lx, loc.label.y, text)
         }
         // hráč
         val here = locs[current]
