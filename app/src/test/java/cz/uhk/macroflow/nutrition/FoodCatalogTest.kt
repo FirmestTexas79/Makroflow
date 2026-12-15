@@ -92,6 +92,17 @@ class FoodCatalogTest {
         assertEquals(1L, scalar("SELECT count(*) FROM meta WHERE k = 'attribution' AND v LIKE '%Open Food Facts%'"))
     }
 
+    /** docs/adr/0192: základní suroviny před párky, koláči a polévkami. */
+    @Test fun zakladniSurovinyPrvni() {
+        assertTrue(search("kure").first().startsWith("Kuřecí prsa"))
+        assertTrue(search("kure").take(4).none { "párky" in it || "bratwurst" in it })
+        assertTrue(search("tvaroh").first().startsWith("Tvaroh"))
+        assertEquals("Banán", search("banan").first())
+        assertTrue(search("ryze").first().startsWith("Rýže dlouhozrnná"))
+        assertTrue(search("mleko").first().startsWith("Mléko polotučné"))
+        assertTrue(search("losos").first().startsWith("Losos chovaný"))
+    }
+
     @Test fun hledaniBezDiakritiky() {
         val kure = search("kure prsa")
         assertTrue(kure.toString(), kure.isNotEmpty() && kure.all { FoodCatalog.normalize(it).let { n -> "kure" in n && "prs" in n } })

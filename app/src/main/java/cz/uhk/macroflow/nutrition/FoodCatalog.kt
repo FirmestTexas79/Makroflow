@@ -62,15 +62,45 @@ object FoodCatalog {
     }
 
     /**
+     * Základní suroviny, které hledá skoro každý (docs/adr/0192) – ve výsledcích jdou první.
+     * USDA má u obecných potravin stejnou oblíbenost, takže dřív rozhodovala délka názvu
+     * a na „kuře“ vyjely nahoře párky a bratwurst. Hodnota = celý `norm` obecné potraviny,
+     * u balených výrobků (`src` 1) začátek `norm` (za ním je značka, např. „tvaroh polotucny pilos“).
+     */
+    val STAPLES = listOf(
+        "kureci prsa bez kuze syrova", "kureci prsa grilovana", "kureci prsa varena bez kuze", "kruti prsa platky",
+        "vejce slepici cele syrove", "vejce natvrdo", "mleko polotucne 1", "mleko polotucne 2", "mleko plnotucne 3 5",
+        "ryze dlouhozrnna bila", "ryze parboiled varena", "ryze kulatozrnna varena", "cottage cheese",
+        "recky jogurt bily 0", "jogurt bily nizkotucny", "tvaroh polotucny", "tvaroh tucny", "celozrnny chleb",
+        "zitny chleb", "celozrnny rohlik", "banan", "jablko se slupkou", "ovesne vlocky", "hovezi orech syrovy",
+        "hovezi orech peceny", "veprova panenka syrova", "losos chovany syrovy", "losos chovany peceny",
+        "tunak ve vlastni stave scezeny", "brambory varene loupane", "brambory bile syrove", "testoviny varene",
+        "testoviny suche", "mozzarella light polotucna", "avokado", "arasidove maslo jemne", "arasidy syrove", "mandle",
+        "olivovy olej", "maslo nesolene", "cocka varena", "tofu pevne", "brokolice",
+        "spenat", "mrkev", "okurka se slupkou", "rajcata"
+    )
+
+    /** Zpracované výrobky a pokrmy (párky, koláče, polévky…) jdou až za čisté suroviny. */
+    val PROCESSED = listOf(
+        "parky", "bratwurst", "klobas", "salam", "kolac", "snek", "chips", "susenk", "tycink", "dort", "polevk",
+        "bujon", "vyvar", "aspik", "pastrami", "krem", "smazen", "testick", "omack", "luj", "sadlo"
+    )
+
+    /**
      * SQL hledání: všechna slova musí být v názvu (nebo značce). Řazení: název začíná prvním
-     * slovem → slovo začíná prvním slovem → ostatní; pak obecné potraviny před balenými,
+     * slovem → slovo začíná prvním slovem → ostatní; uvnitř toho základní suroviny ([STAPLES]) první
+     * a zpracované výrobky ([PROCESSED]) poslední; pak obecné potraviny před balenými,
      * oblíbenost a kratší (obecnější) název.
      */
     fun searchSql(tokens: List<String>, limit: Int = LIMIT): Pair<String, Array<String>> {
         require(tokens.isNotEmpty())
         val where = tokens.joinToString(" AND ") { "norm LIKE ?" }
+        // konstanty z kódu (jen a–z, 0–9, mezery), do SQL je jde vložit přímo
+        val staple = STAPLES.joinToString(" OR ") { "norm = '$it' OR (src = 1 AND norm LIKE '$it %')" }
+        val processed = PROCESSED.joinToString(" OR ") { "norm LIKE '%$it%'" }
         val sql = "SELECT $COLUMNS FROM foods WHERE $where " +
-            "ORDER BY CASE WHEN norm LIKE ? THEN 0 WHEN norm LIKE ? THEN 1 ELSE 2 END, src, rank DESC, length(name) LIMIT $limit"
+            "ORDER BY CASE WHEN norm LIKE ? THEN 0 WHEN norm LIKE ? THEN 1 ELSE 2 END, " +
+            "CASE WHEN $staple THEN 0 WHEN $processed THEN 2 ELSE 1 END, src, rank DESC, length(name) LIMIT $limit"
         val first = escapeLike(tokens.first())
         val args = tokens.map { "%${escapeLike(it)}%" } + listOf("$first%", "% $first%")
         return sql to args.toTypedArray()
