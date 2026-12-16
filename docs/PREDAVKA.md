@@ -1,75 +1,161 @@
-# Předávka pro další chat (stav k 3. 12. 2026; novější stav je v posledních ADR 0155–0169)
+# Předávka pro další chat (stav k 16. 12. 2026 večer, commit `6684271` na `master`)
 
-> **Pro nový chat:** přečti tenhle soubor celý a pak `docs/adr/0145-vareni-hostinec.md`. Samuelovi odpovídej
-> česky, texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0195). Samuelovi odpovídej **vždy česky**
+> (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
+> tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
+
+## 0. Kde to teď stojí (16. 12.)
+- **Vše je na `master`, sestavené, ověřené v emulátoru a v telefonu.** Samuelovo PC je srovnané s originem (`6684271`),
+  kontejner taky. Rozdělané nic není.
+- Poslední hotové věci (podrobnosti v ADR):
+
+| ADR | co | stav |
+|---|---|---|
+| 0188 | zápis série na jednu obrazovku (Uložit dole, štítky jako dlaždice, kg ⇄ lb) | v telefonu |
+| 0189 | Louka a Město kreslí vlastní generátory (`gen_meadow.py`, `gen_town.py`) – pryč obrázek s vodoznakem Gemini a kopie známé hry | v telefonu |
+| 0190 | souboj ve stylu Makrosvěta a česky: dřevěné panely, ÚTOK/TÝM/KAPSA/ÚTĚK, pixelové písmo s diakritikou, `MoveNames.kt` (české názvy 190 útoků), útěk 60–100 % (`BattleEngine.escapeChance`), u bosse nemožný | v telefonu |
+| 0191 | první spuštění: oprávnění a dialog úspěchů až po úvodu, offline režim se pamatuje (`UserPrefs.guest_mode`), karta „Nastav si profil“, Přehled dne se obnoví po zápisu jídla, zpět → Přehled dne, Gudwinova prohlídka po úvodním letu | v telefonu |
+| 0192 | hledání jídel: základní suroviny první (`FoodCatalog.STAPLES` / `PROCESSED`) – „kure“ → Kuřecí prsa, ne párky | v telefonu |
+| 0193 | krátká videa do sítí: `tools/trailer/shorts.py` (souboj, jídlo, Výheň, Makrodex), naplánované v Metricoolu | hotovo |
+| 0194 | mapa zón: záložky zón vodorovně nad mapou, jména míst nad ikonami, popisek Pozorovatelny B posunutý | v telefonu |
+| 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
+
+### Domov s trofejemi (ADR 0195) – nejnovější
+- Uzel `domov` ve Městě už neotevírá Kapsu, ale vede do interiéru `BiomeType.HOME` (176 × 352, art
+  `tools/mapgen/gen_home.py` + `tools/mapgen/home/home_parts.py`, uzly v `pokemon/cave/Home.kt`, maska `assets/walk/home.txt`).
+- Vstup i odchod jsou zdarma (`enterBiomeAtNode`, ne `walkInto`).
+- **Truhla** otevře Kapsu.
+- **Police** má 6 slotů, trofeje jsou překryvy `home_trophy_bronze/silver/gold.png`. Klepnutí otevře přehled všech trofejí.
+- **Parťák** (Makromon z lišty) stojí na koberci; klepnutí = hláška.
+- Logika je v `pokemon/home/Trophies.kt` (čistý Kotlin, `TrophiesTest`). Rekord se počítá stejně jako toast
+  v deníku: nejlepší série dne podle 1RM proti všem předchozím dnům, první zápis rekord není.
+  Kov podle počtu překonání: 1–2× bronz, 3–5× stříbro, 6×+ zlato.
+- **Oslava** při příchodu domů: rekordy z posledních 14 dní, které se ještě neslavily (GamePrefs `home_trophies_seen`).
+  Parťák dostane 15 XP za rekord, nejvýš 45 XP najednou.
+- Debug: `--es debug_biome HOME --es debug_home reset|shelf|seed`. `seed` vkládá ukázkové série, **jen na emulátor**.
+- **Otevřené:** horní HUD (energie vlevo, tlačítka vpravo) v pokoji zakrývá postel a truhlu. Nabídnuto Samuelovi,
+  zatím bez odpovědi.
+
+### Web, testeři, marketing
+- **Web** `macroflow-web` (Vercel, repo `FirmestTexas79/Macroflow.web`, větev `main`, push = nasazení; v kontejneru
+  klon `/home/claude/macroflow.web`). Hotové:
+  - „Chci testovat“ jako hlavní tlačítko + vysvětlení ve 3 krocích;
+  - sekce s trailerem (`a/trailer.mp4`);
+  - 6 karet funkcí, Makrodex doplněný o 49–51;
+  - mobilní opravy.
+- Počítadlo testerů `TESTERS` v `index.html` („8 / 12“) se mění ručně.
+- Formulář jde přes Formspree `https://formspree.io/f/mkopgnvn`. Testovací odeslání vrátilo `ok`, doručení do
+  mailu Samuel ještě neověřil.
+- **Čeká na Samuela – Google skupina pro testery.** Chce jednodušší přidávání testerů:
+  1. Samuel založí Google Group s volbou „Kdokoli se může připojit“.
+  2. Přidá ji v Play Console → Closed testing → Testers.
+  3. Pošle adresu skupiny.
+
+  Pak předělat web na 3 tlačítka:
+  1. Přidej se do skupiny.
+  2. Staň se testerem (`https://play.google.com/apps/testing/cz.uhk.macroflow`).
+  3. Stáhni z Google Play.
+
+  Přidat upozornění „stejný Google účet“ a formulář nechat jen jako „Nejde ti to? Napiš mi“.
+- **Metricool** (značka `7441160`, Europe/Prague): **limit 20 příspěvků měsíčně – nic dalšího neplánovat bez
+  Samuelova pokynu.** Naplánováno (jen přehled, nic neměnit):
+  - nový trailer Reel 15. 12.;
+  - denní příspěvky 15.–20. 12. z jiného chatu – Reely 16. a 18. 12. možná ještě se starým soubojem;
+  - shorts 21., 23., 27. a 29. 12.: v 10:00 Reel (IG + TikTok + YouTube), v 18:00 IG Story.
+- Média pro Metricool jdou přes Google Disk, složka „Makro“ (id `1n5wJ7cTVbxpP0VZPwglkUi24RO9aKgLR`), sdílené
+  „kdokoli s odkazem“. Konektor Disku bere soubory jen do ~7 MB, videa přeenkódovat na 2 průchody kolem 800 kb/s.
+- **Zamítnuto Samuelem:** vánoční akce („není dostatek uživatelů“), předělávání existujících Makromonů včetně
+  startérů Ignar, Aqulin a Flori („je to můj design“).
+
+### Úkoly pro Samuela (připomenout jen, když se to hodí)
+- Znovu publikovat `firestore.rules` (`d.power <= 180` → `480`).
+- Smazat starý trailer na IG.
+- Zkontrolovat testovací mail z Formspree.
+- Poslat adresu Google skupiny.
 
 ## 1. Projekt
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
-- Dvě části: **fitness** (trénink, plán, makra) a **hra** (Makromoni, mapa, povolání v Idleon stylu, minihry).
-- Každé větší rozhodnutí má ADR v `docs/adr/` (číslované, česky). Nové = další číslo (teď poslední **0145**).
+- Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
+  v Idleon stylu, minihry, souboje).
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0195, další bude 0196.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
-   `git fetch origin master; git merge --ff-only origin/master`.
-2. **Jednu věc dotáhnout celou**, než se začne další.
-3. **Pixel art vždy objemový a detailní** (světlo zleva shora, rampy s posunem odstínu, odlesky, tmavý obrys).
-   Plochý art odmítá. Napoprvé má být dobrý.
-4. **Měřítko pixelů jednotné**: interiéry 176 × 352 jako kovárna a Věž, ikony předmětů 12 × 12, ikony dovedností 16 × 16.
-5. **Žádná nová povolání ani funkce bez jeho výslovného souhlasu.** Odsouhlasil Bylinkářství, Vaření a Kořenářství.
-   O dalších se jen mluvilo, **nejsou schválená**. Nejdřív návrh a diskuse, pak práce.
-6. Hotové věci vyzkoušet (testy + emulátor) a **nahrát do telefonu**, když je připojený.
+   `git fetch origin master; git merge --ff-only origin/master`. Chyby se opravují **novým commitem**.
+2. **Nikdy necommitovat** `.idea/misc.xml`, `.idea/vcs.xml` a jeho rozdělanou změnu `app/build.gradle.kts`
+   (verze). Na PC jsou trvale „M“, to je v pořádku. **Nepřidávat závislosti do Gradle.**
+3. **Nesahat na keystore, hesla ani Garmin klíč.** Hesla nikdy nepsat, přihlášení jen přes kartu formuláře v prohlížeči.
+4. **Nové funkce jen s jeho výslovným souhlasem.** Nejdřív návrh, pak práce. **Jednu věc dotáhnout celou.**
+5. **Pixel art:** objemový, světlo zleva shora, jednotné měřítko (interiéry 176 × 352, ikony předmětů 12 × 12,
+   dovedností 16 × 16), **nekreslit známé postavy**. Napoprvé má být dobrý. **Zvuky z ElevenLabs.**
+6. **Existující Makromony nepředělávat** (jeho design).
+7. Hotové věci vyzkoušet: relevantní testy + `assembleDebug`, UI v emulátoru `Makroflow_Test` (ne na jeho telefonu),
+   emulátor po sobě vypnout, pak **nainstalovat do telefonu**. Když ho adb nevidí, říct mu to.
 
 ## 3. Pracovní postup
 ### Dvě prostředí
-- **Cloudový kontejner chatu**: repo v `/home/claude/makroflow`, tady se píše kód a generuje art (Python).
-  Android SDK tu není, build ani testy tu neběží.
-- **Samuelovo PC (Windows)**, přes propojení s počítačem (nástroj PowerShell na zařízení): složka
+- **Cloudový kontejner chatu**: repo v `/home/claude/makroflow`, tady se píše kód a generuje art (Python, PIL).
+  Android SDK tu není. Čisté Kotlin třídy jde ale zkompilovat a otestovat samostatným kotlinc:
+  `curl -sSL -o k.zip https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip`.
+  JUnit leží v `/opt/gradle-*/lib/junit-4.13.2.jar` a `hamcrest-core-1.3.jar`. Třídy s Androidem nahradit malým stubem.
+- Pomocník pro úpravy: `/home/claude/tools/edit.py`, `edit(path, [(staré, nové)])`; staré musí být jedinečné.
+  Pokud chybí, napsat znovu.
+- **Samuelovo PC (Windows)** přes propojení s počítačem, nástroj `Windows-MCP__PowerShell`. Složka je
   `C:\Users\matas\AndroidStudioProjects\Makroflow1`. Tady build, testy, emulátor a telefon.
 
 ### Commit a push (kontejner → PC)
-Push z kontejneru končí 403, proto se změny posílají jako patch přes PC:
-```bash
-cd <repo v kontejneru> && git add -A && git commit -m "zpráva" && git format-patch -1 --stdout > /mnt/user-data/outputs/<NOVÉ_JMÉNO>.patch
-```
-- Patch přenést na PC (zápis souboru přes propojení) do `build\<NOVÉ_JMÉNO>.patch` – **jméno vždy nové**, jinak se může
-  použít starý patch se stejným jménem (pak `git am --abort`).
-- Na PC: `git am build\<jméno>.patch`, build + testy, a když projde: `git push origin HEAD:master`.
-- Kontejner pak srovnat s originem (`git fetch` + reset jen v kontejneru, nikdy na PC).
+Push z kontejneru nejde, změny jdou jako patch:
+1. V kontejneru `git commit`. Autor a committer `Claude <noreply@anthropic.com>`, na konci zprávy
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` a `Claude-Session: …`.
+2. `git format-patch -1 --stdout > /mnt/user-data/outputs/<NOVÉ_JMÉNO>.patch`.
+3. Soubor poslat `SendUserFile`, pak `device_commit_files` do `build\<NOVÉ_JMÉNO>.patch` na PC. **Jméno vždy nové.**
+4. Na PC zkouška `git apply --check`, potom:
+   ```powershell
+   $env:GIT_COMMITTER_NAME='Claude'; $env:GIT_COMMITTER_EMAIL='noreply@anthropic.com'
+   git am --committer-date-is-author-date build\<jméno>.patch
+   ```
+5. Build a testy. Když projdou: `cmd /c "git push -q origin HEAD:master 2>&1"`.
+6. Kontejner srovnat: `git fetch` + `git reset --hard origin/master`. **Reset jen v kontejneru!**
 
-### Build a testy (PC, PowerShell)
+### Build a testy (PC, PowerShell) – pomocník `build\cl.ps1`
 ```powershell
-cd C:\Users\matas\AndroidStudioProjects\Makroflow1
-git fetch -q origin master; git merge --ff-only origin/master
-$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'
-# build trvá 1–2 min: spouštět na pozadí, ať nástroj nevyprší
-Start-Process cmd -ArgumentList '/c gradlew.bat testDebugUnitTest assembleDebug --console=plain > build_test.log 2>&1' -WindowStyle Hidden
-# pak: Get-Content build_test.log -Tail 3  a  Select-String build_test.log -Pattern "^e: |FAILED"
+cd C:\Users\matas\AndroidStudioProjects\Makroflow1; iex (Get-Content build\cl.ps1 -Raw)
+build 'testDebugUnitTest --tests *NecoTest assembleDebug'   # běží na pozadí (Start-Process, JAVA_HOME = Android Studio jbr)
+Start-Sleep 25; buildres                                    # opakovat po kratších dávkách, dokud není BUILD SUCCESSFUL
+testres                                                     # „N tests, M failures“
 ```
-Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-results\testDebugUnitTest\*.xml`.
-**Naposledy: 978 testů, 0 chyb.**
+- Další funkce z `cl.ps1`: `install` (emulátor), `startapp`, `tapre 'regex'`, `shot jméno`, `texts`, `ui`,
+  proměnné `$adb` a `$dev` (= `emulator-5554`).
+- Před testy smazat staré výsledky: `Remove-Item app\build\test-results\testDebugUnitTest\*.xml`.
+- Naposledy celá sada **1080 testů, 0 chyb** (14. 12.). Od té doby se pouštěly jen relevantní testy.
 
 ### Zařízení
-- adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**:
-  - emulátor `emulator-5554`
-  - telefon `58181FDCH000ZH`
-- Emulátor: `emulator.exe -avd Makroflow_Test -no-window -no-audio -no-boot-anim -no-snapshot-save`.
-  Vypnout: `adb -s emulator-5554 emu kill`.
-- Instalace: `adb -s <zařízení> install -r app\build\outputs\apk\debug\app-debug.apk`.
+- adb: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`, **vždy s `-s`**: emulátor `emulator-5554`,
+  telefon `58181FDCH000ZH`.
+- Emulátor: `Start-Process "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -ArgumentList "-avd Makroflow_Test -no-snapshot-save"`.
+  Boot trvá zhruba 60 s, kontrola `getprop sys.boot_completed`. Vypnout: `adb -s emulator-5554 emu kill`.
+- Telefon: `adb -s 58181FDCH000ZH install -r app\build\outputs\apk\debug\app-debug.apk`.
 - Screenshot:
-  1. `adb shell screencap -p /sdcard/s.png` a pull do `build\shots\NAZEV.png`.
-  2. Přenést do kontejneru (staging souborů z PC, objeví se v `/mnt/user-data/uploads/Makroflow1/build/shots/`).
-  3. V kontejneru zmenšit (PIL) a prohlédnout.
-- Souřadnice ťuknutí měřit ze screenshotu (displej 1280 × 2856; na mapě ~12 px na art px, kamera se posouvá).
+  1. Na PC `shot jméno`, zmenšit na polovinu přes System.Drawing.
+  2. `device_stage_files` → objeví se v `/mnt/user-data/uploads/Makroflow1/build/`.
+  3. Prohlédnout přes Read.
+- Displej má 1280 × 2856, kamera v interiérech se posouvá, takže souřadnice ťuknutí měřit z aktuálního screenshotu.
+- `uiautomator` někdy nenajde text s diakritikou (`tapre` selže), pak ťuknout na souřadnice.
 
 ### Debug extra (jen debug build)
-- `MakromonMapActivity` (`am start -n cz.uhk.macroflow/.pokemon.MakromonMapActivity --es …`):
-  - `debug_biome SWAMP|SAND_TOMB|OZVENA|TAVERN|…`
-  - `debug_journal AWARDS|tree|SKILLS`
+- `MakromonMapActivity` (`am start -n cz.uhk.macroflow/.pokemon.MakromonMapActivity --es …`).
+  `debug_biome` funguje jen na čerstvé aktivitě (napřed `am force-stop`).
+  - `debug_biome SWAMP|OZVENA|TAVERN|HOME|ROOT_*|…`
+  - `debug_battle MEADOW` (souboj)
+  - `debug_open forge|alchemy`
+  - `debug_journal ZONE|AWARDS|tree|SKILLS`
+  - `debug_give 001:12` (přidá chyceného Makromona)
+  - `debug_home reset|shelf|seed`
   - `debug_dig DIG_*`, `debug_saria FINDS|SELL|CRATES|RESTORE`, `debug_arch_seed 1`
-  - **Vaření:** `debug_cook seed|station|finish|book|innkeeper|table` (`table` dá všem jídlům ranky 1–30 – jen emulátor!). `seed` dá 12× každé koření a otevře stanici 1;
-    `finish` dokončí objevování na stanici 1.
+  - `debug_cook seed|station|finish|book|innkeeper|table` (`table` jen na emulátoru)
 - `MainActivity`: `debug_tester_intro`, `debug_exercise`, `debug_peek`, `debug_portal`,
-  `--ei debug_rest_left N` (pauza, ze které zbývá N s – i v `MakromonMapActivity`).
+  `--ei debug_rest_left N` (pauza, ze které zbývá N s; funguje i v `MakromonMapActivity`).
+- Natáčení: `screenrecord --size 720x1606`. Stáhnout až po uplynutí `--time-limit`.
 
 ## 4. Architektura hry – kde co je
 ### Mapy
@@ -85,6 +171,7 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
   - `ZoneOne.ZONE2_INTERIORS`, `MusicMap`, `WildRules`, `ExitMarkers`
   - `CAVE_ACTION_NODES`, `TEXTS`, množina `indoor`, větev decor v aktivitě
   - `WalkGridTest` (seznam map)
+  - vstup bez energie jen u vlastního domu (`enterBiomeAtNode`), jinak `walkInto`
   - vlastní test
 
 ### Povolání a dovednosti
@@ -103,7 +190,7 @@ Počet testů: sečíst `tests` / `failures` / `errors` v `app\build\test-result
   - Generátory `gen_*_art.py` zapisují Kotlin mřížky (`gen_fruit_art.kotlin_grid`), např. `HerbArt.kt`, `CookArt.kt`.
   - Mapové díly v `tools/mapgen/<místo>/*_parts.py` (`Spr`, `selout`, `light`).
 
-## 5. Co je hotové (vše v telefonu)
+## 5. Co je hotové – historie do 3. 12. (vše v telefonu)
 | ADR | obsah |
 |---|---|
 | 0141–0144 | šablony B, archeologie (rarita, scény), stránka Plán, Bylinkářství |
@@ -173,52 +260,13 @@ Další drobnosti z 3. 12.:
   Atlasy: `forge_icons.atlas()` a smyčka z `gen_alchemy.py` (stačí přegenerovat jen ikony, staré zůstávají stejné).
 - Ceny jsou odhad – doladit podle hraní.
 
-## 6c. Otevřené
+## 6c. Otevřené (stará zadání z 3.–14. 12. jsou hotová, viz ADR 0188–0195 a sekce 0)
 - Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
-- Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
-- **16. 12. – čeká na PC (Samuelův souhlas s variantou a):** ADR 0195 Domov s trofejemi za osobní rekordy. Commit
-  v kontejneru, testy `TrophiesTest` prošly samostatným kotlinc, celý build ne. Hotové jsou:
-  - pokoj `HOME` (`gen_home.py`, `cave/Home.kt`);
-  - trofeje z deníku (`pokemon/home/Trophies.kt`);
-  - oslava s XP pro parťáka, truhla → Kapsa.
-  Na PC: build + `HomeTest`, `TrophiesTest`, `ExitMarkersTest`, `WildRulesTest`. Pak emulátor:
-  `--es debug_biome HOME --es debug_home reset`, s pár sériemi v deníku, aby byl rekord. Nakonec push a telefon.
-- **14. 12. – čeká na PC:** ADR 0188 (zápis série na jednu obrazovku, štítky jako dlaždice) je jen commit
-  v kontejneru, nesestavené – build, emulátor (i s běžící pauzou), pak push a telefon.
-- **14. 12. – HOTOVO (ADR 0189, viz tam):** Louka i Město kreslí vlastní generátory (`gen_meadow.py`,
-  `gen_town.py`), Město je `town.png` v poměru telefonu. Původní zadání:
-- **14. 12. – Louka a Město překreslit (Samuel):** `res/drawable/meadow.png` (688 × 1536) je obrázek z Gemini
-  s vodoznakem (hvězdička vpravo dole) – v traileru na Instagramu to celé aplikaci dává nálepku „AI“.
-  `res/drawable/poketown.webp` (384 × 624, Město) taky není z našich generátorů a připomíná známou hru.
-  Obě překreslit generátorem ve stylu zbytku světa (`tools/mapgen`, vzor Ozvěna `city/gen_city.py`,
-  hostinec `gen_tavern.py`), **stejné rozložení** – body `MEADOW_GRAPH` / `TOWN_GRAPH` v BiomeRegistry
-  (normalizované souřadnice), vchod do Krypty (`town/crypt_entrance.py`), záhony, stůl, strom, most do hor.
-  Navázané: miniatury `assets/zone/MEADOW.png`, `TOWN.png`, `head_*.png` (gen_zone.py), úvodní průlet
-  `IntroFlyoverView` (meadow + poketown), cutscény a nástroje traileru.
-- **14. 12. večer – HOTOVO, v telefonu (1080 testů):** ADR 0190 souboj ve stylu Makrosvěta a česky (dřevěné panely,
-  kostky ÚTOK/TÝM/KAPSA/ÚTĚK, písmo s diakritikou, `MoveNames` = české názvy všech útoků, klíče v datech beze změny),
-  útěk z divokého souboje 60–100 % (dřív GB vzorec s přetečením ~24 %), Gudwin bez „Town/Meadow“.
-  ADR 0191 první spuštění: oprávnění po úvodu, offline volba se pamatuje, karta „Nastav si profil“, Přehled dne
-  se obnoví po zápisu jídla, zpět → Přehled dne, Gudwinova prohlídka po úvodním letu.
-  **Otevřené (Samuel rozhodne):** ohnivá ještěrka v úvodu pro testery (`TesterIntro`) silně připomíná známou postavu;
-  řazení katalogu jídel („kure“ → nahoře párky).
-- **14. 12. – HOTOVO (17:45):** nový trailer (Reel s popiskem, hledáme testery) a storka naplánované v Metricoolu
-  (Instagram makroflow, Story 17:45, Reel 17:46). Soubory na Disku ve složce „Makro“:
-  `Makroflow_trailer_2026-12-14.mp4` (zmenšený 2 průchody na 800 kb/s, 6,9 MB – **konektor Google Drive bere
-  jen soubory do ~7 MB**, delší videa vždy přeenkódovat) a `Makroflow_story_2026-12-14.mp4`; oba „kdokoli s odkazem“.
-  Samuel smaže starou storku/příspěvek s vodoznakem. Storka: `tools/trailer/story.py`.
-- *(původní zadání)* **14. 12. – čeká na PC, pak marketing (Samuel):** po ověření nové Louky a Města v emulátoru natočit znovu
-  klipy traileru se starými mapami (`m_TOWN`, `rec1`, `rec2`, `rec4` podle obsahu, screenshot `shots/meadow.jpg`),
-  přerenderovat trailer (`tools/trailer`, README) a storku ve stylu té staré („NOVÝ TRAILER · Jídlo a trénink
-  hýbou hrou · Podívej se na profil · telefon s trailerem · HLEDÁM TESTERY“), nahrát přes Metricool
-  **jako Story i jako příspěvek (Reel) na účet makroflow**; Samuel pak sám smaže starou verzi s vodoznakem.
-  Média (videa, fotky) se předávají přes **Google Disk, složka „Makro“** (Samuelovo pravidlo) – Metricool je
-  odtud stáhne; konektor Google Drive v Claude musí být připojený.
-- **Marketing (Samuel, 14. 12.):** Instagram „makroflow“ přes Metricool a Vercel. Vercel je v Claude připojený
-  (účet firmesttexas79, tým `team_zNvTe3pVfMWyoKlMt9bM2OpI`, projekty `macroflow-web`, `the-last-sweep`,
-  `emgt-nap`; web `macroflow-web-six.vercel.app`). Metricool připojený: značka `7441160` („mad.sam_“,
-  časové pásmo Europe/Prague) s Instagramem a TikTokem `makroflow`, YouTube kanálem a Facebook stránkou.
+- Samuel rozhodne: ohnivá ještěrka v úvodu pro testery (`TesterIntro`) připomíná známou postavu.
+- Marketing: postup traileru v `tools/trailer/README.md` (trailer, storka `story.py`, shorts `shorts.py`).
+  Nový trailer `/home/claude/trailer/trailer_v2.mp4` existuje jen v kontejneru, který zanikne – na Disku je kopie
+  (id `1_br8LfE-XeiL5w7lRFrzltfhB1EAEm_N`).
 
 ## 6d. Trénink „během dne“ (ADR 0154) – hotovo 8. 12.
 - Plán dne: otázka „Kdy?“ s volbami 🌤 Během dne (výchozí = žádná hodina) / 🕐 V určitý čas (otevře výběr hodiny).
@@ -293,3 +341,5 @@ Další drobnosti z 3. 12.:
 ## 7. Kontakt se Samuelem
 - Píše česky, často z telefonu nebo z posilovny. Když řekne „začni“, má se pracovat s výchozími hodnotami a hlásit stručně.
 - Report na konci: co je hotové, co je potřeba od něj, jestli je to v telefonu. Bez dlouhých výčtů kroků.
+- Pracuje paralelně i z jiných chatů – před prací `git fetch` a podívat se na nové commity a tenhle soubor.
+- Když se ptá „co dál“, chce návrhy hlavně k obsahu a funkcím aplikace (ne marketing), stručně a očíslované.
