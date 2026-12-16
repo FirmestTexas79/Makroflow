@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 16. 12. 2026 večer, commit `6684271` na `master`)
+# Předávka pro další chat (stav k 17. 12. 2026, ADR 0196)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0195). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0196). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -19,6 +19,7 @@
 | 0193 | krátká videa do sítí: `tools/trailer/shorts.py` (souboj, jídlo, Výheň, Makrodex), naplánované v Metricoolu | hotovo |
 | 0194 | mapa zón: záložky zón vodorovně nad mapou, jména míst nad ikonami, popisek Pozorovatelny B posunutý | v telefonu |
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
+| 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
 ### Domov s trofejemi (ADR 0195) – nejnovější
 - Uzel `domov` ve Městě už neotevírá Kapsu, ale vede do interiéru `BiomeType.HOME` (176 × 352, art
@@ -33,6 +34,10 @@
 - **Oslava** při příchodu domů: rekordy z posledních 14 dní, které se ještě neslavily (GamePrefs `home_trophies_seen`).
   Parťák dostane 15 XP za rekord, nejvýš 45 XP najednou.
 - Debug: `--es debug_biome HOME --es debug_home reset|shelf|seed`. `seed` vkládá ukázkové série, **jen na emulátor**.
+- Od ADR 0196: tvar trofeje podle partie (`Trophies.bodyPart` z hlavních svalů cviku, obrázky
+  `home_trophy_<tvar>_<kov>`), přehled = záložky partií + mřížka + detail (`showTrophyShelf` / `showTrophyDetail`).
+- Samuel chce **grafiku dál sjednocovat do stylu Makrosvěta** (dřevo, pergamen, pixelové písmo `jersey_15`,
+  `WoodUi`, `WoodPanelDrawable`, `BevelDrawable`, `PlankDrawable`). Kapsa je první hotová obrazovka.
 - **Otevřené:** horní HUD (energie vlevo, tlačítka vpravo) v pokoji zakrývá postel a truhlu. Nabídnuto Samuelovi,
   zatím bez odpovědi.
 
@@ -46,7 +51,7 @@
 - Počítadlo testerů `TESTERS` v `index.html` („8 / 12“) se mění ručně.
 - Formulář jde přes Formspree `https://formspree.io/f/mkopgnvn`. Testovací odeslání vrátilo `ok`, doručení do
   mailu Samuel ještě neověřil.
-- **Čeká na Samuela – Google skupina pro testery.** Chce jednodušší přidávání testerů:
+- **Google skupina pro testery – Samuel ji chce řešit 17. 12.** Chce jednodušší přidávání testerů:
   1. Samuel založí Google Group s volbou „Kdokoli se může připojit“.
   2. Přidá ji v Play Console → Closed testing → Testers.
   3. Pošle adresu skupiny.
@@ -57,8 +62,8 @@
   3. Stáhni z Google Play.
 
   Přidat upozornění „stejný Google účet“ a formulář nechat jen jako „Nejde ti to? Napiš mi“.
-- **Metricool** (značka `7441160`, Europe/Prague): **limit 20 příspěvků měsíčně – nic dalšího neplánovat bez
-  Samuelova pokynu.** Naplánováno (jen přehled, nic neměnit):
+- **Metricool** (značka `7441160`, Europe/Prague): **teď vůbec neřešit** (Samuel 17. 12.: „na Metricool prdíme“),
+  limit 20 příspěvků měsíčně. Naplánováno (jen přehled, nic neměnit):
   - nový trailer Reel 15. 12.;
   - denní příspěvky 15.–20. 12. z jiného chatu – Reely 16. a 18. 12. možná ještě se starým soubojem;
   - shorts 21., 23., 27. a 29. 12.: v 10:00 Reel (IG + TikTok + YouTube), v 18:00 IG Story.
@@ -77,7 +82,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0195, další bude 0196.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0196, další bude 0197.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
