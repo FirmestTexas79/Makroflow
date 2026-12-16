@@ -177,6 +177,13 @@ Další drobnosti z 3. 12.:
 - Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
 - Zóna 3: ikony a popisky na emulátoru ověřené jen u kompasu (emulátor tam nebyl) – ověřit ve hře.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
+- **16. 12. – čeká na PC (Samuelův souhlas s variantou a):** ADR 0195 Domov s trofejemi za osobní rekordy. Commit
+  v kontejneru, testy `TrophiesTest` prošly samostatným kotlinc, celý build ne. Hotové jsou:
+  - pokoj `HOME` (`gen_home.py`, `cave/Home.kt`);
+  - trofeje z deníku (`pokemon/home/Trophies.kt`);
+  - oslava s XP pro parťáka, truhla → Kapsa.
+  Na PC: build + `HomeTest`, `TrophiesTest`, `ExitMarkersTest`, `WildRulesTest`. Pak emulátor:
+  `--es debug_biome HOME --es debug_home reset`, s pár sériemi v deníku, aby byl rekord. Nakonec push a telefon.
 - **14. 12. – čeká na PC:** ADR 0188 (zápis série na jednu obrazovku, štítky jako dlaždice) je jen commit
   v kontejneru, nesestavené – build, emulátor (i s běžící pauzou), pak push a telefon.
 - **14. 12. – HOTOVO (ADR 0189, viz tam):** Louka i Město kreslí vlastní generátory (`gen_meadow.py`,

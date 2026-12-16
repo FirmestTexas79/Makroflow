@@ -173,7 +173,8 @@ class MakromonMapActivity : AppCompatActivity() {
             cz.uhk.macroflow.pokemon.cave.OzvenaCity.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.ArenaHall.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootWatch.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSlopeCamp.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootSignal.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootBridge.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootNameless.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTemple.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootThreshold.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootTrunk.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootHeart.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerArchive.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerMeasure.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPlain.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerForest.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerRock.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerCave.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerWater.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerDorm.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerIce.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFire.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerOffice.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerFairy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerPoison.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerHideout.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.TowerAbyss.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.Smithy.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.AlchTower.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.Tavern.ACTION_NODES +
             cz.uhk.macroflow.pokemon.cave.OreShaft.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.RootQuarry.ACTION_NODES +
-            cz.uhk.macroflow.pokemon.cave.AncientJungle.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ACTION_NODES
+            cz.uhk.macroflow.pokemon.cave.AncientJungle.ACTION_NODES + cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ACTION_NODES +
+            cz.uhk.macroflow.pokemon.cave.Home.ACTION_NODES
         private const val TAG_JOURNAL = "QUEST_JOURNAL"
         private const val DEBUG_BOOTS_KEY = "DEBUG_SEVEN_LEAGUE_BOOTS"
         /** Debug: výtah ve Věži jezdí do všech hotových pater bez kalibrace. */
@@ -183,6 +184,8 @@ class MakromonMapActivity : AppCompatActivity() {
         /** Úvodní cutscény miniher (docs/adr/0126) – jen jednou (GamePrefs, nesynchronizuje se). */
         private const val FORGE_INTRO_SEEN = "cutscene_forge_intro_seen"
         private const val MEMORY_ALTAR_SEEN = "memory_altar_seen"
+        /** Rekordy, které už se v Domově oslavily (docs/adr/0195): klíče „cvik@den“. */
+        private const val HOME_TROPHIES_SEEN = "home_trophies_seen"
         private const val ALCHEMY_INTRO_SEEN = "cutscene_alchemy_intro_seen"
         // Mydrus zapomíná (docs/adr/0057)
         private const val MYDRUS_REMEMBERED = "mydrus_remembered_day"
@@ -536,6 +539,12 @@ class MakromonMapActivity : AppCompatActivity() {
                         }
                     }, 1200)
                 }
+            }
+            // Debug Domova (docs/adr/0195): adb … --es debug_biome HOME --es debug_home reset|shelf
+            // reset = zapomene oslavené rekordy (oslava se zopakuje), shelf = otevře trofejní polici
+            if (BuildConfig.DEBUG) intent.getStringExtra("debug_home")?.let { what ->
+                if (what == "reset") gamePrefs.edit().remove(HOME_TROPHIES_SEEN).commit()
+                if (what == "shelf") mapWorld.postDelayed({ if (!isFinishing && currentBiome == BiomeType.HOME) showTrophyShelf() }, 2000)
             }
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_saria")?.let { tab ->
                 cz.uhk.macroflow.pokemon.skills.SariaTrade.Tab.entries.firstOrNull { it.name == tab }?.let { cz.uhk.macroflow.pokemon.skills.ui.ArchMenus.sariaTab = it }
@@ -1183,6 +1192,12 @@ class MakromonMapActivity : AppCompatActivity() {
                 cz.uhk.macroflow.pokemon.cave.MemoryCrypt.DOOR_NODE -> walkInto(BiomeType.MEMORY_CRYPT, cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ENTRY_NODE, MapTransition.FADE)
                 cz.uhk.macroflow.pokemon.cave.MemoryCrypt.ALTAR_NODE -> onMemoryAltar()
                 in cz.uhk.macroflow.pokemon.cave.MemoryCrypt.TEXTS.keys -> onInspectTap()
+                // Domov (docs/adr/0195): pokoj s trofejemi za rekordy; vstup i odchod zdarma – je to tvůj dům
+                cz.uhk.macroflow.pokemon.cave.Home.ENTRY_NODE -> enterBiomeAtNode(BiomeType.TOWN, cz.uhk.macroflow.pokemon.cave.Home.DOOR_NODE, MapTransition.FADE)
+                cz.uhk.macroflow.pokemon.cave.Home.SHELF_NODE -> showTrophyShelf()
+                cz.uhk.macroflow.pokemon.cave.Home.CHEST_NODE -> replaceMapContent(InventoryFragment())
+                cz.uhk.macroflow.pokemon.cave.Home.PARTNER_NODE -> onHomePartner()
+                in cz.uhk.macroflow.pokemon.cave.Home.TEXTS.keys -> onInspectTap()
                 "cave", "mine" -> BiomeRegistry.caveBehind(nodeName)?.let { cave ->
                     val entry = BiomeRegistry.definition(cave)?.cave?.exitNode ?: return@let
                     walkInto(cave, entry, MapTransition.CAVE_IN)
@@ -1433,7 +1448,7 @@ class MakromonMapActivity : AppCompatActivity() {
                         payMove(BiomeType.MEADOW) { changeBiome(BiomeType.MEADOW, PointF(0.340f, 0.640f)) }
                     }
                 }
-                "domov" -> replaceMapContent(InventoryFragment())
+                "domov" -> enterBiomeAtNode(BiomeType.HOME, cz.uhk.macroflow.pokemon.cave.Home.ENTRY_NODE, MapTransition.FADE)
                 "pokedex" -> replaceMapContent(MakrodexFragment())
                 "obchod" -> replaceMapContent(PokemonShopFragment())
                 "vstup_z_town" -> payMove(BiomeType.TOWN) { changeBiome(BiomeType.TOWN, PointF(0.46f, 0.15f)) }
@@ -1918,6 +1933,8 @@ class MakromonMapActivity : AppCompatActivity() {
                 }
                 // Krypta vzpomínek (docs/adr/0175): nad mísou oltáře se vznáší průsvitná vzpomínka bosse tohoto týdne
                 currentBiome == BiomeType.MEMORY_CRYPT -> if (worldScale > 0) placeMemory()
+                // Domov (docs/adr/0195): trofeje za rekordy na polici, parťák na koberci, oslava nových rekordů
+                currentBiome == BiomeType.HOME -> if (worldScale > 0) placeHome()
                 // živé interiéry Věže: lampy, hvězdy v oknech, kyvadlo, myš, potrubní pošta
                 currentBiome == BiomeType.TOWER_LOBBY -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.LOBBY)
                 currentBiome == BiomeType.TOWER_ARCHIVE -> if (worldScale > 0) addInteriorFx(cz.uhk.macroflow.pokemon.cave.InteriorFxView.ARCHIVE)
@@ -2569,6 +2586,181 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
+    // ── Domov: trofeje za osobní rekordy z tréninkového deníku (docs/adr/0195) ──
+
+    private class HomeState(val trophies: List<cz.uhk.macroflow.pokemon.home.Trophies.Trophy>, val partner: CapturedMakromonEntity?)
+
+    private var homeState: HomeState? = null
+    private val trophyViews = mutableMapOf<String, ImageView>()
+    private var homePartnerView: ImageView? = null
+
+    private fun partnerName(m: CapturedMakromonEntity?): String =
+        m?.name?.trim()?.lowercase()?.replaceFirstChar { it.uppercase() }?.takeIf { it.isNotEmpty() } ?: "Parťák"
+
+    private fun trophyRes(tier: cz.uhk.macroflow.pokemon.home.Trophies.Tier): Int = when (tier) {
+        cz.uhk.macroflow.pokemon.home.Trophies.Tier.BRONZE -> R.drawable.home_trophy_bronze
+        cz.uhk.macroflow.pokemon.home.Trophies.Tier.SILVER -> R.drawable.home_trophy_silver
+        cz.uhk.macroflow.pokemon.home.Trophies.Tier.GOLD -> R.drawable.home_trophy_gold
+    }
+
+    private fun exerciseName(id: String): String = cz.uhk.macroflow.training.exercises.ExerciseLibrary.byId(id)?.name ?: id
+
+    /** Trofeje na polici, parťák na koberci; nové rekordy od minulé návštěvy oslaví a parťák dostane XP. */
+    private fun placeHome() {
+        val ctx = applicationContext
+        val T = cz.uhk.macroflow.pokemon.home.Trophies
+        val H = cz.uhk.macroflow.pokemon.cave.Home
+        lifecycleScope.launch {
+            val loaded = runCatching {
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val db = AppDatabase.getDatabase(ctx)
+                    val events = T.events(cz.uhk.macroflow.training.log.WorkoutRepository.toLogged(db.workoutDao().getAllSync()))
+                    val id = gamePrefs.getInt("currentOnBarCapturedId", -1)
+                    val partner = if (gamePrefs.getBoolean("pokemonAcquired", false) && id != -1) db.capturedMakromonDao().getMakromonById(id) else null
+                    Triple(events, T.trophies(events), partner)
+                }
+            }.getOrNull() ?: return@launch
+            if (isFinishing || currentBiome != BiomeType.HOME || worldScale <= 0) return@launch
+            val (events, trophies, partner) = loaded
+            homeState = HomeState(trophies, partner)
+
+            trophyViews.values.forEach { v -> (v.parent as? ViewGroup)?.removeView(v); decorViews -= v }
+            trophyViews.clear()
+            T.shelf(trophies).forEachIndexed { i, t ->
+                val (x, y) = H.SLOTS[i]
+                val v = artImage(listOf(trophyRes(t.tier)), 0, H.TROPHY_W, H.TROPHY_H, x - H.TROPHY_W / 2, y - H.TROPHY_H + 1, 1.5f).apply {
+                    pivotX = H.TROPHY_W * worldScale / 2f; pivotY = H.TROPHY_H * worldScale.toFloat()
+                }
+                addDecor(v); trophyViews[t.exerciseId] = v
+            }
+
+            homePartnerView?.let { v -> (v.parent as? ViewGroup)?.removeView(v); decorViews -= v }
+            homePartnerView = null
+            if (partner != null) {
+                val shortId = partner.makromonId.takeLast(2)
+                val res = resources.getIdentifier("makromon_${shortId}_${partner.name.lowercase().trim().replace(" ", "_")}", "drawable", packageName)
+                if (res != 0) homePartnerView = placeMakromonNpc(res, H.PARTNER_X, H.PARTNER_Y, partnerName(partner)).apply {
+                    if (partner.isShiny) (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { bmp ->
+                        setImageDrawable(android.graphics.drawable.BitmapDrawable(resources,
+                            cz.uhk.macroflow.pokemon.shiny.ShinySprites.recolor(bmp, partner.makromonId)).apply { isFilterBitmap = false })
+                    }
+                }
+            }
+
+            // oslava: rekordy, které tu ještě nikdo neslavil (a nejsou starší než dva týdny)
+            val today = java.time.LocalDate.now().toEpochDay().toInt()
+            val seen = gamePrefs.getStringSet(HOME_TROPHIES_SEEN, emptySet()).orEmpty()
+            val fresh = T.fresh(events, seen, today)
+            gamePrefs.edit().putStringSet(HOME_TROPHIES_SEEN, seen + events.map { it.key }).apply()
+            if (fresh.isNotEmpty()) mapWorld.postDelayed({
+                if (!isFinishing && currentBiome == BiomeType.HOME) celebrateRecords(fresh, partner)
+            }, 700)
+        }
+    }
+
+    private fun celebrateRecords(fresh: List<cz.uhk.macroflow.pokemon.home.Trophies.RecordEvent>, partner: CapturedMakromonEntity?) {
+        val T = cz.uhk.macroflow.pokemon.home.Trophies
+        val H = cz.uhk.macroflow.pokemon.cave.Home
+        cz.uhk.macroflow.pokemon.audio.GameAudio.sfx(this, cz.uhk.macroflow.pokemon.audio.GameAudio.Sfx.VICTORY, 0.8f)
+        // nové trofeje poskočí a zazáří, parťák vyskočí radostí
+        fresh.map { it.exerciseId }.distinct().mapNotNull { trophyViews[it] }.forEachIndexed { i, v ->
+            val glow = glowView((H.TROPHY_H + 10) * worldScale, Color.parseColor("#FFE08A"), 0xCC).apply {
+                x = v.x + v.layoutParams.width / 2f - (H.TROPHY_H + 10) * worldScale / 2f
+                y = v.y + v.layoutParams.height / 2f - (H.TROPHY_H + 10) * worldScale / 2f
+                elevation = 1.4f; alpha = 0f
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            addDecor(glow)
+            crystalAnimators += android.animation.ObjectAnimator.ofFloat(glow, "alpha", 0f, 1f, 0.35f, 1f, 0.35f).apply {
+                startDelay = i * 180L; duration = 2400; repeatCount = 2; start()
+            }
+            v.animate().setStartDelay(i * 180L).scaleX(1.35f).scaleY(1.35f).translationY(-3f * worldScale).setDuration(260).withEndAction {
+                v.animate().setStartDelay(0).scaleX(1f).scaleY(1f).translationY(0f).setDuration(420).start()
+            }.start()
+        }
+        homePartnerView?.let { p ->
+            val y0 = p.translationY
+            crystalAnimators += android.animation.ObjectAnimator.ofFloat(p, "translationY", y0, y0 - 6f * worldScale, y0).apply {
+                duration = 380; repeatCount = 3; start()
+            }
+        }
+        val xp = if (partner != null) T.rewardXp(fresh.size) else 0
+        if (xp > 0) awardHomeXp(partner!!.id, xp)
+        val today = java.time.LocalDate.now().toEpochDay().toInt()
+        val lines = fresh.sortedByDescending { it.day }.map { e ->
+            "${exerciseName(e.exerciseId)}: ${T.setLabel(e.set)}, ${T.dateLabel(e.day, today)} (1RM ≈ ${T.rmLabel(e.estimate)} kg)"
+        }
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), "Nový rekord!", H.SHELF_TITLE) { ui, body, close ->
+            body.addView(ui.text(H.celebration(partnerName(partner), lines, xp), 16f))
+            body.addView(ui.spacer(14f))
+            body.addView(ui.button("Paráda") { close() })
+        }
+    }
+
+    /** XP parťákovi za rekordy – stejně jako za výhru v souboji (GameToast, level, nový útok, cloud). */
+    private fun awardHomeXp(capturedId: Int, xp: Int) {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val result = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                val db = AppDatabase.getDatabase(ctx)
+                val m = db.capturedMakromonDao().getMakromonById(capturedId) ?: return@withContext null
+                val oldLevel = m.level
+                val (newXp, newLevel) = PokemonLevelCalc.gain(m.level, m.xp, xp)
+                m.xp = newXp; m.level = newLevel
+                val learned = if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(m, oldLevel) else null
+                db.capturedMakromonDao().updateMakromon(m)
+                if (cz.uhk.macroflow.data.FirebaseRepository.isLoggedIn) runCatching { cz.uhk.macroflow.data.FirebaseRepository.uploadCapturedMakromon(m) }
+                Triple(m, oldLevel, learned)
+            } ?: return@launch
+            val (m, oldLevel, learned) = result
+            val GT = cz.uhk.macroflow.pokemon.skills.ui.GameToast
+            GT.show(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+$xp XP", partnerName(m), PokemonLevelCalc.progressToNextLevel(m.xp))
+            if (m.level > oldLevel) GT.show(this@MakromonMapActivity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL ${m.level}!",
+                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) } ?: "${partnerName(m)} zesílil")
+        }
+    }
+
+    /** Trofejní police: všechny trofeje (nejen šest na polici) s cvikem, sérií, datem a počtem rekordů. */
+    private fun showTrophyShelf() {
+        val T = cz.uhk.macroflow.pokemon.home.Trophies
+        val H = cz.uhk.macroflow.pokemon.cave.Home
+        val trophies = homeState?.trophies ?: return
+        val today = java.time.LocalDate.now().toEpochDay().toInt()
+        val noun = when (trophies.size) { 1 -> "trofej"; in 2..4 -> "trofeje"; else -> "trofejí" }
+        val sub = if (trophies.isEmpty()) null else "${trophies.size} $noun, ${T.recordsCount(trophies.sumOf { it.breaks })}"
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), H.SHELF_TITLE, sub) { ui, body, _ ->
+            if (trophies.isEmpty()) { body.addView(ui.text(H.EMPTY_SHELF, 16f)); return@show }
+            trophies.forEach { t ->
+                val card = cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.card(ui)
+                card.gravity = Gravity.CENTER_VERTICAL
+                card.addView(ImageView(this).apply {
+                    setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, pixelBitmap(trophyRes(t.tier))).apply { isFilterBitmap = false })
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    layoutParams = ui.lp(ui.px(30f), ui.px(42f)).apply { marginEnd = ui.px(12f) }
+                    contentDescription = "${t.tier.label} trofej"
+                })
+                val col = ui.column().apply { layoutParams = ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
+                col.addView(ui.text(exerciseName(t.exerciseId), 19f))
+                col.addView(ui.text("${T.setLabel(t.latest.set)}, ${T.dateLabel(t.latest.day, today)}", 16f, ui.rust))
+                col.addView(ui.text("1RM ≈ ${T.rmLabel(t.latest.estimate)} kg (dřív ${T.rmLabel(t.latest.previous)}) · " +
+                    "${t.tier.label}, ${T.recordsCount(t.breaks)}", 14f, ui.inkSoft))
+                card.addView(col)
+                body.addView(card)
+            }
+        }
+    }
+
+    /** Klepnutí na parťáka v pokoji: hláška podle trofejí a radostný poskok. */
+    private fun onHomePartner() {
+        val st = homeState ?: return
+        if (st.partner == null) { showMapToast("🧸 Na koberci je místo pro parťáka. Vyber si Makromona na lištu a bude tu na tebe čekat."); return }
+        homePartnerView?.let { p ->
+            val y0 = p.translationY
+            p.animate().translationY(y0 - 5f * worldScale).setDuration(160).withEndAction { p.animate().translationY(y0).setDuration(200).start() }.start()
+        }
+        showMapToast(cz.uhk.macroflow.pokemon.cave.Home.partnerLine(partnerName(st.partner), st.trophies.size))
+    }
+
     /** Merrinova loďka u mola: převeze do Bludné bažiny (docs/adr/0125). */
     private fun onMerrinBoat() {
         val first = !StoryFlags.isSet(this, cz.uhk.macroflow.pokemon.cave.Swamp.VISITED_KEY)
@@ -3058,6 +3250,7 @@ class MakromonMapActivity : AppCompatActivity() {
             BiomeType.SMITHY to cz.uhk.macroflow.pokemon.cave.Smithy.TEXTS,
             BiomeType.TAVERN to cz.uhk.macroflow.pokemon.cave.Tavern.TEXTS,
             BiomeType.MEMORY_CRYPT to cz.uhk.macroflow.pokemon.cave.MemoryCrypt.TEXTS,
+            BiomeType.HOME to cz.uhk.macroflow.pokemon.cave.Home.TEXTS,
             BiomeType.ALCH_TOWER to cz.uhk.macroflow.pokemon.cave.AlchTower.TEXTS,
             BiomeType.TOWER_ICE to cz.uhk.macroflow.pokemon.cave.TowerIce.TEXTS,
             BiomeType.TOWER_FIRE to cz.uhk.macroflow.pokemon.cave.TowerFire.TEXTS,
@@ -5124,7 +5317,7 @@ class MakromonMapActivity : AppCompatActivity() {
             gamePrefs.edit().putBoolean("epilog_welcome", true).apply()
             mapWorld.postDelayed({ if (!isFinishing) showMapToast(cz.uhk.macroflow.pokemon.story.Epilogue.welcome(end)) }, 1200)
         }
-        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TAVERN, BiomeType.MEMORY_CRYPT,
+        val indoor = currentBiome.name.startsWith("TOWER_") || currentBiome in setOf(BiomeType.SMITHY, BiomeType.ARENA_HALL, BiomeType.ALCH_TOWER, BiomeType.TAVERN, BiomeType.MEMORY_CRYPT, BiomeType.HOME,
             BiomeType.CAVE_OPEN, BiomeType.CAVE_MAZE, BiomeType.MINES)
         if (indoor) return
         val mode = when (end) {

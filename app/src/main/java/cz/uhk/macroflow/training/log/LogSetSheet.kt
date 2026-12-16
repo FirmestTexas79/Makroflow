@@ -323,7 +323,8 @@ object LogSetSheet {
             v.rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             scope.launch {
                 WorkoutRepository.log(ctx.applicationContext, entity)
-                if (isPr) Toast.makeText(ctx, "Nový rekord: odhad 1RM ${rm(e1!!)} kg 🏆", Toast.LENGTH_LONG).show()
+                // trofej v Domově v Makrosvětě (docs/adr/0195)
+                if (isPr) Toast.makeText(ctx, "Nový rekord: odhad 1RM ${rm(e1!!)} kg 🏆\nV Makrosvětě na tebe doma čeká trofej.", Toast.LENGTH_LONG).show()
             }
         }
         dialog.show()

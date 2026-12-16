@@ -91,7 +91,9 @@ enum class BiomeType {
     /** Krypta vzpomínek pod Městem – Oltář vzpomínek, raid party (docs/adr/0175). */
     MEMORY_CRYPT,
     /** Rudná štola za jeskyňkou v Ozvěnovém kaňonu – Těžba v regionu 2 (docs/adr/0146). */
-    ORE_SHAFT
+    ORE_SHAFT,
+    /** Domov ve Městě – pokoj s trofejemi za osobní rekordy, truhla s Kapsou (docs/adr/0195). */
+    HOME
 }
 
 object BiomeRegistry {
@@ -251,6 +253,7 @@ object BiomeRegistry {
         BiomeDefinition(BiomeType.ROOT_HEART, R.drawable.root_heart, graphOf(cz.uhk.macroflow.pokemon.cave.RootHeart.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.RootHeart.MAP),
         BiomeDefinition(BiomeType.ALCH_TOWER, R.drawable.alch_tower, graphOf(cz.uhk.macroflow.pokemon.cave.AlchTower.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.AlchTower.MAP),
         BiomeDefinition(BiomeType.TAVERN, R.drawable.tavern, graphOf(cz.uhk.macroflow.pokemon.cave.Tavern.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Tavern.MAP),
+        BiomeDefinition(BiomeType.HOME, R.drawable.home_room, graphOf(cz.uhk.macroflow.pokemon.cave.Home.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.Home.MAP),
         BiomeDefinition(BiomeType.MEMORY_CRYPT, R.drawable.memory_crypt, graphOf(cz.uhk.macroflow.pokemon.cave.MemoryCrypt.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.MemoryCrypt.MAP),
         BiomeDefinition(BiomeType.ORE_SHAFT, R.drawable.ore_shaft, graphOf(cz.uhk.macroflow.pokemon.cave.OreShaft.MAP), questId = null, cave = cz.uhk.macroflow.pokemon.cave.OreShaft.MAP)
         ).associateBy { it.type }

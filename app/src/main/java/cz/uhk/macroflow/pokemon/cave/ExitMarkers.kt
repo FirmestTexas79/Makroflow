@@ -29,6 +29,7 @@ object ExitMarkers {
         // zóna 1 (grafové mapy na celou obrazovku)
         "TOWN" to listOf(Exit("les", "Louka", U), Exit(MemoryCrypt.DOOR_NODE, "Krypta", D)),
         "MEMORY_CRYPT" to listOf(Exit(MemoryCrypt.ENTRY_NODE, "Město", D)),
+        "HOME" to listOf(Exit(Home.ENTRY_NODE, "Město", D)),
         "MEADOW" to listOf(Exit("vstup_z_town", "Město", D), Exit("hory", "Hory", R), Exit("les_sever", "Hvozd", U)),
         "SMITHY" to listOf(Exit(Smithy.ENTRY_NODE, "Hory", D)),
         "MOUNTAINS" to listOf(Exit("vstup_z_meadow", "Louka", D), Exit("mine", "Starý důl", L), Exit("cave", "Jeskyně", R),
