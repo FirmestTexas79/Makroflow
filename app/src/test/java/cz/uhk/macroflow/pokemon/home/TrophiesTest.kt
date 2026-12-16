@@ -1,5 +1,7 @@
 package cz.uhk.macroflow.pokemon.home
 
+import cz.uhk.macroflow.training.body.Muscle
+import cz.uhk.macroflow.training.exercises.ExerciseLibrary
 import cz.uhk.macroflow.training.log.LoggedSet
 import cz.uhk.macroflow.training.log.SetKind
 import org.junit.Assert.assertEquals
@@ -75,6 +77,28 @@ class TrophiesTest {
         assertEquals(0, Trophies.rewardXp(0))
         assertEquals(Trophies.XP_PER_RECORD, Trophies.rewardXp(1))
         assertEquals(Trophies.MAX_REWARDED * Trophies.XP_PER_RECORD, Trophies.rewardXp(10))
+    }
+
+    @Test fun partiePodleHlavnichSvalu() {
+        assertEquals(Trophies.BodyPart.CHEST, Trophies.bodyPart(setOf(Muscle.CHEST, Muscle.FRONT_DELTS, Muscle.TRICEPS)))
+        assertEquals(Trophies.BodyPart.LEGS, Trophies.bodyPart(setOf(Muscle.HAMSTRINGS, Muscle.GLUTES, Muscle.LOWER_BACK)))
+        assertEquals(Trophies.BodyPart.BACK, Trophies.bodyPart(setOf(Muscle.LATS, Muscle.BICEPS)))
+        assertEquals(Trophies.BodyPart.SHOULDERS, Trophies.bodyPart(setOf(Muscle.FRONT_DELTS)))
+        assertEquals(Trophies.BodyPart.ARMS, Trophies.bodyPart(setOf(Muscle.TRICEPS)))
+        assertEquals(Trophies.BodyPart.CORE, Trophies.bodyPart(setOf(Muscle.ABS)))
+        assertEquals(Trophies.BodyPart.OTHER, Trophies.bodyPart(null))
+        // každý cvik knihovny dostane partii a obrázek
+        ExerciseLibrary.ALL.forEach { e -> assertTrue(e.id, Trophies.bodyPart(e.primary) != Trophies.BodyPart.OTHER) }
+        assertEquals("home_trophy_gold", Trophies.BodyPart.CHEST.drawable(Trophies.Tier.GOLD))
+        assertEquals("home_trophy_wings_silver", Trophies.BodyPart.BACK.drawable(Trophies.Tier.SILVER))
+    }
+
+    @Test fun vahyZLiberNaPulKila() {
+        assertEquals(72.5, Trophies.displayKg(72.57), 0.0)       // 160 lb
+        assertEquals(18.0, Trophies.displayKg(18.14), 0.0)       // 40 lb
+        assertEquals(61.25, Trophies.displayKg(61.25), 0.0)      // kotouče po 1,25
+        assertEquals(80.0, Trophies.displayKg(80.0), 0.0)
+        assertEquals("72,5 kg × 8", Trophies.setLabel(set(1, 72.57, 8)))
     }
 
     @Test fun textyCesky() {

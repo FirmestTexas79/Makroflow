@@ -174,113 +174,15 @@ class QuestJournalFragment : Fragment() {
 
     private fun toast(msg: String) = android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
 
-    private fun renderPocket() {
-        val ctx = context?.applicationContext ?: return
-        val PA = cz.uhk.macroflow.pokemon.bag.PocketActions
-        val SS = cz.uhk.macroflow.pokemon.skills.SkillStore
-        viewLifecycleOwner.lifecycleScope.launch {
-            data class P(val mons: List<CapturedMakromonEntity>, val team: List<Int>, val slots: Int, val active: Long)
-            val d = withContext(Dispatchers.IO) {
-                P(AppDatabase.getDatabase(ctx).capturedMakromonDao().getAllCaught(), SS.team(ctx), SS.state(ctx).teamSlots, PA.activeCaughtDate(ctx))
-            }
-            if (!isAdded) return@launch
-            // akce běží mimo hlavní vlákno, pak se stránka překreslí
-            fun act(block: () -> String?) = viewLifecycleOwner.lifecycleScope.launch {
-                val msg = withContext(Dispatchers.IO) { block() }
-                if (!isAdded) return@launch
-                msg?.let { toast(it) }
-                renderPocket()
-            }
-            cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.pocket(rootView.findViewById(R.id.llPocket), rootView as FrameLayout,
-                d.mons, d.team, d.slots, d.active, object : cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.PocketCallbacks {
-                    override fun toggleTeam(m: CapturedMakromonEntity) = act {
-                        when (val r = PA.toggleTeam(ctx, m, d.mons)) {
-                            is cz.uhk.macroflow.pokemon.bag.PocketActions.TeamResult.Added -> "${m.name} je v týmu (${r.size}/${r.slots})."
-                            cz.uhk.macroflow.pokemon.bag.PocketActions.TeamResult.Removed -> "${m.name} odešel z týmu."
-                            is cz.uhk.macroflow.pokemon.bag.PocketActions.TeamResult.Full ->
-                                "Tým je plný (${r.slots}/${r.slots}). Další místo odemkneš ve stromu Chytání."
-                        }
-                    }.let { }
-                    override fun makeActive(m: CapturedMakromonEntity) = act { PA.makeActive(ctx, m); "★ ${m.name} je parťák na liště." }.let { }
-                    override fun toggleLock(m: CapturedMakromonEntity) = act { PA.toggleLock(ctx, m); if (m.isLocked) "🔒 ${m.name} zamčen." else "${m.name} odemčen." }.let { }
-                    override fun release(m: CapturedMakromonEntity) = act { if (PA.release(ctx, m)) "${m.name} se vrátil do divočiny." else "Zamčeného Makromona pustit nejde." }.let { }
-                })
-        }
+    /** Kapsa a Batoh – společné s obrazovkou Kapsy (docs/adr/0196). */
+    private val collection by lazy {
+        cz.uhk.macroflow.pokemon.bag.CollectionHost(this, { rootView as? FrameLayout },
+            { rootView.findViewById<LinearLayout>(R.id.llPocket) }, { rootView.findViewById<LinearLayout>(R.id.llBag) })
     }
 
-    private fun renderBag() {
-        val ctx = context?.applicationContext ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val counts = withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.skills.SkillStore.counts(ctx) } +
-                (if (cz.uhk.macroflow.pokemon.story.MemoryBookStore.hasBook(ctx)) mapOf(cz.uhk.macroflow.pokemon.story.MemoryBook.ITEM_ID to 1) else emptyMap()) +
-                (if (cz.uhk.macroflow.pokemon.story.StoryFlags.isSet(ctx, cz.uhk.macroflow.pokemon.story.Masters.INVITE_KEY)) mapOf(cz.uhk.macroflow.pokemon.story.Masters.INVITE_ID to 1) else emptyMap())
-            if (!isAdded) return@launch
-            cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.bag(rootView.findViewById(R.id.llBag), rootView as FrameLayout, counts,
-                readText = { item -> bagReadText(item.id) },
-                onUse = { item ->
-                    if (item.id == cz.uhk.macroflow.pokemon.story.MemoryBook.ITEM_ID) cz.uhk.macroflow.pokemon.story.MemoryBookStore.showBook(rootView as FrameLayout, viewLifecycleOwner)
-                    if (item.id == cz.uhk.macroflow.pokemon.bag.BagItems.LURE_LAMP) viewLifecycleOwner.lifecycleScope.launch {
-                        val ok = withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.bag.PocketActions.useLureLamp(ctx) }
-                        if (!isAdded) return@launch
-                        toast(if (ok) "👻 Spooky Plate aktivován!" else "Spooky Plate už je aktivní.")
-                        renderBag()
-                    }
-                    cz.uhk.macroflow.pokemon.boost.RareBoost.from(item.id)?.let { feedBoost(it) }
-                })
-        }
-    }
+    private fun renderPocket() = collection.renderPocket()
 
-    /** Rare nakopávač (docs/adr/0086): výběr Makromona z Kapsy, použití, případně evoluce. */
-    private fun feedBoost(boost: cz.uhk.macroflow.pokemon.boost.RareBoost) {
-        val ctx = context?.applicationContext ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val (mons, team) = withContext(Dispatchers.IO) {
-                AppDatabase.getDatabase(ctx).capturedMakromonDao().getAllCaught() to cz.uhk.macroflow.pokemon.skills.SkillStore.team(ctx)
-            }
-            if (!isAdded) return@launch
-            cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.pickMakromon(rootView as FrameLayout, boost, mons, team) { m ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val result = withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.bag.PocketActions.feedBoost(ctx, boost, m) }
-                    if (!isAdded) return@launch
-                    when (result) {
-                        cz.uhk.macroflow.pokemon.bag.PocketActions.FeedResult.AtMaxLevel -> toast("${m.name} je na maximálním levelu.")
-                        cz.uhk.macroflow.pokemon.bag.PocketActions.FeedResult.NoItem -> toast("${boost.label} už nemáš.")
-                        is cz.uhk.macroflow.pokemon.bag.PocketActions.FeedResult.Fed -> {
-                            toast(if (result.newLevel > result.oldLevel) "⚡ ${m.name} má level ${result.newLevel}!"
-                                else "⚡ ${m.name} získal zkušenosti.")
-                            renderBag()
-                            if (m.makromonId == cz.uhk.macroflow.pokemon.evolution.SpirraEvolution.SPIRRA_ID) {
-                                (activity as? androidx.appcompat.app.AppCompatActivity)?.let { cz.uhk.macroflow.pokemon.evolution.SpirraEvolutionFlow.check(it) }
-                            } else if (cz.uhk.macroflow.pokemon.boost.RareBoost.evolutionDue(result.oldLevel, result.newLevel, result.evolveLevel)) {
-                                val target = MakromonGrowthManager.getProfile(m.makromonId)?.evolutionToId.orEmpty()
-                                if (target.isNotEmpty()) {
-                                    val move = MakromonGrowthManager.getNewMoveForLevel(target, result.evolveLevel)
-                                        ?: MakromonGrowthManager.getNewMoveForLevel(target, 1)
-                                    EvolutionDialog(requireContext(), m.id, m.makromonId, target, move) { renderBag() }.show()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Text čitelných předmětů (stejný jako v inventáři). */
-    private fun bagReadText(id: String): String {
-        return when (id) {
-            cz.uhk.macroflow.pokemon.story.SecretGrove.DIARY_ID ->
-                cz.uhk.macroflow.pokemon.story.SecretGrove.DIARY_PAGES.joinToString("\n\n") { (title, body) -> "$title\n$body" }
-            cz.uhk.macroflow.pokemon.story.Insight.PAGES_ITEM -> {
-                val flags = cz.uhk.macroflow.pokemon.story.StoryFlags.all(requireContext())
-                val insight = cz.uhk.macroflow.pokemon.story.Insight.level(flags)
-                cz.uhk.macroflow.pokemon.story.Insight.foundPages(flags)
-                    .joinToString("\n\n────────\n\n") { cz.uhk.macroflow.pokemon.story.Insight.render(it.text, insight) }
-                    .ifEmpty { "Listy jsou prázdné." }
-            }
-            else -> ""
-        }
-    }
+    private fun renderBag() = collection.renderBag()
 
     private var dexMode = cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.DexMode.DEX
 

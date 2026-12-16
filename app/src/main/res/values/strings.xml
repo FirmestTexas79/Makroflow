@@ -76,11 +76,6 @@
     <string name="pokedex_btn_evo_test">Test Evoluce</string>
     <string name="pokedex_list_separator">VŠICHNI MAKROMONI</string>
 
-    <string name="inv_label">MŮJ INVENTÁŘ</string>
-    <string name="inv_title">Kapsa a\nBatoh</string>
-    <string name="inv_subtitle">Chycení Makromoni a herní předměty.</string>
-    <string name="inv_tab_pocket">Makromoni</string>
-    <string name="inv_tab_backpack">Batoh</string>
 
     <string name="checkin_label">RANNÍ RITUÁL</string>
     <string name="checkin_weight_hint">Dnešní váha</string>

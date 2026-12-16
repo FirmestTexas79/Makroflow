@@ -63,6 +63,46 @@ class WoodPanelDrawable(private val u: Float, private val parchment: Boolean = t
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
+/**
+ * Podlaha z tmavých prken jako pozadí celé obrazovky (Kapsa a Batoh, docs/adr/0196): vodorovná prkna po 12 art px,
+ * světlá horní hrana, spáry, léta a hřebíky. [u] = velikost art pixelu v px.
+ */
+class PlankDrawable(private val u: Float) : Drawable() {
+    private val p = Paint().apply { isAntiAlias = false }
+    private val tones = intArrayOf(0xFF5A3A1E.toInt(), 0xFF4E321A.toInt(), 0xFF563820.toInt())
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        fun rect(x0: Float, y0: Float, x1: Float, y1: Float, col: Int) { p.color = col; canvas.drawRect(x0, y0, x1, y1, p) }
+        val h = 12 * u
+        var y = b.top.toFloat(); var row = 0
+        while (y < b.bottom) {
+            val base = tones[row % tones.size]
+            rect(b.left.toFloat(), y, b.right.toFloat(), y + h, base)
+            rect(b.left.toFloat(), y, b.right.toFloat(), y + u, 0xFF71492A.toInt())             // světlo na hraně
+            rect(b.left.toFloat(), y + h - u, b.right.toFloat(), y + h, 0xFF2E1B0E.toInt())     // spára
+            // svislé spáry prken (posunuté po řadách) s hřebíky
+            val len = 46 * u
+            var x = b.left - ((row * 17) % 46) * u
+            while (x < b.right) {
+                rect(x, y, x + u, y + h - u, 0xFF2E1B0E.toInt())
+                rect(x + 2 * u, y + 2 * u, x + 3 * u, y + 3 * u, 0xFF8A6A48.toInt())
+                rect(x + 2 * u, y + h - 4 * u, x + 3 * u, y + h - 3 * u, 0xFF8A6A48.toInt())
+                // léta
+                rect(x + 9 * u, y + 4 * u, x + 21 * u, y + 5 * u, 0xFF4A2E17.toInt())
+                rect(x + 27 * u, y + 7 * u, x + 37 * u, y + 8 * u, 0xFF4A2E17.toInt())
+                x += len
+            }
+            y += h; row++
+        }
+    }
+
+    override fun setAlpha(alpha: Int) { p.alpha = alpha }
+    override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.OPAQUE
+}
+
 /** Malé pomocníky pro stavbu dřevěných menu v kódu. */
 class WoodUi(val ctx: Context) {
     val dp = ctx.resources.displayMetrics.density

@@ -1,5 +1,6 @@
 package cz.uhk.macroflow.pokemon.home
 
+import cz.uhk.macroflow.training.body.Muscle
 import cz.uhk.macroflow.training.log.LoggedSet
 import cz.uhk.macroflow.training.log.Progression
 import java.time.LocalDate
@@ -20,6 +21,36 @@ object Trophies {
     enum class Tier(val label: String, val drawable: String) {
         BRONZE("Bronzová", "home_trophy_bronze"), SILVER("Stříbrná", "home_trophy_silver"), GOLD("Zlatá", "home_trophy_gold")
     }
+
+    /**
+     * Partie podle hlavních svalů cviku (docs/adr/0196): rozhoduje o tvaru trofeje a o záložce v přehledu.
+     * Vyhrává partie s nejvíc hlavními svaly, při shodě pořadí výčtu (bench = hrudník, mrtvý tah = nohy).
+     */
+    enum class BodyPart(val label: String, val shape: String) {
+        CHEST("Hrudník", "cup"), BACK("Záda", "wings"), LEGS("Nohy", "pillar"), SHOULDERS("Ramena", "orb"),
+        ARMS("Ruce", "dumbbell"), CORE("Střed těla", "star"), OTHER("Ostatní", "shield");
+
+        /** Jméno obrázku: pohár hrudníku má původní jména home_trophy_<kov>. */
+        fun drawable(tier: Tier): String = if (shape == "cup") tier.drawable else tier.drawable.replace("home_trophy_", "home_trophy_${shape}_")
+    }
+
+    fun bodyPart(primary: Set<Muscle>?): BodyPart {
+        if (primary.isNullOrEmpty()) return BodyPart.OTHER
+        fun of(m: Muscle) = when (m) {
+            Muscle.CHEST -> BodyPart.CHEST
+            Muscle.LATS, Muscle.TRAPS, Muscle.LOWER_BACK -> BodyPart.BACK
+            Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES, Muscle.CALVES -> BodyPart.LEGS
+            Muscle.FRONT_DELTS, Muscle.REAR_DELTS -> BodyPart.SHOULDERS
+            Muscle.BICEPS, Muscle.TRICEPS, Muscle.FOREARMS -> BodyPart.ARMS
+            Muscle.ABS, Muscle.OBLIQUES -> BodyPart.CORE
+        }
+        val counts = primary.groupingBy { of(it) }.eachCount()
+        return counts.entries.sortedWith(compareByDescending<Map.Entry<BodyPart, Int>> { it.value }.thenBy { it.key.ordinal }).first().key
+    }
+
+    /** Trofeje po partiích v pořadí výčtu, jen neprázdné. */
+    fun byPart(trophies: List<Trophy>, partOf: (String) -> BodyPart): Map<BodyPart, List<Trophy>> =
+        trophies.groupBy { partOf(it.exerciseId) }.toSortedMap(compareBy { it.ordinal })
 
     data class RecordEvent(val exerciseId: String, val day: Int, val set: LoggedSet, val estimate: Double, val previous: Double) {
         val key get() = "$exerciseId@$day"
@@ -71,8 +102,17 @@ object Trophies {
 
     // ── texty ──
 
-    /** „80 kg × 5“ (kila bez zbytečných nul, desetinná čárka). */
-    fun setLabel(s: LoggedSet): String = "${kg(s.weightKg)} kg × ${s.reps}"
+    /** „80 kg × 5“ (kila bez zbytečných nul, desetinná čárka, váhy z liber na půl kila). */
+    fun setLabel(s: LoggedSet): String = "${kg(displayKg(s.weightKg))} kg × ${s.reps}"
+
+    /**
+     * Váha pro oči: kotouče po čtvrt kile zůstanou (61,25), jinak se zaokrouhlí na půl kila – stroje a kladky
+     * v librách dávají 72,57 kg (160 lb), to se ukáže jako 72,5.
+     */
+    fun displayKg(v: Double): Double {
+        val q = v * 4
+        return if (kotlin.math.abs(q - Math.round(q)) < 0.01) Math.round(q) / 4.0 else Math.round(v * 2) / 2.0
+    }
 
     /** „12. 12.“, z jiného roku „12. 12. 2025“. */
     fun dateLabel(day: Int, today: Int): String {

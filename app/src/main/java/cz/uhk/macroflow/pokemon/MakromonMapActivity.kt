@@ -2611,11 +2611,13 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun partnerName(m: CapturedMakromonEntity?): String =
         m?.name?.trim()?.lowercase()?.replaceFirstChar { it.uppercase() }?.takeIf { it.isNotEmpty() } ?: "Parťák"
 
-    private fun trophyRes(tier: cz.uhk.macroflow.pokemon.home.Trophies.Tier): Int = when (tier) {
-        cz.uhk.macroflow.pokemon.home.Trophies.Tier.BRONZE -> R.drawable.home_trophy_bronze
-        cz.uhk.macroflow.pokemon.home.Trophies.Tier.SILVER -> R.drawable.home_trophy_silver
-        cz.uhk.macroflow.pokemon.home.Trophies.Tier.GOLD -> R.drawable.home_trophy_gold
-    }
+    /** Obrázek trofeje: tvar podle partie cviku, kov podle počtu rekordů (docs/adr/0196). */
+    private fun trophyRes(t: cz.uhk.macroflow.pokemon.home.Trophies.Trophy): Int =
+        resources.getIdentifier(partOf(t.exerciseId).drawable(t.tier), "drawable", packageName).takeIf { it != 0 } ?: when (t.tier) {
+            cz.uhk.macroflow.pokemon.home.Trophies.Tier.BRONZE -> R.drawable.home_trophy_bronze
+            cz.uhk.macroflow.pokemon.home.Trophies.Tier.SILVER -> R.drawable.home_trophy_silver
+            cz.uhk.macroflow.pokemon.home.Trophies.Tier.GOLD -> R.drawable.home_trophy_gold
+        }
 
     private fun exerciseName(id: String): String = cz.uhk.macroflow.training.exercises.ExerciseLibrary.byId(id)?.name ?: id
 
@@ -2642,7 +2644,7 @@ class MakromonMapActivity : AppCompatActivity() {
             trophyViews.clear()
             T.shelf(trophies).forEachIndexed { i, t ->
                 val (x, y) = H.SLOTS[i]
-                val v = artImage(listOf(trophyRes(t.tier)), 0, H.TROPHY_W, H.TROPHY_H, x - H.TROPHY_W / 2, y - H.TROPHY_H + 1, 1.5f).apply {
+                val v = artImage(listOf(trophyRes(t)), 0, H.TROPHY_W, H.TROPHY_H, x - H.TROPHY_W / 2, y - H.TROPHY_H + 1, 1.5f).apply {
                     pivotX = H.TROPHY_W * worldScale / 2f; pivotY = H.TROPHY_H * worldScale.toFloat()
                 }
                 addDecor(v); trophyViews[t.exerciseId] = v
@@ -2735,7 +2737,18 @@ class MakromonMapActivity : AppCompatActivity() {
         }
     }
 
-    /** Trofejní police: všechny trofeje (nejen šest na polici) s cvikem, sérií, datem a počtem rekordů. */
+    private var shelfPart: cz.uhk.macroflow.pokemon.home.Trophies.BodyPart? = null
+
+    private fun partOf(exerciseId: String) = cz.uhk.macroflow.pokemon.home.Trophies.bodyPart(
+        cz.uhk.macroflow.training.exercises.ExerciseLibrary.byId(exerciseId)?.primary)
+
+    private fun trophyBitmap(t: cz.uhk.macroflow.pokemon.home.Trophies.Trophy): android.graphics.drawable.BitmapDrawable =
+        android.graphics.drawable.BitmapDrawable(resources, pixelBitmap(trophyRes(t))).apply { isFilterBitmap = false }
+
+    /**
+     * Trofejní police (docs/adr/0196): záložky po partiích (Hrudník, Záda, Nohy…) s počtem, pod nimi mřížka trofejí
+     * po třech; klepnutí na trofej otevře detail se sérií, datem, 1RM a tím, kolik rekordů chybí do dalšího kovu.
+     */
     private fun showTrophyShelf() {
         val T = cz.uhk.macroflow.pokemon.home.Trophies
         val H = cz.uhk.macroflow.pokemon.cave.Home
@@ -2743,25 +2756,77 @@ class MakromonMapActivity : AppCompatActivity() {
         val today = java.time.LocalDate.now().toEpochDay().toInt()
         val noun = when (trophies.size) { 1 -> "trofej"; in 2..4 -> "trofeje"; else -> "trofejí" }
         val sub = if (trophies.isEmpty()) null else "${trophies.size} $noun, ${T.recordsCount(trophies.sumOf { it.breaks })}"
-        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), H.SHELF_TITLE, sub) { ui, body, _ ->
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, H.SHELF_TITLE, sub) { ui, body, _ ->
             if (trophies.isEmpty()) { body.addView(ui.text(H.EMPTY_SHELF, 16f)); return@show }
-            trophies.forEach { t ->
-                val card = cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.card(ui)
-                card.gravity = Gravity.CENTER_VERTICAL
-                card.addView(ImageView(this).apply {
-                    setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, pixelBitmap(trophyRes(t.tier))).apply { isFilterBitmap = false })
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    layoutParams = ui.lp(ui.px(30f), ui.px(42f)).apply { marginEnd = ui.px(12f) }
-                    contentDescription = "${t.tier.label} trofej"
-                })
-                val col = ui.column().apply { layoutParams = ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
-                col.addView(ui.text(exerciseName(t.exerciseId), 19f))
-                col.addView(ui.text("${T.setLabel(t.latest.set)}, ${T.dateLabel(t.latest.day, today)}", 16f, ui.rust))
-                col.addView(ui.text("1RM ≈ ${T.rmLabel(t.latest.estimate)} kg (dřív ${T.rmLabel(t.latest.previous)}) · " +
-                    "${t.tier.label}, ${T.recordsCount(t.breaks)}", 14f, ui.inkSoft))
-                card.addView(col)
-                body.addView(card)
+            val groups = T.byPart(trophies) { partOf(it) }
+            var selected = shelfPart?.takeIf { it in groups } ?: groups.keys.first()
+            val tabs = ui.row()
+            val content = ui.column()
+            fun render() {
+                tabs.removeAllViews(); content.removeAllViews()
+                groups.forEach { (part, list) ->
+                    val on = part == selected
+                    tabs.addView(ui.text("${part.label} ${list.size}", 16f, if (on) ui.cream else ui.ink, Gravity.CENTER).apply {
+                        background = if (on) cz.uhk.macroflow.pokemon.skills.ui.WoodPanelDrawable(1.5f * ui.dp, parchment = false)
+                            else cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable.slot(1.5f * ui.dp)
+                        setPadding(ui.px(10f), ui.px(5f), ui.px(10f), ui.px(6f))
+                        contentDescription = "${part.label}: ${list.size}"
+                        setOnClickListener { selected = part; shelfPart = part; render() }
+                    }, ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = ui.px(6f) })
+                }
+                val tiles = groups.getValue(selected).map { t ->
+                    ui.column().apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        background = cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable.slot(1.5f * ui.dp)
+                        setPadding(ui.px(4f), ui.px(8f), ui.px(4f), ui.px(8f))
+                        contentDescription = "${t.tier.label} trofej: ${exerciseName(t.exerciseId)}"
+                        setOnClickListener { showTrophyDetail(t) }
+                        addView(ImageView(this@MakromonMapActivity).apply {
+                            setImageDrawable(trophyBitmap(t)); scaleType = ImageView.ScaleType.FIT_CENTER
+                        }, ui.lp(ui.px(36f), ui.px(51f)))
+                        addView(ui.text(exerciseName(t.exerciseId), 14f, ui.ink, Gravity.CENTER).apply {
+                            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, ui.px(4f), 0, 0)
+                        }, ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                        addView(ui.text(T.setLabel(t.latest.set), 14f, ui.rust, Gravity.CENTER),
+                            ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                    }
+                }
+                cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.grid(content, ui, tiles, 3)
             }
+            body.addView(android.widget.HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false; addView(tabs)
+            }, ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(10f) })
+            body.addView(content)
+            render()
+        }
+    }
+
+    /** Detail trofeje: série, datum, odhad 1RM proti předchozímu rekordu, kov a kolik rekordů chybí do dalšího. */
+    private fun showTrophyDetail(t: cz.uhk.macroflow.pokemon.home.Trophies.Trophy) {
+        val T = cz.uhk.macroflow.pokemon.home.Trophies
+        val today = java.time.LocalDate.now().toEpochDay().toInt()
+        val root = findViewById<FrameLayout>(R.id.mapRootContainer)
+        cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(root, exerciseName(t.exerciseId), partOf(t.exerciseId).label) { ui, body, _ ->
+            val top = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+            val frame = FrameLayout(this).apply { background = cz.uhk.macroflow.pokemon.skills.ui.BevelDrawable.slot(2f * ui.dp) }
+            frame.addView(ImageView(this).apply { setImageDrawable(trophyBitmap(t)); scaleType = ImageView.ScaleType.FIT_CENTER },
+                FrameLayout.LayoutParams(ui.px(48f), ui.px(68f), Gravity.CENTER))
+            top.addView(frame, ui.lp(ui.px(76f), ui.px(90f)))
+            val info = ui.column().apply { setPadding(ui.px(12f), 0, 0, 0) }
+            info.addView(ui.text(T.setLabel(t.latest.set), 24f, ui.rust))
+            info.addView(ui.text("Rekord z ${T.dateLabel(t.latest.day, today)}", 16f, ui.ink))
+            info.addView(ui.text("1RM ≈ ${T.rmLabel(t.latest.estimate)} kg (dřív ${T.rmLabel(t.latest.previous)} kg)", 15f, ui.inkSoft))
+            top.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            body.addView(top)
+            val next = when (t.tier) {
+                cz.uhk.macroflow.pokemon.home.Trophies.Tier.BRONZE -> "Do stříbrné chybí ${T.recordsCount(3 - t.breaks)}."
+                cz.uhk.macroflow.pokemon.home.Trophies.Tier.SILVER -> "Do zlaté chybí ${T.recordsCount(6 - t.breaks)}."
+                cz.uhk.macroflow.pokemon.home.Trophies.Tier.GOLD -> "Nejvyšší kov – každý další rekord ho jen vyleští."
+            }
+            body.addView(ui.text("${t.tier.label} trofej, ${T.recordsCount(t.breaks)}. $next", 16f, ui.ink).apply { setPadding(0, ui.px(12f), 0, 0) })
+            body.addView(ui.spacer(12f))
+            body.addView(ui.button("Zpět na polici") { showTrophyShelf() })
         }
     }
 

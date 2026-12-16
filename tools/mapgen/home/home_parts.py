@@ -38,37 +38,144 @@ def ramp(r, v):
     return r[int(np.clip(round(v * (len(r) - 1)), 0, len(r) - 1))]
 
 
-def trophy(metal):
-    """Pohár s uchy na stopce, dole dřevěný podstavec se štítkem. Světlo zleva shora: lesk vlevo nahoře."""
-    R = METALS[metal]
-    s = Spr(TROPHY_W, TROPHY_H)
-    # podstavec 12×4
+def _plinth(s, R):
+    """Dřevěný podstavec 10 × 4 se štítkem z kovu trofeje (společný pro všechny tvary)."""
     for y in range(13, 17):
         for x in range(1, 11):
             col = DWOOD[4] if y == 13 else DWOOD[3] if x < 6 else DWOOD[2]
             if y == 16: col = DWOOD[1]
             s.px(x, y, col)
-    s.hline(4, 7, 14, R[3]); s.px(4, 14, R[4]); s.hline(4, 7, 15, R[2])        # štítek
-    # stopka a noha
+    s.hline(4, 7, 14, R[3]); s.px(4, 14, R[4]); s.hline(4, 7, 15, R[2])
+
+
+def _stem(s, R, y0=9):
     s.hline(4, 7, 12, R[2]); s.px(4, 12, R[3])
-    s.vline(5, 9, 11, R[3]); s.vline(6, 9, 11, R[1])
-    # číše (polokoule)
+    s.vline(5, y0, 11, R[3]); s.vline(6, y0, 11, R[1])
+
+
+def _shade(R, x, y, cx, hw, base=0.78, k=0.42):
+    dx = x + .5 - cx
+    return _pick(R, max(0.0, min(1.0, base - dx / max(hw, 0.5) * k)), x, y)
+
+
+def _cup(s, R):
+    """Pohár s uchy (hrudník)."""
     for y in range(1, 9):
         hw = 4.6 if y < 4 else 4.6 - (y - 3) * 0.75
         for x in range(12):
             dx = x + .5 - 6
             if abs(dx) <= hw:
                 v = 0.78 - dx / hw * 0.42 - (y - 1) * 0.03
-                if y == 1: v = 0.95 if dx < 0 else 0.6                               # okraj
+                if y == 1: v = 0.95 if dx < 0 else 0.6
                 s.px(x, y, _pick(R, max(0.0, min(1.0, v)), x, y))
-    s.hline(2, 9, 2, R[1]); s.px(2, 2, R[2])                                           # vnitřek číše
-    s.px(3, 3, R[5]); s.px(3, 4, R[5]); s.px(4, 3, R[4])                               # lesk
-    # ucha
-    for (x, y) in ((0, 3), (0, 4), (0, 5), (1, 6)):
-        s.px(x, y, R[3])
-    for (x, y) in ((11, 3), (11, 4), (11, 5), (10, 6)):
-        s.px(x, y, R[1])
-    if metal == "gold":                                                                # zlatá má hvězdu na čele
+    s.hline(2, 9, 2, R[1]); s.px(2, 2, R[2])
+    s.px(3, 3, R[5]); s.px(3, 4, R[5]); s.px(4, 3, R[4])
+    for (x, y) in ((0, 3), (0, 4), (0, 5), (1, 6)): s.px(x, y, R[3])
+    for (x, y) in ((11, 3), (11, 4), (11, 5), (10, 6)): s.px(x, y, R[1])
+    _stem(s, R)
+
+
+def _wings(s, R):
+    """Rozepjatá křídla nad koulí (záda – široký zádový)."""
+    rows = {1: (0, 2, 9, 11), 2: (0, 3, 8, 11), 3: (0, 4, 7, 11), 4: (1, 5, 6, 10), 5: (2, 5, 6, 9), 6: (3, 5, 6, 8)}
+    for y, (a0, a1, b0, b1) in rows.items():
+        for x in range(a0, a1 + 1):
+            s.px(x, y, R[4] if (x + y) % 3 else R[5])                                 # levé křídlo ve světle
+        for x in range(b0, b1 + 1):
+            s.px(x, y, R[2] if (x + y) % 3 else R[3])                                 # pravé ve stínu
+    for y in (2, 4):                                                                  # pera
+        s.px(1, y, R[3]); s.px(10, y, R[1])
+    sphere(s, 6, 8, 2.2, 2.0, R, amb=0.3)
+    s.px(5, 7, R[5])
+    _stem(s, R, 10)
+
+
+def _pillar(s, R):
+    """Antický sloup s hlavicí a hvězdou nahoře (nohy – nosné pilíře)."""
+    s.hline(2, 9, 2, R[4]); s.hline(2, 9, 3, R[2]); s.px(2, 2, R[5])                  # hlavice
+    for y in range(4, 11):
+        for x in range(3, 9):
+            col = _shade(R, x, y, 6, 3)
+            if x in (4, 6): col = R[1] if x == 6 else R[3]                            # kanelury
+            s.px(x, y, col)
+    s.hline(2, 9, 11, R[3]); s.hline(2, 9, 12, R[1]); s.px(2, 11, R[4])              # patka
+    s.px(6, 0, R[5]); s.px(5, 1, R[4]); s.px(6, 1, R[5]); s.px(7, 1, R[3])           # hvězdička
+
+
+def _orb(s, R):
+    """Koule na trojnožce (ramena – „balvany“)."""
+    for y in range(0, 10):                                                            # koule bez ditheru: hladký kov
+        for x in range(12):
+            dx, dy = (x + .5 - 6) / 4.5, (y + .5 - 5) / 4.5
+            d2 = dx * dx + dy * dy
+            if d2 > 1: continue
+            v = 0.25 + 0.75 * max(0.0, -dx * 0.55 - dy * 0.55 + math.sqrt(1 - d2) * 0.62)
+            s.px(x, y, R[int(np.clip(round(v * 5), 1, 5))])
+    s.px(4, 2, R[5]); s.px(3, 3, R[5])
+    s.hline(3, 8, 10, R[3]); s.px(3, 11, R[3]); s.px(8, 11, R[1]); s.vline(5, 10, 12, R[3]); s.vline(6, 10, 12, R[1])
+    s.hline(4, 7, 12, R[2])
+
+
+def _dumbbell(s, R):
+    """Jednoručka na stojánku (ruce)."""
+    for hx in (1, 8):                                                                 # kotouče
+        for y in range(2, 9):
+            for x in range(hx, hx + 3):
+                col = R[4] if x == hx else R[3] if x == hx + 1 else R[1]
+                if y in (2, 8): col = R[2] if y == 8 else R[4]
+                s.px(x, y, col)
+    s.hline(4, 7, 4, R[5]); s.hline(4, 7, 5, R[3]); s.hline(4, 7, 6, R[2])           # rukojeť
+    s.px(1, 2, R[5])
+    s.vline(5, 9, 11, R[3]); s.vline(6, 9, 11, R[1]); s.hline(4, 7, 12, R[2])
+
+
+def _star(s, R):
+    """Pěticípá hvězda (střed těla)."""
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        r = 5.6 if i % 2 == 0 else 2.4
+        pts.append((6 + r * math.cos(a), 5.6 + r * math.sin(a)))
+
+    def inside(px_, py_):
+        c_ = False
+        for i in range(10):
+            (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % 10]
+            if (y1 > py_) != (y2 > py_) and px_ < (x2 - x1) * (py_ - y1) / (y2 - y1) + x1:
+                c_ = not c_
+        return c_
+    for y in range(0, 11):
+        for x in range(12):
+            if inside(x + .5, y + .5):
+                s.px(x, y, _shade(R, x, y, 6, 5, base=0.8 - (y - 5) * 0.02))
+    s.px(5, 3, R[5]); s.px(5, 4, R[5])
+    _stem(s, R, 10)
+
+
+def _shield(s, R):
+    """Štít s pruhem (ostatní cviky)."""
+    for y in range(1, 11):
+        hw = 4.5 if y < 6 else 4.5 - (y - 5) * 0.85
+        for x in range(12):
+            if abs(x + .5 - 6) <= hw:
+                s.px(x, y, _shade(R, x, y, 6, hw))
+    for y in range(2, 10):
+        if abs(6.0 - 6) <= 4: s.px(6, y, R[1]); s.px(5, y, R[4])
+    s.hline(2, 9, 1, R[5])
+    _stem(s, R, 11)
+
+
+SHAPES = {"cup": _cup, "wings": _wings, "pillar": _pillar, "orb": _orb, "dumbbell": _dumbbell, "star": _star, "shield": _shield}
+
+
+def trophy(metal, shape="cup"):
+    """Trofej: tvar podle partie (cup hrudník, wings záda, pillar nohy, orb ramena, dumbbell ruce, star střed těla,
+    shield ostatní), kov podle počtu rekordů. Světlo zleva shora, dřevěný podstavec se štítkem."""
+    R = METALS[metal]
+    s = Spr(TROPHY_W, TROPHY_H)
+    _plinth(s, R)
+    SHAPES[shape](s, R)
+    if metal == "gold" and shape == "cup":
         s.px(6, 5, R[5]); s.px(5, 5, R[4]); s.px(7, 5, R[4]); s.px(6, 4, R[4]); s.px(6, 6, R[4])
     return selout(s, 0.55, 0.85)
 

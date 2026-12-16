@@ -197,7 +197,15 @@ L.darken(img, vg, 0.7, (10, 4, 6), dither=True, steps=10)
 
 Image.fromarray(img[:, :, :3]).save(os.path.join(DRAW, "home_room.png"))
 for metal in ("bronze", "silver", "gold"):
-    Image.fromarray(H.trophy(metal).a, "RGBA").save(os.path.join(DRAW, f"home_trophy_{metal}.png"))
+    for shape in H.SHAPES:
+        name = f"home_trophy_{metal}.png" if shape == "cup" else f"home_trophy_{shape}_{metal}.png"
+        Image.fromarray(H.trophy(metal, shape).a, "RGBA").save(os.path.join(DRAW, name))
+# arch všech tvarů pro kontrolu
+sheet = Image.new("RGBA", (len(H.SHAPES) * 16, 3 * 20), (60, 40, 24, 255))
+for j, metal in enumerate(("bronze", "silver", "gold")):
+    for i, shape in enumerate(H.SHAPES):
+        sheet.alpha_composite(Image.fromarray(H.trophy(metal, shape).a, "RGBA"), (i * 16 + 2, j * 20 + 2))
+sheet.resize((sheet.width * 6, sheet.height * 6), Image.NEAREST).save(os.path.join(HERE, "home_trophies_sheet.png"))
 
 CELL = 2
 walk = ~block
@@ -212,7 +220,8 @@ with open(os.path.join(ROOT, "app", "src", "main", "assets", "walk", "home.txt")
 prev = Image.fromarray(img[:, :, :3]).convert("RGBA")
 for i, (x, y) in enumerate(SLOTS):
     metal = ("gold", "silver", "bronze", "bronze", "silver", "bronze")[i]
-    prev.alpha_composite(Image.fromarray(H.trophy(metal).a, "RGBA"), (x - H.TROPHY_W // 2, y - H.TROPHY_H + 1))
+    shape = ("cup", "wings", "pillar", "orb", "dumbbell", "star")[i]
+    prev.alpha_composite(Image.fromarray(H.trophy(metal, shape).a, "RGBA"), (x - H.TROPHY_W // 2, y - H.TROPHY_H + 1))
 prev.resize((AW * 3, AH * 3), Image.NEAREST).save(os.path.join(HERE, "home_preview.png"))
 
 # kontrola dosažitelnosti uzlů a ladicí obrázek

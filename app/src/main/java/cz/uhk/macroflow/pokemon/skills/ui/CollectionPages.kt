@@ -44,10 +44,10 @@ object CollectionPages {
         return p
     }
 
-    internal fun header(container: LinearLayout, ui: WoodUi, icon: IntArray, iconSize: Int, title: String, right: String?, hint: String?) {
-        // vpravo nahoře je v knize zavírací křížek – cedule mu uhne
+    internal fun header(container: LinearLayout, ui: WoodUi, icon: IntArray, iconSize: Int, title: String, right: String?, hint: String?, closeGap: Boolean = true) {
+        // vpravo nahoře je v knize zavírací křížek – cedule mu uhne (v obrazovce Kapsy křížek není)
         container.addView(plaque(ui, icon, iconSize, title, right), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { marginEnd = ui.px(34f) })
+            .apply { marginEnd = if (closeGap) ui.px(34f) else 0 })
         hint?.let {
             container.addView(ui.text(it, 14f, ui.inkSoft, Gravity.CENTER), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = ui.px(6f); bottomMargin = ui.px(4f) })
@@ -120,13 +120,13 @@ object CollectionPages {
     fun pocket(
         container: LinearLayout, menuRoot: FrameLayout,
         mons: List<CapturedMakromonEntity>, team: List<Int>, slots: Int, activeCaughtDate: Long,
-        cb: PocketCallbacks
+        cb: PocketCallbacks, closeGap: Boolean = true
     ) {
         container.removeAllViews()
         val ui = WoodUi(container.context)
         val u = 2f * ui.dp
         header(container, ui, Makroball.entries.first().pixels, Makroball.SIZE, "Kapsa", "${mons.size} chyceno",
-            "Klepni na Makromona – tým, parťák na liště, zámek.")
+            "Klepni na Makromona – tým, parťák na liště, zámek.", closeGap)
 
         // tým: místa v řadě, zamčená místa s visacím zámkem až do šesti
         section(container, ui, "Tým ${team.size} / $slots")
@@ -235,12 +235,12 @@ object CollectionPages {
     // ── Batoh ───────────────────────────────────────────────────────────────
 
     fun bag(container: LinearLayout, menuRoot: FrameLayout, counts: Map<String, Int>,
-            readText: (BagItems.Item) -> String, onUse: (BagItems.Item) -> Unit) {
+            readText: (BagItems.Item) -> String, onUse: (BagItems.Item) -> Unit, closeGap: Boolean = true) {
         container.removeAllViews()
         val ui = WoodUi(container.context)
         val pockets = BagItems.pockets(counts)
         header(container, ui, TreeArt.BOOT, TreeArt.SIZE, "Batoh", "${pockets.values.sumOf { it.size }} druhů",
-            "Suroviny najdeš ve vlastní záložce. Klepni na předmět.")
+            "Suroviny najdeš ve vlastní záložce. Klepni na předmět.", closeGap)
         if (pockets.isEmpty()) {
             container.addView(ui.text("Batoh je prázdný. Makrobally a léčiva koupíš v obchodě ve městě.", 16f, ui.inkSoft).apply { setPadding(0, ui.px(10f), 0, 0) })
             return
