@@ -49,8 +49,8 @@ class InventoryFragment : Fragment() {
         root = FrameLayout(ctx).apply { background = PlankDrawable(3f * ui.dp) }
         scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; isFillViewport = true }
         val column = ui.column().apply {
-            // v hlavní aplikaci je nahoře lišta a dole navigace
-            setPadding(ui.px(12f), ui.px(if (inMain) 64f else 12f), ui.px(12f), ui.px(if (inMain) 120f else 24f))
+            // v hlavní aplikaci jsou nahoře plovoucí tlačítka (rychlé jídlo, profil) a dole navigace
+            setPadding(ui.px(12f), ui.px(if (inMain) 100f else 12f), ui.px(12f), ui.px(if (inMain) 120f else 24f))
         }
         tabs = ui.row().apply { gravity = Gravity.BOTTOM }
         // záložky lehce zajedou pod horní okraj stránky (stránka se kreslí až po nich)
