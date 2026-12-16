@@ -2688,8 +2688,9 @@ class MakromonMapActivity : AppCompatActivity() {
             crystalAnimators += android.animation.ObjectAnimator.ofFloat(glow, "alpha", 0f, 1f, 0.35f, 1f, 0.35f).apply {
                 startDelay = i * 180L; duration = 2400; repeatCount = 2; start()
             }
-            v.animate().setStartDelay(i * 180L).scaleX(1.35f).scaleY(1.35f).translationY(-3f * worldScale).setDuration(260).withEndAction {
-                v.animate().setStartDelay(0).scaleX(1f).scaleY(1f).translationY(0f).setDuration(420).start()
+            val y0 = v.translationY      // pozice v mapě je v translationY (artImage nastavuje y), skok je relativní
+            v.animate().setStartDelay(i * 180L).scaleX(1.35f).scaleY(1.35f).translationY(y0 - 3f * worldScale).setDuration(260).withEndAction {
+                v.animate().setStartDelay(0).scaleX(1f).scaleY(1f).translationY(y0).setDuration(420).start()
             }.start()
         }
         homePartnerView?.let { p ->
