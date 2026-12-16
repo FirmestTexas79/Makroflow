@@ -540,10 +540,24 @@ class MakromonMapActivity : AppCompatActivity() {
                     }, 1200)
                 }
             }
-            // Debug Domova (docs/adr/0195): adb … --es debug_biome HOME --es debug_home reset|shelf
-            // reset = zapomene oslavené rekordy (oslava se zopakuje), shelf = otevře trofejní polici
+            // Debug Domova (docs/adr/0195): adb … --es debug_biome HOME --es debug_home reset|shelf|seed
+            // reset = zapomene oslavené rekordy (oslava se zopakuje), shelf = otevře trofejní polici,
+            // seed = jen na emulátoru: ukázkové série s rekordy (bench, dřep, mrtvý tah) + první chycený Makromon na lištu
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_home")?.let { what ->
-                if (what == "reset") gamePrefs.edit().remove(HOME_TROPHIES_SEEN).commit()
+                if (what == "reset" || what == "seed") gamePrefs.edit().remove(HOME_TROPHIES_SEEN).commit()
+                if (what == "seed") kotlinx.coroutines.runBlocking(Dispatchers.IO) {
+                    val db = AppDatabase.getDatabase(applicationContext)
+                    val today = java.time.LocalDate.now()
+                    fun log(daysAgo: Long, ex: String, kg: Double, reps: Int) = db.workoutDao().insert(cz.uhk.macroflow.data.WorkoutSetEntity(
+                        date = today.minusDays(daysAgo).toString(), createdAt = System.currentTimeMillis() - daysAgo * 86_400_000, exerciseId = ex, weightKg = kg, reps = reps))
+                    listOf(30L to 60.0, 20L to 62.5, 12L to 65.0, 6L to 70.0, 1L to 72.5).forEach { (d, w) -> log(d, "bench_press", w, 6) }
+                    listOf(25L to 80.0, 9L to 85.0, 2L to 90.0).forEach { (d, w) -> log(d, "back_squat", w, 5) }
+                    (0..7).forEach { i -> log(60L - i * 7, "deadlift", 100.0 + i * 5, 5) }
+                    if (!gamePrefs.getBoolean("pokemonAcquired", false)) db.capturedMakromonDao().getAllCaught().firstOrNull()?.let { m ->
+                        gamePrefs.edit().putBoolean("pokemonAcquired", true).putInt("currentOnBarCapturedId", m.id).putLong("currentOnBarCaughtDate", m.caughtDate).commit()
+                    }
+                }
+                if (what == "seed" && currentBiome == BiomeType.HOME && worldScale > 0) placeHome()
                 if (what == "shelf") mapWorld.postDelayed({ if (!isFinishing && currentBiome == BiomeType.HOME) showTrophyShelf() }, 2000)
             }
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_saria")?.let { tab ->

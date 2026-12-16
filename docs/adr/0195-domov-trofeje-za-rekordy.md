@@ -47,9 +47,10 @@ Do teď uzel `domov` ve Městě rovnou otevíral Kapsu (`InventoryFragment`), ž
 - Trofeje jsou překryvy `home_trophy_bronze/silver/gold.png` (12 × 17), aplikace je staví na sloty police.
 
 ### Ladění
-`adb … --es debug_biome HOME --es debug_home reset|shelf`
+`adb … --es debug_biome HOME --es debug_home reset|shelf|seed`
 - `reset` zapomene oslavené rekordy, takže se oslava zopakuje.
 - `shelf` otevře přehled trofejí.
+- `seed` (jen emulátor) vloží ukázkové série s rekordy (bench, dřep, mrtvý tah) a dá první chyceného Makromona na lištu.
 
 ## Důsledky
 - Kapsa na mapě je o krok dál (dveře → truhla). Z hlavní navigace aplikace se otevírá jako dřív.
