@@ -568,6 +568,7 @@ class MakromonMapActivity : AppCompatActivity() {
                 mapWorld.postDelayed({ if (!isFinishing) when (what) {
                     "alchemy" -> openAlchemy(); "forge" -> openForge()
                     "pokedex" -> replaceMapContent(MakrodexFragment()); "obchod" -> replaceMapContent(PokemonShopFragment())
+                    "arena" -> replaceMapContent(cz.uhk.macroflow.pokemon.trainer.ArenaFragment())
                 } }, 800)
             }
             // Debug: deník na záložce / strom dovedností (adb … --es debug_journal AWARDS | tree)

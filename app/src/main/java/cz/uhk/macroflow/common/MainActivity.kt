@@ -170,6 +170,13 @@ class MainActivity : AppCompatActivity() {
                 "inventory" -> replaceFragment(InventoryFragment())
                 "trainer" -> replaceFragment(cz.uhk.macroflow.training.TrainerFragment())
                 "report" -> window.decorView.postDelayed({ showReportSetupDialog() }, 800)
+                // shrnutí posledního tréninku s „Příště“ (docs/adr/0201)
+                "summary" -> lifecycleScope.launch {
+                    val d = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        cz.uhk.macroflow.data.AppDatabase.getDatabase(this@MainActivity).workoutDao().getAllSync().maxOfOrNull { it.date }
+                    } ?: java.time.LocalDate.now().toString()
+                    cz.uhk.macroflow.training.log.WorkoutSummarySheet.show(supportFragmentManager, "Poslední trénink", "", date = d)
+                }
             }
         }
         resumeSession = savedInstanceState?.getBundle(KEY_RESUME_SESSION)
