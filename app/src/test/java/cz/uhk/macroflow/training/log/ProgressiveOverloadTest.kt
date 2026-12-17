@@ -95,4 +95,49 @@ class ProgressiveOverloadTest {
         assertEquals(7.5, Progression.stepDown(db, 8.0), 1e-9)
         assertEquals(0.0, Progression.stepDown(db, 1.0), 1e-9)
     }
+
+    // ── docs/adr/0201: izolované cviky, velké cviky na nohy, popisek do shrnutí ──
+
+    @Test fun `izolovane cviky 10 az 15 a pridat pri 15`() {
+        val raise = ExerciseLibrary.byId("lateral_raise")!!
+        assertEquals(ProgressiveOverload.ISOLATION, ProgressiveOverload.paramsFor(raise))
+        assertEquals(Progression.RepRange(10, 15), Progression.repRange(raise))
+        assertEquals(Progression.RepRange(6, 8), Progression.repRange(bench))
+        val ext = ExerciseLibrary.byId("leg_extension")!!
+        fun s(day: Int, r: Int) = LoggedSet(day = day, exerciseId = ext.id, weightKg = 40.0, reps = r)
+        // 12 opakování: u benche by se přidávalo, tady se jede dál na opakování
+        val push = ProgressiveOverload.decide(ext, listOf(s(90, 12), s(90, 12)), 100)!!
+        assertEquals(Kind.PUSH_REPS, push.kind)
+        assertEquals(40.0, push.weightKg, 1e-9)
+        assertEquals(13, push.reps)
+        // 15 opakování: přidat a začít od 10
+        val add = ProgressiveOverload.decide(ext, listOf(s(90, 15), s(90, 15)), 100)!!
+        assertEquals(Kind.ADD_WEIGHT, add.kind)
+        assertEquals(42.5, add.weightKg, 1e-9)
+        assertEquals(10, add.reps)
+    }
+
+    @Test fun `vicekloubove cviky zustavaji 6 az 8`() {
+        listOf("bench_press", "back_squat", "deadlift", "barbell_row", "lat_pulldown", "overhead_press").forEach {
+            assertEquals(it, ProgressiveOverload.DEFAULT, ProgressiveOverload.paramsFor(ExerciseLibrary.byId(it)!!))
+        }
+        // všechny izolované cviky existují v knihovně
+        Progression.ISOLATION_IDS.forEach { assertEquals(it, it, ExerciseLibrary.byId(it)?.id) }
+    }
+
+    @Test fun `drep a mrtvy tah po 5 kg od 50 kg`() {
+        val squat = ExerciseLibrary.byId("back_squat")!!
+        assertEquals(5.0, Progression.incrementAt(squat, 100.0), 1e-9)
+        assertEquals(2.5, Progression.incrementAt(squat, 40.0), 1e-9)
+        assertEquals(2.5, Progression.incrementAt(bench, 100.0), 1e-9)
+        fun s(day: Int, w: Double, r: Int) = LoggedSet(day = day, exerciseId = squat.id, weightKg = w, reps = r)
+        assertEquals(105.0, ProgressiveOverload.decide(squat, listOf(s(90, 100.0, 10), s(90, 100.0, 10)), 100)!!.weightKg, 1e-9)
+        assertEquals(110.0, ProgressiveOverload.decide(squat, listOf(s(90, 100.0, 13), s(90, 100.0, 13)), 100)!!.weightKg, 1e-9)
+        assertEquals(42.5, ProgressiveOverload.decide(squat, listOf(s(90, 40.0, 10), s(90, 40.0, 10)), 100)!!.weightKg, 1e-9)
+    }
+
+    @Test fun `kratky popisek do shrnuti`() {
+        assertEquals("107,5 kg × 6 ↑", ProgressiveOverload.shortLabel(decide(set(90, 100.0, 10), set(90, 100.0, 10))!!))
+        assertEquals("100 kg × 9 →", ProgressiveOverload.shortLabel(decide(set(90, 100.0, 8), set(90, 100.0, 7))!!))
+    }
 }

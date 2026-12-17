@@ -277,7 +277,7 @@ object LogSetSheet {
         }
 
         val chipsKind = v.findViewById<ChipGroup>(R.id.chipsSetKind)
-        val po = ProgressiveOverload.DEFAULT
+        val po = ProgressiveOverload.paramsFor(exercise)
         SetKind.entries.forEach { k ->
             chipsKind.addView(Chip(ctx).apply {
                 id = View.generateViewId(); tag = k

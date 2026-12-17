@@ -56,6 +56,15 @@ object ProgressiveOverload {
 
     val DEFAULT = Params()
 
+    /**
+     * Izolované cviky (docs/adr/0201): 10–15 opakování, váha nahoru při 15, po přidání mířit na 11.
+     * Rozehřívací a dojížděcí série s víc opakováními.
+     */
+    val ISOLATION = Params(repsMin = 10, repsMax = 15, addAt = 15, targetAfterAdd = 11.0, warmupReps = 12, backoffReps = 15)
+
+    /** Pravidla pro cvik: izolované [ISOLATION], ostatní [DEFAULT]. */
+    fun paramsFor(e: Exercise): Params = if (Progression.isIsolation(e)) ISOLATION else DEFAULT
+
     enum class Kind { ADD_WEIGHT, PUSH_REPS, HOLD, DELOAD, HARDER_VARIANT }
 
     data class Decision(
@@ -86,7 +95,7 @@ object ProgressiveOverload {
             .map { day -> workingSets(day) }.filter { it.isNotEmpty() }
 
     /** Návrh na příští trénink, nebo null bez historie. Štítky posledního tréninku ho můžou zbrzdit (docs/adr/0185). */
-    fun decide(e: Exercise, sets: List<LoggedSet>, today: Int, p: Params = DEFAULT): Decision? {
+    fun decide(e: Exercise, sets: List<LoggedSet>, today: Int, p: Params = paramsFor(e)): Decision? {
         val d = decideBase(e, sets, today, p) ?: return null
         val work = sessions(sets, e.id, today).lastOrNull() ?: return d
         val flagged = sets.filter { it.exerciseId == e.id && it.day == work.first().day }.flatMap { it.tags }.toSet()
@@ -114,7 +123,7 @@ object ProgressiveOverload {
         val work = history.lastOrNull() ?: return null
         val w = work.first().weightKg
         val s = score(work, p)
-        val inc = Progression.increment(e)
+        val inc = Progression.incrementAt(e, w)
         val got = s.fmt()
 
         if (inc <= 0.0) return when {                              // vlastní váha: progrese přes opakování
@@ -125,7 +134,9 @@ object ProgressiveOverload {
         return when {
             s >= p.addAt -> {
                 val raw = w * (1 + s / 30.0) / (1 + p.targetAfterAdd / 30.0)
-                val next = Progression.roundTo(max(Progression.stepUp(e, w, inc), min(raw, w * (1 + p.maxJumpPct))), inc).coerceAtLeast(Progression.stepUp(e, w, inc))
+                // dolů na kotouče, ať skok nepřekročí Epleyho cíl ani strop (docs/adr/0201), aspoň jeden krok nahoru
+                val capped = min(raw, w * (1 + p.maxJumpPct))
+                val next = max(Progression.stepUp(e, w, inc), floor(capped / inc + 1e-9) * inc)
                 Decision(next, p.repsMin, Kind.ADD_WEIGHT,
                     "Minule $got opakování s ${LogSetSheet.kg(w)} kg – progresivní přetížení: přidej na ${LogSetSheet.kg(next)} kg a jeď ${p.repsMin}–${p.repsMax}.", s)
             }
@@ -141,6 +152,21 @@ object ProgressiveOverload {
             else -> Decision(w, min(ceil(s).toInt() + 1, p.addAt), Kind.PUSH_REPS,
                 "Stejná váha, o opakování víc – při ${p.addAt} opakováních přidáme.", s)
         }
+    }
+
+    /**
+     * Krátký popisek návrhu pro shrnutí tréninku (docs/adr/0201): „82,5 kg × 6 ↑“.
+     * Šipka: ↑ přidat váhu / těžší varianta, ↓ odlehčit, → o opakování víc, = držet.
+     */
+    fun shortLabel(d: Decision): String {
+        val arrow = when (d.kind) {
+            Kind.ADD_WEIGHT, Kind.HARDER_VARIANT -> "↑"
+            Kind.DELOAD -> "↓"
+            Kind.PUSH_REPS -> "→"
+            Kind.HOLD -> "="
+        }
+        val load = if (d.weightKg <= 0.0) "${d.reps} ×" else "${LogSetSheet.kg(d.weightKg)} kg × ${d.reps}"
+        return if (d.kind == Kind.HARDER_VARIANT) "$load + zátěž $arrow" else "$load $arrow"
     }
 
     /** Váha rozehřívací série k pracovní váze (dolů na kotouče). */

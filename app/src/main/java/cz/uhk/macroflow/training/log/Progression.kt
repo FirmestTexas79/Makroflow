@@ -47,8 +47,34 @@ object Progression {
         else -> weightKg * (1.0 + reps / 30.0)
     }
 
-    /** Cílový rozsah pracovních sérií ([ProgressiveOverload.Params]); s vlastní vahou 6–15. */
-    fun repRange(e: Exercise, p: ProgressiveOverload.Params = ProgressiveOverload.DEFAULT): RepRange = when (e.equipment) {
+    /**
+     * Izolované cviky se závažím (docs/adr/0201): jeden kloub, menší svaly – rozsah 10–15 a pomalejší přidávání
+     * ([ProgressiveOverload.ISOLATION]). Vícekloubové cviky zůstávají 6–8. Cviky s vlastní vahou mají vlastní cestu.
+     */
+    val ISOLATION_IDS = setOf(
+        "cable_fly", "pec_deck", "reverse_pec_deck", "lateral_raise", "cable_lateral_raise", "front_raise",
+        "face_pull", "reverse_fly", "barbell_curl", "ez_bar_curl", "incline_db_curl", "hammer_curl", "preacher_curl",
+        "single_arm_supported_curl", "triceps_pushdown", "overhead_extension", "skull_crusher", "triceps_kickback",
+        "wrist_curl", "reverse_wrist_curl", "cable_crunch", "woodchop", "pallof_press", "shrug", "straight_arm_pulldown",
+        "hip_abduction", "leg_extension", "seated_leg_curl", "lying_leg_curl", "standing_calf_raise", "seated_calf_raise"
+    )
+
+    fun isIsolation(e: Exercise): Boolean = e.id in ISOLATION_IDS
+
+    /**
+     * Velké cviky na nohy (docs/adr/0201): od [BIG_LOWER_FROM_KG] se přidává po 5 kg – pod tím by 5 kg byl skok
+     * přes 10 % váhy. Ostatní cviky po [increment].
+     */
+    val BIG_LOWER_IDS = setOf("back_squat", "deadlift", "leg_press", "hack_squat")
+    const val BIG_LOWER_FROM_KG = 50.0
+    const val BIG_LOWER_STEP = 5.0
+
+    /** Přírůstek pro cvik [e] při pracovní váze [w] (kg). */
+    fun incrementAt(e: Exercise, w: Double): Double =
+        if (e.id in BIG_LOWER_IDS && w >= BIG_LOWER_FROM_KG - 1e-9) BIG_LOWER_STEP else increment(e)
+
+    /** Cílový rozsah pracovních sérií ([ProgressiveOverload.Params]); s vlastní vahou 6–15, izolované 10–15. */
+    fun repRange(e: Exercise, p: ProgressiveOverload.Params = ProgressiveOverload.paramsFor(e)): RepRange = when (e.equipment) {
         Equipment.BAR, Equipment.BODYWEIGHT -> RepRange(6, 15)
         else -> RepRange(p.repsMin, p.repsMax)
     }

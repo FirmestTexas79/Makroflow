@@ -250,6 +250,9 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
             }
 
             heading("Cviky")
+            // návrh na příští trénink už včetně dneška (docs/adr/0201)
+            val logged = data.all.map { it.toLogged() }
+            val nextDay = today.toEpochDay().toInt() + 1
             byEx.forEach { (id, sets) ->
                 // zvýrazněná série = nejtěžší pracovní (stejně jako rekordy, docs/adr/0197)
                 val best = sets.filter { recordKg(it) != null }.maxWithOrNull(compareBy({ it.weightKg }, { it.reps }))
@@ -263,6 +266,13 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
                         chipSpacingHorizontal = dp(6f); chipSpacingVertical = dp(6f); setPadding(0, dp(10f), 0, 0)
                         sets.forEach { addView(pill(setText(it), if (it === best) chipBest else chip, bold = it === best)) }
                     })
+                    ExerciseLibrary.byId(id)?.let { e -> ProgressiveOverload.decide(e, logged, nextDay) }?.let { d ->
+                        addView(LinearLayout(requireContext()).apply {
+                            gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10f), 0, 0)
+                            addView(tv("Příště", 12.5f, dark, alpha = 0.6f).apply { setPadding(0, 0, dp(8f), 0) })
+                            addView(tv(ProgressiveOverload.shortLabel(d), 15f, primary, black = true))
+                        })
+                    }
                 })
             }
         }
