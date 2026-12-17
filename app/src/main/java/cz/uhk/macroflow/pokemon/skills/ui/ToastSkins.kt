@@ -104,9 +104,12 @@ internal object ToastSkins {
                 if (!gold) Built(row, row, col, titleView, slideDown) else {
                     // lesk: světlý pruh přeběhne přes kartu, v rozích jiskry
                     val frame = FrameLayout(ctx).apply { clipChildren = true; clipToPadding = true }
-                    frame.addView(row)
+                    // pozor: FrameLayout dává dětem bez parametrů MATCH_PARENT a okno toastu je WRAP_CONTENT –
+                    // karta by se roztáhla přes celou obrazovku. Řádek tedy WRAP_CONTENT a pruh lesku
+                    // dostane výšku až po změření karty.
+                    frame.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                     val shine = View(ctx).apply { background = ShineDrawable(); alpha = 0.85f }
-                    frame.addView(shine, FrameLayout.LayoutParams(px(70f), ViewGroup.LayoutParams.MATCH_PARENT))
+                    frame.addView(shine, FrameLayout.LayoutParams(px(70f), 1))
                     listOf(Gravity.TOP or Gravity.START, Gravity.BOTTOM or Gravity.END).forEachIndexed { i, g ->
                         val spark = TextView(ctx).apply { text = "✦"; setTextColor(0xFFFFF6C0.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); alpha = 0f }
                         frame.addView(spark, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, g).apply { setMargins(px(3f), 0, px(3f), 0) })
@@ -116,9 +119,16 @@ internal object ToastSkins {
                         v.alpha = 0f; v.scaleX = 0.6f; v.scaleY = 0.6f; v.translationY = from / 3
                         v.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(380).setInterpolator(OvershootInterpolator(2.4f)).start()
                         shine.translationX = -px(80f).toFloat()
-                        shine.post {
-                            ObjectAnimator.ofFloat(shine, "translationX", -px(80f).toFloat(), frame.width.toFloat() + px(10f)).apply {
-                                startDelay = 380; duration = 750; repeatCount = 1; start()
+                        var started = false
+                        row.addOnLayoutChangeListener { _, _, top, right, bottom, _, _, _, _ ->
+                            if (!started && bottom > top) {
+                                started = true
+                                shine.post {
+                                    shine.layoutParams = shine.layoutParams.apply { height = bottom - top }
+                                    ObjectAnimator.ofFloat(shine, "translationX", -px(80f).toFloat(), right.toFloat() + px(10f)).apply {
+                                        startDelay = 380; duration = 750; repeatCount = 1; start()
+                                    }
+                                }
                             }
                         }
                     }
