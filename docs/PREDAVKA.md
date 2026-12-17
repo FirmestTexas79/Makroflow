@@ -5,9 +5,8 @@
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
 ## 0. Kde to teď stojí (17. 12.)
-- **Vše je na `master`, sestavené a ověřené v emulátoru.** PC i kontejner jsou srovnané s originem. Rozdělané nic není.
-- **0197 a 0198 ještě nejsou v telefonu** – adb telefon neviděl. Až bude připojený:
-  `adb -s 58181FDCH000ZH install -r app\build\outputs\apk\debug\app-debug.apk`.
+- **Vše je na `master`, sestavené, ověřené v emulátoru a v telefonu.** PC i kontejner jsou srovnané s originem.
+  Rozdělané nic není.
 - Poslední hotové věci (podrobnosti v ADR):
 
 | ADR | co | stav |
@@ -20,8 +19,8 @@
 | 0193 | krátká videa do sítí: `tools/trailer/shorts.py` (souboj, jídlo, Výheň, Makrodex), naplánované v Metricoolu | hotovo |
 | 0194 | mapa zón: záložky zón vodorovně nad mapou, jména míst nad ikonami, popisek Pozorovatelny B posunutý | v telefonu |
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
-| 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | ověřeno v emulátoru, **do telefonu zatím ne** (adb ho neviděl) |
-| 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | ověřeno v emulátoru, **do telefonu zatím ne** (adb ho neviděl) |
+| 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
+| 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
 ### Domov s trofejemi (ADR 0195) – nejnovější
