@@ -15,9 +15,9 @@ object ToastText {
         return text.substring(0, space) to text.substring(space + 1).trimStart()
     }
 
-    /** Hotové akce jako celá slova („dokončení série“ není „dokončen“). */
-    private val OK_WORDS = Regex("(?U)\\b(uložen[aoyi]?|zapsán[aoyi]?|přidán[aoyi]?|upraven[aoyi]?|smazán[aoyi]?|dokončen[aoyi]?|" +
-        "uplatněn[aoyi]?|zkopírován[aoyi]?|koupeno|přepsán[aoyi]?|odebrán[aoyi]?|uložil[aoyi]?)\\b")
+    /** Hotové akce jako celá slova („dokončení série“ není „dokončen“); \b s (?U) Android (ICU) neumí. */
+    private val OK_WORDS = Regex("(?<!\\p{L})(uložen[aoyi]?|zapsán[aoyi]?|přidán[aoyi]?|upraven[aoyi]?|smazán[aoyi]?|dokončen[aoyi]?|" +
+        "uplatněn[aoyi]?|zkopírován[aoyi]?|koupeno|přepsán[aoyi]?|odebrán[aoyi]?|uložil[aoyi]?)(?!\\p{L})")
 
     /** Druh podle textu: chyby a selhání, potvrzení uložení, jinak informace. */
     fun guess(text: String): GameToast.Kind {
