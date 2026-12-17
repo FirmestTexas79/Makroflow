@@ -42,7 +42,8 @@ class ProgressionTest {
     @Test
     fun repRangeFollowsOverloadParams() {
         assertEquals(Progression.RepRange(6, 8), Progression.repRange(bench))
-        assertEquals(Progression.RepRange(6, 8), Progression.repRange(fly))
+        // rozpažování je izolovaný cvik – 10–15 (docs/adr/0201)
+        assertEquals(Progression.RepRange(10, 15), Progression.repRange(fly))
         assertEquals(Progression.RepRange(6, 15), Progression.repRange(pullUp))
     }
 
