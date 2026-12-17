@@ -459,4 +459,65 @@
         <item name="android:scaleType">fitCenter</item>
         <item name="android:background">@android:color/transparent</item>
     </style>
+
+    <!-- Hlavička stránky ve fitness části (docs/adr/0199): štítek + nadpis + podtitulek.
+         Barva štítku = část aplikace: trénink rezavá, jídlo oranžová, ostatní olivová. -->
+    <style name="PageBadge">
+        <item name="android:background">@drawable/bg_status_pill</item>
+        <item name="android:backgroundTint">@color/brand_primary</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:textColor">@color/brand_cream</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="PageBadge.Training">
+        <item name="android:backgroundTint">@color/brand_accent_deep</item>
+    </style>
+    <style name="PageBadge.Food">
+        <item name="android:backgroundTint">@color/brand_accent_warm</item>
+    </style>
+    <style name="PageTitle">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">@color/brand_dark</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:lineSpacingMultiplier">0.9</item>
+    </style>
+
+    <!-- Dialogy (docs/adr/0199): krémová karta se zaoblením 24 dp, tučný tmavě zelený nadpis,
+         hlavní tlačítko jako tmavě zelená pilulka, vedlejší jako text. -->
+    <style name="ThemeOverlay.Makroflow.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/brand_cream</item>
+        <item name="colorSurfaceContainerHigh">@color/brand_cream</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.LargeComponent.Rounded</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Makroflow.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Makroflow.DialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Makroflow.DialogPositive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Makroflow.DialogNegative</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Makroflow.DialogNegative</item>
+    </style>
+    <style name="Makroflow.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">@color/brand_dark</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="Makroflow.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">@color/brand_primary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Makroflow.DialogPositive" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/brand_dark</item>
+        <item name="android:textColor">@color/brand_cream</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:layout_marginStart">8dp</item>
+    </style>
+    <style name="Makroflow.DialogNegative" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/brand_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
 </resources>

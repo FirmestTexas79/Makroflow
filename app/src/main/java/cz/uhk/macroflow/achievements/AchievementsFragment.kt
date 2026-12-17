@@ -174,7 +174,7 @@ class AchievementsFragment : Fragment() {
                 setImageResource(resId)
                 if (!unlocked) {
                     colorFilter = PorterDuffColorFilter(Color.argb(180, 200, 195, 180), PorterDuff.Mode.SRC_ATOP)
-                    alpha = 0.40f
+                    alpha = 0.55f
                 }
             }
         }
@@ -186,7 +186,7 @@ class AchievementsFragment : Fragment() {
         inner.addView(TextView(ctx).apply {
             text = def.titleCs
             textSize = 12.5f
-            setTextColor(if (unlocked) DARK else Color.argb(110, 40, 54, 24))
+            setTextColor(if (unlocked) DARK else Color.argb(175, 40, 54, 24))
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.topMargin = 5 }
         })
@@ -194,7 +194,7 @@ class AchievementsFragment : Fragment() {
         inner.addView(TextView(ctx).apply {
             text = if (unlocked) "✓  ${sdf.format(Date(unlockedAt!!))}" else def.descCs
             textSize = 10f
-            setTextColor(if (unlocked) adjustAlpha(ACCENT_DEEP, 0.85f) else Color.argb(100, 96, 108, 56))
+            setTextColor(if (unlocked) adjustAlpha(ACCENT_DEEP, 0.85f) else Color.argb(165, 96, 108, 56))
             gravity = Gravity.CENTER
         })
 

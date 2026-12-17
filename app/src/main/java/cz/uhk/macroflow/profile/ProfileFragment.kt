@@ -173,7 +173,7 @@ class ProfileFragment : Fragment() {
 
         // Tlačítko smazání účtu — požadavek Google Play pro publikaci
         view.findViewById<View>(R.id.btnDeleteAccount)?.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Smazat účet")
                 .setMessage("Tato akce je nevratná. Všechna tvá data (profil, check-iny, Makromoni) budou trvale smazána.")
                 .setPositiveButton("Smazat účet") { _, _ -> deleteAccount() }

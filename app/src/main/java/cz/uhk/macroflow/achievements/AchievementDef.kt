@@ -57,13 +57,13 @@ object AchievementRegistry {
 
         // ══ BÍLKOVINY ════════════════════════════════════════════════
         AchievementDef("protein_bronze",  AchievementCategory.PROTEIN, AchievementTier.BRONZE,
-            "Protein Starter",    "Splň proteinový cíl 3× za sebou",      "🥚"),
+            "Bílkovinový začátečník", "Splň cíl bílkovin 3× za sebou",      "🥚"),
         AchievementDef("protein_silver",  AchievementCategory.PROTEIN, AchievementTier.SILVER,
-            "Protein Warrior",    "Splň proteinový cíl 10× za sebou",     "🍗"),
+            "Bílkovinový bojovník", "Splň cíl bílkovin 10× za sebou",     "🍗"),
         AchievementDef("protein_gold",    AchievementCategory.PROTEIN, AchievementTier.GOLD,
-            "Protein Master",     "Splň proteinový cíl 40× celkem",      "💪"),
+            "Bílkovinový mistr", "Splň cíl bílkovin 40× celkem",      "💪"),
         AchievementDef("protein_diamond", AchievementCategory.PROTEIN, AchievementTier.DIAMOND,
-            "Protein Legend",     "Splň proteinový cíl 100× celkem",      "🥩"),
+            "Bílkovinová legenda", "Splň cíl bílkovin 100× celkem",      "🥩"),
 
         // ══ SACHARIDY ════════════════════════════════════════════════
         AchievementDef("carbs_bronze",  AchievementCategory.CARBS, AchievementTier.BRONZE,
@@ -127,13 +127,13 @@ object AchievementRegistry {
 
         // ══ ROZMANITOST JÍDELNÍČKU ════════════════════════════════════
         AchievementDef("variety_bronze",  AchievementCategory.VARIETY, AchievementTier.BRONZE,
-            "Průzkumník chutí",   "Zaloguj 5 různých jídel",            "🍽️"),
+            "Průzkumník chutí",   "Zapiš 5 různých jídel",            "🍽️"),
         AchievementDef("variety_silver",  AchievementCategory.VARIETY, AchievementTier.SILVER,
-            "Gurmán",             "Zaloguj 15 různých jídel",            "👨‍🍳"),
+            "Gurmán",             "Zapiš 15 různých jídel",            "👨‍🍳"),
         AchievementDef("variety_gold",    AchievementCategory.VARIETY, AchievementTier.GOLD,
-            "Gastronomický mistr","Zaloguj 40 různých jídel",           "🌟"),
+            "Gastronomický mistr","Zapiš 40 různých jídel",           "🌟"),
         AchievementDef("variety_diamond", AchievementCategory.VARIETY, AchievementTier.DIAMOND,
-            "Jídelní encyklopedie","Zaloguj 100 různých jídel",          "📚"),
+            "Jídelní encyklopedie","Zapiš 100 různých jídel",          "📚"),
 
         // ══ MILNÍKY ══════════════════════════════════════════════════
         AchievementDef("milestone_first", AchievementCategory.MILESTONE, AchievementTier.BRONZE,

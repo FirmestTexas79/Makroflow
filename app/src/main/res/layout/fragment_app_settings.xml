@@ -35,29 +35,19 @@
             android:paddingTop="56dp">
 
             <TextView
+                style="@style/PageBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:background="@drawable/bg_status_pill"
-                android:backgroundTint="@color/brand_primary"
-                android:letterSpacing="0.12"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:text="APLIKACE"
-                android:textColor="@color/brand_cream"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:text="APLIKACE" />
 
             <TextView
+                style="@style/PageTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="10dp"
-                android:fontFamily="sans-serif-black"
-                android:lineSpacingMultiplier="0.9"
-                android:text="Nastavení"
-                android:textColor="@color/brand_dark"
-                android:textSize="40sp" />
+                android:text="Nastavení" />
 
             <TextView
                 android:layout_width="wrap_content"

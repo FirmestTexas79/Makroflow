@@ -33,6 +33,8 @@
         <item name="colorOnError">@color/white</item>
         <item name="colorErrorContainer">#F6D9CF</item>
         <item name="colorOnErrorContainer">#5A1A0E</item>
+        <!-- Všechny dialogy v barvách aplikace (docs/adr/0199) -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Makroflow.Dialog</item>
     </style>
 
     <style name="Theme.Makroflow" parent="Base.Theme.Makroflow">

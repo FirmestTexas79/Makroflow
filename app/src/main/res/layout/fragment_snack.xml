@@ -44,31 +44,21 @@
             app:layout_scrollFlags="scroll|enterAlways|snap">
 
             <TextView
+                style="@style/PageBadge.Food"
                 android:id="@+id/tvSnackBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:background="@drawable/bg_status_pill"
-                android:backgroundTint="@color/brand_accent_warm"
-                android:fontFamily="sans-serif-black"
-                android:letterSpacing="0.12"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:text="MAKRO ŠPAJZKA"
-                android:textColor="@color/brand_cream"
-                android:textSize="11sp" />
+                android:text="MAKRO ŠPAJZKA" />
 
             <TextView
+                style="@style/PageTitle"
                 android:id="@+id/tvSnackTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="10dp"
-                android:fontFamily="sans-serif-black"
-                android:lineSpacingMultiplier="0.9"
-                android:text="Snacky"
-                android:textColor="@color/brand_dark"
-                android:textSize="40sp" />
+                android:text="Snacky" />
 
             <!-- Dnešní zůstatek – pomáhá vybrat, co se ještě vejde -->
             <TextView

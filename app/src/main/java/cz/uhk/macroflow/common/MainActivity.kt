@@ -864,17 +864,23 @@ class MainActivity : AppCompatActivity() {
      * Uživatel zadá název, report se vygeneruje a nabídne ke sdílení.
      */
     private fun showReportSetupDialog() {
+        val dp = resources.displayMetrics.density
         val input = android.widget.EditText(this).apply {
-            hint = "Název reportu (např. Sam - Duben)"
-            setPadding(60, 40, 60, 40)
+            hint = "Název reportu, např. Sam – prosinec"
+            setTextColor(getColor(R.color.brand_dark))
+            setHintTextColor(getColor(R.color.brand_dark_alpha40))
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            setPadding((24 * dp).toInt(), (4 * dp).toInt(), (24 * dp).toInt(), 0)
+            addView(input)
         }
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Generovat PDF Report")
-            .setMessage("Vytvoří profesionální PDF dokument s tvým plánem a historií pro trenéra.")
-            .setView(input)
-            .setPositiveButton("Generovat a Sdílet") { _, _ ->
-                val name = input.text.toString().ifEmpty { "Report MakroFlow 2.0" }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("PDF report pro trenéra")
+            .setMessage("Vytvoří PDF s tvým plánem a historií, které můžeš poslat trenérovi.")
+            .setView(box)
+            .setPositiveButton("Vytvořit a sdílet") { _, _ ->
+                val name = input.text.toString().ifEmpty { "Report Makroflow" }
                 lifecycleScope.launch {
                     val pdfUri = ReportGenerator.generatePdfReport(this@MainActivity, name)
                     if (pdfUri != null) sharePdfReport(pdfUri)
@@ -891,7 +897,7 @@ class MainActivity : AppCompatActivity() {
             Intent.createChooser(
                 Intent(Intent.ACTION_SEND).apply {
                     type = "application/pdf"
-                    putExtra(Intent.EXTRA_SUBJECT, "MakroFlow 2.0 - Tréninkový Report")
+                    putExtra(Intent.EXTRA_SUBJECT, "Makroflow – tréninkový report")
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 },

@@ -37,31 +37,21 @@
                 android:paddingBottom="8dp">
 
                 <TextView
+                style="@style/PageBadge"
                     android:id="@+id/tvSettingsBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_status_pill"
-                    android:backgroundTint="@color/brand_primary"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="6dp"
                     android:text="@string/settings_badge"
-                    android:textColor="@color/brand_cream"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
+                style="@style/PageTitle"
                     android:id="@+id/tvSettingsTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="sans-serif-black"
                     android:text="@string/settings_title"
-                    android:textColor="@color/brand_dark"
-                    android:textSize="42sp"
-                    android:lineSpacingMultiplier="0.9"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvSettingsBadge" />

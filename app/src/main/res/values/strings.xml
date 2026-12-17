@@ -136,7 +136,7 @@
     <string name="setup_btn_login">Přihlásit se</string>
 
     <string name="history_badge">DENÍK POKROKU</string>
-    <string name="history_title">HISTORIE</string>
+    <string name="history_title">Historie</string>
     <string name="history_subtitle">Vyber den – uvidíš váhu, jídlo, pohyb i symetrii</string>
     <string name="history_month_placeholder">Březen 2026</string>
     <string name="history_today_label">DNES</string>
@@ -162,7 +162,7 @@
     <string name="history_tip_desc">Čím více polygon vyplní pavučinu, tím lepší symetrie. Krk je referenční bod.</string>
 
     <string name="label_weekly_plan">PLÁN</string>
-    <string name="training_schedule_title">Tréninkový\nRozvrh</string>
+    <string name="training_schedule_title">Tréninkový\nrozvrh</string>
     <string name="training_schedule_subtitle">Nastav svůj týden. Makra se přizpůsobí.</string>
     <string name="label_setup_days">TVŮJ TÝDEN · KLEPNI NA DEN</string>
     <string name="tip_macros_adapt_title">Makra se přizpůsobí každému dni</string>

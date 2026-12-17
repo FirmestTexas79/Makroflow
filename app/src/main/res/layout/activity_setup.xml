@@ -39,26 +39,21 @@
 
             <!-- ═══ HLAVIČKA ═══ -->
             <TextView
+                style="@style/PageBadge"
                 android:id="@+id/tvProfileBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:letterSpacing="0.16"
-                android:text="@string/setup_badge_profile"
-                android:textColor="@color/brand_accent_deep"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:text="@string/setup_badge_profile" />
 
             <TextView
+                style="@style/PageTitle"
                 android:id="@+id/tvProfileTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-black"
-                android:text="@string/setup_title"
-                android:textColor="@color/brand_dark"
-                android:textSize="34sp" />
+                android:text="@string/setup_title" />
 
             <!-- ═══ SOUHRN ═══ -->
             <FrameLayout

@@ -26,31 +26,22 @@
                 android:paddingBottom="16dp">
 
                 <TextView
+                style="@style/PageBadge.Training"
                     android:id="@+id/tvWeekLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_status_pill"
-                    android:backgroundTint="@color/brand_accent_deep"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="6dp"
                     android:text="@string/label_weekly_plan"
-                    android:textColor="@color/brand_cream"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
+                style="@style/PageTitle"
                     android:id="@+id/tvTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="12dp"
-                    android:fontFamily="sans-serif-black"
                     android:text="@string/training_schedule_title"
-                    android:textColor="@color/brand_dark"
-                    android:textSize="32sp"
-                    android:lineSpacingMultiplier="0.85"
                     app:autoSizeMaxTextSize="34sp"
                     app:autoSizeMinTextSize="22sp"
                     app:autoSizeStepGranularity="2sp"
