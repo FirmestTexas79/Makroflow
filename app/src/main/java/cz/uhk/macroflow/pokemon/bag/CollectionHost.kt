@@ -25,7 +25,9 @@ class CollectionHost(
     /** Po změně týmu nebo parťáka (hlavní aplikace obnoví lištu s parťákem). */
     private val onTeamChanged: () -> Unit = {},
     /** V deníku je vpravo nahoře křížek knihy – cedule mu uhne. */
-    private val closeGap: Boolean = true
+    private val closeGap: Boolean = true,
+    /** Stránka Makrodexu (deník i samostatná obrazovka, docs/adr/0199). */
+    private val dexContainer: () -> LinearLayout? = { null }
 ) {
     private fun toast(msg: String) = fragment.context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, msg) }
 
@@ -83,6 +85,65 @@ class CollectionHost(
                     }
                     cz.uhk.macroflow.pokemon.boost.RareBoost.from(item.id)?.let { feedBoost(it) }
                 }, closeGap = closeGap)
+        }
+    }
+
+    var dexMode = cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.DexMode.DEX
+
+    fun renderDex() {
+        val ctx = fragment.context?.applicationContext ?: return
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            val data = withContext(Dispatchers.IO) {
+                val db = AppDatabase.getDatabase(ctx)
+                val caught = db.capturedMakromonDao().getAllCaught()
+                val defined = cz.uhk.macroflow.pokemon.dex.DexText.dexIds(cz.uhk.macroflow.pokemon.SpawnManager.allEntries.map { it.id })
+                val guardians = cz.uhk.macroflow.pokemon.dex.DexText.defeatedGuardians(cz.uhk.macroflow.pokemon.story.StoryFlags.all(ctx))
+                val entries = db.makrodexEntryDao().getAllEntries().filter { it.makrodexId in defined }.sortedBy { it.makrodexId }
+                val inv = caught.map { it.makromonId }.toSet()
+                val shinyCaught = caught.filter { it.isShiny }.map { it.makromonId }.toSet()
+                val seen = ctx.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
+                    .getStringSet(cz.uhk.macroflow.pokemon.shiny.ShinyDex.SEEN_KEY, emptySet()).orEmpty() + shinyCaught
+                cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.DexData(entries,
+                    (db.makrodexStatusDao().getUnlockedIds() + inv + guardians).toSet(),
+                    caught.groupBy { it.makromonId }.mapValues { it.value.size }, seen, shinyCaught)
+            }
+            if (!fragment.isAdded) return@launch
+            cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.dex(dexContainer() ?: return@launch, menuRoot() ?: return@launch, data, dexMode,
+                onMode = { dexMode = it; renderDex() },
+                cb = object : cz.uhk.macroflow.pokemon.skills.ui.CollectionPages.DexCallbacks {
+                    override fun dossier(e: cz.uhk.macroflow.pokemon.MakrodexEntryEntity, caught: Int): String? {
+                        val flags = cz.uhk.macroflow.pokemon.story.StoryFlags.all(fragment.requireContext())
+                        val insight = cz.uhk.macroflow.pokemon.story.Insight.level(flags)
+                        if (!cz.uhk.macroflow.pokemon.story.Dossiers.visible(insight)) return null
+                        return cz.uhk.macroflow.pokemon.story.Insight.render(
+                            cz.uhk.macroflow.pokemon.story.Dossiers.text(e.makrodexId, e.displayName, caught), insight)
+                    }
+                    override fun spirraPaths(show: (String) -> Unit) {
+                        fragment.viewLifecycleOwner.lifecycleScope.launch {
+                            val text = withContext(Dispatchers.IO) {
+                                val sp = cz.uhk.macroflow.pokemon.evolution.SpirraBond.activeSpirra(ctx)
+                                cz.uhk.macroflow.pokemon.dex.DexText.spirraPaths(sp, sp?.let { cz.uhk.macroflow.pokemon.evolution.SpirraBond.days(ctx, it.id) })
+                            }
+                            if (fragment.isAdded) show(text)
+                        }
+                    }
+                    override fun evoTest(e: cz.uhk.macroflow.pokemon.MakrodexEntryEntity): (() -> Unit)? {
+                        if (!cz.uhk.macroflow.BuildConfig.DEBUG) return null
+                        val profile = MakromonGrowthManager.getProfile(e.makrodexId) ?: return null
+                        if (profile.evolutionToId.isEmpty() || e.makrodexId == cz.uhk.macroflow.pokemon.evolution.SpirraEvolution.SPIRRA_ID) return null
+                        return {
+                            fragment.viewLifecycleOwner.lifecycleScope.launch {
+                                val last = withContext(Dispatchers.IO) {
+                                    AppDatabase.getDatabase(ctx).capturedMakromonDao().getAllCaught().filter { it.makromonId == e.makrodexId }.maxByOrNull { it.level }
+                                } ?: return@launch
+                                if (!fragment.isAdded) return@launch
+                                val move = MakromonGrowthManager.getNewMoveForLevel(profile.evolutionToId, profile.evolutionLevel)
+                                    ?: MakromonGrowthManager.getNewMoveForLevel(profile.evolutionToId, 1)
+                                EvolutionDialog(fragment.requireContext(), last.id, e.makrodexId, profile.evolutionToId, move) { renderDex() }.show()
+                            }
+                        }
+                    }
+                }, closeGap)
         }
     }
 

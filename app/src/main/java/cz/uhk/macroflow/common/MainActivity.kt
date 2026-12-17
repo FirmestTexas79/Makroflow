@@ -84,6 +84,14 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cz.uhk.macroflow.pokemon.skills.ui.GameToast.init(application)
+        // odezva na stisk karet a tlačítek na všech obrazovkách i v panelech (docs/adr/0199)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(fm: androidx.fragment.app.FragmentManager, f: Fragment, v: android.view.View, savedInstanceState: Bundle?) {
+                v.post { PressFeedback.attach(v) }
+                // obsah, který se dočte z databáze, přibude později
+                v.postDelayed({ if (f.isAdded) PressFeedback.attach(v) }, 900)
+            }
+        }, true)
         setContentView(R.layout.activity_main)
         hideStatusBar()
         // Debug: ukázka všech vzhledů oznámení (adb … --es debug_toasts WOOD|GOLD|PAPER|STEEL|ALERT|APP|UNDO), docs/adr/0198
@@ -494,7 +502,7 @@ class MainActivity : AppCompatActivity() {
         if (fragment !is DashboardFragment) lureSmokeController.stop()
 
         supportFragmentManager.beginTransaction()
-            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .setCustomAnimations(R.anim.page_enter, R.anim.page_exit)
             .replace(R.id.nav_host_fragment, fragment)
             .commit()
         syncBottomNav(fragment)

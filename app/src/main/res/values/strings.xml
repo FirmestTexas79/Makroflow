@@ -137,6 +137,7 @@
 
     <string name="history_badge">DENÍK POKROKU</string>
     <string name="history_title">Historie</string>
+    <string name="nav_history">HISTORIE</string>
     <string name="history_subtitle">Vyber den – uvidíš váhu, jídlo, pohyb i symetrii</string>
     <string name="history_month_placeholder">Březen 2026</string>
     <string name="history_today_label">DNES</string>

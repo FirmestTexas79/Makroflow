@@ -342,13 +342,13 @@ object CollectionPages {
         fun evoTest(e: MakrodexEntryEntity): (() -> Unit)?
     }
 
-    fun dex(container: LinearLayout, menuRoot: FrameLayout, d: DexData, mode: DexMode, onMode: (DexMode) -> Unit, cb: DexCallbacks) {
+    fun dex(container: LinearLayout, menuRoot: FrameLayout, d: DexData, mode: DexMode, onMode: (DexMode) -> Unit, cb: DexCallbacks, closeGap: Boolean = true) {
         container.removeAllViews()
         val ui = WoodUi(container.context)
         val ids = d.entries.map { it.makrodexId }
         val caughtN = ids.count { (d.caught[it] ?: 0) > 0 }
         val seenN = ids.count { it in d.unlocked }
-        header(container, ui, TreeArt.STAR, TreeArt.SIZE, "Makrodex", "$caughtN / ${ids.size}", null)
+        header(container, ui, TreeArt.STAR, TreeArt.SIZE, "Makrodex", "$caughtN / ${ids.size}", null, closeGap)
 
         // přepínač: Makrodex / shiny viděno / shiny chyceno (dřevěné záložky jako EQUIPS / TOOLS)
         val tabs = ui.row().apply {
