@@ -324,7 +324,7 @@ class SleepWindow : DialogFragment() {
                 val msg = withContext(Dispatchers.IO) {
                     runCatching { WearableHub.run(ctx.applicationContext) }.fold({ "Načteno dní: $it" }, { "Synchronizace selhala: ${it.message}" })
                 }
-                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show(); reload()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, msg); reload()
             }
         })
         actions.addView(button(ctx, "Zavřít", false) { dismiss() })

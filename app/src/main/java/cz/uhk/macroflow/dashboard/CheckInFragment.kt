@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -107,8 +106,7 @@ class CheckInFragment : Fragment() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(appContext, adaptiveMsg ?: "Zápis dokončen a profil aktualizován!",
-                        if (adaptiveMsg != null) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, adaptiveMsg ?: "Zápis dokončen a profil aktualizován!")
                     parentFragmentManager.popBackStack()
                 }
             } catch (e: Exception) {

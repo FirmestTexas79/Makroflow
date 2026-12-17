@@ -76,7 +76,7 @@ object PortionSheet {
                     current = Favorites.toggle(ctx, current)
                     if (wasCatalog) {
                         v.findViewById<View>(R.id.btnConsumeSave).visibility = View.GONE
-                        android.widget.Toast.makeText(ctx, "${current.name} uloženo do špajzky jako oblíbené", android.widget.Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "${current.name} uloženo do špajzky jako oblíbené")
                     }
                 }
             }

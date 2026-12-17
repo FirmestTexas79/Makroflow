@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.os.bundleOf
@@ -170,5 +169,5 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
         dismiss()
     }
 
-    private fun toast(msg: String) = Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+    private fun toast(msg: String) = cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), msg)
 }

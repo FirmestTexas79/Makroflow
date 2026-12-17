@@ -2,7 +2,6 @@ package cz.uhk.macroflow.common
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
@@ -29,7 +28,7 @@ object PromoManager {
 
 
         if (currentUser == null) {
-            Toast.makeText(context, "Pro uplatnění kódu musíš být přihlášen!", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Pro uplatnění kódu musíš být přihlášen!")
             return
         }
 
@@ -76,7 +75,7 @@ object PromoManager {
                     }
 
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "✅ Kód uplatněn!", Toast.LENGTH_LONG).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "✅ Kód uplatněn!")
                         onSuccess()
                     }
                 }
@@ -120,7 +119,7 @@ object PromoManager {
                 if (hat == null) showToast(context, "Neznámý klobouk.")
                 else {
                     if (!cz.uhk.macroflow.pokemon.cosmetic.Hats.grant(context, hat)) showToast(context, "${hat.label} už máš.")
-                    else withContext(Dispatchers.Main) { Toast.makeText(context, "👑 ${hat.label} je tvoje!", Toast.LENGTH_LONG).show() }
+                    else withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "👑 ${hat.label} je tvoje!") }
                     success = true
                 }
             }
@@ -150,7 +149,7 @@ object PromoManager {
 
                     withContext(Dispatchers.Main) {
                         val msg = if (levels.second > levels.first) " 🎊 LEVEL UP! Lv.${levels.second}" else ""
-                        Toast.makeText(context, "⭐ Parťák získal $value XP!$msg", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "⭐ Parťák získal $value XP!$msg")
                     }
                     success = true
                 } else {
@@ -203,7 +202,7 @@ object PromoManager {
 
     private suspend fun showToast(context: Context, message: String) {
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, message)
         }
     }
 }

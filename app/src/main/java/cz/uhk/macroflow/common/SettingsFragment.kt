@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -53,7 +52,7 @@ class SettingsFragment : Fragment() {
         btnCheatAddPokemon?.setOnClickListener {
             val typedId = etCheatId?.text?.toString()?.trim() ?: ""
             if (typedId.length != 3) {
-                Toast.makeText(requireContext(), "Zadej validní 3-místné ID (např. 001)!", Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Zadej validní 3-místné ID (např. 001)!")
                 return@setOnClickListener
             }
 
@@ -81,12 +80,12 @@ class SettingsFragment : Fragment() {
                     db.capturedMakromonDao().insertMakromon(newCapture)
 
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "✅ $makromonName přidán do kapsy!", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "✅ $makromonName přidán do kapsy!")
                         etCheatId?.text?.clear()
                     }
                 } else {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "❌ Makromon s číslem $typedId nebyl v DB ani v Poolu nalezen!", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "❌ Makromon s číslem $typedId nebyl v DB ani v Poolu nalezen!")
                     }
                 }
             }
@@ -104,7 +103,7 @@ class SettingsFragment : Fragment() {
             lifecycleScope.launch(Dispatchers.IO) {
                 db.userItemDao().addItem("poke_ball", 5)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "🎁 Přidáno 5× Makroball!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "🎁 Přidáno 5× Makroball!")
                 }
             }
         }
@@ -115,7 +114,7 @@ class SettingsFragment : Fragment() {
             lifecycleScope.launch(Dispatchers.IO) {
                 db.userItemDao().addItem("great_ball", 5)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "🎁 Přidáno 5x Great Ball!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "🎁 Přidáno 5x Great Ball!")
                 }
             }
         }
@@ -126,7 +125,7 @@ class SettingsFragment : Fragment() {
             lifecycleScope.launch(Dispatchers.IO) {
                 db.coinDao().addCoins(100)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "💰 Přidáno 100 coinů!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "💰 Přidáno 100 coinů!")
                 }
             }
         }
@@ -173,7 +172,7 @@ class SettingsFragment : Fragment() {
                 if (id.isNotEmpty() && type.isNotEmpty() && desc.isNotEmpty()) {
                     saveNewMakrodexData(id, type, desc)
                 } else {
-                    Toast.makeText(ctx, "Musíš vyplnit všechna pole!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Musíš vyplnit všechna pole!")
                 }
             }
             .setNegativeButton("Zrušit", null)
@@ -190,11 +189,11 @@ class SettingsFragment : Fragment() {
                 dao.insertAll(listOf(updated))
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "✅ Popisek pro ${existingEntry.displayName} byl upraven!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "✅ Popisek pro ${existingEntry.displayName} byl upraven!")
                 }
             } else {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "❌ Makromon s číslem $pokedexId nebyl v DB nalezen!", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "❌ Makromon s číslem $pokedexId nebyl v DB nalezen!")
                 }
             }
         }

@@ -13,7 +13,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -66,7 +65,7 @@ class TradeSheet(private val host: Fragment, private val onFinished: () -> Unit)
 
     private fun px(v: Int) = (v * dp).toInt()
     private val scope get() = host.viewLifecycleOwner.lifecycleScope
-    private fun toast(s: String) = Toast.makeText(ctx, s, Toast.LENGTH_SHORT).show()
+    private fun toast(s: String) = cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, s)
     private fun myName() = Arena.arenaName(app, FirebaseRepository.currentUser?.displayName)
 
     // ── Vstupy ──

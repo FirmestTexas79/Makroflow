@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +30,8 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // oznámení (dřevěné karty) sledují aktivitu vpředu, aby šla volat i s aplikačním Contextem (docs/adr/0197)
+        cz.uhk.macroflow.pokemon.skills.ui.GameToast.init(application)
 
         // 1. OKAMŽITÁ KONTROLA PŘIHLÁŠENÍ (Před nastavením layoutu)
         auth = FirebaseAuth.getInstance()
@@ -94,7 +95,7 @@ class LoginActivity : AppCompatActivity() {
                 val account = task.getResult(ApiException::class.java)
                 firebaseAuthWithGoogle(account?.idToken ?: return)
             } catch (e: ApiException) {
-                Toast.makeText(this, "Google Sign-In selhal: ${e.message}", Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Google Sign-In selhal: ${e.message}")
             }
         }
     }
@@ -127,7 +128,7 @@ class LoginActivity : AppCompatActivity() {
                     goToMain()
                 }
             } else {
-                Toast.makeText(this, "Přihlášení selhalo: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Přihlášení selhalo: ${task.exception?.message}")
             }
         }
     }

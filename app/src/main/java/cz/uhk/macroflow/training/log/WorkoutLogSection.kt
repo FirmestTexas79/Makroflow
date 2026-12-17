@@ -42,7 +42,7 @@ class WorkoutLogSection(private val fragment: Fragment, private val root: View, 
         val range = Progression.repRange(exercise)
         val bodyweight = Progression.increment(exercise) == 0.0
 
-        // Rekord: stejný odhad 1RM jako toast po zápisu a výpis tréninku (docs/adr/0140)
+        // Rekord: nejvyšší zvednutá váha – stejně jako oslava po zápisu, výpis tréninku a trofeje (docs/adr/0197)
         val record = Progression.bestRecord(all)
         val mostReps = all.filter { it.kind != SetKind.WARMUP }.maxByOrNull { it.reps }
         val best = record?.first ?: mostReps.takeIf { bodyweight }

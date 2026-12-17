@@ -1,7 +1,6 @@
 package cz.uhk.macroflow.common
 
 import android.util.Log
-import android.widget.Toast
 import androidx.lifecycle.LifecycleCoroutineScope
 import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.data.FirebaseRepository
@@ -76,8 +75,11 @@ class MakromonXpController(
             }
 
             withContext(Dispatchers.Main) {
-                Toast.makeText(activity, "🎉 ${makromon.name} získal ${DailyXpGate.REWARD_XP} XP za dnešní první spuštění!", Toast.LENGTH_SHORT).show()
-                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) }?.let { Toast.makeText(activity, "${makromon.name}: $it", Toast.LENGTH_LONG).show() }
+                // stejná karta jako XP po souboji: jméno, postup levelu, level a nový útok (docs/adr/0197)
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+${DailyXpGate.REWARD_XP} XP", "${makromon.name} – za dnešní první spuštění",
+                    PokemonLevelCalc.progressToNextLevel(makromon.xp))
+                if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL $newLevel!",
+                    learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) } ?: "${makromon.name} zesílil")
 
                 // Zkontrolujeme evolveLevel z Makrodexu
                 val entry = withContext(Dispatchers.IO) {
@@ -129,8 +131,9 @@ class MakromonXpController(
             }
 
             withContext(Dispatchers.Main) {
-                Toast.makeText(activity, "🎉 ${makromon.name} získal $xpAmount XP!", Toast.LENGTH_SHORT).show()
-                learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) }?.let { Toast.makeText(activity, "${makromon.name}: $it", Toast.LENGTH_LONG).show() }
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+$xpAmount XP", makromon.name, PokemonLevelCalc.progressToNextLevel(makromon.xp))
+                if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL $newLevel!",
+                    learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) } ?: "${makromon.name} zesílil")
 
                 // Zkontrolujeme evolveLevel přes MakromonGrowthManager
                 val entry = withContext(Dispatchers.IO) {

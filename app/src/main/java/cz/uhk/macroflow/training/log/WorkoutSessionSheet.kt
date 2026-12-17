@@ -368,7 +368,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         options.filter { it.id != current.id }.forEach { o ->
             labels += "${o.name} · ${o.equipment.label}"; targets += o.id
         }
-        if (targets.isEmpty()) { android.widget.Toast.makeText(ctx, "Na tuhle partii jinou náhradu nemám", android.widget.Toast.LENGTH_SHORT).show(); return }
+        if (targets.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Na tuhle partii jinou náhradu nemám"); return }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
             .setTitle("Náhrada za ${original.name}")
             .setItems(labels.toTypedArray()) { _, i ->
@@ -387,12 +387,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             WorkoutRepository.delete(app, s)
             val bar = view ?: return@launch
-            com.google.android.material.snackbar.Snackbar.make(bar, "Série smazána · $exerciseName", com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-                .setAction("ZPĚT") { viewLifecycleOwner.lifecycleScope.launch { WorkoutRepository.log(app, s) } }
-                .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
-                .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(bar.context, "🗑️ Série smazána\n$exerciseName", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { WorkoutRepository.log(app, s) } })
         }
     }
 

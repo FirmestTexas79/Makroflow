@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -180,7 +179,7 @@ class PokemonShopFragment : Fragment() {
                     val gp = requireContext().getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
                     val seq = gp.getInt("receipt_seq", 4127) + 1
                     gp.edit().putInt("receipt_seq", seq).apply()
-                    Toast.makeText(requireContext(), "Koupeno: ${product.name}!\n${cz.uhk.macroflow.pokemon.story.Insight.receipt(seq)}", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Koupeno: ${product.name}!\n${cz.uhk.macroflow.pokemon.story.Insight.receipt(seq)}")
                     updateUI()
                 }
             } else {

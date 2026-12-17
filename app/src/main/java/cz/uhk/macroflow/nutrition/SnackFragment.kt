@@ -19,7 +19,6 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
@@ -35,7 +34,6 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -282,11 +280,7 @@ class SnackFragment : Fragment() {
                 updated.isFavorite -> "${snack.name} je v oblíbených ⭐"
                 else -> "${snack.name} odebráno z oblíbených"
             }
-            Snackbar.make(root, msg, Snackbar.LENGTH_SHORT)
-                .setAnchorView(fab)
-                .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, msg, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK)
         }
     }
 
@@ -465,13 +459,8 @@ class SnackFragment : Fragment() {
             val ts = FoodLog.add(ctx, name, scaled)
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             val label = "${SnackRowBinder.grams(scaled.grams)} g"
-            Snackbar.make(root, "$name ($label) · ${scaled.kcal} kcal přidáno", Snackbar.LENGTH_LONG)
-                .setAnchorView(fab)
-                .setBackgroundTint(ContextCompat.getColor(ctx, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(ctx, R.color.brand_cream))
-                .setActionTextColor(ContextCompat.getColor(ctx, R.color.brand_accent_warm))
-                .setAction("ZPĚT") { viewLifecycleOwner.lifecycleScope.launch { FoodLog.remove(ctx, ts) } }
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $name ($label)\n${scaled.kcal} kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(ctx, ts) } })
         }
     }
 
@@ -522,13 +511,8 @@ class SnackFragment : Fragment() {
                 db.snackDao().deleteSnack(snack)
                 runCatching { FirebaseRepository.deleteCustomSnack(snack.id) }
             }
-            Snackbar.make(root, "${snack.name} odebráno ze špajzky", Snackbar.LENGTH_LONG)
-                .setAnchorView(fab)
-                .setBackgroundTint(ContextCompat.getColor(ctx, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(ctx, R.color.brand_cream))
-                .setActionTextColor(ContextCompat.getColor(ctx, R.color.brand_accent_warm))
-                .setAction("ZPĚT") { saveSnack(snack, isNew = false) }
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🗑️ ${snack.name} odebráno ze špajzky", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                "ZPĚT" to { if (isAdded) saveSnack(snack, isNew = false) })
         }
     }
 
@@ -541,13 +525,8 @@ class SnackFragment : Fragment() {
             if (!isAdded || timestamps.isEmpty()) return@MealRepeatSheet
             val ctx = requireContext().applicationContext
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
-            Snackbar.make(root, "$label · $kcal kcal přidáno", Snackbar.LENGTH_LONG)
-                .setAnchorView(fab)
-                .setBackgroundTint(ContextCompat.getColor(ctx, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(ctx, R.color.brand_cream))
-                .setActionTextColor(ContextCompat.getColor(ctx, R.color.brand_accent_warm))
-                .setAction("ZPĚT") { viewLifecycleOwner.lifecycleScope.launch { MealRepeatRepository.undo(ctx, timestamps) } }
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $label\n$kcal kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(ctx, timestamps) } })
         }.show()
     }
 
@@ -834,5 +813,5 @@ class SnackFragment : Fragment() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
-    private fun toast(msg: String) { context?.let { Toast.makeText(it, msg, Toast.LENGTH_SHORT).show() } }
+    private fun toast(msg: String) { context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, msg) } }
 }

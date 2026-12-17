@@ -12,7 +12,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
@@ -91,7 +90,7 @@ class AlchemyActivity : AppCompatActivity() {
                 val parts = mutableListOf<String>()
                 if (gain >= 1) parts += "+${Alchemy.format(gain)}"
                 if (newFlasks > 0) parts += "$newFlasks nových lahviček"
-                Toast.makeText(this@AlchemyActivity, "⚗️ Kotel mezitím vařil: ${parts.joinToString(", ")}", Toast.LENGTH_LONG).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@AlchemyActivity, "⚗️ Kotel mezitím vařil: ${parts.joinToString(", ")}")
             }
             loop()
         }
@@ -179,7 +178,7 @@ class AlchemyActivity : AppCompatActivity() {
             is Alchemy.Pour.Moved -> { st = r.st; lab.setShelf(st.shelf, false) }
             is Alchemy.Pour.Elixir -> { st = r.st; lab.setShelf(st.shelf, false); lab.elixirFx(); save() }
             Alchemy.Pour.Nothing -> if (st.shelf.getOrNull(from) == Alchemy.TIERS && st.shelf.getOrNull(to) == Alchemy.TIERS && st.elixir)
-                Toast.makeText(this, "Elixír života už vznikl. Druhý se uvařit nedá.", Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Elixír života už vznikl. Druhý se uvařit nedá.")
         }
         refresh()
     }
@@ -187,21 +186,21 @@ class AlchemyActivity : AppCompatActivity() {
     private fun buy(up: Alchemy.Up, max: Boolean) {
         if (!loaded) return
         if (!Alchemy.unlocked(st, up)) {
-            Toast.makeText(this, "${up.label}: ${explain(up)} Zamčeno – vydělej ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_LONG).show(); return
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label}: ${explain(up)} Zamčeno – vydělej ${Alchemy.format(Alchemy.UNLOCK[up.ordinal - 1])}."); return
         }
-        if (Alchemy.maxed(st, up)) { Toast.makeText(this, "${up.label}: už na maximu.", Toast.LENGTH_SHORT).show(); return }
+        if (Alchemy.maxed(st, up)) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label}: už na maximu."); return }
         val (next, n) = if (max) Alchemy.buyMax(st, up) else (Alchemy.buy(st, up)?.let { it to 1 } ?: (st to 0))
         if (n == 0) {                                   // nestačí esence: aspoň řekne, co vylepšení dělá
-            Toast.makeText(this, "${up.label}: ${explain(up)} Potřebuješ ${Alchemy.format(Alchemy.cost(st, up))} esence.", Toast.LENGTH_LONG).show(); return
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label}: ${explain(up)} Potřebuješ ${Alchemy.format(Alchemy.cost(st, up))} esence."); return
         }
         st = next
-        if (max) Toast.makeText(this, "${up.label} +$n", Toast.LENGTH_SHORT).show()
+        if (max) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label} +$n")
         refresh()
     }
 
     private fun askReborn() {
         if (transmuting) return
-        val cost = Alchemy.rebornCost(st) ?: run { Toast.makeText(this, "Všechny relikvie už vznikly.", Toast.LENGTH_SHORT).show(); return }
+        val cost = Alchemy.rebornCost(st) ?: run { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Všechny relikvie už vznikly."); return }
         val next = Alchemy.Relic.entries[st.reborns]
         WorkshopMenus.show(root, "Transmutace", "Cena: ${Alchemy.format(cost)}") { ui, body, close ->
             body.addView(ui.text("Charmirra vlije do kotle všechno, co máš: esenci, lahvičky z polic i vylepšení laboratoře. " +
@@ -306,7 +305,7 @@ class AlchemyActivity : AppCompatActivity() {
     private fun buyPassive(p: Alchemy.Passive) {
         lifecycleScope.launch {
             val next = withContext(Dispatchers.IO) { AlchemyStore.buyPassive(this@AlchemyActivity, st, p) }
-            if (next == null) Toast.makeText(this@AlchemyActivity, "Chybí esence nebo suroviny.", Toast.LENGTH_SHORT).show()
+            if (next == null) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@AlchemyActivity, "Chybí esence nebo suroviny.")
             else { st = next; saved = next; refresh(); loadPassives() }
         }
     }
@@ -353,7 +352,7 @@ class AlchemyActivity : AppCompatActivity() {
         val count = Alchemy.Up.entries.count { Alchemy.unlocked(st, it) }
         if (lastUnlocked in 0 until count) {
             val fresh = Alchemy.Up.entries.last { Alchemy.unlocked(st, it) }
-            Toast.makeText(this, "🔓 Odemčeno: ${fresh.label}", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "🔓 Odemčeno: ${fresh.label}")
         }
         lastUnlocked = count
         val next = Alchemy.nextUnlock(st)

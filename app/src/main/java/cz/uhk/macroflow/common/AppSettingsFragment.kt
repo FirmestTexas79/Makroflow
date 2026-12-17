@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -112,7 +111,7 @@ class AppSettingsFragment : Fragment() {
         val current = AppSettings.minutes(ctx, rem) ?: return
         MakroflowTimePicker.show(childFragmentManager, current / 60, current % 60, "Čas: ${rem.title}") { h, m ->
             ReminderSchedule.validate(rem, h * 60 + m)?.let { err ->
-                android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, err)
                 return@show
             }
             AppSettings.setMinutes(ctx, rem, h * 60 + m)
@@ -182,7 +181,7 @@ class AppSettingsFragment : Fragment() {
                     .setNegativeButton("Zrušit", null)
                     .setPositiveButton("Uložit") { _, _ ->
                         val plates = g.PLATE_OPTIONS.filterIndexed { i, _ -> checked[i] }
-                        if (plates.isEmpty()) { Toast.makeText(ctx, "Vyber aspoň jeden kotouč", Toast.LENGTH_SHORT).show(); return@setPositiveButton }
+                        if (plates.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Vyber aspoň jeden kotouč"); return@setPositiveButton }
                         AppSettings.saveGymSetup(ctx, bar, plates)
                         onDone()
                     }.show()
@@ -357,9 +356,9 @@ class AppSettingsFragment : Fragment() {
         val ctx = requireContext()
         viewLifecycleOwner.lifecycleScope.launch {
             val file = runCatching { withContext(Dispatchers.IO) { cz.uhk.macroflow.data.DataExport.build(ctx.applicationContext) } }.getOrNull()
-            if (file == null) { Toast.makeText(ctx, "Export se nepovedl.", Toast.LENGTH_SHORT).show(); return@launch }
+            if (file == null) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Export se nepovedl."); return@launch }
             runCatching { startActivity(cz.uhk.macroflow.data.DataExport.shareIntent(ctx, file)) }
-                .onFailure { Toast.makeText(ctx, "Není čím export otevřít.", Toast.LENGTH_SHORT).show() }
+                .onFailure { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Není čím export otevřít.") }
         }
     }
 
@@ -381,7 +380,7 @@ class AppSettingsFragment : Fragment() {
             putExtra(Intent.EXTRA_TEXT, "\n\n—\nVerze ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}")
         }
         runCatching { startActivity(intent) }.onFailure {
-            Toast.makeText(requireContext(), "Nemáš nastavený e-mail. Napiš na samuel.matasovsk@gmail.com", Toast.LENGTH_LONG).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Nemáš nastavený e-mail. Napiš na samuel.matasovsk@gmail.com")
         }
     }
 
@@ -391,7 +390,7 @@ class AppSettingsFragment : Fragment() {
             val active = cz.uhk.macroflow.demo.DemoData.isActive(ctx)
             val empty = withContext(Dispatchers.IO) { cz.uhk.macroflow.demo.DemoData.isEmptyApp(ctx) }
             if (!active && !empty) {
-                Toast.makeText(ctx, "Ukázková data jdou zapnout jen do prázdné aplikace.", Toast.LENGTH_LONG).show(); return@launch
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Ukázková data jdou zapnout jen do prázdné aplikace."); return@launch
             }
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(if (active) "Smazat ukázková data?" else "Zapnout ukázková data?")
@@ -402,7 +401,7 @@ class AppSettingsFragment : Fragment() {
                         withContext(Dispatchers.IO) {
                             if (active) cz.uhk.macroflow.demo.DemoData.disable(ctx) else cz.uhk.macroflow.demo.DemoData.enable(ctx)
                         }
-                        Toast.makeText(ctx, if (active) "Ukázková data smazána." else "Ukázková data vložena.", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (active) "Ukázková data smazána." else "Ukázková data vložena.")
                     }
                 }.show()
         }
@@ -470,7 +469,7 @@ class AppSettingsFragment : Fragment() {
                     runCatching { cz.uhk.macroflow.wearable.WearableHub.run(ctx) }
                         .fold({ "Načteno dní: $it" }, { "Synchronizace selhala: ${it.message}" })
                 }
-                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, msg)
                 refresh()
             }
         }

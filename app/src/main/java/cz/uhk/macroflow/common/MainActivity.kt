@@ -15,7 +15,6 @@ import android.view.WindowInsetsController
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
@@ -84,6 +83,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        cz.uhk.macroflow.pokemon.skills.ui.GameToast.init(application)
         setContentView(R.layout.activity_main)
         hideStatusBar()
         // Debug: přechod do Makrosvěta (adb … --ez debug_portal true)
@@ -724,7 +724,7 @@ class MainActivity : AppCompatActivity() {
                     lifecycleScope.launch(Dispatchers.IO) {
                         AppDatabase.getDatabase(this@MainActivity).achievementDao().deleteAll()
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, "Achievementy byly smazány", Toast.LENGTH_SHORT).show()
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Achievementy byly smazány")
                         }
                     }
                 }
@@ -845,7 +845,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val pdfUri = ReportGenerator.generatePdfReport(this@MainActivity, name)
                     if (pdfUri != null) sharePdfReport(pdfUri)
-                    else Toast.makeText(this@MainActivity, "Chyba při vytváření PDF!", Toast.LENGTH_SHORT).show()
+                    else cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Chyba při vytváření PDF!")
                 }
             }
             .setNegativeButton("Zrušit", null)

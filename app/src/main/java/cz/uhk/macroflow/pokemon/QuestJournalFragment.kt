@@ -172,7 +172,7 @@ class QuestJournalFragment : Fragment() {
 
     // ── Kapsa, Batoh, Makrodex (docs/adr/0060) ───────────────────────────────
 
-    private fun toast(msg: String) = android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
+    private fun toast(msg: String) = cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), msg)
 
     /** Kapsa a Batoh – společné s obrazovkou Kapsy (docs/adr/0196). */
     private val collection by lazy {
@@ -510,7 +510,7 @@ class QuestJournalFragment : Fragment() {
             val got = withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.daily.DailyQuestStore.claim(ctx, q) }
             if (got > 0) {
                 rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
-                android.widget.Toast.makeText(ctx, "+$got makro penízků", android.widget.Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "+$got makro penízků")
                 // zůstatek i do cloudu
                 if (cz.uhk.macroflow.data.FirebaseRepository.isLoggedIn) withContext(Dispatchers.IO) {
                     runCatching {

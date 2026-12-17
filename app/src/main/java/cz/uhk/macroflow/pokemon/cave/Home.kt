@@ -60,8 +60,8 @@ object Home {
 
     const val NAME = "Domov"
     const val SHELF_TITLE = "Trofejní police"
-    const val EMPTY_SHELF = "Police je zatím prázdná. Až v tréninkovém deníku překonáš svůj rekord – víc kil nebo víc " +
-        "opakování na stejnou váhu – postaví se sem trofej s cvikem, sérií a datem."
+    const val EMPTY_SHELF = "Police je zatím prázdná. Až v tréninkovém deníku zvedneš u cviku víc kil než kdy dřív, " +
+        "postaví se sem trofej s cvikem, sérií a datem."
     const val CHEST_OPEN = "🧰 Otevřít Kapsu"
 
     val ACTION_NODES = TEXTS.keys + setOf(ENTRY_NODE, SHELF_NODE, CHEST_NODE, PARTNER_NODE)

@@ -216,7 +216,7 @@ class TesterIntro : DialogFragment() {
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}")
         }
         runCatching { startActivity(intent) }.onFailure {
-            android.widget.Toast.makeText(requireContext(), "Napiš na samuel.matasovsk@gmail.com", android.widget.Toast.LENGTH_LONG).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Napiš na samuel.matasovsk@gmail.com")
         }
     }
 

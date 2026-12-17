@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -139,7 +138,7 @@ class DashboardFragment : Fragment() {
                         view.findViewById<Slider>(R.id.sliderEnergy).value = pre.energy.toFloat()
                         view.findViewById<Slider>(R.id.sliderSleep).value  = pre.sleep.toFloat()
                         view.findViewById<Slider>(R.id.sliderHunger).value = pre.hunger.toFloat()
-                        android.widget.Toast.makeText(requireContext(), "Předvyplněno podle hodinek – uprav, co nesedí.", android.widget.Toast.LENGTH_LONG).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Předvyplněno podle hodinek – uprav, co nesedí.")
                     }
                 }
 
@@ -265,10 +264,10 @@ class DashboardFragment : Fragment() {
             }
 
             refreshAllData(requireView())
-            Toast.makeText(context, "Rituál úspěšně uložen!", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Rituál úspěšně uložen!")
 
             newAchievements.forEach { ach ->
-                Toast.makeText(context, "🏆 Úspěch odemčen: ${ach.titleCs}", Toast.LENGTH_LONG).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "🏆 Úspěch odemčen: ${ach.titleCs}")
             }
 
             // XP za check-in přes MakromonXpEngine

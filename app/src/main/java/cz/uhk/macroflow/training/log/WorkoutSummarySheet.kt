@@ -154,8 +154,8 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
         background = round(bg, 14f); setPadding(dp(11f), dp(6f), dp(11f), dp(6f))
     }
 
-    /** Odhad 1RM pro rekordy – stejný jako po zápisu série a v Atlasu (docs/adr/0140); rozehřívací = null. */
-    private fun e1rm(s: WorkoutSetEntity): Double? = Progression.recordEstimate(s.toLogged())
+    /** Váha pro rekordy – stejná jako po zápisu série, v Atlasu i u trofejí (docs/adr/0197); rozehřívací = null. */
+    private fun recordKg(s: WorkoutSetEntity): Double? = Progression.recordWeight(s.toLogged())
 
     /** Česká množná čísla: 1 série · 2–4 série · 5 sérií. */
     private fun plural(n: Int, one: String, few: String, many: String) = when (n) { 1 -> one; in 2..4 -> few; else -> many }
@@ -222,13 +222,13 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
 
             val before = data.all.filter { it.date < today.toString() }.groupBy { it.exerciseId }
             val records = byEx.mapNotNull { (id, sets) ->
-                val prev = before[id]?.mapNotNull { e1rm(it) }?.maxOrNull() ?: return@mapNotNull null
-                val best = sets.mapNotNull { s -> e1rm(s)?.let { s to it } }.maxByOrNull { it.second } ?: return@mapNotNull null
+                val prev = before[id]?.mapNotNull { recordKg(it) }?.maxOrNull() ?: return@mapNotNull null
+                val best = sets.mapNotNull { s -> recordKg(s)?.let { s to it } }.maxWithOrNull(compareBy({ it.second }, { it.first.reps })) ?: return@mapNotNull null
                 if (Progression.isRecord(best.second, prev)) Triple(ExerciseLibrary.byId(id)?.name ?: id, best.first, best.second) else null
             }
             if (records.isNotEmpty() && args.getBoolean("fresh")) {
                 cz.uhk.macroflow.learning.LearningData.setPendingPr(requireContext(),
-                    records.joinToString(", ") { (name, _, e) -> "$name (1RM ≈ ${LogSetSheet.rm(e)} kg)" })
+                    records.joinToString(", ") { (name, s, _) -> "$name (${LogSetSheet.kg(s.weightKg)} kg × ${s.reps})" })
             }
             // vlastní váha (0 kg) nejtěžší sérií není
             val heaviest = mine.filter { it.weightKg > 0.0 }.maxWithOrNull(compareBy<WorkoutSetEntity>({ it.weightKg }, { it.reps }))
@@ -241,8 +241,8 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
                     }
                     if (records.isNotEmpty()) {
                         addView(tv("Nové rekordy", 12.5f, dark, alpha = 0.65f).apply { setPadding(0, dp(14f), 0, dp(6f)) })
-                        records.forEach { (name, _, e) ->
-                            addView(pill("★ $name · 1RM ${LogSetSheet.kg(e)} kg", mint, bold = true),
+                        records.forEach { (name, s, _) ->
+                            addView(pill("★ $name · ${LogSetSheet.kg(s.weightKg)} kg × ${s.reps}", mint, bold = true),
                                 LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6f) })
                         }
                     }

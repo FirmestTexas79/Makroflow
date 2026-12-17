@@ -18,7 +18,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import cz.uhk.macroflow.pokemon.cooking.CookStore
 import cz.uhk.macroflow.pokemon.cooking.TavernMenus
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -1631,16 +1630,9 @@ class MakromonMapActivity : AppCompatActivity() {
     private fun showStepWarningToast(missingSteps: Int) =
         showMapToast("Tohle bys na jeden zátah neušel! Dnes se ještě projdi – chybí ti $missingSteps kroků.")
 
+    /** Text na mapě: dřevěná karta dole (uprostřed by zakrývala mapu, nahoře je HUD) – docs/adr/0197. */
     private fun showMapToast(message: String) {
-        val layout = layoutInflater.inflate(R.layout.layout_custom_toast, null)
-        layout.findViewById<TextView>(R.id.toastText).text = message
-        with (Toast(applicationContext)) {
-            // dole na obrazovce – uprostřed zakrývala mapu
-            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, (96 * resources.displayMetrics.density).toInt())
-            duration = Toast.LENGTH_LONG
-            view = layout
-            show()
-        }
+        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, message, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.INFO, bottom = true)
     }
 
     private fun showBlockingDialog() {
@@ -2705,7 +2697,7 @@ class MakromonMapActivity : AppCompatActivity() {
         if (xp > 0) awardHomeXp(partner!!.id, xp)
         val today = java.time.LocalDate.now().toEpochDay().toInt()
         val lines = fresh.sortedByDescending { it.day }.map { e ->
-            "${exerciseName(e.exerciseId)}: ${T.setLabel(e.set)}, ${T.dateLabel(e.day, today)} (1RM ≈ ${T.rmLabel(e.estimate)} kg)"
+            "${exerciseName(e.exerciseId)}: ${T.setLabel(e.set)}, ${T.dateLabel(e.day, today)} (dřív ${T.kg(T.displayKg(e.previous))} kg)"
         }
         cz.uhk.macroflow.pokemon.skills.ui.WorkshopMenus.show(findViewById(R.id.mapRootContainer), "Nový rekord!", H.SHELF_TITLE) { ui, body, close ->
             body.addView(ui.text(H.celebration(partnerName(partner), lines, xp), 16f))
@@ -2816,7 +2808,7 @@ class MakromonMapActivity : AppCompatActivity() {
             val info = ui.column().apply { setPadding(ui.px(12f), 0, 0, 0) }
             info.addView(ui.text(T.setLabel(t.latest.set), 24f, ui.rust))
             info.addView(ui.text("Rekord z ${T.dateLabel(t.latest.day, today)}", 16f, ui.ink))
-            info.addView(ui.text("1RM ≈ ${T.rmLabel(t.latest.estimate)} kg (dřív ${T.rmLabel(t.latest.previous)} kg)", 15f, ui.inkSoft))
+            info.addView(ui.text("Dřív nejvýš ${T.kg(T.displayKg(t.latest.previous))} kg", 15f, ui.inkSoft))
             top.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             body.addView(top)
             val next = when (t.tier) {

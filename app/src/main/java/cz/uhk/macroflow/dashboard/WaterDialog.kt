@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.view.*
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -129,11 +128,7 @@ class WaterDialog : DialogFragment() {
 
                         // 4. Zobraz notifikace nově odemčených achievementů
                         newAchievements.forEach { ach ->
-                            Toast.makeText(
-                                requireContext(),
-                                "🏆 Úspěch odemčen: ${ach.titleCs}",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "🏆 Úspěch odemčen: ${ach.titleCs}")
                         }
 
                         dismiss()

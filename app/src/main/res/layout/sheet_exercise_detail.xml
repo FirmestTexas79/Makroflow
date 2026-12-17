@@ -117,7 +117,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:letterSpacing="0.1"
-                                android:text="REKORD (1RM)"
+                                android:text="REKORD"
                                 android:textColor="@color/brand_primary"
                                 android:textSize="9sp"
                                 android:textStyle="bold" />

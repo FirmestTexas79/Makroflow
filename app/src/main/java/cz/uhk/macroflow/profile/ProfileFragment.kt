@@ -12,7 +12,6 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -259,7 +258,7 @@ class ProfileFragment : Fragment() {
                 }
                 refreshHero()
             } catch (e: Exception) {
-                Toast.makeText(appContext, "Uložení se nepovedlo: ${e.message}", Toast.LENGTH_LONG).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Uložení se nepovedlo: ${e.message}")
             }
         }
     }
@@ -282,7 +281,7 @@ class ProfileFragment : Fragment() {
             val h = etH.text.toString().replace(',', '.').toDoubleOrNull()
             val a = etA.text.toString().toIntOrNull()
             val err = ProfileText.validateBody(w, h, a)
-            if (err != null) { Toast.makeText(requireContext(), err, Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (err != null) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), err); return@setOnClickListener }
             bWeight = w!!; bHeight = h!!; bAge = a!!
             bGender = if (toggle.checkedButtonId == R.id.btnMale) "male" else "female"
             dialog.dismiss()
@@ -349,7 +348,7 @@ class ProfileFragment : Fragment() {
                 val db = AppDatabase.getDatabase(requireContext())
                 db.bodyMetricsDao().save(metrics)
                 if (FirebaseRepository.isLoggedIn) FirebaseRepository.uploadBodyMetrics(metrics)
-                withContext(Dispatchers.Main) { Toast.makeText(context, "Uloženo!", Toast.LENGTH_SHORT).show(); dialog.dismiss() }
+                withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Uloženo!"); dialog.dismiss() }
             }
         }
         dialog.show()
@@ -398,9 +397,7 @@ class ProfileFragment : Fragment() {
                     if (!task.isSuccessful) {
                         // Pokud selže (expired token) — přesměruj na re-autentizaci
                         lifecycleScope.launch(Dispatchers.Main) {
-                            Toast.makeText(appContext,
-                                "Pro smazání se prosím znovu přihlas.",
-                                Toast.LENGTH_LONG).show()
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Pro smazání se prosím znovu přihlas.")
                         }
                         return@addOnCompleteListener
                     }
@@ -416,7 +413,7 @@ class ProfileFragment : Fragment() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(appContext, "Účet byl smazán.", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Účet byl smazán.")
                     startActivity(
                         android.content.Intent(appContext, LoginActivity::class.java).apply {
                             flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -427,7 +424,7 @@ class ProfileFragment : Fragment() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(appContext, "Chyba: ${e.message}", Toast.LENGTH_LONG).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Chyba: ${e.message}")
                 }
             }
         }

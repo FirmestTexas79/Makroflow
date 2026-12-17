@@ -9,10 +9,10 @@ import java.util.Locale
 /**
  * Trofeje za osobní rekordy v Domově (docs/adr/0195). Čistý Kotlin, pokryto testy.
  *
- * Rekord = stejná definice jako toast po zápisu série a „Nové rekordy“ v souhrnu tréninku (docs/adr/0140):
- * nejlepší série dne podle odhadu 1RM ([Progression.recordEstimate] – bez rozehřívacích, bez vlastní váhy)
- * překoná dosavadní maximum ze všech předchozích dnů o víc než [Progression.RECORD_MARGIN]. První zápis cviku
- * rekord není, jeden cvik má nejvýš jeden rekord za den.
+ * Rekord = stejná definice jako oslava po zápisu série a „Nové rekordy“ v souhrnu tréninku (docs/adr/0197):
+ * nejtěžší série dne ([Progression.recordWeight] – bez rozehřívacích, bez vlastní váhy) překoná nejvyšší
+ * zvednutou váhu ze všech předchozích dnů aspoň o [Progression.RECORD_STEP]. Víc opakování na stejnou váhu
+ * ani lepší odhad 1RM rekord nejsou. První zápis cviku rekord není, jeden cvik má nejvýš jeden rekord za den.
  *
  * Trofej = jeden cvik, který má aspoň jeden rekord. Ukazuje poslední rekord (série a datum) a kov podle toho,
  * kolikrát už byl rekord překonán: 1–2× bronz, 3–5× stříbro, 6× a víc zlato.
@@ -52,7 +52,8 @@ object Trophies {
     fun byPart(trophies: List<Trophy>, partOf: (String) -> BodyPart): Map<BodyPart, List<Trophy>> =
         trophies.groupBy { partOf(it.exerciseId) }.toSortedMap(compareBy { it.ordinal })
 
-    data class RecordEvent(val exerciseId: String, val day: Int, val set: LoggedSet, val estimate: Double, val previous: Double) {
+    /** [weight] = nová nejvyšší váha (kg), [previous] = dosavadní nejvyšší váha. */
+    data class RecordEvent(val exerciseId: String, val day: Int, val set: LoggedSet, val weight: Double, val previous: Double) {
         val key get() = "$exerciseId@$day"
     }
 
@@ -79,17 +80,17 @@ object Trophies {
         sets.groupBy { it.exerciseId }.flatMap { (id, mine) ->
             var best: Double? = null
             mine.groupBy { it.day }.toSortedMap().mapNotNull { (day, daySets) ->
-                val (set, estimate) = Progression.bestRecord(daySets) ?: return@mapNotNull null
+                val (set, weight) = Progression.bestRecord(daySets) ?: return@mapNotNull null
                 val previous = best
-                best = maxOf(previous ?: estimate, estimate)
-                if (Progression.isRecord(estimate, previous)) RecordEvent(id, day, set, estimate, previous!!) else null
+                best = maxOf(previous ?: weight, weight)
+                if (Progression.isRecord(weight, previous)) RecordEvent(id, day, set, weight, previous!!) else null
             }
         }.sortedWith(compareBy({ it.day }, { it.exerciseId }))
 
-    /** Trofeje: nejčerstvější rekord první, při shodě dne vyšší odhad 1RM. */
+    /** Trofeje: nejčerstvější rekord první, při shodě dne vyšší váha. */
     fun trophies(events: List<RecordEvent>): List<Trophy> =
         events.groupBy { it.exerciseId }.map { (id, list) -> Trophy(id, list.last(), list.size) }
-            .sortedWith(compareByDescending<Trophy> { it.latest.day }.thenByDescending { it.latest.estimate })
+            .sortedWith(compareByDescending<Trophy> { it.latest.day }.thenByDescending { it.latest.weight })
 
     /** Co stojí na polici: šest nejčerstvějších trofejí, sloty zleva doprava a shora dolů. */
     fun shelf(trophies: List<Trophy>): List<Trophy> = trophies.take(SHELF_SLOTS)

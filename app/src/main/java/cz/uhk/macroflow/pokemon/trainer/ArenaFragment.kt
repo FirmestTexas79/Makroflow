@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import cz.uhk.macroflow.R
@@ -265,7 +264,7 @@ class ArenaFragment : Fragment() {
 
     private fun revenge(uid: String) = viewLifecycleOwner.lifecycleScope.launch {
         val g = withContext(Dispatchers.IO) { runCatching { FirebaseRepository.arenaGhost(uid) }.getOrNull() }
-        if (g == null) Toast.makeText(requireContext(), "Tenhle hráč zatím nemá ducha v aréně.", Toast.LENGTH_SHORT).show() else challenge(g)
+        if (g == null) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Tenhle hráč zatím nemá ducha v aréně.") else challenge(g)
     }
 
     /** Vyzvat konkrétního hráče podle jeho kódu trenéra. */
@@ -282,8 +281,8 @@ class ArenaFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val g = withContext(Dispatchers.IO) { runCatching { FirebaseRepository.arenaGhostByCode(code) }.getOrNull() }
                     when {
-                        g == null -> Toast.makeText(requireContext(), "Hráče s tímhle kódem jsem nenašel.", Toast.LENGTH_SHORT).show()
-                        g.id == FirebaseRepository.currentUser?.uid -> Toast.makeText(requireContext(), "To je tvůj vlastní kód 🙂", Toast.LENGTH_SHORT).show()
+                        g == null -> cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Hráče s tímhle kódem jsem nenašel.")
+                        g.id == FirebaseRepository.currentUser?.uid -> cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "To je tvůj vlastní kód 🙂")
                         else -> { Arena.addFriend(requireContext(), Arena.Friend(g.id, g.name)); close(); challenge(g) }
                     }
                 }
@@ -360,7 +359,7 @@ class ArenaFragment : Fragment() {
                 setOnClickListener { revenge(f.uid) }
                 setOnLongClickListener {
                     Arena.removeFriend(ctx, f.uid); (parent as? ViewGroup)?.removeView(this)
-                    Toast.makeText(ctx, "${f.name} odebrán z kamarádů.", Toast.LENGTH_SHORT).show(); true
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "${f.name} odebrán z kamarádů."); true
                 }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = ui.px(8f) })
         }
@@ -543,7 +542,7 @@ class ArenaFragment : Fragment() {
             trade == null || phase == Trading.Phase.CANCELLED -> TradeStore.clearPending(ctx)
             phase == Trading.Phase.DONE -> {
                 val got = withContext(Dispatchers.IO) { runCatching { TradeStore.applyIfDone(ctx, trade, uid) }.getOrNull() }
-                got?.let { Toast.makeText(ctx, "Výměna dokončena – ${it.name} je tvůj!", Toast.LENGTH_LONG).show() }
+                got?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Výměna dokončena – ${it.name} je tvůj!") }
             }
             else -> box.addView(ui.button("Pokračovat ve výměně ${Trading.pretty(code)}") {
                 TradeSheet(this) { load(false) }.resume(code)
@@ -555,7 +554,7 @@ class ArenaFragment : Fragment() {
 
     private fun challenge(t: Trainer) {
         if (myTeam.isEmpty()) {
-            Toast.makeText(requireContext(), "Nejdřív si chyť Makromona.", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Nejdřív si chyť Makromona.")
             return
         }
         parentFragmentManager.beginTransaction()

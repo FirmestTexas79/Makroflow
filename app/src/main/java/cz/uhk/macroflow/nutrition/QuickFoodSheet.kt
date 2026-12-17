@@ -10,7 +10,6 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.FragmentManager
@@ -23,7 +22,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.snackbar.Snackbar
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import cz.uhk.macroflow.R
 import cz.uhk.macroflow.dashboard.MacroFlowEngine
@@ -196,12 +194,8 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val ts = FoodLog.add(app, name, scaled)
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
-            Snackbar.make(root, "$name (${SnackRowBinder.grams(scaled.grams)} g) · ${scaled.kcal} kcal přidáno", Snackbar.LENGTH_LONG)
-                .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
-                .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
-                .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
-                .setAction("ZPĚT") { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(app, ts) } }
-                .show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $name (${SnackRowBinder.grams(scaled.grams)} g)\n${scaled.kcal} kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(app, ts) } })
         }
     }
 
@@ -241,12 +235,8 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         if (timestamps.isEmpty()) return
         val app = requireContext().applicationContext
         root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
-        Snackbar.make(root, "$label · $kcal kcal přidáno", Snackbar.LENGTH_LONG)
-            .setBackgroundTint(ContextCompat.getColor(app, R.color.brand_dark))
-            .setTextColor(ContextCompat.getColor(app, R.color.brand_cream))
-            .setActionTextColor(ContextCompat.getColor(app, R.color.brand_accent_warm))
-            .setAction("ZPĚT") { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(app, timestamps) } }
-            .show()
+        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $label\n$kcal kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+            "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(app, timestamps) } })
     }
 
     private fun quickAdd(snack: SnackEntity) =
@@ -264,7 +254,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         lifecycleScope.launch(Dispatchers.IO) {
             val saved = snack.copy(id = db.snackDao().insertSnackGetId(snack.copy(id = 0)).toInt())
             runCatching { FirebaseRepository.uploadCustomSnack(saved) }
-            withContext(Dispatchers.Main) { Toast.makeText(app, "${snack.name} je ve špajzce", Toast.LENGTH_SHORT).show() }
+            withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "${snack.name} je ve špajzce") }
         }
     }
 
@@ -277,7 +267,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                 val product = BarcodeProductLookup.lookup(db, code, context?.applicationContext)
                 if (!isAdded) return@launch
                 if (product == null) {
-                    Toast.makeText(requireContext(), "Produkt $code se nepodařilo dohledat", Toast.LENGTH_SHORT).show()
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Produkt $code se nepodařilo dohledat")
                     return@launch
                 }
                 val snack = QuickFood.fromScan(product)

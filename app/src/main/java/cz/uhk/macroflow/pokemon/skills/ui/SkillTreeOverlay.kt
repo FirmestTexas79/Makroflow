@@ -241,7 +241,7 @@ object SkillTreeOverlay {
                         tree.updateState(newState)
                         renderTabsAndInfoImpl(); renderCard()
                     }
-                    if (msg.isNotEmpty()) android.widget.Toast.makeText(root.context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    if (msg.isNotEmpty()) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, msg)
                 }
             }
         }

@@ -27,7 +27,7 @@ class CollectionHost(
     /** V deníku je vpravo nahoře křížek knihy – cedule mu uhne. */
     private val closeGap: Boolean = true
 ) {
-    private fun toast(msg: String) = fragment.context?.let { android.widget.Toast.makeText(it, msg, android.widget.Toast.LENGTH_SHORT).show() }
+    private fun toast(msg: String) = fragment.context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, msg) }
 
     fun renderPocket() {
         val ctx = fragment.context?.applicationContext ?: return

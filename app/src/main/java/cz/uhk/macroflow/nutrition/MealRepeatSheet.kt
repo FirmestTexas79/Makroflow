@@ -9,7 +9,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -315,7 +314,7 @@ class MealRepeatSheet(
                     val name = input.text.toString().trim().ifEmpty { t.name }
                     fragment.viewLifecycleOwner.lifecycleScope.launch {
                         MealRepeatRepository.updateTemplate(app, t, name, edited)
-                        Toast.makeText(app, "Šablona „$name“ upravena", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "Šablona „$name“ upravena")
                         reload()
                     }
                 }
@@ -324,7 +323,7 @@ class MealRepeatSheet(
                     val name = if (typed.equals(t.name, ignoreCase = true)) "$typed (kopie)" else typed
                     fragment.viewLifecycleOwner.lifecycleScope.launch {
                         MealRepeatRepository.saveTemplate(app, name, if (isDay) Kind.DAY else Kind.MEAL, edited)
-                        Toast.makeText(app, "Uložena nová šablona „$name“", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "Uložena nová šablona „$name“")
                         reload()
                     }
                 }
@@ -358,7 +357,7 @@ class MealRepeatSheet(
                     val same = MealRepeatRepository.templates(app).firstOrNull { it.kind == kind.name && it.name.equals(name, ignoreCase = true) }
                     if (same == null) {
                         MealRepeatRepository.saveTemplate(app, name, kind, items)
-                        Toast.makeText(app, "Šablona „$name“ uložena", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "Šablona „$name“ uložena")
                         reload()
                     } else MaterialAlertDialogBuilder(ctx)
                         .setTitle("Šablona „${same.name}“ už existuje")
@@ -366,7 +365,7 @@ class MealRepeatSheet(
                         .setPositiveButton("Přepsat") { _, _ ->
                             fragment.viewLifecycleOwner.lifecycleScope.launch {
                                 MealRepeatRepository.updateTemplate(app, same, same.name, items)
-                                Toast.makeText(app, "Šablona „${same.name}“ přepsána", Toast.LENGTH_SHORT).show()
+                                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "Šablona „${same.name}“ přepsána")
                                 reload()
                             }
                         }

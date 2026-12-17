@@ -14,7 +14,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -54,7 +53,7 @@ class WatchSetupSheet : BottomSheetDialogFragment() {
     private fun dp(v: Int) = (v * d).toInt()
 
     private val perm = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (granted.isEmpty()) Toast.makeText(requireContext(), "Nic nebylo povoleno. Můžeš to zkusit znovu nebo povolit přímo v Health Connect.", Toast.LENGTH_LONG).show()
+        if (granted.isEmpty()) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Nic nebylo povoleno. Můžeš to zkusit znovu nebo povolit přímo v Health Connect.")
         else { HealthConnectSource.setEnabled(requireContext(), true); loadResult() }
     }
 
@@ -149,7 +148,7 @@ class WatchSetupSheet : BottomSheetDialogFragment() {
     }
 
     private fun open(i: Intent) {
-        runCatching { startActivity(i) }.onFailure { Toast.makeText(requireContext(), "Tohle se nepodařilo otevřít.", Toast.LENGTH_SHORT).show() }
+        runCatching { startActivity(i) }.onFailure { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Tohle se nepodařilo otevřít.") }
     }
 
     private fun loadResult() {

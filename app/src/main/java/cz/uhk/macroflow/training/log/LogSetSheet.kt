@@ -8,7 +8,6 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -191,6 +190,7 @@ object LogSetSheet {
         fun r() = etR.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 0
         /** Druh série (pracovní / rozehřívací / dojížděcí) – mění předvyplnění i to, jestli jde o rekord. */
         var kind = SetKind.WORK
+        /** Dosavadní nejvyšší zvednutá váha cviku – rekord je jen nová vyšší váha (docs/adr/0197). */
         val prevBest = Progression.bestRecord(history.filter { it.exerciseId == exercise.id })?.second
 
         fun refreshEquipment() {
@@ -216,7 +216,7 @@ object LogSetSheet {
                 w() <= 0.0 && !bodyweight -> "Zadej váhu – obrázek ukáže, co naložit"
                 w() <= 0.0 -> "${r()} opakování s vlastní vahou"
                 e1 == null -> "Přes ${StrengthModel.MAX_REPS} opakování – do odhadu 1RM se nepočítá"
-                kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest) -> "Odhad 1RM ${rm(e1)} kg – nový rekord 🏆"
+                kind != SetKind.WARMUP && Progression.isRecord(w(), prevBest) -> "Nejvyšší váha, co jsi zvedl – rekord 🏆 · odhad 1RM ${rm(e1)} kg"
                 else -> "Odhad 1RM ${rm(e1)} kg"
             }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
             tvUnit.text = if (swLbs.isChecked) "lb ⇄" else "kg ⇄"
@@ -255,7 +255,7 @@ object LogSetSheet {
         tvUnit.setOnClickListener {
             swLbs.toggle()
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            Toast.makeText(ctx, if (swLbs.isChecked) "Píšeš v librách – uloží se v kg" else "Zpátky v kilogramech", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (swLbs.isChecked) "Píšeš v librách – uloží se v kg" else "Zpátky v kilogramech", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.INFO)
         }
         v.findViewById<View>(R.id.btnRepsMinus).setOnClickListener { etR.setText((r() - 1).coerceAtLeast(1).toString()) }
         v.findViewById<View>(R.id.btnRepsPlus).setOnClickListener { etR.setText((r() + 1).toString()) }
@@ -317,14 +317,23 @@ object LogSetSheet {
                 slowEccentric = swSlow.isChecked, template = template, rir = rir, kind = kind.name,
                 tags = SetTag.encode(tags)
             )
-            val e1 = StrengthModel.setEstimate(entity.toLogged())
-            val isPr = kind != SetKind.WARMUP && Progression.isRecord(e1, prevBest)
+            // rekord = nová nejvyšší váha, ne lepší odhad 1RM (docs/adr/0197)
+            val isPr = kind != SetKind.WARMUP && Progression.isRecord(Progression.recordWeight(entity.toLogged()), prevBest)
+            val act = ctx
             dialog.dismiss()
             v.rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             scope.launch {
                 WorkoutRepository.log(ctx.applicationContext, entity)
-                // trofej v Domově v Makrosvětě (docs/adr/0195)
-                if (isPr) Toast.makeText(ctx, "Nový rekord: odhad 1RM ${rm(e1!!)} kg 🏆\nV Makrosvětě na tebe doma čeká trofej.", Toast.LENGTH_LONG).show()
+                // oslava a trofej v Domově v Makrosvětě (docs/adr/0195, 0197)
+                if (isPr && prevBest != null) {
+                    val T = cz.uhk.macroflow.pokemon.home.Trophies
+                    val part = T.bodyPart(exercise.primary)
+                    val res = act.resources.getIdentifier(part.drawable(cz.uhk.macroflow.pokemon.home.Trophies.Tier.GOLD), "drawable", act.packageName)
+                        .takeIf { it != 0 } ?: R.drawable.home_trophy_gold
+                    cz.uhk.macroflow.pokemon.skills.ui.RecordPopup.show(act, exercise.name, "${kg(T.displayKg(weight))} kg × $reps",
+                        "+${kg(T.displayKg(weight - prevBest))} kg proti minulému rekordu (${kg(T.displayKg(prevBest))} kg)", res,
+                        "Trofej na tebe čeká doma v Makrosvětě.")
+                }
             }
         }
         dialog.show()

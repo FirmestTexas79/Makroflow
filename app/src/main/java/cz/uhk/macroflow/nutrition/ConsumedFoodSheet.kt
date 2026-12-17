@@ -16,7 +16,6 @@ import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.snackbar.Snackbar
 import cz.uhk.macroflow.R
 import cz.uhk.macroflow.common.Premium
 import cz.uhk.macroflow.common.SheetChrome
@@ -233,17 +232,12 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             FoodLog.remove(app, e.timestamp)
             onFoodDeleted?.invoke()
-            Snackbar.make(anchor, "${e.name} smazáno", Snackbar.LENGTH_LONG)
-                .setBackgroundTint(app.getColor(R.color.brand_dark))
-                .setTextColor(app.getColor(R.color.brand_cream))
-                .setActionTextColor(app.getColor(R.color.brand_accent_warm))
-                .setAction("ZPĚT") {
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(anchor.context, "🗑️ ${e.name} smazáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK, "ZPĚT" to {
                     CoroutineScope(Dispatchers.IO).launch {
                         FoodLog.insert(app, e)
                         withContext(Dispatchers.Main) { onFoodDeleted?.invoke() }
                     }
-                }
-                .show()
+                })
         }
     }
 

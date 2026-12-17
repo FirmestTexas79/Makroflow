@@ -12,7 +12,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
@@ -84,7 +83,7 @@ class ForgeActivity : AppCompatActivity() {
             }
             st = Forge.earn(s, off); saved = s; life = l; loaded = true
             refresh()
-            if (off >= 1) Toast.makeText(this@ForgeActivity, "🔥 Výheň mezitím hořela: +${Forge.format(off)}", Toast.LENGTH_LONG).show()
+            if (off >= 1) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@ForgeActivity, "🔥 Výheň mezitím hořela: +${Forge.format(off)}")
             loop()
         }
     }
@@ -182,17 +181,17 @@ class ForgeActivity : AppCompatActivity() {
     private fun buy(up: Forge.Up, max: Boolean) {
         if (!loaded) return
         if (!Forge.unlocked(st, up)) {
-            Toast.makeText(this, "${up.label}: ${describe(up)}. Zamčeno – vydělej ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}.", Toast.LENGTH_LONG).show(); return
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label}: ${describe(up)}. Zamčeno – vydělej ${Forge.format(Forge.UNLOCK[up.ordinal - 1])}."); return
         }
         val (next, n) = if (max) Forge.buyMax(st, up) else (Forge.buy(st, up)?.let { it to 1 } ?: (st to 0))
         if (n == 0) return                                   // málo uhlíků: cena je červená, hláška netřeba
         st = next
-        if (max) Toast.makeText(this, "${up.label} +$n", Toast.LENGTH_SHORT).show()
+        if (max) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "${up.label} +$n")
         refresh()
     }
 
     private fun askReborn() {
-        val cost = Forge.rebornCost(st) ?: run { Toast.makeText(this, "Všechny artefakty jsou ukované.", Toast.LENGTH_SHORT).show(); return }
+        val cost = Forge.rebornCost(st) ?: run { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Všechny artefakty jsou ukované."); return }
         val next = Forge.Artifact.entries[st.reborns]
         WorkshopMenus.show(root, "Přetavit výheň", "Cena: ${Forge.format(cost)}") { ui, body, close ->
             body.addView(ui.text("Výheň se rozžhaví do běla a všechno, co sis za uhlíky vylepšil, se roztaví. Uhlíky zmizí.\n\n" +
@@ -295,7 +294,7 @@ class ForgeActivity : AppCompatActivity() {
     private fun buyPassive(p: Forge.Passive) {
         lifecycleScope.launch {
             val next = withContext(Dispatchers.IO) { ForgeStore.buyPassive(this@ForgeActivity, st, p) }
-            if (next == null) Toast.makeText(this@ForgeActivity, "Chybí uhlíky nebo suroviny.", Toast.LENGTH_SHORT).show()
+            if (next == null) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@ForgeActivity, "Chybí uhlíky nebo suroviny.")
             else { st = next; saved = next; refresh(); loadPassives() }
         }
     }
@@ -342,7 +341,7 @@ class ForgeActivity : AppCompatActivity() {
         val count = Forge.Up.entries.count { Forge.unlocked(st, it) }
         if (lastUnlocked in 0 until count) {
             val fresh = Forge.Up.entries.last { Forge.unlocked(st, it) }
-            Toast.makeText(this, "🔓 Odemčeno: ${fresh.label}", Toast.LENGTH_SHORT).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "🔓 Odemčeno: ${fresh.label}")
         }
         lastUnlocked = count
         val next = Forge.nextUnlock(st)

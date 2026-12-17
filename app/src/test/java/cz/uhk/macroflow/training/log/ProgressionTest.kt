@@ -56,7 +56,8 @@ class ProgressionTest {
     @Test
     fun personalRecords() {
         val prev = listOf(set(1, 60.0, 8, id = 1), set(2, 62.5, 6, id = 2))
-        assertTrue(Progression.isPersonalRecord(set(3, 62.5, 9, id = 3), prev))
+        assertTrue(Progression.isPersonalRecord(set(3, 65.0, 3, id = 3), prev))           // nová nejvyšší váha
+        assertFalse(Progression.isPersonalRecord(set(3, 62.5, 12, id = 3), prev))         // víc opakování rekord není
         assertFalse(Progression.isPersonalRecord(set(3, 60.0, 6, id = 3), prev))
         assertFalse(Progression.isPersonalRecord(set(1, 60.0, 8, id = 1), emptyList()))   // první zápis
     }
@@ -80,19 +81,21 @@ class ProgressionTest {
         assertEquals(22.0, Progression.roundTo(21.1, 2.0), 1e-9)
     }
 
-    // ── Rekordy (docs/adr/0140) ──
+    // ── Rekordy (docs/adr/0140, od 0197 podle váhy) ──
 
     @Test
     fun recordsIgnoreWarmupsAndNeedMargin() {
-        val prev = listOf(set(1, 100.0, 5, id = 1))
-        val e = Progression.bestRecord(prev)!!.second
-        assertEquals(100.0 * (1 + 7 / 30.0), e, 1e-9)                       // 5 opakování + RIR 2
-        assertFalse(Progression.isRecord(e * 1.005, e))                       // pod 1 %
-        assertTrue(Progression.isRecord(e * 1.02, e))
-        assertFalse(Progression.isRecord(e * 2, null))                        // první zápis
+        val prev = listOf(set(1, 100.0, 5, id = 1), set(2, 100.0, 7, id = 2))
+        val (top, w) = Progression.bestRecord(prev)!!
+        assertEquals(100.0, w, 1e-9)
+        assertEquals(2L, top.id)                                               // stejná váha: víc opakování
+        assertFalse(Progression.isRecord(100.07, w))                           // převod z liber
+        assertTrue(Progression.isRecord(100.5, w))
+        assertFalse(Progression.isRecord(200.0, null))                         // první zápis
         val warm = LoggedSet(day = 2, exerciseId = "bench_press", weightKg = 140.0, reps = 5, kind = SetKind.WARMUP)
-        assertNull(Progression.recordEstimate(warm))
+        assertNull(Progression.recordWeight(warm))
+        assertNull(Progression.recordWeight(LoggedSet(day = 2, exerciseId = "pull_up", weightKg = 0.0, reps = 12)))
         assertFalse(Progression.isPersonalRecord(warm, prev))
-        assertEquals(1L, Progression.bestRecord(prev + warm)!!.first.id)
+        assertEquals(2L, Progression.bestRecord(prev + warm)!!.first.id)
     }
 }

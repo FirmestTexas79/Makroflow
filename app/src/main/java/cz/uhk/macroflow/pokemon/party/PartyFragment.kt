@@ -17,7 +17,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import cz.uhk.macroflow.R
@@ -435,7 +434,7 @@ class PartyFragment : Fragment() {
             addView(ui.text("kopírovat", 15f, 0xFFC9A26B.toInt()))
             setOnClickListener {
                 (requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("kód party", p.code))
-                Toast.makeText(requireContext(), "Kód zkopírován", Toast.LENGTH_SHORT).show()
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Kód zkopírován")
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(4f) })
 
@@ -476,7 +475,7 @@ class PartyFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val msg = withContext(Dispatchers.IO) { runCatching { action(ctx) }.getOrElse { "Nepodařilo se – zkontroluj připojení." } }
             if (!isAdded) return@launch
-            msg?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show() }
+            msg?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), it) }
             load()
         }
     }

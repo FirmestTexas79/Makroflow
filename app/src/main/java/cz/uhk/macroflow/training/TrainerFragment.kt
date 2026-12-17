@@ -22,7 +22,6 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -204,7 +203,7 @@ class TrainerFragment : Fragment() {
                     .apply { marginEnd = (8 * dp).toInt(); topMargin = ((if (small) 6 else 8) * dp).toInt() }
                 setOnClickListener {
                     if (detector.state == SetDetector.State.ACTIVE) {
-                        Toast.makeText(requireContext(), "Změníš po dokončení série", Toast.LENGTH_SHORT).show()
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Změníš po dokončení série")
                         return@setOnClickListener
                     }
                     onPick(item)
@@ -354,7 +353,7 @@ class TrainerFragment : Fragment() {
         val diameter = plateDiameter()
         val summary = RepAnalyzer.analyze(samples, lift, diameter)
         if (summary == null) {
-            Toast.makeText(requireContext(), "Série nerozpoznána – zkontroluj, že je kotouč celý v záběru.", Toast.LENGTH_LONG).show()
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Série nerozpoznána – zkontroluj, že je kotouč celý v záběru.")
             resetLive()
             return
         }
