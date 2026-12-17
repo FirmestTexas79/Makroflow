@@ -5,9 +5,9 @@
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
 ## 0. Kde to teď stojí (17. 12.)
-- **Vše je na `master`, sestavené a ověřené v emulátoru** (1099 testů bez chyby). PC i kontejner jsou srovnané
+- **Vše je na `master`, sestavené a ověřené v emulátoru** (1110 testů bez chyby). PC i kontejner jsou srovnané
   s originem. Rozdělané nic není.
-- Vše včetně 0199 je i v telefonu.
+- Vše včetně 0201 je i v telefonu. Ladění: `--es debug_screen summary` (shrnutí posledního tréninku), `--es debug_open arena`.
 - Poslední hotové věci (podrobnosti v ADR):
 
 | ADR | co | stav |
@@ -22,8 +22,8 @@
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
 | 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
-| 0201 | **Progrese podle typu cviku**: izolované cviky 10–15 (přidat při 15), dřep/mrtvý tah/legpress/hack dřep po 5 kg od 50 kg, přidání váhy zaokrouhlené dolů na kotouče, ve shrnutí tréninku „Příště 82,5 kg × 6 ↑“ | STAV0201 |
-| 0200 | **Ekonomika Makrosvěta** (audit D2): mince za hodnocené jen 5× denně, za duchy 3× denně; mouka 1 🪙; stanice 5–8 za 2 000–8 000; úkoly za jídlo a pohyb dražší + bonus 30 za všechny tři; semínka 3 / 12 / 40 | **čeká na sestavení na PC** (připraveno v kontejneru, nesestavené) |
+| 0201 | **Progrese podle typu cviku**: izolované cviky 10–15 (přidat při 15), dřep/mrtvý tah/legpress/hack dřep po 5 kg od 50 kg, přidání váhy zaokrouhlené dolů na kotouče, ve shrnutí tréninku „Příště 82,5 kg × 6 ↑“ | v telefonu |
+| 0200 | **Ekonomika Makrosvěta** (audit D2): mince za hodnocené jen 5× denně, za duchy 3× denně; mouka 1 🪙; stanice 5–8 za 2 000–8 000; úkoly za jídlo a pohyb dražší + bonus 30 za všechny tři; semínka 3 / 12 / 40 | v telefonu |
 | 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | v telefonu |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
