@@ -1,12 +1,14 @@
-# Předávka pro další chat (stav k 17. 12. 2026, ADR 0198)
+# Předávka pro další chat (stav k 17. 12. 2026, ADR 0199)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0198). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0199). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
 ## 0. Kde to teď stojí (17. 12.)
-- **Vše je na `master`, sestavené, ověřené v emulátoru a v telefonu.** PC i kontejner jsou srovnané s originem.
-  Rozdělané nic není.
+- **Vše je na `master`, sestavené a ověřené v emulátoru** (1099 testů bez chyby). PC i kontejner jsou srovnané
+  s originem. Rozdělané nic není.
+- **0199 ještě není v telefonu** – adb telefon neviděl. Až bude připojený:
+  `adb -s 58181FDCH000ZH install -r app\build\outputs\apk\debug\app-debug.apk`.
 - Poslední hotové věci (podrobnosti v ADR):
 
 | ADR | co | stav |
@@ -21,6 +23,7 @@
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
 | 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
+| 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | ověřeno v emulátoru, **do telefonu zatím ne** (adb ho neviděl) |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
 ### Domov s trofejemi (ADR 0195) – nejnovější
@@ -39,7 +42,10 @@
 - Od ADR 0196: tvar trofeje podle partie (`Trophies.bodyPart` z hlavních svalů cviku, obrázky
   `home_trophy_<tvar>_<kov>`), přehled = záložky partií + mřížka + detail (`showTrophyShelf` / `showTrophyDetail`).
 - Samuel chce **grafiku dál sjednocovat do stylu Makrosvěta** (dřevo, pergamen, pixelové písmo `jersey_15`,
-  `WoodUi`, `WoodPanelDrawable`, `BevelDrawable`, `PlankDrawable`). Kapsa je první hotová obrazovka.
+  `WoodUi`, `WoodPanelDrawable`, `BevelDrawable`, `PlankDrawable`). Hotové: Kapsa a Batoh (0196), Makrodex
+  a Obchod (0199). Fitness část má vlastní pravidla (krémová + tmavě zelená, hlavičky `PageBadge`/`PageTitle`,
+  dialogy v tématu) – viz ADR 0199. Otevřené z auditu: návnady Spooky Plate / Black Belt v Obchodě (jména
+  a obrázky ze známé hry) – rozhodne Samuel.
 - **Otevřené:** horní HUD (energie vlevo, tlačítka vpravo) v pokoji zakrývá postel a truhlu. Nabídnuto Samuelovi,
   zatím bez odpovědi.
 
@@ -84,7 +90,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0198, další bude 0199.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0199, další bude 0200.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
