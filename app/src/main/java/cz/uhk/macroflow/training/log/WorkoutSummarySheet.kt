@@ -251,7 +251,8 @@ class WorkoutSummarySheet : BottomSheetDialogFragment() {
 
             heading("Cviky")
             byEx.forEach { (id, sets) ->
-                val best = sets.filter { e1rm(it) != null }.maxByOrNull { e1rm(it)!! }
+                // zvýrazněná série = nejtěžší pracovní (stejně jako rekordy, docs/adr/0197)
+                val best = sets.filter { recordKg(it) != null }.maxWithOrNull(compareBy({ it.weightKg }, { it.reps }))
                 col.addView(card(Color.parseColor("#FFFDF3"), stroke = true).apply {
                     addView(LinearLayout(requireContext()).apply {
                         gravity = Gravity.CENTER_VERTICAL
