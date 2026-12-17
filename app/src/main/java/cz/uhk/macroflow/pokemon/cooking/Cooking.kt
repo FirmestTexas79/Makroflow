@@ -299,11 +299,14 @@ object Cooking {
 
     // ── Vaření porcí, ranky, mouka a stanice (fáze 2) ──
 
-    /** Mouka u hostinského Mazánka (🪙 za kus). Každá porce stojí 1 ks. */
-    const val FLOUR_PRICE = 4
+    /**
+     * Mouka u hostinského Mazánka (🪙 za kus). Každá porce stojí 1 ks.
+     * Audit ekonomiky 17. 12. 2026 (docs/adr/0200): dřív 4 – stanice na 12 h snědla 1 440 mincí, víc než 4 dny příjmu.
+     */
+    const val FLOUR_PRICE = 1
 
-    /** Cena stanice s indexem k (0 je zdarma) v mincích. */
-    val STATION_COINS = intArrayOf(0, 150, 400, 1000, 2500, 6000, 15000, 40000)
+    /** Cena stanice s indexem k (0 je zdarma) v mincích. Stanice 5–8 zlevněné v ADR 0200 (dřív 2 500 / 6 000 / 15 000 / 40 000). */
+    val STATION_COINS = intArrayOf(0, 150, 400, 1000, 2000, 3500, 5500, 8000)
 
     /** Suroviny na stanici k (kamna z polen, rošt z rudy): 2.–4. dub a měď, dál bříza a stříbro. */
     fun stationCost(k: Int): Map<Resource, Int> =

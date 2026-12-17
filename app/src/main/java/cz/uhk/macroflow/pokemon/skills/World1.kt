@@ -20,12 +20,16 @@ enum class Berry(
     val growSeconds: Long,
     val harvestXp: Int,
     val craftXp: Int,
-    /** Cena semínka v obchodě (makro penízky). */
+    /**
+     * Cena semínka v obchodě (makro penízky). Levnější než hotový ball z obchodu (4 / 16,7 / 60 za kus),
+     * protože pěstování trvá a ball potřebuje i fragment energie – audit ekonomiky, docs/adr/0200
+     * (dřív 10 / 20 / 50, olivové se tak nevyplatilo).
+     */
     val seedPrice: Int
 ) {
-    GREEN(1, "green", "Olivová bobule", "Olivové semínko", Makroball.MAKRO, 15 * 60L, 15, 10, 10),
-    BLUE(2, "blue", "Modrá bobule", "Modré semínko", Makroball.PROTEIN, 60 * 60L, 40, 25, 20),
-    BLACK(3, "black", "Černozlatá bobule", "Černozlaté semínko", Makroball.KREATIN, 4 * 60 * 60L, 100, 60, 50);
+    GREEN(1, "green", "Olivová bobule", "Olivové semínko", Makroball.MAKRO, 15 * 60L, 15, 10, 3),
+    BLUE(2, "blue", "Modrá bobule", "Modré semínko", Makroball.PROTEIN, 60 * 60L, 40, 25, 12),
+    BLACK(3, "black", "Černozlatá bobule", "Černozlaté semínko", Makroball.KREATIN, 4 * 60 * 60L, 100, 60, 40);
 
     val berryItemId: String get() = "berry_$id"
     val seedItemId: String get() = "seed_$id"

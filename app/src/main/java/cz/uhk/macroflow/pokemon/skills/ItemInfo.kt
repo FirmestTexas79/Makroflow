@@ -9,6 +9,9 @@ import java.util.Locale
  */
 object ItemInfo {
 
+    /** 1 penízek, 2–4 penízky, jinak penízků. */
+    private fun coinWord(n: Int) = when (n) { 1 -> "penízek"; in 2..4 -> "penízky"; else -> "penízků" }
+
     /** Jeden zdroj: kde / z čeho a s jakou šancí nebo za kolik. */
     data class Source(val where: String, val rate: String)
 
@@ -42,7 +45,7 @@ object ItemInfo {
                     val tier = when (b) { Berry.BLACK -> 0.05; Berry.BLUE -> 0.20; Berry.GREEN -> 0.75 }
                     listOf(
                         Source("Listoví Makromoni (Flori, Verdirra…) – po výhře i chycení", pct(Drops.SEED_CHANCE * tier)),
-                        Source("Obchod ve městě (záložka Semínka)", "${b.seedPrice} makro penízků")
+                        Source("Obchod ve městě (záložka Semínka)", "${b.seedPrice} makro ${coinWord(b.seedPrice)}")
                     )
                 }
                 r.berry != null -> {
@@ -54,7 +57,7 @@ object ItemInfo {
                     )
                 }
                 r == Resource.FLOUR -> listOf(
-                    Source("Hostinský Mazánek v Ozvěně", "${cz.uhk.macroflow.pokemon.cooking.Cooking.FLOUR_PRICE} makro penízků za kus"),
+                    Source("Hostinský Mazánek v Ozvěně", "${cz.uhk.macroflow.pokemon.cooking.Cooking.FLOUR_PRICE} makro ${coinWord(cz.uhk.macroflow.pokemon.cooking.Cooking.FLOUR_PRICE)} za kus"),
                     Source("Použití", "1 ks na každou porci jídla na stanici, víc na zvýšení ranku")
                 )
                 r.isSpice -> {

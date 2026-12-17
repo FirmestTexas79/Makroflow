@@ -82,8 +82,15 @@ object Ranked {
         return Trainer("ai:ranked:${tier.name}:$seed", NAMES[rnd.nextInt(NAMES.size)], Trainer.Kind.AI, team, ranked = true)
     }
 
-    /** Odměna za hodnocenou výhru (každá výhra) a jednorázově za nový rank. */
+    /** Odměna za hodnocenou výhru a jednorázově za nový rank. */
     fun coinsForWin(t: Tier): Int = 3 + t.ordinal * 2
+
+    /**
+     * Mince jen za prvních tolik hodnocených výher denně (docs/adr/0200); body do žebříčku dál bez omezení.
+     * Hodnocené zápasy nestojí energii, takže bez stropu by šly farmit donekonečna.
+     */
+    const val PAID_WINS_PER_DAY = 5
+    private const val PAID_WINS = "ranked_paid_wins"
     fun promotionCoins(t: Tier): Int = 40 * t.ordinal
 
     // ── Uložení v telefonu (cloud viz FirebaseRepository.updateArenaPoints) ──
@@ -101,21 +108,31 @@ object Ranked {
         if (cloud != null && cloud > points(ctx)) prefs(ctx).edit().putInt(POINTS, cloud).apply()
     }
 
-    /** [newBest] = poprvé dosažený rank (služební čepice od Platiny, docs/adr/0179). */
-    data class Outcome(val result: Result, val coins: Int, val newBest: Tier? = null)
+    /**
+     * [newBest] = poprvé dosažený rank (služební čepice od Platiny, docs/adr/0179).
+     * [capped] = výhra už nad denní strop mincí (docs/adr/0200).
+     */
+    data class Outcome(val result: Result, val coins: Int, val newBest: Tier? = null, val capped: Boolean = false)
+
+    /** Kolik placených hodnocených výher dnes ještě zbývá. */
+    fun paidWinsLeft(ctx: Context, today: java.time.LocalDate = java.time.LocalDate.now()): Int =
+        (PAID_WINS_PER_DAY - DailyCounter.count(prefs(ctx).getString(PAID_WINS, null), today)).coerceAtLeast(0)
 
     fun bestTier(ctx: Context): Tier = Tier.entries[maxOf(prefs(ctx).getInt(BEST, 0), tierOf(points(ctx)).ordinal).coerceIn(0, Tier.entries.size - 1)]
 
-    fun record(ctx: Context, won: Boolean): Outcome {
+    fun record(ctx: Context, won: Boolean, today: java.time.LocalDate = java.time.LocalDate.now()): Outcome {
         val p = prefs(ctx)
         val r = apply(points(ctx), won)
         val tier = tierOf(r.after)
         val best = p.getInt(BEST, 0)
-        var coins = if (won) coinsForWin(tier) else 0
+        val paidStored = p.getString(PAID_WINS, null)
+        val capped = won && DailyCounter.count(paidStored, today) >= PAID_WINS_PER_DAY
+        var coins = if (won && !capped) coinsForWin(tier) else 0
         val e = p.edit().putInt(POINTS, r.after).putInt(MATCHES, matches(ctx) + 1)
+        if (won && !capped) e.putString(PAID_WINS, DailyCounter.next(paidStored, today))
         val newBest = if (tier.ordinal > best) tier else null
         if (newBest != null) { coins += promotionCoins(tier); e.putInt(BEST, tier.ordinal) }
         e.apply()
-        return Outcome(r, coins, newBest)
+        return Outcome(r, coins, newBest, capped)
     }
 }

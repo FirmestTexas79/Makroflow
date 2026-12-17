@@ -115,6 +115,8 @@ internal fun PokemonBattleView.rankLines(o: cz.uhk.macroflow.pokemon.trainer.Ran
     if (r.promoted) out += "POSTUPUJEŠ DO LIGY" to "${tier.label.uppercase()}!"
     if (o.newBest == cz.uhk.macroflow.pokemon.cosmetic.HatDrops.OFFICER_TIER) out += "NOVÁ ČEPICE:" to "SLUŽEBNÍ ČEPICE!"
     if (r.demoted) out += "SESTUPUJEŠ DO LIGY" to tier.label.uppercase()
+    // denní strop mincí za hodnocené (docs/adr/0200)
+    if (o.capped) out += "MINCE ZA HODNOCENÉ" to "DNES UŽ MÁŠ (${R.PAID_WINS_PER_DAY}/${R.PAID_WINS_PER_DAY})"
     return out
 }
 

@@ -175,6 +175,15 @@ class CookingTest {
         assertEquals(3, Cooking.Upgrade.entries.size)
     }
 
+    /** Vaření v měřítku příjmu (audit ekonomiky, docs/adr/0200): ~300 mincí denně u hráče, který vše zapisuje. */
+    @Test fun cookingFitsIncome() {
+        // stanice vařící 12 h chleba (rank 1) sní nejvýš ~1,5 dne příjmu
+        val portions = Cooking.portionsDone(12 * 3600L, Cooking.portionSeconds(Dish.BREAD, 1), 12 * 3600L)
+        assertTrue("${portions * Cooking.FLOUR_PRICE}", portions * Cooking.FLOUR_PRICE <= 450)
+        // všechny stanice dohromady nejvýš ~2 měsíce příjmu
+        assertTrue("${Cooking.STATION_COINS.sum()}", Cooking.STATION_COINS.sum() <= 21_000)
+    }
+
     @Test fun dishBonuses() {
         assertTrue(Dish.entries.all { it.boosts.isNotEmpty() })
         val b = Cooking.bonuses(mapOf(Dish.BREAD to 10, Dish.PRETZEL to 30, Dish.FISHERS_POT to 30, Dish.ANCIENT_DISH to 0))

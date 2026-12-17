@@ -57,6 +57,21 @@ object Arena {
 
     fun coinsForWin(t: Trainer): Int = (5 + t.power / 2).coerceAtMost(40)
 
+    /**
+     * Za duchy (a kamarády) se platí nejvýš za tolik výher denně (docs/adr/0200). Aréna nestojí energii,
+     * takže bez stropu by mince z duchů převážily všechno, co hráči dá pohyb a jídlo.
+     */
+    const val GHOST_PAID_MAX = 3
+    private const val GHOST_PAID = "arena_ghost_paid"
+
+    /** Kolik penízků by teď dala výhra nad [t] (0 = dnes už vyplaceno nebo strop duchů). Pro kartu soupeře. */
+    fun coinsIfWonToday(ctx: Context, t: Trainer, today: LocalDate = LocalDate.now()): Int {
+        val p = prefs(ctx)
+        if ("$today|${t.id}" in p.getStringSet(PAID, emptySet()).orEmpty()) return 0
+        if (t.kind == Trainer.Kind.GHOST && DailyCounter.count(p.getString(GHOST_PAID, null), today) >= GHOST_PAID_MAX) return 0
+        return coinsForWin(t)
+    }
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE)
     private const val WINS = "arena_wins"
     private const val LOSSES = "arena_losses"
@@ -131,8 +146,12 @@ object Arena {
         if (!won) { p.edit().putInt(LOSSES, p.getInt(LOSSES, 0) + 1).apply(); return 0 }
         val tag = "$today|${t.id}"
         val paid = p.getStringSet(PAID, emptySet()).orEmpty().filter { it.startsWith("$today|") }.toSet()
-        val coins = if (!pay || tag in paid) 0 else coinsForWin(t)
-        p.edit().putInt(WINS, p.getInt(WINS, 0) + 1).putStringSet(PAID, paid + tag).apply()
+        val ghostCount = p.getString(GHOST_PAID, null)
+        val ghostCapped = t.kind == Trainer.Kind.GHOST && DailyCounter.count(ghostCount, today) >= GHOST_PAID_MAX
+        val coins = if (!pay || tag in paid || ghostCapped) 0 else coinsForWin(t)
+        val e = p.edit().putInt(WINS, p.getInt(WINS, 0) + 1).putStringSet(PAID, paid + tag)
+        if (coins > 0 && t.kind == Trainer.Kind.GHOST) e.putString(GHOST_PAID, DailyCounter.next(ghostCount, today))
+        e.apply()
         return coins
     }
 

@@ -68,16 +68,25 @@ object DailyQuestStore {
 
     fun isClaimed(ctx: Context, index: Int) = prefs(ctx).getBoolean("${day()}:claimed:$index", false)
 
-    /** Vyzvedne odměnu (jen jednou za den a úkol); vrací počet připsaných penízků. Mimo hlavní vlákno. */
-    fun claim(ctx: Context, q: DailyQuests.Quest): Int {
-        val p = prefs(ctx); val key = "${day()}:claimed:${q.index}"
+    /** Výsledek vyzvednutí: odměna úkolu a případný bonus za všechny tři (docs/adr/0200). */
+    data class Claim(val reward: Int, val bonus: Int = 0) { val total: Int get() = reward + bonus }
+
+    /** Vyzvedne odměnu (jen jednou za den a úkol), u třetího úkolu i bonus za všechny tři. Mimo hlavní vlákno. */
+    fun claim(ctx: Context, q: DailyQuests.Quest): Claim {
+        val p = prefs(ctx); val d = day(); val key = "$d:claimed:${q.index}"
+        val bonusKey = "$d:all_bonus"
+        val bonus: Int
         synchronized(this) {
-            if (p.getBoolean(key, false)) return 0
+            if (p.getBoolean(key, false)) return Claim(0)
             p.edit().putBoolean(key, true).commit()
+            val claimed = DailyQuests.Group.entries.indices.map { p.getBoolean("$d:claimed:$it", false) }
+            bonus = if (DailyQuests.bonusDue(claimed, p.getBoolean(bonusKey, false))) {
+                p.edit().putBoolean(bonusKey, true).commit(); DailyQuests.ALL_DONE_BONUS
+            } else 0
         }
-        AppDatabase.getDatabase(ctx).coinDao().addCoins(q.reward)
+        AppDatabase.getDatabase(ctx).coinDao().addCoins(q.reward + bonus)
         runCatching { cz.uhk.macroflow.pokemon.skills.SkillStore.add(ctx, cz.uhk.macroflow.pokemon.skills.AwardStore.DAILY, 1) }
-        return q.reward
+        return Claim(q.reward, bonus)
     }
 
     /** Úklid počítadel starších dnů (volá se při otevření deníku). */

@@ -63,4 +63,25 @@ class DailyQuestsTest {
         assertTrue(DailyQuests.isDone(q(Kind.WORKOUT_SETS, 12), f))
         assertFalse(DailyQuests.isDone(q(Kind.MEALS, 4), f))
     }
+
+    /** Bonus za všechny tři úkoly (docs/adr/0200). */
+    @Test
+    fun allDoneBonus() {
+        assertTrue(DailyQuests.bonusDue(listOf(true, true, true), bonusPaid = false))
+        assertFalse(DailyQuests.bonusDue(listOf(true, true, true), bonusPaid = true))
+        assertFalse(DailyQuests.bonusDue(listOf(true, false, true), bonusPaid = false))
+        assertFalse(DailyQuests.bonusDue(listOf(true, true), bonusPaid = false))
+        assertEquals(30, DailyQuests.ALL_DONE_BONUS)
+    }
+
+    /** Úkoly za jídlo a pohyb dávají aspoň 20 a v průměru aspoň 25 (audit ekonomiky, docs/adr/0200). */
+    @Test
+    fun fitnessQuestsPayWell() {
+        val days = (20_000L..20_400L).map { DailyQuests.forDay(it, unlockedBiomes = setOf("MEADOW", "MOUNTAINS", "FOREST", "CAVE")) }
+        fun avg(g: Group) = days.map { d -> d.first { it.kind.group == g }.reward }.average()
+        val food = avg(Group.FOOD); val act = avg(Group.ACTIVITY)
+        assertTrue("jídlo $food", food >= 25.0)
+        assertTrue("pohyb $act", act >= 25.0)
+        days.flatten().forEach { assertTrue("${it.kind} ${it.reward}", it.reward >= 20) }
+    }
 }

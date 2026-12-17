@@ -83,10 +83,10 @@ object DailyQuests {
             val water = roundTo((t.waterMl ?: 2500).toDouble(), 250)
             val protein = roundTo((t.proteinG ?: 120) * 0.9, 5)
             listOf(
-                Quest(0, Kind.WATER, water, null, 20, "Hydratace", "Vypij ${liters(water)} l vody", "ml"),
+                Quest(0, Kind.WATER, water, null, 25, "Hydratace", "Vypij ${liters(water)} l vody", "ml"),
                 Quest(0, Kind.PROTEIN, protein, null, 30, "Stavební kameny", "Sněz $protein g bílkovin", "g"),
                 Quest(0, Kind.FIBER, 25, null, 25, "Vláknina", "Sněz 25 g vlákniny", "g"),
-                Quest(0, Kind.MEALS, 4, null, 15, "Pravidelnost", "Zapiš 4 jídla")
+                Quest(0, Kind.MEALS, 4, null, 25, "Pravidelnost", "Zapiš 4 jídla")
             )
         }
         Group.ACTIVITY -> {
@@ -94,10 +94,20 @@ object DailyQuests {
             listOf(
                 Quest(0, Kind.STEPS, steps, null, if (steps >= 10000) 40 else 30, "Chodec", "Ujdi ${thousands(steps)} kroků", "kroků"),
                 Quest(0, Kind.WORKOUT_SETS, 12, null, 40, "Železo", "Zapiš 12 sérií do tréninkového deníku"),
-                Quest(0, Kind.CHECK_IN, 1, null, 10, "Ranní rituál", "Udělej ranní check-in")
+                Quest(0, Kind.CHECK_IN, 1, null, 20, "Ranní rituál", "Udělej ranní check-in")
             )
         }
     }
+
+    /**
+     * Bonus za vyzvednutí všech tří úkolů dne (docs/adr/0200) – dva ze tří jsou za jídlo a pohyb,
+     * takže bonus táhne hlavně k funkční části.
+     */
+    const val ALL_DONE_BONUS = 30
+
+    /** Patří teď bonus? [claimed] = vyzvednuté úkoly dne podle indexu, [bonusPaid] = bonus už dnes padl. */
+    fun bonusDue(claimed: List<Boolean>, bonusPaid: Boolean): Boolean =
+        !bonusPaid && claimed.size == Group.entries.size && claimed.all { it }
 
     /**
      * Tři úkoly na den [epochDay]. [unlockedBiomes] = kam hráč smí (úkol „vyhraj v Horách“

@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 17. 12. 2026, ADR 0199)
+# Předávka pro další chat (stav k 17. 12. 2026, ADR 0200)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0199). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0200). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -22,6 +22,7 @@
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
 | 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
+| 0200 | **Ekonomika Makrosvěta** (audit D2): mince za hodnocené jen 5× denně, za duchy 3× denně; mouka 1 🪙; stanice 5–8 za 2 000–8 000; úkoly za jídlo a pohyb dražší + bonus 30 za všechny tři; semínka 3 / 12 / 40 | **čeká na sestavení na PC** (připraveno v kontejneru, nesestavené) |
 | 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | v telefonu |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
@@ -89,7 +90,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0199, další bude 0200.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0200, další bude 0201.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
@@ -276,7 +277,7 @@ Další drobnosti z 3. 12.:
 - Ceny jsou odhad – doladit podle hraní.
 
 ## 6c. Otevřené (stará zadání z 3.–14. 12. jsou hotová, viz ADR 0188–0195 a sekce 0)
-- Doladit čísla Vaření a kruhů bonusů podle Samuelova hraní.
+- Kruhy bonusů (Výheň, Alchymie) doladit podle Samuelova hraní. Mince a Vaření prošly auditem v ADR 0200.
 - Další povolání **nejsou schválená** (Kořenářství je hotové, ADR 0147).
 - Samuel rozhodne: ohnivá ještěrka v úvodu pro testery (`TesterIntro`) připomíná známou postavu.
 - Marketing: postup traileru v `tools/trailer/README.md` (trailer, storka `story.py`, shorts `shorts.py`).

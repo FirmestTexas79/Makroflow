@@ -103,8 +103,13 @@ object DailyPage {
             setPadding(ui.px(6f), 0, 0, 0)
         })
         box.addView(timer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.CENTER_HORIZONTAL; topMargin = ui.px(8f); bottomMargin = ui.px(12f)
+            gravity = Gravity.CENTER_HORIZONTAL; topMargin = ui.px(8f); bottomMargin = ui.px(4f)
         })
+        // bonus za všechny tři (docs/adr/0200)
+        val allClaimed = claimed.size == quests.size && claimed.all { it }
+        box.addView(ui.text(if (allClaimed) "Bonus za všechny tři vyzvednut ✓" else "Splň všechny tři: +${DailyQuests.ALL_DONE_BONUS} 🪙 navíc",
+            15f, if (allClaimed) Color.parseColor("#5E8A2E") else ui.inkSoft, Gravity.CENTER),
+            full().apply { bottomMargin = ui.px(10f) })
 
         // ── úkoly ─────────────────────────────────────────────────────────────
         quests.forEachIndexed { i, q ->

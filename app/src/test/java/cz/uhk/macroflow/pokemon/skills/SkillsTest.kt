@@ -187,6 +187,14 @@ class SkillsTest {
         assertEquals(Berry.BLUE, Berry.forBall(Makroball.PROTEIN))
     }
 
+    /** Pěstování je levnější než hotový ball z obchodu (audit ekonomiky, docs/adr/0200). */
+    @Test fun seedCheaperThanShopBall() {
+        Berry.entries.forEach { b ->
+            val perBall = b.ball.price.toDouble() / b.ball.packSize
+            assertTrue("${b.seedLabel}: ${b.seedPrice} vs $perBall", b.seedPrice < perBall)
+        }
+    }
+
     @Test fun dropsOnlySeedsFromGrass() {
         val rng = Random(7)
         repeat(500) { assertTrue(Drops.roll("IGNAR", 5, caught = false, rng = rng).none { it.itemId.startsWith("seed_") }) }

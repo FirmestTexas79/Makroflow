@@ -315,7 +315,9 @@ class ArenaFragment : Fragment() {
             ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         modes.addView(View(ctx), LinearLayout.LayoutParams(ui.px(10f), 1))
         val rankedSub = if (!loggedIn) "Jen s přihlášeným účtem."
-            else "${rankedOpp.name}\n${rankedOpp.team.size}× Lv ${rankedOpp.team.first().level}\n+${Ranked.WIN} / −${Ranked.LOSS} b."
+            else "${rankedOpp.name}\n${rankedOpp.team.size}× Lv ${rankedOpp.team.first().level}\n+${Ranked.WIN} / −${Ranked.LOSS} b. · " +
+                // denní strop mincí (docs/adr/0200)
+                Ranked.paidWinsLeft(ctx).let { if (it > 0) "🪙 ještě $it×" else "🪙 dnes už ne" }
         val ranked = mode("🏆", "HODNOCENÝ", rankedSub, "${tier.emoji} HRÁT ▶", tier.color, ArenaUi.darker(tier.color, 0.5f), loggedIn && hasTeam) {
             stage.setRight(sprites(rankedOpp.team)); challenge(rankedOpp)
         }
@@ -478,7 +480,9 @@ class ArenaFragment : Fragment() {
         head.addView(ui.text("  $stars", 16f, 0xFFD9A322.toInt()))
         info.addView(head)
         info.addView(ui.text(t.name, 24f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        info.addView(ui.text("⚔ ${t.power} · ${Arena.coinsForWin(t)} 🪙", 14f, ui.inkSoft))
+        // 0 🪙 = dnes už vyplaceno nebo vyčerpaný denní strop duchů (docs/adr/0200)
+        val reward = Arena.coinsIfWonToday(requireContext(), t)
+        info.addView(ui.text("⚔ ${t.power} · ${if (reward > 0) "$reward 🪙" else "dnes bez mincí"}", 14f, ui.inkSoft))
         info.addView(teamRow(t.team, 26f).apply { setPadding(0, ui.px(3f), 0, 0) })
         card.addView(info, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(ui.text("VYZVAT", 17f, ui.cream, Gravity.CENTER).apply {

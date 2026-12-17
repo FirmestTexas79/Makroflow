@@ -477,7 +477,7 @@ object TavernMenus {
                 f.addView(ui.text("Mouka · ${Cooking.FLOUR_PRICE} 🪙 za kus (máš ${shop.flour})", 17f))
                 f.addView(ui.text("Každá porce na stanici spotřebuje 1 mouku.", 13f, ui.inkSoft))
                 val r = ui.row().apply { setPadding(0, ui.px(4f), 0, 0) }
-                listOf(10, 50, 200).forEachIndexed { idx, n ->
+                listOf(50, 200, 500).forEachIndexed { idx, n ->
                     r.addView(ui.button("$n ks", shop.coins >= n * Cooking.FLOUR_PRICE) { if (!busy) { busy = true; onFlour(n, refresh) } },
                         ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (idx > 0) leftMargin = ui.px(6f) })
                 }

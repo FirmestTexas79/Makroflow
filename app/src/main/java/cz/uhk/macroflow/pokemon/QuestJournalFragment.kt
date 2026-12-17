@@ -453,9 +453,12 @@ class QuestJournalFragment : Fragment() {
         val ctx = context?.applicationContext ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             val got = withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.daily.DailyQuestStore.claim(ctx, q) }
-            if (got > 0) {
+            if (got.total > 0) {
                 rootView.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "+$got makro penízků")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "+${got.reward} makro penízků", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.COINS)
+                // bonus za všechny tři úkoly dne (docs/adr/0200) – zlatá karta
+                if (got.bonus > 0) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx,
+                    "Všechny tři úkoly splněny!\n+${got.bonus} makro penízků navíc", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.GOLD)
                 // zůstatek i do cloudu
                 if (cz.uhk.macroflow.data.FirebaseRepository.isLoggedIn) withContext(Dispatchers.IO) {
                     runCatching {
