@@ -204,7 +204,7 @@ class ExerciseDetailSheet : BottomSheetDialogFragment() {
                             val ids = repo.templateIds(app, key)
                             val next = WT.toggle(ids, e.id)
                             repo.saveTemplate(app, key, next)
-                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (e.id in next) "${e.name} → ${WT.label(key)}" else "${e.name} odebrán z ${WT.label(key)}")
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (e.id in next) "${e.name} → ${WT.label(key)}" else "${e.name} odebrán z ${WT.label(key)}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
                             renderChips(templates + (key to next))
                         }
                     }

@@ -53,7 +53,7 @@ class WatchSetupSheet : BottomSheetDialogFragment() {
     private fun dp(v: Int) = (v * d).toInt()
 
     private val perm = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (granted.isEmpty()) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Nic nebylo povoleno. Můžeš to zkusit znovu nebo povolit přímo v Health Connect.")
+        if (granted.isEmpty()) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Nic nebylo povoleno. Můžeš to zkusit znovu nebo povolit přímo v Health Connect.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
         else { HealthConnectSource.setEnabled(requireContext(), true); loadResult() }
     }
 
@@ -148,7 +148,7 @@ class WatchSetupSheet : BottomSheetDialogFragment() {
     }
 
     private fun open(i: Intent) {
-        runCatching { startActivity(i) }.onFailure { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Tohle se nepodařilo otevřít.") }
+        runCatching { startActivity(i) }.onFailure { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Tohle se nepodařilo otevřít.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP) }
     }
 
     private fun loadResult() {

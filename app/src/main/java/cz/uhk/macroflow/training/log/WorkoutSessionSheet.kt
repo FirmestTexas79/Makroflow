@@ -368,7 +368,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         options.filter { it.id != current.id }.forEach { o ->
             labels += "${o.name} · ${o.equipment.label}"; targets += o.id
         }
-        if (targets.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Na tuhle partii jinou náhradu nemám"); return }
+        if (targets.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "Na tuhle partii jinou náhradu nemám", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL); return }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
             .setTitle("Náhrada za ${original.name}")
             .setItems(labels.toTypedArray()) { _, i ->
@@ -388,7 +388,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             WorkoutRepository.delete(app, s)
             val bar = view ?: return@launch
             cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(bar.context, "🗑️ Série smazána\n$exerciseName", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { WorkoutRepository.log(app, s) } })
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { WorkoutRepository.log(app, s) } }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
         }
     }
 

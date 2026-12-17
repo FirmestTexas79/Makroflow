@@ -203,7 +203,7 @@ class TrainerFragment : Fragment() {
                     .apply { marginEnd = (8 * dp).toInt(); topMargin = ((if (small) 6 else 8) * dp).toInt() }
                 setOnClickListener {
                     if (detector.state == SetDetector.State.ACTIVE) {
-                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Změníš po dokončení série")
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Změníš po dokončení série", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
                         return@setOnClickListener
                     }
                     onPick(item)
@@ -353,7 +353,7 @@ class TrainerFragment : Fragment() {
         val diameter = plateDiameter()
         val summary = RepAnalyzer.analyze(samples, lift, diameter)
         if (summary == null) {
-            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Série nerozpoznána – zkontroluj, že je kotouč celý v záběru.")
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Série nerozpoznána – zkontroluj, že je kotouč celý v záběru.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
             resetLive()
             return
         }

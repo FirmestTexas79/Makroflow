@@ -76,7 +76,7 @@ object PortionSheet {
                     current = Favorites.toggle(ctx, current)
                     if (wasCatalog) {
                         v.findViewById<View>(R.id.btnConsumeSave).visibility = View.GONE
-                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "${current.name} uloženo do špajzky jako oblíbené")
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, "${current.name} uloženo do špajzky jako oblíbené", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
                     }
                 }
             }

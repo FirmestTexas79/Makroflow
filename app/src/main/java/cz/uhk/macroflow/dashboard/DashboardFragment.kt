@@ -138,7 +138,7 @@ class DashboardFragment : Fragment() {
                         view.findViewById<Slider>(R.id.sliderEnergy).value = pre.energy.toFloat()
                         view.findViewById<Slider>(R.id.sliderSleep).value  = pre.sleep.toFloat()
                         view.findViewById<Slider>(R.id.sliderHunger).value = pre.hunger.toFloat()
-                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Předvyplněno podle hodinek – uprav, co nesedí.")
+                        cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Předvyplněno podle hodinek – uprav, co nesedí.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                     }
                 }
 
@@ -264,10 +264,10 @@ class DashboardFragment : Fragment() {
             }
 
             refreshAllData(requireView())
-            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Rituál úspěšně uložen!")
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Rituál úspěšně uložen!", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
 
             newAchievements.forEach { ach ->
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "🏆 Úspěch odemčen: ${ach.titleCs}")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "🏆 Úspěch odemčen: ${ach.titleCs}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
             }
 
             // XP za check-in přes MakromonXpEngine

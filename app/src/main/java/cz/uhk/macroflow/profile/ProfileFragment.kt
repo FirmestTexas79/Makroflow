@@ -258,7 +258,7 @@ class ProfileFragment : Fragment() {
                 }
                 refreshHero()
             } catch (e: Exception) {
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Uložení se nepovedlo: ${e.message}")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Uložení se nepovedlo: ${e.message}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
             }
         }
     }
@@ -281,7 +281,7 @@ class ProfileFragment : Fragment() {
             val h = etH.text.toString().replace(',', '.').toDoubleOrNull()
             val a = etA.text.toString().toIntOrNull()
             val err = ProfileText.validateBody(w, h, a)
-            if (err != null) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), err); return@setOnClickListener }
+            if (err != null) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), err, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP); return@setOnClickListener }
             bWeight = w!!; bHeight = h!!; bAge = a!!
             bGender = if (toggle.checkedButtonId == R.id.btnMale) "male" else "female"
             dialog.dismiss()
@@ -348,7 +348,7 @@ class ProfileFragment : Fragment() {
                 val db = AppDatabase.getDatabase(requireContext())
                 db.bodyMetricsDao().save(metrics)
                 if (FirebaseRepository.isLoggedIn) FirebaseRepository.uploadBodyMetrics(metrics)
-                withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Uloženo!"); dialog.dismiss() }
+                withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(context, "Uloženo!", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP); dialog.dismiss() }
             }
         }
         dialog.show()
@@ -397,7 +397,7 @@ class ProfileFragment : Fragment() {
                     if (!task.isSuccessful) {
                         // Pokud selže (expired token) — přesměruj na re-autentizaci
                         lifecycleScope.launch(Dispatchers.Main) {
-                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Pro smazání se prosím znovu přihlas.")
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Pro smazání se prosím znovu přihlas.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                         }
                         return@addOnCompleteListener
                     }
@@ -413,7 +413,7 @@ class ProfileFragment : Fragment() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Účet byl smazán.")
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Účet byl smazán.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                     startActivity(
                         android.content.Intent(appContext, LoginActivity::class.java).apply {
                             flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -424,7 +424,7 @@ class ProfileFragment : Fragment() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Chyba: ${e.message}")
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Chyba: ${e.message}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                 }
             }
         }

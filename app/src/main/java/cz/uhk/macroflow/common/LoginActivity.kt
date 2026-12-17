@@ -95,7 +95,7 @@ class LoginActivity : AppCompatActivity() {
                 val account = task.getResult(ApiException::class.java)
                 firebaseAuthWithGoogle(account?.idToken ?: return)
             } catch (e: ApiException) {
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Google Sign-In selhal: ${e.message}")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Google Sign-In selhal: ${e.message}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
             }
         }
     }
@@ -128,7 +128,7 @@ class LoginActivity : AppCompatActivity() {
                     goToMain()
                 }
             } else {
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Přihlášení selhalo: ${task.exception?.message}")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this, "Přihlášení selhalo: ${task.exception?.message}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
             }
         }
     }

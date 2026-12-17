@@ -32,10 +32,23 @@ object GameToast {
         XP("⭐"), LEVEL("🎊"), COINS("🪙"), ITEM("🎒"), INFO("💬"), OK("✅"), ERROR("⚠️"), RECORD("🏆")
     }
 
+    /**
+     * Vzhled podle kategorie (docs/adr/0198, kreslí [ToastSkins]): WOOD Makrosvět a Makromoni, GOLD rekordy
+     * a úspěchy, PAPER jídlo, STEEL trénink, ALERT chyby, APP nastavení a systém. Chyba má vždy ALERT a rekord
+     * nebo odemčený úspěch vždy GOLD, ať je odkudkoli.
+     */
+    enum class Skin { WOOD, GOLD, PAPER, STEEL, ALERT, APP }
+
     private class Item(
         val kind: Kind, val icon: String, val title: String, val sub: String?, val progress: Float?,
-        val action: String?, val onAction: (() -> Unit)?, val atBottom: Boolean
+        val action: String?, val onAction: (() -> Unit)?, val atBottom: Boolean, val skin: Skin
     )
+
+    private fun skinOf(kind: Kind, skin: Skin): Skin = when (kind) {
+        Kind.ERROR -> Skin.ALERT
+        Kind.RECORD -> Skin.GOLD
+        else -> skin
+    }
 
     private val queue = ArrayDeque<Item>()
     private var showing = false
@@ -65,7 +78,7 @@ object GameToast {
 
     /** Herní oznámení s nadpisem, podtitulkem a případně postupem levelu (XP). */
     fun show(ctx: Context?, kind: Kind, title: String, sub: String? = null, progress: Float? = null) {
-        enqueue(ctx ?: return, Item(kind, kind.icon, title, sub, progress, null, null, false))
+        enqueue(ctx ?: return, Item(kind, kind.icon, title, sub, progress, null, null, false, skinOf(kind, Skin.WOOD)))
     }
 
     /**
@@ -74,14 +87,15 @@ object GameToast {
      * [action] = tlačítko na kartě (např. „ZPĚT“ po smazání) – taková karta je dole u palce a čeká déle.
      * [bottom] = karta dole (texty na mapě Makrosvěta – nahoře je HUD a postava uprostřed).
      */
-    fun say(ctx: Context?, text: String, kind: Kind? = null, action: Pair<String, () -> Unit>? = null, bottom: Boolean = false) {
+    fun say(ctx: Context?, text: String, kind: Kind? = null, action: Pair<String, () -> Unit>? = null, bottom: Boolean = false,
+            skin: Skin = Skin.WOOD) {
         if (ctx == null) return
         val (icon, rest) = ToastText.splitIcon(text.trim())
         val k = kind ?: ToastText.guess(text)
         val lines = rest.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
         val title = lines.firstOrNull() ?: return
         val sub = lines.drop(1).joinToString("\n").ifEmpty { null }
-        enqueue(ctx, Item(k, icon ?: k.icon, title, sub, null, action?.first, action?.second, action != null || bottom))
+        enqueue(ctx, Item(k, icon ?: k.icon, title, sub, null, action?.first, action?.second, action != null || bottom, skinOf(k, skin)))
     }
 
     private tailrec fun Context.activity(): Activity? = when (this) {
@@ -114,19 +128,11 @@ object GameToast {
         val item = queue.removeFirstOrNull() ?: run { showing = false; return }
         showing = true
         val ui = WoodUi(act)
-        val maxText = act.resources.displayMetrics.widthPixels - ui.px(130f)
-        val card = ui.row().apply {
-            background = WoodPanelDrawable(2f * ui.dp, parchment = false)
-            setPadding(ui.px(12f), ui.px(10f), ui.px(16f), ui.px(10f))
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        card.addView(ui.text(item.icon, 24f, ui.cream, Gravity.CENTER).apply {
-            background = BevelDrawable.slot(1.5f * ui.dp)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(ui.px(46f), ui.px(46f)))
-        val col = ui.column().apply { setPadding(ui.px(12f), 0, 0, 0) }
-        col.addView(ui.text(item.title, if (item.title.length <= 24) 22f else 18f, titleColor(item.kind, ui)).apply { maxWidth = maxText })
-        item.sub?.let { col.addView(ui.text(it, 15f, 0xFFE8CFA0.toInt()).apply { maxWidth = maxText }) }
+        val maxText = act.resources.displayMetrics.widthPixels - ui.px(if (item.action != null) 210f else 130f)
+        val built = ToastSkins.build(act, item.skin, item.icon, item.title, item.sub, maxText)
+        val card = built.card
+        val col = built.col
+        if (item.skin == Skin.WOOD && item.kind == Kind.LEVEL) built.title.setTextColor(0xFFF2C94A.toInt())
         item.progress?.let { p ->
             col.addView(LinearLayout(act).apply {
                 background = BevelDrawable.slot(1f * ui.dp)
@@ -135,7 +141,6 @@ object GameToast {
                 addView(View(act), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, (1f - p).coerceIn(0f, 0.98f)))
             }, LinearLayout.LayoutParams(ui.px(160f), ui.px(10f)).apply { topMargin = ui.px(4f) })
         }
-        card.addView(col)
         var done = false
         lateinit var frame: FrameLayout
         fun dismiss() {
@@ -149,9 +154,7 @@ object GameToast {
             }.start()
         }
         if (item.action != null) {
-            card.addView(ui.text(item.action, 18f, 0xFFF2C94A.toInt(), Gravity.CENTER).apply {
-                background = BevelDrawable.slot(1.5f * ui.dp)
-                setPadding(ui.px(12f), ui.px(6f), ui.px(12f), ui.px(8f))
+            built.row.addView(ToastSkins.action(act, item.skin, item.action).apply {
                 contentDescription = item.action
                 setOnClickListener { item.onAction?.invoke(); dismiss() }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = ui.px(12f) })
@@ -179,17 +182,9 @@ object GameToast {
         current = WeakReference(act) to frame
         card.announceForAccessibility(card.contentDescription)
         val from = (if (item.atBottom) 1 else -1) * ui.px(40f).toFloat()
-        card.alpha = 0f; card.translationY = from
+        built.enter(card, from)
         // čas na přečtení: krátké 2 s, dlouhé texty z mapy až 7 s
         val stay = if (item.action != null) 4500L else (1700L + 38L * (item.title.length + (item.sub?.length ?: 0))).coerceAtMost(7000L)
-        card.animate().alpha(1f).translationY(0f).setDuration(220).withEndAction {
-            card.postDelayed({ dismiss() }, stay)
-        }.start()
-    }
-
-    private fun titleColor(k: Kind, ui: WoodUi): Int = when (k) {
-        Kind.ERROR -> 0xFFFFB38A.toInt()
-        Kind.RECORD, Kind.LEVEL -> 0xFFF2C94A.toInt()
-        else -> ui.cream
+        card.postDelayed({ dismiss() }, stay + 300)
     }
 }

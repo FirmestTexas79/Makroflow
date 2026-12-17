@@ -414,7 +414,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             lifecycleScope.launch(Dispatchers.IO) {
                 val id = db.snackDao().insertSnackGetId(snack).toInt()
                 runCatching { cz.uhk.macroflow.data.FirebaseRepository.uploadCustomSnack(snack.copy(id = id)) }
-                withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "$name je i ve špajzce") }
+                withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "$name je i ve špajzce", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER) }
             }
         }
     }
@@ -439,7 +439,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
             lifecycleScope.launch {
                 val product = BarcodeProductLookup.lookup(db, code, context?.applicationContext)
                 if (product == null) {
-                    context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, "Produkt $code se nepodařilo dohledat") }
+                    context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, "Produkt $code se nepodařilo dohledat", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER) }
                     return@launch
                 }
                 val unit = if (product.liquid) "ml" else Amounts.unitFor(product.name)
@@ -455,8 +455,8 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
 
     private fun saveFinalMeal(root: View) {
         val mealName = root.findViewById<EditText>(R.id.etMealName).text.toString().trim()
-        if (mealName.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Pojmenuj jídlo"); return }
-        if (ingredients.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Přidej aspoň jednu surovinu"); return }
+        if (mealName.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Pojmenuj jídlo", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER); return }
+        if (ingredients.isEmpty()) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Přidej aspoň jednu surovinu", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER); return }
         val t = totals()
         if (staple) {
             cz.uhk.macroflow.nutrition.plan.DailyStaples.add(requireContext(),
@@ -486,7 +486,7 @@ class MealBuilderSheet(private val isPreSelected: Boolean = false) : BottomSheet
         lifecycleScope.launch(Dispatchers.IO) {
             FoodLog.insert(app, entity)   // lokálně i do cloudu
             withContext(Dispatchers.Main) {
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "$mealName · ${t.kcal} kcal zapsáno")
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "$mealName · ${t.kcal} kcal zapsáno", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
                 if (isAdded) dismiss()
             }
         }

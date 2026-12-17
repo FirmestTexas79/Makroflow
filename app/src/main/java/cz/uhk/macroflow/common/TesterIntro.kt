@@ -216,7 +216,7 @@ class TesterIntro : DialogFragment() {
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}")
         }
         runCatching { startActivity(intent) }.onFailure {
-            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Napiš na samuel.matasovsk@gmail.com")
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Napiš na samuel.matasovsk@gmail.com", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
         }
     }
 

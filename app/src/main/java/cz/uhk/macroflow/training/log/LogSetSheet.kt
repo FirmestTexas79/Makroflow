@@ -255,7 +255,7 @@ object LogSetSheet {
         tvUnit.setOnClickListener {
             swLbs.toggle()
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (swLbs.isChecked) "Píšeš v librách – uloží se v kg" else "Zpátky v kilogramech", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.INFO)
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(ctx, if (swLbs.isChecked) "Píšeš v librách – uloží se v kg" else "Zpátky v kilogramech", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.INFO, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
         }
         v.findViewById<View>(R.id.btnRepsMinus).setOnClickListener { etR.setText((r() - 1).coerceAtLeast(1).toString()) }
         v.findViewById<View>(R.id.btnRepsPlus).setOnClickListener { etR.setText((r() + 1).toString()) }

@@ -280,7 +280,7 @@ class SnackFragment : Fragment() {
                 updated.isFavorite -> "${snack.name} je v oblíbených ⭐"
                 else -> "${snack.name} odebráno z oblíbených"
             }
-            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, msg, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK)
+            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, msg, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }
     }
 
@@ -460,7 +460,7 @@ class SnackFragment : Fragment() {
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             val label = "${SnackRowBinder.grams(scaled.grams)} g"
             cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $name ($label)\n${scaled.kcal} kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(ctx, ts) } })
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(ctx, ts) } }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }
     }
 
@@ -512,7 +512,7 @@ class SnackFragment : Fragment() {
                 runCatching { FirebaseRepository.deleteCustomSnack(snack.id) }
             }
             cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🗑️ ${snack.name} odebráno ze špajzky", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-                "ZPĚT" to { if (isAdded) saveSnack(snack, isNew = false) })
+                "ZPĚT" to { if (isAdded) saveSnack(snack, isNew = false) }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }
     }
 
@@ -526,7 +526,7 @@ class SnackFragment : Fragment() {
             val ctx = requireContext().applicationContext
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $label\n$kcal kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(ctx, timestamps) } })
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(ctx, timestamps) } }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }.show()
     }
 
@@ -813,5 +813,5 @@ class SnackFragment : Fragment() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
-    private fun toast(msg: String) { context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, msg) } }
+    private fun toast(msg: String) { context?.let { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(it, msg, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER) } }
 }

@@ -169,5 +169,5 @@ class IngredientFormSheet : BottomSheetDialogFragment() {
         dismiss()
     }
 
-    private fun toast(msg: String) = cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), msg)
+    private fun toast(msg: String) = cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), msg, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
 }

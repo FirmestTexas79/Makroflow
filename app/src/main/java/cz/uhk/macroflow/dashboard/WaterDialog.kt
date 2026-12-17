@@ -128,7 +128,7 @@ class WaterDialog : DialogFragment() {
 
                         // 4. Zobraz notifikace nově odemčených achievementů
                         newAchievements.forEach { ach ->
-                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "🏆 Úspěch odemčen: ${ach.titleCs}")
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "🏆 Úspěch odemčen: ${ach.titleCs}", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
                         }
 
                         dismiss()

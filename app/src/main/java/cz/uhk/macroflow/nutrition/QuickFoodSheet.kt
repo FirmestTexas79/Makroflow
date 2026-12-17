@@ -195,7 +195,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
             val ts = FoodLog.add(app, name, scaled)
             root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
             cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $name (${SnackRowBinder.grams(scaled.grams)} g)\n${scaled.kcal} kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(app, ts) } })
+                "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { FoodLog.remove(app, ts) } }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }
     }
 
@@ -236,7 +236,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         val app = requireContext().applicationContext
         root.performHapticFeedback(cz.uhk.macroflow.common.Haptics.CONFIRM)
         cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(root.context, "🍽️ $label\n$kcal kcal přidáno", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
-            "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(app, timestamps) } })
+            "ZPĚT" to { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { MealRepeatRepository.undo(app, timestamps) } }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
     }
 
     private fun quickAdd(snack: SnackEntity) =
@@ -254,7 +254,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
         lifecycleScope.launch(Dispatchers.IO) {
             val saved = snack.copy(id = db.snackDao().insertSnackGetId(snack.copy(id = 0)).toInt())
             runCatching { FirebaseRepository.uploadCustomSnack(saved) }
-            withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "${snack.name} je ve špajzce") }
+            withContext(Dispatchers.Main) { cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(app, "${snack.name} je ve špajzce", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER) }
         }
     }
 
@@ -267,7 +267,7 @@ class QuickFoodSheet : BottomSheetDialogFragment() {
                 val product = BarcodeProductLookup.lookup(db, code, context?.applicationContext)
                 if (!isAdded) return@launch
                 if (product == null) {
-                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Produkt $code se nepodařilo dohledat")
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(requireContext(), "Produkt $code se nepodařilo dohledat", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
                     return@launch
                 }
                 val snack = QuickFood.fromScan(product)

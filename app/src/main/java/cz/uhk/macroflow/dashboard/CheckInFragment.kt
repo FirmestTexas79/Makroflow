@@ -106,7 +106,7 @@ class CheckInFragment : Fragment() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, adaptiveMsg ?: "Zápis dokončen a profil aktualizován!")
+                    cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, adaptiveMsg ?: "Zápis dokončen a profil aktualizován!", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                     parentFragmentManager.popBackStack()
                 }
             } catch (e: Exception) {

@@ -237,7 +237,7 @@ class ConsumedFoodSheet : BottomSheetDialogFragment() {
                         FoodLog.insert(app, e)
                         withContext(Dispatchers.Main) { onFoodDeleted?.invoke() }
                     }
-                })
+                }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
         }
     }
 

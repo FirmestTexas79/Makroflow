@@ -86,6 +86,22 @@ class MainActivity : AppCompatActivity() {
         cz.uhk.macroflow.pokemon.skills.ui.GameToast.init(application)
         setContentView(R.layout.activity_main)
         hideStatusBar()
+        // Debug: ukázka všech vzhledů oznámení (adb … --es debug_toasts WOOD|GOLD|PAPER|STEEL|ALERT|APP|UNDO), docs/adr/0198
+        if (cz.uhk.macroflow.BuildConfig.DEBUG) intent.getStringExtra("debug_toasts")?.let { which ->
+            val GT = cz.uhk.macroflow.pokemon.skills.ui.GameToast
+            window.decorView.postDelayed({
+                when (which) {
+                    "WOOD" -> GT.show(this, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+15 XP", "Ignar", 0.4f)
+                    "GOLD" -> GT.say(this, "🏆 Úspěch odemčen: První rekord")
+                    "PAPER" -> GT.say(this, "🍽️ Kuřecí prsa (150 g)\n248 kcal přidáno", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
+                    "STEEL" -> GT.say(this, "Píšeš v librách – uloží se v kg", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.INFO, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
+                    "ALERT" -> GT.say(this, "Produkt 8594 se nepodařilo dohledat", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.PAPER)
+                    "APP" -> GT.say(this, "Ukázková data vložena.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
+                    "UNDO" -> GT.say(this, "🗑️ Série smazána\nTlak na rovné lavici", cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.OK,
+                        "ZPĚT" to { GT.say(this, "Vráceno", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL) }, skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.STEEL)
+                }
+            }, 2500)
+        }
         // Debug: přechod do Makrosvěta (adb … --ez debug_portal true)
         if (cz.uhk.macroflow.BuildConfig.DEBUG && intent.getBooleanExtra("debug_portal", false))
             window.decorView.postDelayed({ if (!isFinishing) openMakromonBattle() }, 1500)
@@ -724,7 +740,7 @@ class MainActivity : AppCompatActivity() {
                     lifecycleScope.launch(Dispatchers.IO) {
                         AppDatabase.getDatabase(this@MainActivity).achievementDao().deleteAll()
                         withContext(Dispatchers.Main) {
-                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Achievementy byly smazány")
+                            cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Achievementy byly smazány", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                         }
                     }
                 }
@@ -845,7 +861,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val pdfUri = ReportGenerator.generatePdfReport(this@MainActivity, name)
                     if (pdfUri != null) sharePdfReport(pdfUri)
-                    else cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Chyba při vytváření PDF!")
+                    else cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MainActivity, "Chyba při vytváření PDF!", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
                 }
             }
             .setNegativeButton("Zrušit", null)
