@@ -7,8 +7,7 @@
 ## 0. Kde to teď stojí (17. 12.)
 - **Vše je na `master`, sestavené a ověřené v emulátoru** (1099 testů bez chyby). PC i kontejner jsou srovnané
   s originem. Rozdělané nic není.
-- **0199 ještě není v telefonu** – adb telefon neviděl. Až bude připojený:
-  `adb -s 58181FDCH000ZH install -r app\build\outputs\apk\debug\app-debug.apk`.
+- Vše včetně 0199 je i v telefonu.
 - Poslední hotové věci (podrobnosti v ADR):
 
 | ADR | co | stav |
@@ -23,7 +22,7 @@
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
 | 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
-| 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | ověřeno v emulátoru, **do telefonu zatím ne** (adb ho neviděl) |
+| 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | v telefonu |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
 ### Domov s trofejemi (ADR 0195) – nejnovější
