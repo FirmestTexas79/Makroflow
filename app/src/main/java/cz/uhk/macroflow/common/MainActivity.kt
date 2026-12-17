@@ -147,6 +147,23 @@ class MainActivity : AppCompatActivity() {
         // ── Výchozí fragment ──────────────────────────────────────────
         AppSettings.loadGymSetup(this)
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
+        // Debug: rovnou obrazovka pro audit vzhledu (adb … --es debug_screen plan|snack|history|profile|appsettings|
+        // settings|achievements|pokedex|inventory|trainer|report), docs/adr/0199
+        if (cz.uhk.macroflow.BuildConfig.DEBUG && savedInstanceState == null) intent.getStringExtra("debug_screen")?.let { s ->
+            when (s) {
+                "plan" -> replaceFragment(PlanFragment())
+                "snack" -> replaceFragment(SnackFragment())
+                "history" -> replaceFragment(HistoryFragment())
+                "profile" -> replaceFragment(ProfileFragment())
+                "appsettings" -> replaceFragment(AppSettingsFragment())
+                "settings" -> replaceFragment(SettingsFragment())
+                "achievements" -> replaceFragment(AchievementsFragment())
+                "pokedex" -> replaceFragment(MakrodexFragment())
+                "inventory" -> replaceFragment(InventoryFragment())
+                "trainer" -> replaceFragment(cz.uhk.macroflow.training.TrainerFragment())
+                "report" -> window.decorView.postDelayed({ showReportSetupDialog() }, 800)
+            }
+        }
         resumeSession = savedInstanceState?.getBundle(KEY_RESUME_SESSION)
 
         // ── Úvod pro testery při prvním spuštění (docs/adr/0136) – ukáže se v onResume ─────

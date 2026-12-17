@@ -565,7 +565,10 @@ class MakromonMapActivity : AppCompatActivity() {
             }
             // Debug: rovnou minihra (adb … --es debug_open alchemy | forge)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_open")?.let { what ->
-                mapWorld.postDelayed({ if (!isFinishing) when (what) { "alchemy" -> openAlchemy(); "forge" -> openForge() } }, 800)
+                mapWorld.postDelayed({ if (!isFinishing) when (what) {
+                    "alchemy" -> openAlchemy(); "forge" -> openForge()
+                    "pokedex" -> replaceMapContent(MakrodexFragment()); "obchod" -> replaceMapContent(PokemonShopFragment())
+                } }, 800)
             }
             // Debug: deník na záložce / strom dovedností (adb … --es debug_journal AWARDS | tree)
             if (BuildConfig.DEBUG) intent.getStringExtra("debug_journal")?.let { page ->
