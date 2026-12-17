@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 17. 12. 2026, ADR 0196)
+# Předávka pro další chat (stav k 17. 12. 2026, ADR 0197)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0196). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0197). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -19,6 +19,7 @@
 | 0193 | krátká videa do sítí: `tools/trailer/shorts.py` (souboj, jídlo, Výheň, Makrodex), naplánované v Metricoolu | hotovo |
 | 0194 | mapa zón: záložky zón vodorovně nad mapou, jména míst nad ikonami, popisek Pozorovatelny B posunutý | v telefonu |
 | 0195 | **Domov s trofejemi za osobní rekordy** – viz níže | v telefonu |
+| 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0196 | **Kapsa a Batoh ve stylu Makrosvěta** (prkna, dřevěné záložky, stejný obsah jako v deníku přes `bag/CollectionHost.kt`); trofeje mají tvar podle partie, přehled police je po partiích s mřížkou a detailem, váhy z liber na půl kila | v telefonu |
 
 ### Domov s trofejemi (ADR 0195) – nejnovější
@@ -82,7 +83,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0196, další bude 0197.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0197, další bude 0198.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
@@ -113,7 +114,10 @@ Push z kontejneru nejde, změny jdou jako patch:
 1. V kontejneru `git commit`. Autor a committer `Claude <noreply@anthropic.com>`, na konci zprávy
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` a `Claude-Session: …`.
 2. `git format-patch -1 --stdout > /mnt/user-data/outputs/<NOVÉ_JMÉNO>.patch`.
-3. Soubor poslat `SendUserFile`, pak `device_commit_files` do `build\<NOVÉ_JMÉNO>.patch` na PC. **Jméno vždy nové.**
+3. **Když je PC připojené, patche Samuelovi do chatu NEPOSÍLAT** (17. 12.: „nemusíš posílat ty patche“). Patch zapsat
+   na PC rovnou: base64 v kontejneru (`base64 -w0`) → PowerShell
+   `[IO.File]::WriteAllBytes("$PWD\build\<jméno>.patch", [Convert]::FromBase64String($b))`. U velkého patche po
+   částech. **Jméno vždy nové.**
 4. Na PC zkouška `git apply --check`, potom:
    ```powershell
    $env:GIT_COMMITTER_NAME='Claude'; $env:GIT_COMMITTER_EMAIL='noreply@anthropic.com'
