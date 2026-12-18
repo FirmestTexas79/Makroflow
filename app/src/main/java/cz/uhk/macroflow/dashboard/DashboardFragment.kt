@@ -293,6 +293,8 @@ class DashboardFragment : Fragment() {
      * Volá se při každém obnovení přehledu; nově splněné cíle přijdou jako jedna karta „+X XP – …“.
      */
     private fun awardDailyGoals(app: android.content.Context, status: DailyStatus, foods: Int, checkIn: Boolean, stepGoal: Int) {
+        // přehled otevřený přes půlnoc ukazuje včerejšek – jeho splněné cíle se nesmí připsat k dnešku
+        if (today != SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())) return
         lifecycleScope.launch(Dispatchers.IO) {
             val db = AppDatabase.getDatabase(app)
             val t = status.target
