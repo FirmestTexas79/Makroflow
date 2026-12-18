@@ -382,8 +382,8 @@ class MainActivity : AppCompatActivity() {
      * Přidá XP aktivnímu Pokémonovi v reálném čase.
      * Volají fragmenty přes: (activity as? MainActivity)?.addXpToActivePokemonRealTime(xp)
      */
-    fun addXpToActiveMakromonRealTime(xpAmount: Int) {
-        makromonXpController.addXpRealTime(xpAmount)
+    fun addXpToActiveMakromonRealTime(xpAmount: Int, reason: String? = null) {
+        makromonXpController.addXpRealTime(xpAmount, reason)
     }
 
     /**

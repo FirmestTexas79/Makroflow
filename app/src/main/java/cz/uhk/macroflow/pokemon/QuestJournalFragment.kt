@@ -456,8 +456,6 @@ class QuestJournalFragment : Fragment() {
             extra?.let { (rows, footer) -> cz.uhk.macroflow.pokemon.daily.DailyPage.Extra(rows, footer) { k -> reopenTab = Tab.DAILY; (activity as? MakromonMapActivity)?.openDailyTarget(k) } })
     }
 
-    private val AWARDED_GOALS = listOf(PokemonXpEngine.XpGoal.CHECK_IN)
-
     /** Další dnešní odměny (docs/adr/0205): stav denních limitů z existujících počítadel. Mimo hlavní vlákno. */
     private fun dailyExtra(ctx: android.content.Context): Pair<List<cz.uhk.macroflow.pokemon.daily.DailyRewards.Row>, String> {
         val today = java.time.LocalDate.now()
@@ -475,9 +473,8 @@ class QuestJournalFragment : Fragment() {
             raidUsed = cz.uhk.macroflow.pokemon.raid.RaidLocal.usedToday(ctx, today), raidBase = raid.DAILY_ATTEMPTS,
             raidTrainingBonus = raid.TRAINING_BONUS,
             trainedToday = inParty && runCatching { cz.uhk.macroflow.pokemon.raid.RaidLocal.trainedToday(ctx, today) }.getOrDefault(false),
-            // jen cíle, za které aplikace XP opravdu dává – dnes jen ranní check-in (DashboardFragment);
-            // ostatní XpGoal (makra, voda, trénink, jídla, kroky) se nikde neudělují, viz docs/adr/0205
-            goals = AWARDED_GOALS.map { it.label to PokemonXpEngine.doneToday(ctx, it) }
+            // všech šest cílů se odměňuje v přehledu dne (docs/adr/0206)
+            goals = PokemonXpEngine.XpGoal.entries.map { it.label to PokemonXpEngine.doneToday(ctx, it) }
         )
         val t = cz.uhk.macroflow.pokemon.daily.DailyTallyStore.today(ctx)
         return cz.uhk.macroflow.pokemon.daily.DailyRewards.rows(input) to cz.uhk.macroflow.pokemon.daily.DailyRewards.footer(t.coins, t.xp)

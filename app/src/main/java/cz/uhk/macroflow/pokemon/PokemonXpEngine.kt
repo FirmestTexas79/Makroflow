@@ -71,53 +71,26 @@ object PokemonXpEngine {
         return@withContext goal.xp
     }
 
+    /** Výsledek kontroly denních cílů: XP celkem a popisky nově splněných cílů. */
+    data class Award(val xp: Int, val labels: List<String>)
+
     /**
-     * Zkontroluje splněné cíle a udělí XP (používá se při refresh DashboardFragmentu).
-     * Obsahuje vlastní podmínky splnění (počítá jídla, check-in atd. z DB).
-     *
-     * @return Celkové XP přidané v tomto volání (0 = nic nového)
+     * Udělí XP za všechny denní cíle splněné podle [facts] (docs/adr/0206) – každý jen jednou za den, stejné klíče
+     * jako [tryAwardGoalXp], takže se nic neudělí dvakrát. Jen s Makromonem na liště (jako dřív).
+     * Volá přehled dne při každém obnovení; výsledek se přičte přes MainActivity.addXpToActiveMakromonRealTime.
      */
-    suspend fun checkAndAwardDailyGoals(context: Context): Int = withContext(Dispatchers.IO) {
+    suspend fun checkAndAwardDailyGoals(context: Context, facts: DailyGoals.Facts): Award = withContext(Dispatchers.IO) {
         val today = sdf.format(Date())
-        val db = AppDatabase.getDatabase(context)
         val gamePrefs = context.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE)
-
-        val activeCapturedId = gamePrefs.getInt("currentOnBarCapturedId", -1)
-        if (!gamePrefs.getBoolean("pokemonAcquired", false) || activeCapturedId == -1) {
-            return@withContext 0
+        if (!gamePrefs.getBoolean("pokemonAcquired", false) || gamePrefs.getInt("currentOnBarCapturedId", -1) == -1) {
+            return@withContext Award(0, emptyList())
         }
-
-        var totalAwarded = 0
         val xpPrefs = context.getSharedPreferences("PokemonXpPrefs", Context.MODE_PRIVATE)
-
-        fun alreadyAwarded(goal: XpGoal): Boolean {
-            val dayKey = "${goal.key}_$today"
-            return xpPrefs.getString(dayKey, "") == today
+        val met = DailyGoals.met(facts)
+        val fresh = synchronized(this@PokemonXpEngine) {
+            XpGoal.entries.filter { it.key in met && xpPrefs.getString("${it.key}_$today", "") != today }
+                .also { list -> if (list.isNotEmpty()) xpPrefs.edit().apply { list.forEach { putString("${it.key}_$today", today) } }.commit() }
         }
-
-        fun markAwarded(goal: XpGoal) {
-            val dayKey = "${goal.key}_$today"
-            xpPrefs.edit().putString(dayKey, today).apply()
-        }
-
-        // 1. Check-in
-        if (!alreadyAwarded(XpGoal.CHECK_IN)) {
-            val checkIn = db.checkInDao().getCheckInByDateSync(today)
-            if (checkIn != null) {
-                totalAwarded += XpRewards.CHECK_IN
-                markAwarded(XpGoal.CHECK_IN)
-            }
-        }
-
-        // 2. Zalogovaná jídla (aspoň 3)
-        if (!alreadyAwarded(XpGoal.FOOD_LOGGED)) {
-            val foodCount = db.consumedSnackDao().getAllConsumedSync().count { it.date == today }
-            if (foodCount >= 3) {
-                totalAwarded += XpRewards.LOGGED_FOOD
-                markAwarded(XpGoal.FOOD_LOGGED)
-            }
-        }
-
-        return@withContext totalAwarded
+        Award(fresh.sumOf { it.xp }, fresh.map { it.label })
     }
 }

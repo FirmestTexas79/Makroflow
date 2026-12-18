@@ -106,7 +106,7 @@ class MakromonXpController(
      *
      * @param xpAmount Počet XP k přidání (závisí na typu akce, viz MakromonXpEngine)
      */
-    fun addXpRealTime(xpAmount: Int) {
+    fun addXpRealTime(xpAmount: Int, reason: String? = null) {
         val prefs = activity.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
         val activeCapturedId = prefs.getInt("currentOnBarCapturedId", -1)
         if (activeCapturedId == -1) return
@@ -133,7 +133,7 @@ class MakromonXpController(
             }
 
             withContext(Dispatchers.Main) {
-                cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+$xpAmount XP", makromon.name, PokemonLevelCalc.progressToNextLevel(makromon.xp))
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.XP, "+$xpAmount XP", reason?.let { "${makromon.name} – $it" } ?: makromon.name, PokemonLevelCalc.progressToNextLevel(makromon.xp))
                 if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.skills.ui.GameToast.show(activity, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.LEVEL, "LEVEL $newLevel!",
                     learned?.let { cz.uhk.macroflow.pokemon.evolution.MoveLearning.notice(it) } ?: "${makromon.name} zesílil")
 

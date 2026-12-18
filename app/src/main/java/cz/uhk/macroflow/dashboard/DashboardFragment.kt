@@ -209,6 +209,7 @@ class DashboardFragment : Fragment() {
             updateWaterUI(view, status)
             updateTrainingStatusUI(view, context)
             updateWorkoutCard(view)
+            awardDailyGoals(app, status, consumedList.size, checkIn != null, profile?.stepGoal ?: 6000)
             sleepCardRefresh?.invoke()
         learningPillRefresh?.invoke()
         loopCardRefresh?.invoke()
@@ -283,6 +284,32 @@ class DashboardFragment : Fragment() {
                         (activity as? MainActivity)?.addXpToActiveMakromonRealTime(xp)
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * XP za denní cíle (docs/adr/0206): makra, check-in, voda, trénink, 3 jídla, kroky – každý jednou za den.
+     * Volá se při každém obnovení přehledu; nově splněné cíle přijdou jako jedna karta „+X XP – …“.
+     */
+    private fun awardDailyGoals(app: android.content.Context, status: DailyStatus, foods: Int, checkIn: Boolean, stepGoal: Int) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val db = AppDatabase.getDatabase(app)
+            val t = status.target
+            val facts = cz.uhk.macroflow.pokemon.DailyGoals.Facts(
+                eatenKcal = status.eatenCal, eatenP = status.eatenP, eatenS = status.eatenS, eatenT = status.eatenT,
+                targetKcal = t.calories, targetP = t.protein, targetS = t.carbs, targetT = t.fat,
+                waterMl = runCatching { db.waterDao().getTotalMlForDateSync(today) ?: 0 }.getOrDefault(0),
+                waterTargetMl = (t.water * 1000).toInt(),
+                foods = foods,
+                trained = runCatching { cz.uhk.macroflow.pokemon.raid.RaidLocal.trainedToday(app) }.getOrDefault(false),
+                steps = runCatching { db.stepsDao().getStepsForDateSync(today)?.count ?: 0 }.getOrDefault(0),
+                stepGoal = stepGoal,
+                checkIn = checkIn
+            )
+            val award = runCatching { PokemonXpEngine.checkAndAwardDailyGoals(app, facts) }.getOrNull() ?: return@launch
+            if (award.xp > 0) withContext(Dispatchers.Main) {
+                (activity as? MainActivity)?.addXpToActiveMakromonRealTime(award.xp, award.labels.joinToString(", "))
             }
         }
     }
