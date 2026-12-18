@@ -59,7 +59,9 @@ def main():
 
     intake = {d: k for d, k in q(con, "select date, sum(calories) from consumed_snacks group by date")}
     weights = {d: w for d, w in q(con, "select date, weight from checkins where weight > 0")}
-    garmin = {d: k for d, k in q(con, "select date, totalKcal from wearable_day where totalKcal is not null and totalKcal > 0")}
+    # jen dny, kdy byly hodinky na ruce: bez nich Garmin vrací jen klidový výdej a kroky chybí
+    garmin = {d: k for d, k in q(con, "select date, totalKcal from wearable_day where totalKcal > 0 "
+                                      "and coalesce(activeKcal, 0) > 50 and coalesce(steps, 0) > 1500")}
     snaps = {r[0]: r for r in q(con, "select date, status, factor, modelTdee, observedTdee, adaptiveTdee, confidence, "
                                      "trendWeightKg, weightChangeKgPerWeek, weighIns, loggedDays from adaptive_tdee")}
     profile = q(con, "select weight, height, age, gender, goal, activityMultiplier from user_profile limit 1")
@@ -102,7 +104,15 @@ def main():
           + ("" if not under else " – " + ", ".join(f"{k} {fmt(v)} kcal" for k, v, _ in under[:6]) + (" …" if len(under) > 6 else "")))
     print(f"- dny bez zápisu: {len(empty)}")
     print(f"- vážení: {len(wins)} (průměrně {fmt(len(wins) / (a.days / 7), 1)}× týdně)")
-    print(f"- dny s hodinkami: {sum(1 for d in days if key(d) in garmin)}\n")
+    reg_all = regression(wins)
+    if reg_all and len(wins) > 3:
+        mx = statistics.fmean(x for x, _ in wins); my = statistics.fmean(y for _, y in wins)
+        res = [y - (my + reg_all[0] * (x - mx)) for x, y in wins]
+        jumps = [abs(b[1] - a_[1]) for a_, b in zip(wins, wins[1:]) if b[0] - a_[0] <= 3]
+        print(f"- rozptyl vážení kolem trendu: ± {fmt(statistics.pstdev(res), 1)} kg; "
+              f"největší skok během 3 dní {fmt(max(jumps) if jumps else None, 1)} kg"
+              + (" – vážení jsou hodně rozkolísaná (jiný čas/oblečení/váha?)" if statistics.pstdev(res) > 0.8 else ""))
+    print(f"- dny s hodinkami na ruce: {sum(1 for d in days if key(d) in garmin)}\n")
 
     # ── 2.+3. bilance v oknech ──
     print("## Výdej z bilance (nezávisle na aplikaci)")
@@ -115,7 +125,8 @@ def main():
         reg = regression(pts)
         mean_in = statistics.fmean(lg) if lg else None
         obs = sd = None
-        if reg and mean_in:
+        # z pár zapsaných dní je bilance jen šum – stejný práh jako aplikace (MIN_LOGGED_DAYS = 10)
+        if reg and mean_in and len(lg) >= 10:
             obs = mean_in - reg[0] * KCAL_PER_KG
             sd_in = (statistics.stdev(lg) / len(lg) ** 0.5) if len(lg) > 1 else 0
             sd = (sd_in ** 2 + (0.05 * mean_in) ** 2 + (reg[1] * KCAL_PER_KG) ** 2) ** 0.5
@@ -124,7 +135,7 @@ def main():
         print(f"| {win} dní | {len(pts)} | {len(lg)} | {fmt(reg[0] * 7 if reg else None, 2)} | {fmt(mean_in)} | "
               f"{fmt(obs)} | {fmt(sd)} | {fmt(s[3] if s else None)} | {fmt(s[5] if s else None)} | "
               f"{fmt(statistics.fmean(gm) if gm else None)} |")
-    print()
+    print("\n(výdej z bilance se počítá až od 10 zapsaných dní v okně, jinak „–“)\n")
 
     # ── 4. historie korekce ──
     hist = [snaps[k] for k in snap_dates if start.isoformat() <= k <= end.isoformat()]
