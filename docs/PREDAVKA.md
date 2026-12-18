@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 18. 12. 2026, ADR 0202)
+# Předávka pro další chat (stav k 18. 12. 2026, ADR 0203)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0202). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0203). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -23,6 +23,7 @@
 | 0197 | **Oznámení = dřevěná karta `GameToast` v celé aplikaci** (vlastní okno nad sheety, `GameToast.say(ctx, text, kind?, action?, bottom)`, žádný `Toast.makeText`/Snackbar už nepoužívat); **rekord = nová nejvyšší váha** (`Progression.recordWeight`/`isRecord`, krok 0,2 kg) všude včetně trofejí; po rekordu vyskočí `RecordPopup` | v telefonu |
 | 0198 | **Oznámení mají vzhled podle kategorie** (`GameToast.Skin` + `ToastSkins.kt`): Makrosvět dřevo, rekord/úspěch zlato s odleskem, jídlo papírový lístek, trénink ocelový plát, chyba červená výstražná, zbytek aplikace tmavě zelená karta. Nové volání `GameToast.say(…, skin = …)` podle části aplikace; ukázky `--es debug_toasts WOOD…` | v telefonu |
 | 0202 | **„Jak jsem to spočítal“**: klepnutí na kalorie v přehledu dne → rozpad cíle (složky výdeje, korekce podle dat, cíl, úprava podle formy), `energy/CalorieExplain.kt` + `CalorieExplainSheet`; nástroj `tools/energy_check/check_energy.py` na ověření výdeje na datech z telefonu | **v telefonu** (1116 testů OK; výsledek C2 v ADR) |
+| 0203 | **Výdej podle hodinek v „Jak jsem to spočítal“** – jen s připojenými hodinkami, průměr z dní s nasazenými hodinkami za 4 týdny vs. rovnice pro ty samé dny, do cíle se nepočítá (`energy/WatchReference.kt`) | **připraveno, nesestavené** |
 | 0201 | **Progrese podle typu cviku**: izolované cviky 10–15 (přidat při 15), dřep/mrtvý tah/legpress/hack dřep po 5 kg od 50 kg, přidání váhy zaokrouhlené dolů na kotouče, ve shrnutí tréninku „Příště 82,5 kg × 6 ↑“ | v telefonu |
 | 0200 | **Ekonomika Makrosvěta** (audit D2): mince za hodnocené jen 5× denně, za duchy 3× denně; mouka 1 🪙; stanice 5–8 za 2 000–8 000; úkoly za jídlo a pohyb dražší + bonus 30 za všechny tři; semínka 3 / 12 / 40 | v telefonu |
 | 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | v telefonu |
@@ -92,7 +93,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0202, další bude 0203.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0203, další bude 0204.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen

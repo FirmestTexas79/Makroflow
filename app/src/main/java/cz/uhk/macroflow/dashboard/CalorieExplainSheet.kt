@@ -17,10 +17,15 @@ import cz.uhk.macroflow.common.SheetChrome
 import cz.uhk.macroflow.data.AppDatabase
 import cz.uhk.macroflow.energy.AdaptiveExpenditure
 import cz.uhk.macroflow.energy.CalorieExplain
+import cz.uhk.macroflow.energy.WatchReference
+import cz.uhk.macroflow.wearable.GarminParser
+import cz.uhk.macroflow.wearable.WearableHub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -29,6 +34,7 @@ import kotlin.math.roundToInt
  * „Jak jsem to spočítal“ (docs/adr/0202): panel s rozpadem dnešního cíle kalorií. Otevírá se klepnutím
  * na kalorie v přehledu dne. Čísla počítá [CalorieExplain], tady je jen vzhled:
  * pruh složek výdeje, řádky s vysvětlením, korekce podle tvých dat a výsledný cíl.
+ * S připojenými hodinkami navíc výdej podle hodinek pro srovnání (docs/adr/0203, [WatchReference]).
  */
 class CalorieExplainSheet(private val fragment: Fragment) {
 
@@ -56,15 +62,42 @@ class CalorieExplainSheet(private val fragment: Fragment) {
         }
 
         fragment.viewLifecycleOwner.lifecycleScope.launch {
-            val rows = withContext(Dispatchers.IO) { load() }
+            val (rows, hasWatch) = withContext(Dispatchers.IO) {
+                load() to runCatching { WearableHub.hasAny(ctx.applicationContext) }.getOrDefault(false)
+            }
             if (!fragment.isAdded) return@launch
             if (rows == null) {
                 box.addView(text("Výpočet se nepodařilo načíst. Zkus to za chvíli znovu.", 14f, c(R.color.brand_primary)))
                 return@launch
             }
-            render(box, rows)
+            val watchSlot = render(box, rows, hasWatch)
+            if (watchSlot == null) return@launch
+            val watch = withContext(Dispatchers.IO) { loadWatch() } ?: return@launch
+            if (!fragment.isAdded) return@launch
+            watchSlot.visibility = View.VISIBLE
+            watchSlot.addView(row(CalorieExplain.Row(watch.label, watch.watchMean, watch.note, CalorieExplain.Kind.PART),
+                null, signed = false, valueText = if (watch.ready) null else "–"))
         }
     }
+
+    /**
+     * Výdej podle hodinek za posledních 28 dní (bez dneška, ten není dochozený), jen dny s nasazenými
+     * hodinkami, a rovnice aplikace bez korekce pro ty samé dny. Bez připojených hodinek null.
+     */
+    private fun loadWatch(): WatchReference.Result? = runCatching {
+        val app = ctx.applicationContext
+        if (!WearableHub.hasAny(app)) return null
+        val today = LocalDate.now()
+        val worn = AppDatabase.getDatabase(app).wearableDao()
+            .getDaysSync(today.minusDays(WatchReference.WINDOW_DAYS.toLong()).toString(), today.minusDays(1).toString())
+            .filter { GarminParser.isWorn(it) && (it.totalKcal ?: 0) > 0 }
+        val days = worn.map { w ->
+            val date = Date.from(LocalDate.parse(w.date).atStartOfDay(ZoneId.systemDefault()).toInstant())
+            val m = MacroCalculator.calculateForDate(app, date, applyAdaptive = false)
+            WatchReference.Day(m.expenditure?.modelTotal ?: m.calories, w.totalKcal!!.toDouble())
+        }
+        WatchReference.summarize(days, if (worn.isNotEmpty() && worn.all { it.source == "garmin" }) "Garmin" else "hodinky")
+    }.getOrNull()
 
     private fun load(): List<CalorieExplain.Row>? = runCatching {
         val app = ctx.applicationContext
@@ -83,7 +116,8 @@ class CalorieExplainSheet(private val fragment: Fragment) {
         ))
     }.getOrNull()
 
-    private fun render(box: LinearLayout, rows: List<CalorieExplain.Row>) {
+    /** Vrací prázdné místo pro srovnání s hodinkami (pod „Tvůj výdej“), když jsou hodinky připojené. */
+    private fun render(box: LinearLayout, rows: List<CalorieExplain.Row>, hasWatch: Boolean): LinearLayout? {
         val parts = rows.filter { it.kind == CalorieExplain.Kind.PART }
 
         // ── pruh složek výdeje ──
@@ -115,6 +149,9 @@ class CalorieExplainSheet(private val fragment: Fragment) {
         card2.addView(row(rows[total], null, signed = false, strong = true))
         box.addView(card2, lp(top = 10f))
 
+        // ── srovnání s hodinkami (jen s připojenými hodinkami, vyplní se po načtení) ──
+        val watchSlot = if (hasWatch) card().apply { visibility = View.GONE }.also { box.addView(it, lp(top = 10f)) } else null
+
         // ── cíl ──
         val card3 = card()
         rows.subList(total + 1, rows.size).filter { it.kind == CalorieExplain.Kind.ADJUST }.forEach { card3.addView(row(it, null, signed = true)) }
@@ -132,6 +169,7 @@ class CalorieExplainSheet(private val fragment: Fragment) {
                 12.5f, c(R.color.brand_cream)).apply { alpha = 0.75f; setPadding(0, dp(4f), 0, 0) })
             box.addView(goal, lp(top = 12f))
         }
+        return watchSlot
     }
 
     // ── stavební kousky ──
@@ -142,7 +180,7 @@ class CalorieExplainSheet(private val fragment: Fragment) {
         background = GradientDrawable().apply { cornerRadius = dp(20f).toFloat(); setColor(c(R.color.brand_dark_alpha05)) }
     }
 
-    private fun row(r: CalorieExplain.Row, dot: Int?, signed: Boolean, strong: Boolean = false): View {
+    private fun row(r: CalorieExplain.Row, dot: Int?, signed: Boolean, strong: Boolean = false, valueText: String? = null): View {
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10f), 0, dp(10f)) }
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (dot != null) top.addView(View(ctx).apply {
@@ -152,7 +190,7 @@ class CalorieExplainSheet(private val fragment: Fragment) {
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val v = if (signed) when { r.kcal > 0 -> "+${CalorieExplain.thousands(r.kcal)}"; r.kcal < 0 -> "−${CalorieExplain.thousands(abs(r.kcal))}"; else -> "0" }
             else CalorieExplain.thousands(r.kcal)
-        top.addView(text("$v kcal", if (strong) 16f else 15f,
+        top.addView(text(valueText ?: "$v kcal", if (strong) 16f else 15f,
             if (signed && r.kcal < 0) c(R.color.brand_accent_deep) else c(R.color.brand_dark), black = true))
         col.addView(top)
         if (!strong || r.kind != CalorieExplain.Kind.SUBTOTAL) col.addView(text(r.note, 12.5f, c(R.color.brand_primary)).apply {
