@@ -156,7 +156,7 @@ class MainActivity : AppCompatActivity() {
         AppSettings.loadGymSetup(this)
         if (savedInstanceState == null) replaceFragment(DashboardFragment())
         // Debug: rovnou obrazovka pro audit vzhledu (adb … --es debug_screen plan|snack|history|profile|appsettings|
-        // settings|achievements|pokedex|inventory|trainer|report), docs/adr/0199
+        // settings|achievements|pokedex|inventory|trainer|report|summary|session), docs/adr/0199
         if (cz.uhk.macroflow.BuildConfig.DEBUG && savedInstanceState == null) intent.getStringExtra("debug_screen")?.let { s ->
             when (s) {
                 "plan" -> replaceFragment(PlanFragment())
@@ -170,6 +170,11 @@ class MainActivity : AppCompatActivity() {
                 "inventory" -> replaceFragment(InventoryFragment())
                 "trainer" -> replaceFragment(cz.uhk.macroflow.training.TrainerFragment())
                 "report" -> window.decorView.postDelayed({ showReportSetupDialog() }, 800)
+                // trénink s cviky z deníku – graf síly u cviku (docs/adr/0204)
+                "session" -> window.decorView.postDelayed({
+                    cz.uhk.macroflow.training.log.WorkoutSessionSheet.showCustom(supportFragmentManager, "Zkušební trénink",
+                        listOf("deadlift", "bench_press", "back_squat"))
+                }, 800)
                 // shrnutí posledního tréninku s „Příště“ (docs/adr/0201)
                 "summary" -> lifecycleScope.launch {
                     val d = withContext(kotlinx.coroutines.Dispatchers.IO) {

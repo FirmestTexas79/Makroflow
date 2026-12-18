@@ -102,6 +102,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     private var restBouncedFor = 0L
     /** Otevření zápisu série podle cviku – pro „Upravit“ z notifikace. */
     private val logOpeners = mutableMapOf<String, (Double?, Int?) -> Unit>()
+    /** Cviky s rozbaleným grafem síly – drží i po zápisu série, kdy se karty kreslí znovu (docs/adr/0204). */
+    private val chartOpen = mutableSetOf<String>()
     private var pendingEditLast = false
     private val restTick = object : Runnable {
         override fun run() { renderRest(); view?.postDelayed(this, 500) }
@@ -310,11 +312,13 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             row.findViewById<TextView>(R.id.tvSxModel).text = insight.estimate?.let { est ->
                 val pm = ((est.upper - est.lower) / 2).roundToInt()
                 val trend = est.weeklyChangePct.let { t -> (if (t >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(t)).replace('.', ',') }
-                "1RM ≈ ${LogSetSheet.rm(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno"
+                "1RM ≈ ${LogSetSheet.rm(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno · " +
+                    (if (e.id in chartOpen) "graf ▴" else "graf ▾")
             } ?: ("Rozsah ${range.min}–${range.max} opakování · " +
                 if (todaySets.isEmpty()) "zatím bez zápisu" else "první zápis dnes, odhad 1RM od příště")
             if (replaced != null) row.findViewById<TextView>(R.id.tvSxModel).let { it.text = "Náhrada za ${replaced.name} (jen dnes) · " + it.text }
             row.findViewById<View>(R.id.rowExHeader).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }
+            if (insight.estimate != null) bindStrengthChart(row, e.id, history, today.toEpochDay().toInt())
             row.findViewById<View>(R.id.btnSxSwap).setOnClickListener { pickSubstitute(replaced ?: e, current = e, inSession = ids.toSet()) }
 
             row.findViewById<TextView>(R.id.tvSxReady).text = readyW?.let { "${LogSetSheet.kg(it)} kg × ${insight.readyReps}" }
@@ -352,6 +356,47 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 setOnClickListener { openLog(null, null) }
             }
             box.addView(row)
+        }
+    }
+
+    /**
+     * Graf síly (docs/adr/0204): klepnutí na řádek „1RM ≈ … · graf ▾“ rozbalí pod hlavičkou cviku graf odhadu 1RM
+     * za posledních 12 týdnů. Klepnutí na název dál otevírá detail cviku.
+     */
+    private fun bindStrengthChart(row: View, exerciseId: String, history: List<LoggedSet>, today: Int) {
+        val ctx = requireContext()
+        val d = resources.displayMetrics.density
+        val model = row.findViewById<TextView>(R.id.tvSxModel)
+        val header = row.findViewById<View>(R.id.rowExHeader)
+        val card = header.parent as android.widget.LinearLayout
+        val panel = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(0, (8 * d).toInt(), 0, 0)
+        }
+        fun fill() {
+            panel.removeAllViews()
+            val data = StrengthChart.build(history, today)
+            if (data == null) {
+                panel.addView(TextView(ctx).apply {
+                    text = "Graf ukážu od ${StrengthChart.MIN_SESSIONS} tréninků za posledních ${StrengthChart.WEEKS} týdnů."
+                    textSize = 12.5f; setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark)); alpha = 0.7f
+                })
+                return
+            }
+            panel.addView(StrengthChartView(ctx).apply { this.data = data })
+            panel.addView(TextView(ctx).apply {
+                text = data.summary + ".\nBod = nejlepší série tréninku, čára = odhad 1RM, světlé pásmo = nejistota odhadu."
+                textSize = 12f; setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark)); alpha = 0.75f
+                setPadding(0, (4 * d).toInt(), 0, 0)
+            })
+        }
+        card.addView(panel, 1)
+        model.setPadding(0, (3 * d).toInt(), 0, (3 * d).toInt())
+        panel.visibility = if (exerciseId in chartOpen) View.VISIBLE.also { fill() } else View.GONE
+        model.setOnClickListener {
+            val open = exerciseId !in chartOpen
+            if (open) { chartOpen += exerciseId; fill(); panel.visibility = View.VISIBLE } else { chartOpen -= exerciseId; panel.visibility = View.GONE }
+            model.text = model.text.toString().replace(if (open) "graf ▾" else "graf ▴", if (open) "graf ▴" else "graf ▾")
         }
     }
 
