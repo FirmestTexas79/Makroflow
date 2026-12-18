@@ -12,7 +12,7 @@ Samuel schválil plán a k otázkám: řádky **otevírají danou věc přímo**
   - Duchové v aréně – 1 / 3,
   - Sparing s Gudwinem – 0 / 3,
   - Nájezd party – použité pokusy / 2 (3 v den tréninku); bez party „jde jen s partou“,
-  - XP za denní cíle – splněno / 6 a které chybí.
+  - XP za denní cíle – splněno / celkem a které chybí (viz zjištění níže: zatím jen check-in).
   Vyčerpaný řádek zešedne a má ✓; bez Makromona jsou souboje zamčené. Dole „Dnes získáno: 145 mincí a 38 XP“.
   Denní úkoly v kartě nejsou – jsou hned nad ní. Odpočet nahoře: „Nové úkoly a limity za …“.
 - **Klepnutí** (Samuelova volba): souboje a duchové → Aréna, nájezd → Raid (s partou) nebo Parta, sparing →
@@ -26,3 +26,10 @@ Samuel schválil plán a k otázkám: řádky **otevírají danou věc přímo**
 - **Limity ani odměny se nemění** – karta jen čte existující počítadla (`Ranked.paidWinsLeft`, nové `Arena.ghostPaidToday`,
   `Sparring.leftToday`, `RaidLocal`, nové `PokemonXpEngine.doneToday`). Logika `daily/DailyRewards.kt`, testy `DailyRewardsTest`.
   Ikony existující (`TreeArt`), nic nového kreslené.
+
+## Zjištění při testu na telefonu
+- Z šesti `XpGoal` se XP dnes uděluje **jen za ranní check-in** (`DashboardFragment` → `tryAwardGoalXp(CHECK_IN)`).
+  `checkAndAwardDailyGoals` (check-in a 3 jídla) se nikde nevolá a makra, voda, trénink a kroky nemají žádné volání.
+  Karta proto ukazuje jen check-in (1 cíl) – neukazuje cíle, které nejde splnit. Jestli ostatní cíle začít odměňovat,
+  je rozhodnutí o vyvážení pro Samuela (nové ADR).
+- Zpět z arény / nájezdu otevřených z karty vrací deník na stránku Denní (dřív by se otevřel na Postavě).
