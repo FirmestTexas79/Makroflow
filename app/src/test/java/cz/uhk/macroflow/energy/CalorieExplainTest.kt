@@ -46,6 +46,25 @@ class CalorieExplainTest {
         assertTrue(cut.first { it.label == "Hubnutí" }.note.contains("0,5 % váhy týdně"))
     }
 
+    @Test fun `udrzovani je nula pro jakoukoli postavu (zaokrouhleni)`() {
+        var w = 55.0
+        while (w < 110.0) {
+            listOf(160.0, 171.5, 175.0, 188.3).forEach { h ->
+                val p = Person(weightKg = w, heightCm = h, ageYears = 22, sex = Sex.MALE)
+                val rows = CalorieExplain.explain(input(Goal.MAINTAIN, person = p))
+                assertEquals("váha $w, výška $h", 0, rows.kcal("Udržování"))
+                val k = CalorieExplain.Adaptive(ok = true, factor = 1.043, weighIns = 20, loggedDays = 24, weightChangeKgPerWeek = 0.1)
+                assertEquals("korekce, váha $w", 0, CalorieExplain.explain(input(Goal.MAINTAIN, 1.043, k, person = p)).kcal("Udržování"))
+            }
+            w += 0.37
+        }
+    }
+
+    @Test fun `zaokrouhleni slozek dava zaokrouhleny soucet`() {
+        assertEquals(2, CalorieExplain.roundToSum(listOf(0.6, 0.6, 0.6)).sum())
+        assertEquals(listOf(1740, 261, 99, 0, 232), CalorieExplain.roundToSum(listOf(1739.4, 260.9, 99.4, 0.0, 232.2)))
+    }
+
     @Test fun `korekce jen kdyz je dost dat`() {
         val few = CalorieExplain.Adaptive(ok = false, factor = 1.0, weighIns = 3, loggedDays = 6, weightChangeKgPerWeek = null)
         val rows = CalorieExplain.explain(input(Goal.CUT, adaptive = few))

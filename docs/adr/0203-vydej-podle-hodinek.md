@@ -19,3 +19,10 @@ by to se zobrazovalo jenom kdyby byly připojený, jinak ne.“
   Případné míchání hodinek do výdeje by bylo samostatné rozhodnutí.
 - Čistá logika `energy/WatchReference.kt`, testy `WatchReferenceTest`. Karta se doplní až po načtení,
   aby hlavní rozpad nečekal na přepočet 28 dní.
+
+## Oprava 0202 – „Udržování −1 kcal“
+V emulátoru se u udržování ukázalo −1 kcal: složky výdeje se zaokrouhlovaly každá zvlášť, jejich součet
+vyšel o 1 kcal výš než zaokrouhlený výdej a rozdíl spadl do řádku cíle. Teď se složky zaokrouhlují
+metodou největších zbytků (`CalorieExplain.roundToSum`), takže jejich součet je přesně zaokrouhlený výdej,
+korekce je dorovnání na zaokrouhlený celkový výdej a řádek cíle je rozdíl zaokrouhlených čísel. Test
+projde udržování pro stovky kombinací váhy a výšky, s korekcí i bez.

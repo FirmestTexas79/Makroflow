@@ -18,7 +18,7 @@ Klepnutí na kalorie v přehledu dne (prstence nebo pilulka „snědeno / cíl k
    „nejde pod bazál“) a **úprava podle formy** (přijatý návrh z přehledu) → **denní cíl**.
 
 Výpočet je čistá funkce `energy/CalorieExplain.kt` (bez Androidu): zaokrouhluje na celé kcal tak, aby součty
-v tabulce vždy seděly (rozdíl ze zaokrouhlení jde do řádku cíle). `MacroResult.basis` nese, z čeho se cíl
+v tabulce vždy seděly (složky metodou největších zbytků, viz oprava v ADR 0203). `MacroResult.basis` nese, z čeho se cíl
 počítal (osoba, cíl, styl, aktivity, nachozené kroky, dnešek). Panel `dashboard/CalorieExplainSheet.kt`.
 Testy `CalorieExplainTest` (součty pro všechny cíle × korekce × úpravu podle formy, texty).
 

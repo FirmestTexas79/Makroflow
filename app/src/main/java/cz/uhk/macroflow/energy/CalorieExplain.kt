@@ -51,11 +51,8 @@ object CalorieExplain {
         val out = mutableListOf<Row>()
 
         // ── výdej podle rovnic ──
-        val bmr = b.bmr.roundToInt()
-        val neat = b.lifestyleNeat.roundToInt()
-        val walk = b.walking.roundToInt()
-        val ex = b.exercise.roundToInt()
-        val tef = b.tef.roundToInt()
+        // složky zaokrouhlené tak, aby jejich součet byl zaokrouhlený celek (jinak by rozdíl 1 kcal vyskočil u cíle)
+        val (bmr, neat, walk, ex, tef) = roundToSum(listOf(b.bmr, b.lifestyleNeat, b.walking, b.exercise, b.tef))
         out += Row("Bazální metabolismus", bmr, bmrNote(p, i.trendWeight), Kind.PART)
         out += Row("Běžný pohyb", neat,
             "${i.lifestyle.label}: domácnost a drobný pohyb mimo chůzi a trénink (${dec(i.lifestyle.factor - 1.0, 2)} × bazál)", Kind.PART)
@@ -66,7 +63,7 @@ object CalorieExplain {
         out += Row("Výdej podle rovnic", model, "Součet výše", Kind.SUBTOTAL)
 
         // ── korekce podle skutečnosti ──
-        val adapt = if (i.adaptive?.ok == true) b.adaptive.roundToInt() else 0
+        val adapt = if (i.adaptive?.ok == true) b.total.roundToInt() - model else 0
         out += Row("Korekce podle tvých dat", adapt, adaptiveNote(i.adaptive), Kind.ADJUST)
         val total = model + adapt
         out += Row("Tvůj výdej", total, "Kolik dnes podle všeho spálíš", Kind.TOTAL)
@@ -74,12 +71,22 @@ object CalorieExplain {
         // ── cíl ──
         val planner = MacroPlanner.targetKcal(p, i.goal, b.total, b.bmr)
         val target = i.finalTargetKcal.roundToInt()
-        val loop = (i.finalTargetKcal - planner).roundToInt()
-        val goalKcal = target - total - loop
+        val loop = target - planner.roundToInt()
+        val goalKcal = planner.roundToInt() - total
         out += Row(goalLabel(i.goal), goalKcal, goalNote(i, b, planner), Kind.ADJUST)
         if (abs(loop) >= 1) out += Row("Úprava podle formy", loop, "Návrh z přehledu dne, který jsi přijal", Kind.ADJUST)
         out += Row("Denní cíl", target, "Tolik ti aplikace dnes počítá", Kind.TARGET)
         return out
+    }
+
+    /** Zaokrouhlí čísla na celá tak, aby součet byl zaokrouhlený součet (metoda největších zbytků). */
+    fun roundToSum(xs: List<Double>): List<Int> {
+        val floors = xs.map { kotlin.math.floor(it).toInt() }.toMutableList()
+        var missing = xs.sum().roundToInt() - floors.sum()
+        xs.indices.sortedByDescending { xs[it] - kotlin.math.floor(xs[it]) }.forEach { k ->
+            if (missing > 0) { floors[k]++; missing-- }
+        }
+        return floors
     }
 
     // ── poznámky ──
