@@ -28,4 +28,18 @@ kvalita dat (zapsané, nedopsané a prázdné dny, vážení za týden), výdej 
 v oknech 14 / 28 / 56 dní s nejistotou, porovnání s modelem aplikace, s její korekcí a s Garminem,
 poslední snapshoty `adaptive_tdee` a týdenní přehled. Stažení:
 `adb exec-out run-as cz.uhk.macroflow cat databases/macroflow_database > build/macroflow.db`.
-Výsledek na Samuelových datech: doplní se sem, až bude PC zapnuté.
+
+### Výsledek na Samuelových datech (databáze z telefonu 18. 12.)
+- **Model aplikace ≈ 3 000 kcal, Garmin ≈ 2 850** (průměr 28 i 56 dní, jen dny s nasazenými hodinkami,
+  ~8 000 kroků). Aplikace je asi o 5 % (+150 kcal) výš – rozumná shoda, model nechávám, jak je.
+  Dny bez hodinek mají v `wearable_day` jen klidový výdej (2 111 kcal) a průměr by bez filtru srazily
+  na 2 719 – proto nástroj počítá Garmin jen ze dní s `activeKcal > 50` a `steps > 1500`.
+- **Korekce podle dat se nikdy nezapnula**: všech 56 snapshotů `adaptive_tdee` je NOT_ENOUGH_DATA
+  (0–3 dny se zapsaným jídlem, ~20 vážení). Za posledních 56 dní jsou jen 4 dny se zapsaným jídlem,
+  takže výdej z bilance nejde spočítat.
+- **Vážení je časté (4,5× týdně), ale hodně rozházené**: ±1,6 kg kolem trendu, skoky až 4,2 kg za 3 dny
+  (10-15 73,9 → 10-18 69,4 → 10-19 74,0). V polovině listopadu skok z ~70,5 na ~75,5 kg, teď ~76,7 kg.
+  Od 20. 11. je rozptyl menší (1,0 kg).
+- **Co z toho plyne**: zapisovat jídlo aspoň 10 dní za 2 týdny, aby se korekce zapnula, a vážit se za
+  stejných podmínek (ráno, po záchodě, před jídlem). Garmin jako druhý údaj v panelu by byla nová funkce –
+  jen se Samuelovým souhlasem.
