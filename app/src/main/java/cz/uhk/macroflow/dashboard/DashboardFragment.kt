@@ -151,6 +151,11 @@ class DashboardFragment : Fragment() {
             showRitual(view, false)
         }
 
+        // „Jak jsem to spočítal“ – klepnutí na kalorie (docs/adr/0202)
+        val explain = View.OnClickListener { CalorieExplainSheet(this).show() }
+        view.findViewById<View>(R.id.tvCaloriesSub)?.apply { setOnClickListener(explain); contentDescription = "Jak se počítá denní cíl kalorií" }
+        (view.findViewById<View>(R.id.ringsMacro)?.parent as? View)?.setOnClickListener(explain)
+
         view.findViewById<TextView>(R.id.btnFoodLog)?.setOnClickListener {
             val sheet = ConsumedFoodSheet()
             sheet.onFoodDeleted = { refreshAllData(requireView()) }
@@ -408,7 +413,7 @@ class DashboardFragment : Fragment() {
         val left = t.calories - status.eatenCal
         countUp(view.findViewById(R.id.tvCalories), kotlin.math.abs(left))
         view.findViewById<TextView>(R.id.tvCaloriesLabel)?.text = if (left >= 0) "KCAL ZBÝVÁ" else "KCAL NAD CÍLEM"
-        view.findViewById<TextView>(R.id.tvCaloriesSub)?.text = "${num(status.eatenCal)} / ${num(t.calories)} kcal"
+        view.findViewById<TextView>(R.id.tvCaloriesSub)?.text = "${num(status.eatenCal)} / ${num(t.calories)} kcal  ⓘ"
 
         fun macro(valueId: Int, leftId: Int, eaten: Double, goal: Double) {
             view.findViewById<TextView>(valueId)?.text = "${eaten.toInt()} / ${goal.toInt()} g"

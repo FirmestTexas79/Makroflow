@@ -51,7 +51,9 @@ object    MacroCalculator {
             steps = if (isToday) EnergyModel.stepsForDay(recordedSteps, true, baselineSteps(db, dateKey), minuteNow())
                 else EnergyModel.stepsForDay(recordedSteps, false),
             adaptiveFactor = factor,
-            trendWeightKg = adaptive?.trendWeightKg
+            trendWeightKg = adaptive?.trendWeightKg,
+            stepsRecorded = recordedSteps,
+            isToday = isToday
         ))
     }
 
@@ -100,14 +102,18 @@ object    MacroCalculator {
         strengthLabel: String,
         steps: Int,
         adaptiveFactor: Double = 1.0,
-        trendWeightKg: Double? = null
+        trendWeightKg: Double? = null,
+        stepsRecorded: Int? = null,
+        isToday: Boolean = false
     ): MacroResult {
         val person = personOf(profile, trendWeightKg)
+        val goal = Goal.from(profile?.goal)
+        val lifestyle = Lifestyle.fromStored(profile?.activityMultiplier ?: 1.2f)
         val t = MacroPlanner.plan(
             p = person,
-            goal = Goal.from(profile?.goal),
+            goal = goal,
             diet = Diet.from(profile?.dietType),
-            lifestyle = Lifestyle.fromStored(profile?.activityMultiplier ?: 1.2f),
+            lifestyle = lifestyle,
             steps = steps,
             exercises = exercises,
             adaptiveFactor = adaptiveFactor
@@ -122,7 +128,8 @@ object    MacroCalculator {
             trainingType = strengthLabel,
             weight = person.weightKg,
             isEliteMode = profile?.isEliteMode ?: false,
-            expenditure = t.expenditure
+            expenditure = t.expenditure,
+            basis = MacroResult.Basis(person, goal, lifestyle, exercises, stepsRecorded, isToday, trendWeight = trendWeightKg != null)
         )
     }
 
