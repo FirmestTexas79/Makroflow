@@ -141,7 +141,7 @@ object PartySync {
         val coins = AppDatabase.getDatabase(ctx).coinDao()
         (loot.guaranteed + loot.roll + listOfNotNull(loot.bonus)).forEach { l ->
             when {
-                l.itemId == Chest.COINS -> coins.addCoins(l.amount)
+                l.itemId == Chest.COINS -> { coins.addCoins(l.amount); cz.uhk.macroflow.pokemon.daily.DailyTallyStore.coins(ctx, l.amount) }
                 Hat.from(l.itemId) != null -> Hats.grant(ctx, Hat.from(l.itemId)!!)
                 else -> SkillStore.add(ctx, l.itemId, l.amount)
             }

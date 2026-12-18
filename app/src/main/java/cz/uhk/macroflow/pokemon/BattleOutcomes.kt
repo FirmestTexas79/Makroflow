@@ -65,7 +65,7 @@ internal fun PokemonBattleView.trainerMonFainted() {
     Thread {
         val daily = cz.uhk.macroflow.pokemon.trainer.Arena.recordResult(context, t, won = true, pay = rank == null)
         val coins = daily + (rank?.coins ?: 0)
-        if (coins > 0) db.coinDao().addCoins(coins)
+        if (coins > 0) { db.coinDao().addCoins(coins); cz.uhk.macroflow.pokemon.daily.DailyTallyStore.coins(context, coins) }
         handler.post {
             val lines = mutableListOf("PORAZIL JSI" to "${t.battleName}!")
             if (rank != null) lines += rankLines(rank)
@@ -159,7 +159,7 @@ internal fun PokemonBattleView.enemyFainted() {
         // zkušenosti podle síly druhu a levelu (docs/adr/0176)
         awardXpToActiveMakromon(BattleXp.forWin(mId, gs.enemy.level, gs.player.level, trainer = special?.friendly == true,
             rarity = if (special?.friendly == true) Rarity.COMMON else rarity))
-        if (coins > 0) db.coinDao().addCoins(coins)
+        if (coins > 0) { db.coinDao().addCoins(coins); cz.uhk.macroflow.pokemon.daily.DailyTallyStore.coins(context, coins) }
         // Kořist (docs/adr/0034): fragment energie, z travních i semínko
         // ze sparingu s Gudwinem padají jeho legendární nástroje a kuchařská čapka (docs/adr/0177)
         val drops = if (special == null || special.friendly) grantDrops(caught = false) else emptyList()
@@ -313,6 +313,7 @@ internal fun PokemonBattleView.awardXpToActiveMakromon(baseXp: Int) {
     val activeCapturedId = party.getOrNull(partyIdx)?.capturedId?.takeIf { it > 0 }
         ?: prefs.getInt("currentOnBarCapturedId", -1)
     if (activeCapturedId == -1) return
+    cz.uhk.macroflow.pokemon.daily.DailyTallyStore.xp(context, xpAmount)
 
     Thread {
         val localDb  = AppDatabase.getDatabase(context)

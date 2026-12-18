@@ -435,18 +435,44 @@ class QuestJournalFragment : Fragment() {
                 Triple(q, cz.uhk.macroflow.pokemon.daily.DailyQuestStore.facts(ctx),
                     q.map { cz.uhk.macroflow.pokemon.daily.DailyQuestStore.isClaimed(ctx, it.index) })
             }
+            val extra = withContext(Dispatchers.IO) { runCatching { dailyExtra(ctx) }.getOrNull() }
             if (!isAdded) return@launch
-            buildDaily(quests, facts, claimed)
+            buildDaily(quests, facts, claimed, extra)
         }
     }
 
     private fun buildDaily(
         quests: List<cz.uhk.macroflow.pokemon.daily.DailyQuests.Quest>,
         facts: cz.uhk.macroflow.pokemon.daily.DailyQuests.Facts,
-        claimed: List<Boolean>
+        claimed: List<Boolean>,
+        extra: Pair<List<cz.uhk.macroflow.pokemon.daily.DailyRewards.Row>, String>? = null
     ) {
         // vzhled stránky (cedule, karty, razítka) je v DailyPage – docs/adr/0058
-        cz.uhk.macroflow.pokemon.daily.DailyPage.render(rootView.findViewById(R.id.llDaily), quests, facts, claimed) { claimDaily(it) }
+        cz.uhk.macroflow.pokemon.daily.DailyPage.render(rootView.findViewById(R.id.llDaily), quests, facts, claimed, { claimDaily(it) },
+            extra?.let { (rows, footer) -> cz.uhk.macroflow.pokemon.daily.DailyPage.Extra(rows, footer) { k -> (activity as? MakromonMapActivity)?.openDailyTarget(k) } })
+    }
+
+    /** Další dnešní odměny (docs/adr/0205): stav denních limitů z existujících počítadel. Mimo hlavní vlákno. */
+    private fun dailyExtra(ctx: android.content.Context): Pair<List<cz.uhk.macroflow.pokemon.daily.DailyRewards.Row>, String> {
+        val today = java.time.LocalDate.now()
+        val game = ctx.getSharedPreferences("GamePrefs", android.content.Context.MODE_PRIVATE)
+        val rk = cz.uhk.macroflow.pokemon.trainer.Ranked
+        val S = cz.uhk.macroflow.pokemon.legend.Sparring
+        val raid = cz.uhk.macroflow.pokemon.raid.Raid
+        val inParty = cz.uhk.macroflow.pokemon.party.PartySync.partyId(ctx) != null
+        val input = cz.uhk.macroflow.pokemon.daily.DailyRewards.Input(
+            hasMakromon = game.getBoolean("pokemonAcquired", false),
+            rankedPaid = rk.PAID_WINS_PER_DAY - rk.paidWinsLeft(ctx, today), rankedMax = rk.PAID_WINS_PER_DAY,
+            ghostsPaid = cz.uhk.macroflow.pokemon.trainer.Arena.ghostPaidToday(ctx, today), ghostsMax = cz.uhk.macroflow.pokemon.trainer.Arena.GHOST_PAID_MAX,
+            sparringUsed = S.PER_DAY - S.leftToday(game, today.toString()), sparringMax = S.PER_DAY,
+            inParty = inParty,
+            raidUsed = cz.uhk.macroflow.pokemon.raid.RaidLocal.usedToday(ctx, today), raidBase = raid.DAILY_ATTEMPTS,
+            raidTrainingBonus = raid.TRAINING_BONUS,
+            trainedToday = inParty && runCatching { cz.uhk.macroflow.pokemon.raid.RaidLocal.trainedToday(ctx, today) }.getOrDefault(false),
+            goals = PokemonXpEngine.XpGoal.entries.map { it.label to PokemonXpEngine.doneToday(ctx, it) }
+        )
+        val t = cz.uhk.macroflow.pokemon.daily.DailyTallyStore.today(ctx)
+        return cz.uhk.macroflow.pokemon.daily.DailyRewards.rows(input) to cz.uhk.macroflow.pokemon.daily.DailyRewards.footer(t.coins, t.xp)
     }
 
     private fun claimDaily(q: cz.uhk.macroflow.pokemon.daily.DailyQuests.Quest) {

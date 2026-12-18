@@ -55,12 +55,16 @@ object DailyPage {
         DailyQuests.Kind.CHECK_IN -> TreeArt.SUN
     }
 
+    /** Karta „Další dnešní odměny“ pod úkoly (docs/adr/0205). */
+    class Extra(val rows: List<DailyRewards.Row>, val footer: String, val onOpen: (DailyRewards.Kind) -> Unit)
+
     fun render(
         box: LinearLayout,
         quests: List<DailyQuests.Quest>,
         facts: DailyQuests.Facts,
         claimed: List<Boolean>,
-        onClaim: (DailyQuests.Quest) -> Unit
+        onClaim: (DailyQuests.Quest) -> Unit,
+        extra: Extra? = null
     ) {
         box.removeAllViews()
         val ui = WoodUi(box.context)
@@ -99,7 +103,7 @@ object DailyPage {
             setPadding(ui.px(10f), ui.px(4f), ui.px(12f), ui.px(5f))
         }
         timer.addView(ui.icon(SkillArt.hourglass(dayPassed), SkillArt.GLASS_W, SkillArt.GLASS_H, 16f))
-        timer.addView(ui.text("Nové úkoly za ${left.toHours()} h ${left.toMinutes() % 60} min", 16f, ui.inkSoft).apply {
+        timer.addView(ui.text("Nové úkoly a limity za ${left.toHours()} h ${left.toMinutes() % 60} min", 16f, ui.inkSoft).apply {
             setPadding(ui.px(6f), 0, 0, 0)
         })
         box.addView(timer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -208,9 +212,71 @@ object DailyPage {
             holder.animate().alpha(1f).translationY(0f).setStartDelay(60L + i * 90L).setDuration(260).start()
         }
 
-        box.addView(ui.text("Úkoly se mění o půlnoci. Mince z nich utratíš v obchodě ve městě.", 14f, ui.inkSoft, Gravity.CENTER).apply {
+        extra?.let { renderExtra(box, ui, it) }
+
+        box.addView(ui.text("Úkoly i denní limity se mění o půlnoci. Mince utratíš v obchodě ve městě.", 14f, ui.inkSoft, Gravity.CENTER).apply {
             setPadding(ui.px(8f), ui.px(4f), ui.px(8f), 0)
         }, full())
+    }
+
+    /** Ikona a barva dlaždice řádku další odměny. */
+    private fun extraLook(k: DailyRewards.Kind): Pair<IntArray, String> = when (k) {
+        DailyRewards.Kind.RANKED -> TreeArt.SWORD to "#8E3B2E"
+        DailyRewards.Kind.GHOSTS -> TreeArt.MOON to "#4B3F7A"
+        DailyRewards.Kind.SPARRING -> TreeArt.STAR to "#8A6A1E"
+        DailyRewards.Kind.RAID -> TreeArt.DOUBLE to "#2E5A8A"
+        DailyRewards.Kind.GOALS -> TreeArt.SUN to "#4E6B2A"
+    }
+
+    /**
+     * Další dnešní odměny (docs/adr/0205): pergamen s řádky – dlaždice s ikonou, název, co zbývá, vpravo „3 / 5“.
+     * Vyčerpaný řádek zešedne, zamčený (bez Makromona) nejde otevřít; klepnutí otevře danou věc.
+     */
+    private fun renderExtra(box: LinearLayout, ui: WoodUi, e: Extra) {
+        val card = ui.column().apply {
+            background = WoodPanelDrawable(2f * ui.dp)
+            setPadding(ui.px(14f), ui.px(12f), ui.px(14f), ui.px(12f))
+        }
+        card.addView(ui.text("Další dnešní odměny", 21f))
+        card.addView(ui.text("Klepni na řádek a jdi rovnou na věc.", 14f, ui.inkSoft).apply { setPadding(0, 0, 0, ui.px(6f)) })
+        e.rows.forEach { r ->
+            val (icon, hex) = extraLook(r.kind)
+            val base = Color.parseColor(hex)
+            val row = ui.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, ui.px(7f), 0, ui.px(7f))
+                alpha = if (r.exhausted || r.locked) 0.55f else 1f
+                contentDescription = "${r.title}, ${r.count}. ${r.note}"
+                if (!r.locked) {
+                    isClickable = true
+                    setOnClickListener { v ->
+                        v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(70).withEndAction {
+                            v.animate().scaleX(1f).scaleY(1f).setDuration(90).withEndAction { e.onOpen(r.kind) }.start()
+                        }.start()
+                    }
+                }
+            }
+            row.addView(FrameLayout(box.context).apply {
+                background = BevelDrawable(2f * ui.dp, base, Shade.lighten(base), Shade.darken(base))
+                addView(ui.icon(icon, TreeArt.SIZE, TreeArt.SIZE, 24f), FrameLayout.LayoutParams(ui.px(26f), ui.px(26f), Gravity.CENTER))
+            }, LinearLayout.LayoutParams(ui.px(38f), ui.px(38f)))
+            val texts = ui.column().apply { setPadding(ui.px(10f), 0, ui.px(8f), 0) }
+            texts.addView(ui.text(r.title, 17f))
+            texts.addView(ui.text(r.note, 13.5f, ui.inkSoft))
+            row.addView(texts, ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(ui.text(if (r.exhausted) "✓ ${r.count}" else r.count, 17f, if (r.exhausted) Color.parseColor("#3E6B2A") else ui.ink))
+            card.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        // dnes získáno
+        val total = ui.row().apply {
+            gravity = Gravity.CENTER
+            background = BevelDrawable(1.5f * ui.dp, Color.parseColor("#5A3E32"), Color.parseColor("#7A5646"), Color.parseColor("#3B281F"), Color.parseColor("#1E140C"))
+            setPadding(ui.px(10f), ui.px(6f), ui.px(12f), ui.px(7f))
+        }
+        total.addView(ui.icon(TreeArt.COIN, TreeArt.SIZE, TreeArt.SIZE, 18f))
+        total.addView(outlined(ui.text(e.footer, 16f, GOLD)).apply { setPadding(ui.px(6f), 0, 0, ui.px(1f)) })
+        card.addView(total, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.px(8f) })
+        box.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = ui.px(10f) })
     }
 
     /** Zelené razítko: dvojitý rámeček, natočené, trochu průsvitné. */

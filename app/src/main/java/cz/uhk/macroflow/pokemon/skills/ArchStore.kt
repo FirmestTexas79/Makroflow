@@ -151,6 +151,7 @@ object ArchStore {
         // Zlatý závin z hostince (docs/adr/0145): víc mincí z prodeje
         val got = Math.round(n * each * (1.0 + SkillStore.state(ctx).cook.of(cz.uhk.macroflow.pokemon.cooking.Boost.SALE_COINS))).toInt()
         coins.addCoins(got)
+        cz.uhk.macroflow.pokemon.daily.DailyTallyStore.coins(ctx, got)
         syncCoins(ctx)
         return got
     }

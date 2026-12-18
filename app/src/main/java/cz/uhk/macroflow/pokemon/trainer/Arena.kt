@@ -72,6 +72,9 @@ object Arena {
         return coinsForWin(t)
     }
 
+    /** Kolik vyplacených výher nad duchy dnes už padlo (karta Další dnešní odměny, docs/adr/0205). */
+    fun ghostPaidToday(ctx: Context, today: LocalDate = LocalDate.now()): Int = DailyCounter.count(prefs(ctx).getString(GHOST_PAID, null), today)
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("GamePrefs", Context.MODE_PRIVATE)
     private const val WINS = "arena_wins"
     private const val LOSSES = "arena_losses"

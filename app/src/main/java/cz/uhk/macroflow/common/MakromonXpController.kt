@@ -64,6 +64,7 @@ class MakromonXpController(
 
             val oldLevel = makromon.level
             val (gainedXp, newLevel) = PokemonLevelCalc.gain(makromon.level, makromon.xp, DailyXpGate.REWARD_XP)
+            cz.uhk.macroflow.pokemon.daily.DailyTallyStore.xp(activity, DailyXpGate.REWARD_XP)
             makromon.xp = gainedXp
             makromon.level = newLevel
             val learned = if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(makromon, oldLevel) else null
@@ -116,6 +117,7 @@ class MakromonXpController(
 
             val oldLevel = makromon.level
             val (gainedXp, newLevel) = PokemonLevelCalc.gain(makromon.level, makromon.xp, xpAmount)
+            cz.uhk.macroflow.pokemon.daily.DailyTallyStore.xp(activity, xpAmount)
             makromon.xp = gainedXp
             makromon.level = newLevel
             val learned = if (newLevel > oldLevel) cz.uhk.macroflow.pokemon.evolution.MoveLearning.applyLevelUp(makromon, oldLevel) else null

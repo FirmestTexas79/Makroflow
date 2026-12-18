@@ -32,6 +32,12 @@ object PokemonXpEngine {
         STEPS_GOAL    ("steps",    XpRewards.STEPS_GOAL,      "denní kroky")
     }
 
+    /** Byla dnes odměna za [goal] už udělena? (karta Další dnešní odměny, docs/adr/0205) */
+    fun doneToday(context: Context, goal: XpGoal): Boolean {
+        val today = sdf.format(Date())
+        return context.getSharedPreferences("PokemonXpPrefs", Context.MODE_PRIVATE).getString("${goal.key}_$today", "") == today
+    }
+
     /**
      * Udělí XP za splněný cíl — ale jen jednou za den (ochrana proti duplicitám).
      *

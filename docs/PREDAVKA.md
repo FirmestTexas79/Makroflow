@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 18. 12. 2026, ADR 0204)
+# Předávka pro další chat (stav k 18. 12. 2026, ADR 0205)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0204). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0205). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -25,6 +25,7 @@
 | 0202 | **„Jak jsem to spočítal“**: klepnutí na kalorie v přehledu dne → rozpad cíle (složky výdeje, korekce podle dat, cíl, úprava podle formy), `energy/CalorieExplain.kt` + `CalorieExplainSheet`; nástroj `tools/energy_check/check_energy.py` na ověření výdeje na datech z telefonu | **v telefonu** (1116 testů OK; výsledek C2 v ADR) |
 | 0203 | **Výdej podle hodinek v „Jak jsem to spočítal“** – jen s připojenými hodinkami, průměr z dní s nasazenými hodinkami za 4 týdny vs. rovnice pro ty samé dny, do cíle se nepočítá (`energy/WatchReference.kt`) | **v telefonu** (1123 testů OK; ověřeno v emulátoru s hodinkami i bez) |
 | 0204 | **Graf síly u cviku v tréninku** (B2): „1RM ≈ … · graf ▾“ rozbalí graf odhadu 1RM za 12 týdnů (body = nejlepší série tréninku, čára, pásmo nejistoty), `training/log/StrengthChart.kt` + `StrengthChartView`; ladění `--es debug_screen session` | **v telefonu** (1129 testů OK; ověřeno v emulátoru) |
+| 0205 | **Další dnešní odměny** (D1): karta na stránce Denní v deníku – hodnocené souboje, duchové, sparing, nájezd, XP za denní cíle, „Dnes získáno“; klepnutí otevře danou věc; zpráva o minulém dni při prvním otevření Makrosvěta (`daily/DailyRewards.kt`, `DailyTallyStore`) | **připraveno, nesestavené** |
 | 0201 | **Progrese podle typu cviku**: izolované cviky 10–15 (přidat při 15), dřep/mrtvý tah/legpress/hack dřep po 5 kg od 50 kg, přidání váhy zaokrouhlené dolů na kotouče, ve shrnutí tréninku „Příště 82,5 kg × 6 ↑“ | v telefonu |
 | 0200 | **Ekonomika Makrosvěta** (audit D2): mince za hodnocené jen 5× denně, za duchy 3× denně; mouka 1 🪙; stanice 5–8 za 2 000–8 000; úkoly za jídlo a pohyb dražší + bonus 30 za všechny tři; semínka 3 / 12 / 40 | v telefonu |
 | 0199 | **Sjednocený vzhled** (blok A ze Samuelova plánu): hlavička stránek = styly `PageBadge`(.Training/.Food) + `PageTitle`, všechny dialogy přes `MaterialAlertDialogBuilder` v krémovém tématu, české Úspěchy, **Makrodex a Obchod ze dřeva** (`CollectionHost.renderDex`, Obchod v kódu), odezva na stisk `PressFeedback`, přechody stránek; ladění `--es debug_screen …` | v telefonu |
@@ -94,7 +95,7 @@
 - **Makroflow**: Android aplikace (Kotlin, balíček `cz.uhk.macroflow`), repo `FirmestTexas79/Makroflow`, větev `master`.
 - Dvě části: **fitness** (trénink, plán, makra, katalog jídel) a **hra Makrosvět** (Makromoni, mapa, povolání
   v Idleon stylu, minihry, souboje).
-- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0204, další bude 0205.**
+- Každé rozhodnutí má ADR v `docs/adr/` (číslované, česky). **Poslední je 0205, další bude 0206.**
 
 ## 2. Samuelova pravidla (dodržovat vždy)
 1. Na jeho PC **nikdy `git reset` (hlavně `--hard`)**, žádné přepisování historie. Aktualizace jen
@@ -106,8 +107,9 @@
 5. **Pixel art:** objemový, světlo zleva shora, jednotné měřítko (interiéry 176 × 352, ikony předmětů 12 × 12,
    dovedností 16 × 16), **nekreslit známé postavy**. Napoprvé má být dobrý. **Zvuky z ElevenLabs.**
 6. **Existující Makromony nepředělávat** (jeho design).
-7. Hotové věci vyzkoušet: relevantní testy + `assembleDebug`, UI v emulátoru `Makroflow_Test` (ne na jeho telefonu),
-   emulátor po sobě vypnout, pak **nainstalovat do telefonu**. Když ho adb nevidí, říct mu to.
+7. Hotové věci vyzkoušet: relevantní testy + `assembleDebug`, **nainstalovat do telefonu a UI zkoušet rovnou na něm**
+   (od 18. 12.: „testuj to klidně rovnou na telefonu, potřebuji aby jsi žral co nejmíň paměti a RAM“). Emulátor
+   nespouštět; po buildu `gradlew.bat --stop`, ať Gradle nedrží RAM. Když telefon adb nevidí, říct mu to.
 
 ## 3. Pracovní postup
 ### Dvě prostředí

@@ -85,6 +85,7 @@ object DailyQuestStore {
             } else 0
         }
         AppDatabase.getDatabase(ctx).coinDao().addCoins(q.reward + bonus)
+        DailyTallyStore.coins(ctx, q.reward + bonus)
         runCatching { cz.uhk.macroflow.pokemon.skills.SkillStore.add(ctx, cz.uhk.macroflow.pokemon.skills.AwardStore.DAILY, 1) }
         return Claim(q.reward, bonus)
     }

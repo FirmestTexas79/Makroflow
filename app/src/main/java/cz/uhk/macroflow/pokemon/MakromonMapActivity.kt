@@ -638,6 +638,8 @@ class MakromonMapActivity : AppCompatActivity() {
         startRestTimer()
         // AFK těžba / kácení: po návratu ukázat, co se za tu dobu udělalo (docs/adr/0035)
         mapWorld.postDelayed({ reportAfk() }, 700)
+        // první otevření v novém dni: co padlo minule (docs/adr/0205)
+        mapWorld.postDelayed({ showDailyRecap() }, 1800)
         // návrat z vykopávky (Archeologie): naleziště a nálezy znovu
         if (currentBiome == BiomeType.SAND_TOMB || currentBiome == BiomeType.ANCIENT_JUNGLE) mapWorld.postDelayed({ if (!isFinishing) refreshDigSites() }, 300)
         // návrat z Výhně: po přetavení se na podstavci objeví nová relikvie
@@ -2698,7 +2700,7 @@ class MakromonMapActivity : AppCompatActivity() {
             }
         }
         val xp = if (partner != null) T.rewardXp(fresh.size) else 0
-        if (xp > 0) awardHomeXp(partner!!.id, xp)
+        if (xp > 0) { awardHomeXp(partner!!.id, xp); cz.uhk.macroflow.pokemon.daily.DailyTallyStore.xp(applicationContext, xp) }
         val today = java.time.LocalDate.now().toEpochDay().toInt()
         val lines = fresh.sortedByDescending { it.day }.map { e ->
             "${exerciseName(e.exerciseId)}: ${T.setLabel(e.set)}, ${T.dateLabel(e.day, today)} (dřív ${T.kg(T.displayKg(e.previous))} kg)"
@@ -7209,6 +7211,36 @@ class MakromonMapActivity : AppCompatActivity() {
                     }
                 }, android.widget.LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()).apply { bottomMargin = (4 * dp).toInt() })
             }
+        }
+    }
+
+    /** Zpráva o minulém dni – jen při prvním otevření Makrosvěta v novém dni (docs/adr/0205). */
+    private fun showDailyRecap() {
+        if (isFinishing) return
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            val msg = kotlinx.coroutines.withContext(Dispatchers.IO) { cz.uhk.macroflow.pokemon.daily.DailyTallyStore.takeRecap(ctx) } ?: return@launch
+            if (!isFinishing) cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(this@MakromonMapActivity, msg, cz.uhk.macroflow.pokemon.skills.ui.GameToast.Kind.COINS)
+        }
+    }
+
+    /**
+     * Klepnutí na řádek „Další dnešní odměny“ v deníku (docs/adr/0205): rovnou na věc. Aréna a nájezd se otevřou
+     * nad deníkem (Zpět vrátí do deníku), sparing zavře deník a ukáže Gudwinovu nabídku, denní cíle vrátí do aplikace.
+     */
+    fun openDailyTarget(kind: cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind) {
+        if (isFinishing) return
+        when (kind) {
+            cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind.RANKED,
+            cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind.GHOSTS -> replaceMapContent(cz.uhk.macroflow.pokemon.trainer.ArenaFragment())
+            cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind.SPARRING -> {
+                if (supportFragmentManager.backStackEntryCount > 0) supportFragmentManager.popBackStack()
+                mapWorld.postDelayed({ if (!isFinishing) onTownGudwin() }, 250)
+            }
+            cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind.RAID ->
+                replaceMapContent(if (cz.uhk.macroflow.pokemon.party.PartySync.partyId(this) != null) cz.uhk.macroflow.pokemon.raid.RaidFragment()
+                    else cz.uhk.macroflow.pokemon.party.PartyFragment())
+            cz.uhk.macroflow.pokemon.daily.DailyRewards.Kind.GOALS -> finish()
         }
     }
 

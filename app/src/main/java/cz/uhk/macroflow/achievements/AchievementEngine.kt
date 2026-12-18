@@ -44,6 +44,8 @@ object AchievementEngine {
         result += checkVariety(db)
         result += checkMilestones(context, db)
 
+        // mince za nově odemčené úspěchy do denního součtu (docs/adr/0205)
+        result.sumOf { coinsForTier(it.tier) }.takeIf { it > 0 }?.let { cz.uhk.macroflow.pokemon.daily.DailyTallyStore.coins(context, it) }
         return result
     }
 
