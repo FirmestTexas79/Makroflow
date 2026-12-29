@@ -5,7 +5,7 @@
 ## Kontext
 Odhlášení bylo na dvou místech a každé dělalo něco jiného: boční menu smazalo data z telefonu (i když nahrání selhalo),
 Profil je nechal ležet pro další účet. Při kontrole vyšlo najevo, že část stavu v cloudu vůbec není (Výheň, Alchymie,
-pouto se Spirrou, denní úkoly, taška do gymu, viděné druhy), takže smazání by ji ztratilo.
+pouto se Spirrou, denní úkoly, taška do gymu), takže smazání by ji ztratilo.
 
 ## Rozhodnutí
 - Odhlašuje se jen v Profilu. Zeptá se, nahraje, a teprve po potvrzení serverem odhlásí a smaže (`data/LocalState.kt`).

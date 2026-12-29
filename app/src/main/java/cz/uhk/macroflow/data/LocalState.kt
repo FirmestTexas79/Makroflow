@@ -17,7 +17,6 @@ object LocalState {
         "Forge", "Alchemy", "SpirraBond", "DailyQuests", "DailyTally", "MakrosvetGate", "GymBagPrefs", "EquipmentPrefs",
         "WorkoutSubstitutes", "NutritionPrefs", "LearningPrefs", "LoopPrefs", "PromoPrefs", "Repairs"
     )
-    private const val SEEN = "_seen"
     private const val STAMP_PREFS = "RestTimer"   // smaže se při odhlášení, nezálohuje se
     private const val STAMP = "local_state_uploaded"
     private const val DAY_MS = 24L * 60 * 60 * 1000
@@ -56,7 +55,6 @@ object LocalState {
 
     fun snapshot(ctx: Context): String = JSONObject().apply {
         PREFS.forEach { n -> put(n, encode(ctx.getSharedPreferences(n, Context.MODE_PRIVATE).all)) }
-        put(SEEN, JSONObject().apply { AppDatabase.getDatabase(ctx).seenPokemonDao().getAllSeen().forEach { put(it.pokemonId, it.seenAt.toString()) } })
     }.toString()
 
     fun restore(ctx: Context, json: String) {
@@ -76,8 +74,6 @@ object LocalState {
                 }
             }.commit()
         }
-        val dao = AppDatabase.getDatabase(ctx).seenPokemonDao()
-        root.optJSONObject(SEEN)?.let { s -> s.keys().forEach { id -> dao.markSeen(cz.uhk.macroflow.pokemon.SeenPokemonEntity(id, s.getString(id).toLongOrNull() ?: 0L)) } }
     }
 
     /** Smaže účet z telefonu: databázi i všechny osobní preference. */
