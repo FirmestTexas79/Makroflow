@@ -105,6 +105,18 @@ object FirebaseRepository {
         return (snap.get("seconds") as? Map<String, Number>)?.mapValues { it.value.toInt() }
     }
 
+    // ========== STAV JEN Z TELEFONU (docs/adr/0209) ==========
+
+    suspend fun uploadLocalState(json: String) {
+        if (!isLoggedIn) return
+        userDoc().collection("data").document("local_state").set(mapOf("json" to json)).await()
+    }
+
+    suspend fun downloadLocalState(): String? {
+        if (!isLoggedIn) return null
+        return userDoc().collection("data").document("local_state").get().await().getString("json")
+    }
+
     // ========== CHECK-INY ==========
 
     suspend fun uploadCheckIn(checkIn: CheckInEntity) {

@@ -166,9 +166,8 @@ class ProfileFragment : Fragment() {
         }
 
         btnSignOut?.setOnClickListener {
-            if (FirebaseRepository.isLoggedIn) FirebaseRepository.signOut()
-            startActivity(Intent(requireContext(), LoginActivity::class.java))
-            requireActivity().finish()
+            if (FirebaseRepository.isLoggedIn) confirmSignOut()
+            else { startActivity(Intent(requireContext(), LoginActivity::class.java)); requireActivity().finish() }
         }
 
         // Tlačítko smazání účtu — požadavek Google Play pro publikaci
@@ -179,6 +178,39 @@ class ProfileFragment : Fragment() {
                 .setPositiveButton("Smazat účet") { _, _ -> deleteAccount() }
                 .setNegativeButton("Zrušit", null)
                 .show()
+        }
+    }
+
+    /** Jediné odhlášení v aplikaci (docs/adr/0209): zeptá se, nahraje data a z telefonu je smaže, až když nahrání projde. */
+    private fun confirmSignOut() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Odhlásit se?")
+            .setMessage("Nejdřív nahraju tvoje data do cloudu a pak je z telefonu smažu. Po přihlášení se vrátí.\n\n" +
+                "Nevrátí se jen rozbory sérií z kamery, ty se do cloudu neukládají.")
+            .setPositiveButton("Odhlásit") { _, _ -> signOut() }
+            .setNegativeButton("Zrušit", null)
+            .show()
+    }
+
+    private fun signOut() {
+        val act = requireActivity()
+        val app = act.applicationContext
+        val wait = com.google.android.material.dialog.MaterialAlertDialogBuilder(act)
+            .setTitle("Odhlašuji").setMessage("Nahrávám data do cloudu. Může to chvíli trvat, nech aplikaci otevřenou.")
+            .setCancelable(false).show()
+        act.lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { cz.uhk.macroflow.data.LocalState.signOutAndWipe(app) }.onFailure { android.util.Log.e("SignOut", "failed", it) }.isSuccess
+            }
+            wait.dismiss()
+            if (!ok && FirebaseRepository.isLoggedIn) {
+                cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(act, "Data se nepodařilo nahrát, nic jsem nesmazal.\nZkontroluj připojení a zkus to znovu.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)
+                return@launch
+            }
+            // bez tohohle by další přihlášení bez ptaní vzalo stejný Google účet
+            com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(act, com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
+            act.startActivity(Intent(act, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            act.finish()
         }
     }
 
@@ -403,14 +435,8 @@ class ProfileFragment : Fragment() {
                     }
                 }
 
-                // 3. Vyčištění lokální DB
-                val db = AppDatabase.getDatabase(appContext)
-                db.clearAllTables()
-
-                // 4. Vyčištění SharedPreferences
-                listOf("GamePrefs", "UserPrefs", "TrainingPrefs").forEach { name ->
-                    appContext.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply()
-                }
+                // 3. Vyčištění telefonu – stejné jako při odhlášení
+                cz.uhk.macroflow.data.LocalState.wipe(appContext)
 
                 withContext(Dispatchers.Main) {
                     cz.uhk.macroflow.pokemon.skills.ui.GameToast.say(appContext, "Účet byl smazán.", skin = cz.uhk.macroflow.pokemon.skills.ui.GameToast.Skin.APP)

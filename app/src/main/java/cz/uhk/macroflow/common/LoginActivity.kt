@@ -110,6 +110,9 @@ class LoginActivity : AppCompatActivity() {
                             val cloudProfileExists = FirebaseRepository.downloadProfile() != null
 
                             if (cloudProfileExists) {
+                                // nejdřív stav z telefonu, novější data z kolekcí ho pak přepíšou (docs/adr/0209)
+                                runCatching { FirebaseRepository.downloadLocalState()?.let { cz.uhk.macroflow.data.LocalState.restore(applicationContext, it) } }
+                                    .onFailure { it.printStackTrace() }
                                 FirebaseRepository.syncCloudDataToLocal(applicationContext)
                             } else {
                                 // Nový uživatel — zajistíme výchozí profil v lokální DB před uploadem

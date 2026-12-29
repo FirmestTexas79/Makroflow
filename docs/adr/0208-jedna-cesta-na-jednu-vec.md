@@ -17,4 +17,4 @@ body 1, 2 a 5 s podmínkou, že vzhled zůstane ve stylu Makroflow.
 - **Vzhled:** žádné nové barvy. Barvy zavedené v 0207 nahradily existující `brand_*`.
 
 ## Neudělané
-Odhlášení je pořád na dvou místech, protože každé dělá něco jiného (viz `docs/STROM.md`).
+Odhlášení na dvou místech řeší až 0209.

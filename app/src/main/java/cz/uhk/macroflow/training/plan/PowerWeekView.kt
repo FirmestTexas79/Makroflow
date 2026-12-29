@@ -130,7 +130,7 @@ object PowerWeekView {
         info.addView(titleRow)
         // volno bez opakované věty (sedmkrát „regenerace“ by jen zahltilo týden), silový den s partiemi
         if (!rest || isToday) info.addView(TextView(ctx).apply {
-            text = if (rest) "Odpočinek – i to je součást plánu" else PowerWeek.muscles(t.key); textSize = 12f; setTextColor(dark); alpha = 0.7f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            text = if (rest) "Odpočinek – i to je součást plánu" else PowerWeek.musclesShort(t.key); textSize = 12f; setTextColor(dark); alpha = 0.7f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         val tags = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         if (!rest && d.time != null) tags.addView(tag(ctx, "🕐 ${d.time}", c(R.color.brand_dark_alpha12), dark, start = false))

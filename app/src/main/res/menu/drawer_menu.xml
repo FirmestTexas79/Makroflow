@@ -50,14 +50,4 @@
 
     </group>
 
-    <group android:id="@+id/groupAccount">
-
-        <item
-            android:id="@+id/drawerSignOut"
-            android:icon="@drawable/ic_nav_logout"
-            android:title="@string/label_sign_out"
-            android:checkable="false" />
-
-    </group>
-
 </menu>

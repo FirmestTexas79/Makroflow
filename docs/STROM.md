@@ -30,7 +30,7 @@ Profil
 ├ Týdenní report, Co se aplikace naučila
 └ účet
 Boční menu
-└ Úspěchy, Nastavení (7 skupin), PDF report, O aplikaci, Odhlásit*
+└ Úspěchy, Nastavení (7 skupin), PDF report, O aplikaci
 + Přidat jídlo (na každé stránce) → Složit / Zopakovat / Nové
 ```
 `*` = druhá cesta na stejné místo.
@@ -51,11 +51,9 @@ Mapa: Deník · Aréna · Parta → Nájezd · Zvuk · Nápověda · Odejít
 2. ~~„Co dnes sníst?“ = „Ideální den“~~ vyřešeno v 0208 (jedno jméno).
 3. Hodnocení na čtyřech místech: Historie, Týdenní report, Co se aplikace naučila, PDF report.
 4. ~~Makrodex a Kapsa/Batoh v bočním menu i v Deníku Makrosvěta~~ vyřešeno v 0208.
-5. Odhlášení: Profil i boční menu – a každé dělá něco jiného, viz níže.
+5. ~~Odhlášení: Profil i boční menu~~ vyřešeno v 0209.
 6. Váha jde zadat v rituálu i v Profilu.
 
 ## Chyby nalezené cestou
 - ~~Dlaždice Trénink píše „hotový“ podle hodin~~ opraveno v 0208.
-- Odhlášení z bočního menu smaže data z telefonu, odhlášení z Profilu je nechá (další účet je uvidí). Čeká na Samuelovo
-  rozhodnutí, který způsob platí.
 - Mrtvý kód bez cesty: `CheckInFragment`, `DisclaimerFragment`, `PieChartView`.

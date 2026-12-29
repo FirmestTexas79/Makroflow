@@ -42,6 +42,12 @@ object PowerWeek {
         return if (m.isEmpty()) "Regenerace – sval roste v klidu" else m.joinToString(" · ") { it.label.lowercase() }
     }
 
+    /** Partie na jeden řádek týdne: jen celá slova, zbytek ukáže postava vedle (docs/adr/0207). */
+    fun musclesShort(key: String?, max: Int = 32): String {
+        val parts = muscles(key).split(" · ")
+        return (parts.size downTo 1).map { parts.take(it).joinToString(" · ") }.firstOrNull { it.length <= max } ?: parts.first()
+    }
+
     /** Souhrn týdne: „3 tréninky · 4 dny volna“. */
     fun summary(types: List<String?>): String {
         val n = types.count { type(it).key != "rest" }

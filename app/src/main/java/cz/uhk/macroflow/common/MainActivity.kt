@@ -292,6 +292,8 @@ class MainActivity : AppCompatActivity() {
         runCatching { cz.uhk.macroflow.training.rest.RestTimer.refresh(applicationContext) }
         // týdenní výzva party (docs/adr/0173): body se nahrají nejvýš jednou za 20 min
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { cz.uhk.macroflow.pokemon.party.PartySync.sync(applicationContext) } }
+        // stav, který jinak žije jen v telefonu (docs/adr/0209), nejvýš jednou denně
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { cz.uhk.macroflow.data.LocalState.uploadDaily(applicationContext) } }
         // nové roadmapy útoků (docs/adr/0176): jednou srovná sady útoků chycených Makromonů
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { cz.uhk.macroflow.pokemon.evolution.MovesetMigration.runOnce(applicationContext) } }
         // Úvod až v onResume: při prvním spuštění se současně ptá na oprávnění k notifikacím a při změně konfigurace
@@ -778,62 +780,8 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 R.id.drawerDisclaimer -> AboutInfo.show(this)
-
-                // ── Účet ──────────────────────────────────────────────
-                R.id.drawerSignOut -> handleSignOut()
             }
             true
-        }
-    }
-
-    /**
-     * Zpracuje odhlášení nebo přihlášení.
-     * Pokud uživatel není prokazatelně přihlášen (Firebase lag), jen přesměruje na Login.
-     * Pokud je přihlášen: sync → signOut → vyčištění DB a prefs → Login.
-     */
-    private fun handleSignOut() {
-        val user = FirebaseRepository.currentUser
-
-        if (user == null) {
-            // Firebase ještě nenačetl uživatele — bezpečně přesměrujeme bez mazání dat
-            startActivity(Intent(this, LoginActivity::class.java))
-            return
-        }
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            val db = AppDatabase.getDatabase(this@MainActivity)
-
-            // Sync před odhlášením (aby se neuvedla data)
-            if (FirebaseRepository.isLoggedIn) {
-                try { FirebaseRepository.syncLocalDataToCloud(applicationContext) }
-                catch (e: Exception) { e.printStackTrace() }
-                FirebaseRepository.signOut()
-            }
-
-            // Zastavení animací (musí být na Main)
-            withContext(Dispatchers.Main) {
-                makromonBarController.hide()
-                lureSmokeController.stop()
-            }
-
-            // Totální vyčištění lokálních dat
-            db.stepsDao().deleteAll()
-            db.clearAllTables()
-
-            // Vymazání všech SharedPreferences
-            listOf("GamePrefs", "UserPrefs", "TrainingPrefs", "QuestPrefs").forEach { name ->
-                getSharedPreferences(name, MODE_PRIVATE).edit().clear().apply()
-            }
-
-            // Návrat na Login s vyčištěným zásobníkem aktivit
-            withContext(Dispatchers.Main) {
-                startActivity(
-                    Intent(this@MainActivity, LoginActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }
-                )
-                finish()
-            }
         }
     }
 
@@ -848,7 +796,6 @@ class MainActivity : AppCompatActivity() {
         val tvInitials = header.findViewById<TextView>(R.id.tvAvatarInitials)
         val btnLogin   = header.findViewById<View>(R.id.btnDrawerLogin)
         val dotOnline  = header.findViewById<View>(R.id.viewOnlineDot)
-        val signOutItem = navigationView.menu.findItem(R.id.drawerSignOut)
 
         val user = FirebaseRepository.currentUser
 
@@ -859,14 +806,12 @@ class MainActivity : AppCompatActivity() {
             tvInitials.text = name.firstOrNull()?.uppercase() ?: "S"
             btnLogin.visibility  = View.GONE
             dotOnline.visibility = View.VISIBLE
-            signOutItem?.title   = "Odhlásit se"
         } else {
             tvName.text     = "Sportovec"
             tvEmail.text    = "Offline režim"
             tvInitials.text = "?"
             btnLogin.visibility  = View.VISIBLE
             dotOnline.visibility = View.GONE
-            signOutItem?.title   = "Přihlásit se"
         }
 
         btnLogin.setOnClickListener {

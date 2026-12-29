@@ -328,7 +328,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             row.findViewById<TextView>(R.id.tvSxIndex).text = if (todaySets.isNotEmpty() && !isOpen) "✓" else (i + 1).toString()
             row.findViewById<TextView>(R.id.tvSxName).text = if (replaced != null) "${e.name} ⇄" else e.name
             row.findViewById<TextView>(R.id.tvSxState).text = when {
-                isOpen -> "▴"
+                isOpen -> ""
                 todaySets.isNotEmpty() -> cz(todaySets.size, "série", "série", "sérií")
                 else -> target
             }
@@ -410,7 +410,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     private fun styleCard(row: View, open: Boolean, done: Boolean) {
         val card = row.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardSx)
         val ctx = requireContext()
-        card.setCardBackgroundColor(ContextCompat.getColor(ctx, when { open -> R.color.white; done -> R.color.brand_primary_alpha20; else -> R.color.profile_card }))
+        // čistá bílá = colorSurface, tu Material v panelu zašedí podle výšky; o odstín vedle zůstane bílá
+        card.setCardBackgroundColor(if (open) 0xFFFFFFFE.toInt() else ContextCompat.getColor(ctx, when { done -> R.color.brand_primary_alpha20; else -> R.color.profile_card }))
         card.strokeWidth = ((if (open) 2 else 1) * resources.displayMetrics.density).toInt()
         card.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, if (open) R.color.brand_dark else R.color.brand_dark_alpha12)))
     }
