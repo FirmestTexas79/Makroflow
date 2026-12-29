@@ -57,7 +57,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
     private val selected = linkedSetOf<Muscle>()
     private var kind: String? = null
     private var variant: Char? = null
-    private var whenMode = When.IN_15
+    private var whenMode = When.NOW   // „Za 15 min“ je volba, ne výchozí krok navíc (docs/adr/0207)
     private var custom: LocalTime = LocalTime.now().plusMinutes(15)
     private var history: List<cz.uhk.macroflow.training.log.TemplateDay> = emptyList()
     private var cancelArmed = false
@@ -189,7 +189,7 @@ class QuickWorkoutSheet : BottomSheetDialogFragment() {
         val kindsBox = v.findViewById<LinearLayout>(R.id.llQwKinds)
         kindsBox.removeAllViews()
         kinds.forEachIndexed { i, k ->
-            val text = when (k) { QuickWorkout.CARDIO -> "KARDIO"; QuickWorkout.OTHER -> "JINÝ"; else -> k }
+            val text = when (k) { QuickWorkout.CARDIO -> "KARDIO"; QuickWorkout.OTHER -> "JINÝ"; "LEGS" -> "NOHY"; "FULL" -> "TĚLO"; else -> k }
             kindsBox.addView(pill(text, k == kind, dark = false) { setKind(k, lightMuscles = true) },
                 LinearLayout.LayoutParams(0, (44 * dp).toInt(), 1f).apply { if (i > 0) marginStart = (6 * dp).toInt() })
         }

@@ -199,46 +199,49 @@
                         android:textColor="@color/brand_cream"
                         android:textSize="12.5sp" />
 
+                    <!-- Jedna hlavní akce přes celou šířku, vedlejší pod ní (docs/adr/0207) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStartWorkout"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="@color/brand_accent_warm"
+                        android:fontFamily="sans-serif-black"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:text="Začít trénink"
+                        android:textColor="@color/brand_dark"
+                        android:textSize="16sp"
+                        app:cornerRadius="16dp"
+                        app:icon="@drawable/ic_ls_lift"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/brand_dark" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:gravity="center_vertical"
                         android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnStartWorkout"
-                            android:layout_width="0dp"
-                            android:layout_height="52dp"
-                            android:layout_weight="1"
-                            android:backgroundTint="@color/brand_accent_warm"
-                            android:fontFamily="sans-serif-black"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:text="Začít trénink"
-                            android:textColor="@color/brand_dark"
-                            app:cornerRadius="16dp"
-                            app:icon="@drawable/ic_ls_lift"
-                            app:iconGravity="textStart"
-                            app:iconTint="@color/brand_dark" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnWorkoutSummary"
                             style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="52dp"
-                            android:layout_marginStart="8dp"
-                            android:text="Výpis"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="Dnešní výpis"
                             android:textColor="@color/brand_accent_warm"
                             android:visibility="gone" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPickWorkout"
                             style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="52dp"
-                            android:layout_marginStart="8dp"
-                            android:text="Jiný"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="Jiný trénink"
                             android:textColor="@color/brand_cream" />
                     </LinearLayout>
                 </LinearLayout>
@@ -710,7 +713,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- „Jdu na trénink“: jednorázový trénink mimo plán (docs/adr/0065) -->
+    <!-- „Jdu na trénink“ (docs/adr/0065): jen v Kardiu a když trénink běží nebo je naplánovaný (docs/adr/0207) -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabQuickWorkout"
         android:layout_width="wrap_content"

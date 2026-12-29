@@ -150,48 +150,6 @@
         android:layout_height="wrap_content"
         android:visibility="gone" />
 
-    <!-- Náčiní (docs/adr/0028): animovaný obrázek podle váhy, volba náčiní a rozpis kotoučů -->
-    <LinearLayout
-        android:id="@+id/cardEquipment"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_stat_tile"
-        android:orientation="vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="10dp">
-
-        <cz.uhk.macroflow.training.equipment.EquipmentView
-            android:id="@+id/equipmentView"
-            android:layout_width="match_parent"
-            android:layout_height="118dp" />
-
-        <TextView
-            android:id="@+id/tvEquipmentSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:textColor="@color/brand_dark"
-            android:textSize="13.5sp" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipsEquipment"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipSpacingHorizontal="6dp"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
-        </HorizontalScrollView>
-    </LinearLayout>
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -206,7 +164,7 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_marginTop="5dp"
-        android:background="@drawable/bg_search_soft"
+        android:background="@drawable/bg_field_white"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="6dp">
@@ -264,6 +222,56 @@
             android:src="@drawable/ic_line_plus"
             app:tint="@color/brand_dark" />
     </LinearLayout>
+    <!-- Co naložit (docs/adr/0028, 0207): jeden řádek pod váhou, klepnutím obrázek a volba náčiní -->
+    <LinearLayout
+        android:id="@+id/cardEquipment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvEquipmentSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:textColor="@color/brand_primary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/boxEquipment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_stat_tile"
+            android:orientation="vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="10dp">
+
+            <cz.uhk.macroflow.training.equipment.EquipmentView
+                android:id="@+id/equipmentView"
+                android:layout_width="match_parent"
+                android:layout_height="118dp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipsEquipment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="6dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </LinearLayout>
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -278,7 +286,7 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_marginTop="5dp"
-        android:background="@drawable/bg_search_soft"
+        android:background="@drawable/bg_field_white"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="6dp">
@@ -353,7 +361,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="Opakování v rezervě (RIR)"
+                android:maxLines="1"
+                android:text="Kolik bys ještě zvládl?"
                 android:textColor="@color/brand_dark"
                 android:textSize="14sp" />
             <TextView
@@ -361,7 +370,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:alpha="0.6"
-                android:text="kolik bys ještě zvládl · 0 = do selhání"
+                android:text="opakování v rezervě · 0 = do selhání"
                 android:textColor="@color/brand_dark"
                 android:textSize="11.5sp" />
         </LinearLayout>
@@ -407,13 +416,26 @@
         android:layout_height="wrap_content"
         android:visibility="gone" />
 
+    <!-- Štítky jsou výjimka, ne krok zápisu (docs/adr/0207) -->
+    <TextView
+        android:id="@+id/btnLogMore"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Bolest, technika, pomalu ▾"
+        android:textColor="@color/brand_primary"
+        android:textSize="14sp" />
+
     <!-- Jak šla série – jedna řada dlaždic (pomalu + štítky docs/adr/0185), staví se v kódu (docs/adr/0188) -->
     <LinearLayout
         android:id="@+id/rowSetToggles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal" />
+        android:orientation="horizontal"
+        android:visibility="gone" />
     </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

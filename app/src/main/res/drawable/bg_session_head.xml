@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tmavá hlavička rozdělaného tréninku (docs/adr/0207): odděluje „kde jsem“ od „co dělám“. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/brand_dark" />
+    <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" />
+</shape>

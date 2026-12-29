@@ -130,13 +130,13 @@ object PowerWeekView {
         info.addView(titleRow)
         // volno bez opakované věty (sedmkrát „regenerace“ by jen zahltilo týden), silový den s partiemi
         if (!rest || isToday) info.addView(TextView(ctx).apply {
-            text = if (rest) "Odpočinek – i to je součást plánu" else PowerWeek.muscles(t.key); textSize = 12f; setTextColor(dark); alpha = 0.62f; maxLines = 2
+            text = if (rest) "Odpočinek – i to je součást plánu" else PowerWeek.muscles(t.key); textSize = 12f; setTextColor(dark); alpha = 0.7f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         val tags = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         if (!rest && d.time != null) tags.addView(tag(ctx, "🕐 ${d.time}", c(R.color.brand_dark_alpha12), dark, start = false))
         // bez pevné hodiny = „někdy během dne“ (večer přijde připomínka, pokud ještě nic není odcvičeno)
         if (!rest && d.time == null && d.doneSets == 0) tags.addView(tag(ctx, "🌤 BĚHEM DNE", c(R.color.brand_dark_alpha12), dark, start = false))
-        if (d.doneSets > 0) tags.addView(tag(ctx, "✓ ODCVIČENO · ${d.doneSets} " + when (d.doneSets) { 1 -> "SÉRIE"; in 2..4 -> "SÉRIE"; else -> "SÉRIÍ" },
+        if (d.doneSets > 0) tags.addView(tag(ctx, "✓ ${d.doneSets} " + when (d.doneSets) { 1 -> "SÉRIE"; in 2..4 -> "SÉRIE"; else -> "SÉRIÍ" },
             c(R.color.brand_primary), c(R.color.brand_cream), start = tags.childCount > 0))
         if (tags.childCount > 0) info.addView(tags, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(5) })
         row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -161,7 +161,7 @@ object PowerWeekView {
     private fun tag(ctx: Context, s: String, bg: Int, fg: Int, start: Boolean = true): TextView {
         val dp = ctx.resources.displayMetrics.density
         return TextView(ctx).apply {
-            text = s; textSize = 9.5f; letterSpacing = 0.08f; setTypeface(typeface, Typeface.BOLD); setTextColor(fg)
+            text = s; maxLines = 1; textSize = 10.5f; letterSpacing = 0.08f; setTypeface(typeface, Typeface.BOLD); setTextColor(fg)
             background = GradientDrawable().apply { cornerRadius = 100 * dp; setColor(bg) }
             setPadding((8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

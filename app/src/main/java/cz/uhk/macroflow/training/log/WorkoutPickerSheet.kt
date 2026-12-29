@@ -32,6 +32,7 @@ object WorkoutPickerSheet {
         todayDay: Int,
         counts: Map<String, Int>,
         todayKind: WorkoutTemplates.Kind?,
+        onQuick: () -> Unit,
         onPick: (WorkoutTemplates.Kind, Char) -> Unit
     ) {
         val dp = ctx.resources.displayMetrics.density
@@ -91,7 +92,7 @@ object WorkoutPickerSheet {
                 text = "DNES V PLÁNU"; textSize = 9.5f; letterSpacing = 0.14f; setTypeface(typeface, Typeface.BOLD)
                 setTextColor(c(R.color.brand_accent_warm))
             })
-            info.addView(TextView(ctx).apply { text = kind.label; typeface = black; textSize = 24f; setTextColor(fg) })
+            info.addView(TextView(ctx).apply { text = kind.label; typeface = black; textSize = 20f; maxLines = 1; setTextColor(fg) })
             info.addView(TextView(ctx).apply {
                 text = TrainingMuscles.of(kind.planType).filterValues { it >= TrainingMuscles.PRIMARY }.keys.joinToString(" · ") { it.label }
                 textSize = 12f; alpha = 0.8f; setTextColor(fg)
@@ -145,6 +146,14 @@ object WorkoutPickerSheet {
             root.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = px(12) })
         }
+
+        // všechno méně časté za jedním řádkem: kardio, výběr podle partií, naplánovat hodinu (docs/adr/0207)
+        root.addView(TextView(ctx).apply {
+            text = "Kardio, podle partií nebo na čas  ›"; textSize = 15f; gravity = Gravity.CENTER
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setTextColor(c(R.color.brand_primary))
+            isClickable = true
+            setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); dialog.dismiss(); onQuick() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(52)).apply { topMargin = px(10) })
 
         dialog.setContentView(NestedScrollView(ctx).apply { addView(root) })
         dialog.setOnShowListener {

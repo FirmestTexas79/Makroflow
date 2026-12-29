@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cvik v tréninku (docs/adr/0024): model síly, připravenost, minule a dnešní série. -->
+<!-- Cvik v tréninku (docs/adr/0024, 0207): sbalený = jeden řádek, otevřený = cíl, dnešní série a Zapsat.
+     Barvy karty podle stavu (na řadě / hotovo / čeká) nastavuje WorkoutSessionSheet. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardSx"
     style="@style/ProfileCard"
-    android:layout_marginTop="10dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
     app:cardCornerRadius="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="14dp">
+        android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/rowExHeader"
@@ -18,142 +21,177 @@
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp">
 
             <TextView
                 android:id="@+id/tvSxIndex"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:background="@drawable/bg_step_number"
                 android:gravity="center"
                 android:textColor="@color/brand_cream"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvSxName"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:id="@+id/tvSxName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-black"
-                    android:textColor="@color/brand_dark"
-                    android:textSize="15sp" />
-                <TextView
-                    android:id="@+id/tvSxModel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:alpha="0.65"
-                    android:textColor="@color/brand_dark"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-black"
+                android:maxLines="2"
+                android:textColor="@color/brand_dark"
+                android:textSize="16sp" />
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="@color/brand_dark_alpha40" />
+            <!-- sbalený cvik: cíl, nebo kolik je hotovo -->
+            <TextView
+                android:id="@+id/tvSxState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/brand_dark"
+                android:textSize="13.5sp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/bodySx"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_stat_tile"
-            android:backgroundTint="@color/brand_accent_deep_alpha20"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="10dp">
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="8dp">
+
+            <!-- Jediná věc, kterou je u stroje potřeba vědět: kolik a kolikrát -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:background="@drawable/bg_search_soft"
+                android:backgroundTint="@color/session_target"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.1"
-                    android:text="DNES PRACOVNÍ"
-                    android:textColor="@color/brand_accent_deep"
-                    android:textSize="9sp"
+                    android:text="CÍL NA DNES"
+                    android:textColor="@color/brand_dark"
+                    android:textSize="10.5sp"
                     android:textStyle="bold" />
+
                 <TextView
                     android:id="@+id/tvSxReady"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-black"
+                    android:maxLines="1"
                     android:textColor="@color/brand_dark"
-                    android:textSize="17sp" />
+                    android:textSize="28sp" />
+
+                <TextView
+                    android:id="@+id/tvSxNext"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/brand_dark"
+                    android:textSize="13sp" />
             </LinearLayout>
-            <TextView
-                android:id="@+id/tvSxNext"
-                android:layout_width="0dp"
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsSxToday"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="end"
+                android:layout_marginTop="4dp"
+                app:chipSpacingHorizontal="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSxLog"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/brand_dark"
+                android:fontFamily="sans-serif-black"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:text="Zapsat sérii"
+                android:textColor="@color/brand_cream"
+                android:textSize="16sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_line_plus"
+                app:iconGravity="textStart"
+                app:iconTint="@color/brand_accent_warm" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSxNextEx"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
                 android:textColor="@color/brand_dark"
-                android:textSize="11.5sp" />
-        </LinearLayout>
+                android:visibility="gone"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/brand_dark_alpha40" />
 
-        <TextView
-            android:id="@+id/tvSxLast"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:alpha="0.7"
-            android:textColor="@color/brand_dark"
-            android:textSize="12sp" />
+            <!-- Vedlejší cesty: nic z toho není k zápisu série potřeba -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipsSxToday"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:chipSpacingHorizontal="6dp" />
+                <TextView
+                    android:id="@+id/btnSxHow"
+                    style="@style/SessionSideLink"
+                    android:text="Technika" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/btnSxSwap"
+                    style="@style/SessionSideLink"
+                    android:contentDescription="Náhrada za obsazený stroj"
+                    android:text="Náhrada" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSxLog"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="46dp"
-            android:backgroundTint="@color/brand_dark"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="Zapsat sérii"
-            android:textColor="@color/brand_cream"
-            app:cornerRadius="14dp"
-            app:icon="@drawable/ic_line_plus"
-            app:iconGravity="textStart"
-            app:iconTint="@color/brand_cream" />
+                <TextView
+                    android:id="@+id/btnSxMore"
+                    style="@style/SessionSideLink"
+                    android:text="Vývoj ▾" />
+            </LinearLayout>
 
-        <!-- Stroj obsazený → náhrada na stejnou partii jen pro dnešek (docs/adr/0184) -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSxSwap"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="46dp"
-            android:layout_marginStart="8dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:contentDescription="Náhrada za obsazený stroj"
-            android:text="Náhrada"
-            android:textColor="@color/brand_dark"
-            app:cornerRadius="14dp"
-            app:icon="@drawable/ic_line_swap"
-            app:iconTint="@color/brand_dark"
-            app:strokeColor="@color/brand_dark_alpha12" />
+            <LinearLayout
+                android:id="@+id/boxSxMore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvSxLast"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/brand_dark"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvSxModel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:alpha="0.75"
+                    android:textColor="@color/brand_dark"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

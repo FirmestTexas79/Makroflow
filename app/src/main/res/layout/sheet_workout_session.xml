@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Trénink podle šablony (docs/adr/0024): cviky dne, u každého model síly (1RM, trend),
-    na jakou váhu jsi dnes připraven, minulý trénink a dnešní série.
+    Trénink podle šablony (docs/adr/0024, 0207): nahoře postup, pod ním cviky – otevřený je jen ten na řadě.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,10 +9,84 @@
     android:background="@drawable/bg_sheet_cream"
     android:orientation="vertical">
 
-    <!-- Bez madla: aktivní trénink nejde zavřít tahem (docs/adr/0159), jen křížkem -->
-    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+    <!-- Hlavička stojí na místě: kde jsem a kolik zbývá. Bez madla: trénink nejde zavřít tahem (docs/adr/0159). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_session_head"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvSessionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-black"
+                android:maxLines="1"
+                android:textColor="@color/brand_cream"
+                android:textSize="26sp" />
+
+            <ImageButton
+                android:id="@+id/btnEditTemplate"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Upravit šablonu"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_line_pencil"
+                app:tint="@color/brand_cream" />
+
+            <ImageButton
+                android:id="@+id/btnCloseSession"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Zavřít"
+                android:src="@drawable/ic_close"
+                app:tint="@color/brand_cream" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSessionSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/brand_cream_alpha80"
+            android:textSize="13.5sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_status_pill"
+            android:backgroundTint="@color/brand_cream_alpha20">
+
+            <View
+                android:id="@+id/sessionProgress"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_status_pill"
+                android:backgroundTint="@color/brand_accent_warm"
+                android:transformPivotX="0dp" />
+        </FrameLayout>
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollSession"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -24,76 +97,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/bg_status_pill"
-                    android:backgroundTint="@color/brand_primary"
-                    android:letterSpacing="0.12"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="6dp"
-                    android:text="TRÉNINK"
-                    android:textColor="@color/brand_cream"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-
-                <ImageButton
-                    android:id="@+id/btnEditTemplate"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Upravit šablonu"
-                    android:padding="9dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_line_pencil"
-                    app:tint="@color/brand_dark" />
-
-                <ImageButton
-                    android:id="@+id/btnCloseSession"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Zavřít"
-                    android:src="@drawable/ic_close"
-                    app:tint="@color/brand_dark" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvSessionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="8dp"
-                android:fontFamily="sans-serif-black"
-                android:textColor="@color/brand_dark"
-                android:textSize="34sp" />
-
-            <TextView
-                android:id="@+id/tvSessionSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:alpha="0.75"
-                android:textColor="@color/brand_primary"
-                android:textSize="13sp" />
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/toggleVariant"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
                 <com.google.android.material.button.MaterialButton
@@ -127,16 +138,6 @@
                 android:textSize="16sp"
                 android:visibility="gone"
                 app:cornerRadius="28dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:alpha="0.55"
-                android:lineSpacingExtra="1dp"
-                android:text="Návrh váhy = progresivní přetížení: pracovní série 6–8 opakování, při 10 přidat váhu, při opakovaném zaváhání odlehčit. Odhad 1RM a trend počítá model síly z tvých sérií (rozehřívací se nepočítají). Čím víc zápisů, tím přesnější."
-                android:textColor="@color/brand_dark"
-                android:textSize="11sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

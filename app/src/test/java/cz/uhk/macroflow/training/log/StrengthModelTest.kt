@@ -142,7 +142,7 @@ class StrengthModelTest {
         assertEquals("PULL_B", WorkoutTemplates.key(WorkoutTemplates.Kind.PULL, 'B'))
         assertEquals(WorkoutTemplates.Kind.LEGS to 'A', WorkoutTemplates.parse("LEGS_A"))
         assertNull(WorkoutTemplates.parse("LEGS_C"))
-        assertEquals("PUSH A", WorkoutTemplates.label("PUSH_A"))
+        assertEquals("Push A", WorkoutTemplates.label("PUSH_A"))
         assertEquals(WorkoutTemplates.Kind.PULL, WorkoutTemplates.Kind.fromPlanType("Pull"))
         assertTrue(abs(1.0) > 0)
     }

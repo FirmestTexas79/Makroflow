@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pole, do kterého se píše: bílé s výrazným obrysem, ať nesplývá s krémovou (docs/adr/0207). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <corners android:radius="18dp" />
+    <stroke android:width="1.5dp" android:color="@color/brand_dark_alpha40" />
+</shape>

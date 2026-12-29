@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
+import android.content.res.ColorStateList
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -102,8 +103,11 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     private var restBouncedFor = 0L
     /** Otevření zápisu série podle cviku – pro „Upravit“ z notifikace. */
     private val logOpeners = mutableMapOf<String, (Double?, Int?) -> Unit>()
-    /** Cviky s rozbaleným grafem síly – drží i po zápisu série, kdy se karty kreslí znovu (docs/adr/0204). */
-    private val chartOpen = mutableSetOf<String>()
+    /** Cviky s rozbaleným „Vývojem“ – drží i po zápisu série, kdy se karty kreslí znovu (docs/adr/0204, 0207). */
+    private val moreOpen = mutableSetOf<String>()
+    /** Otevřený cvik (docs/adr/0207): null = vybere [SessionFocus], "" = uživatel vše sbalil. */
+    private var openId: String? = null
+    private var lastData: SessionData? = null
     private var pendingEditLast = false
     private val restTick = object : Runnable {
         override fun run() { renderRest(); view?.postDelayed(this, 500) }
@@ -255,6 +259,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
 
     private fun render(data: SessionData) {
         val v = view ?: return
+        lastData = data
         val entities = data.entities
         val ids = data.ids
         val today = LocalDate.now()
@@ -267,22 +272,31 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         v.removeCallbacks(restTick); restTick.run()
         v.findViewById<View>(R.id.btnFinishSession).visibility = if (todayCount > 0) View.VISIBLE else View.GONE
         lastTodayCount?.let { if (todayCount > it && cz.uhk.macroflow.common.AppSettings.gymBubble(requireContext())) MakrosvetBubble.show(v, todayCount) }
+        // nová série (i zopakovaná z notifikace) = pokračuje se cvikem, kterému patří
+        if (lastTodayCount != null && todayCount > (lastTodayCount ?: 0))
+            entities.filter { it.date == today.toString() }.maxByOrNull { it.createdAt }?.exerciseId?.takeIf { it in ids }?.let { openId = it }
         lastTodayCount = todayCount
 
         v.findViewById<TextView>(R.id.tvSessionTitle).text = requireArguments().getString(ARG_TITLE) ?: WorkoutTemplates.label(key())
         val lastOther = data.lastOther
-        v.findViewById<TextView>(R.id.tvSessionSub).text = buildString {
-            append("${today.dayOfMonth}. ${today.monthValue}. · ${ids.size} " + when (ids.size) { 1 -> "cvik"; in 2..4 -> "cviky"; else -> "cviků" })
-            lastOther?.let { append(" · minule ${WorkoutTemplates.label(it.template!!)} (${date(it.day)})") }
-        }
+        val setsOf = entities.filter { it.date == today.toString() }.groupBy { it.exerciseId }
+        val started = ids.count { it in setsOf }
+        fun cz(n: Int, one: String, few: String, many: String) = "$n " + when (n) { 1 -> one; in 2..4 -> few; else -> many }
+        v.findViewById<TextView>(R.id.tvSessionSub).text =
+            if (todayCount > 0) "Cviky $started z ${ids.size} · ${cz(todayCount, "série", "série", "sérií")}"
+            else cz(ids.size, "cvik", "cviky", "cviků") + lastOther?.let { " · naposledy ${date(it.day)}" }.orEmpty()
+        v.findViewById<View>(R.id.sessionProgress).scaleX = if (ids.isEmpty()) 0f else started.toFloat() / ids.size
+        // variantu má smysl měnit jen před první sérií
+        if (customIds == null) v.findViewById<View>(R.id.toggleVariant).visibility = if (todayCount > 0) View.GONE else View.VISIBLE
+        val open = openId?.takeIf { it.isEmpty() || it in ids } ?: SessionFocus.pick(ids, entities.filter { it.date == today.toString() }.maxByOrNull { it.createdAt }?.exerciseId)
 
         val box = v.findViewById<LinearLayout>(R.id.llSessionExercises)
         box.removeAllViews()
         val tr = cz.uhk.macroflow.loop.LoopData.training(requireContext())
         if (tr != null) box.addView(TextView(requireContext()).apply {
             val d = resources.displayMetrics.density
-            text = "Dnešní forma ${tr.score}/100: ber objem na ${(tr.factor * 100).roundToInt()} % plánu (třeba o sérii méně u cviku) a drž v rezervě o ${tr.rir} opakování víc." +
-                (if (tr.rir > 0) " Navrhované váhy jsou o ${3 * tr.rir} % lehčí." else "")
+            text = "Forma ${tr.score}/100 – dnes klidně o sérii méně u cviku." +
+                (if (tr.rir > 0) " Váhy už jsou o ${3 * tr.rir} % lehčí." else "")
             textSize = 13.5f; setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_dark))
             setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 16 * d; setColor(ContextCompat.getColor(requireContext(), R.color.brand_primary_alpha10)) }
@@ -292,8 +306,8 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         val pain = TrainingMap.painful(TrainingMap.of(data.byExercise.values.flatten(), today.toEpochDay().toInt()))
         if (pain.isNotEmpty()) box.addView(TextView(requireContext()).apply {
             val d = resources.displayMetrics.density
-            text = "🤕 Za poslední 4 týdny jsi u " + pain.joinToString(", ") { (m, n) -> "${m.label} ${n}× označil bolest" } +
-                ". U těch cviků váhu nepřidávám – když to bolí dál, zvol Náhradu nebo lehčí den."
+            text = "🤕 Bolest za 4 týdny: " + pain.joinToString(", ") { (m, n) -> "${m.label.lowercase()} ${n}×" } +
+                ". Váhu tam nepřidávám. Když to bolí dál, dej Náhradu."
             textSize = 13.5f; setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_dark))
             setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 16 * d; setColor(0x22E5392F) }
@@ -304,33 +318,43 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             val insight = data.insights[e.id] ?: return@forEachIndexed
             val readyW = insight.readyWeightKg?.let { loopAdjust(it, Progression.increment(e), tr) }
             val row = layoutInflater.inflate(R.layout.item_session_exercise, box, false)
-            row.findViewById<TextView>(R.id.tvSxIndex).text = (i + 1).toString()
+            val todaySets = setsOf[e.id].orEmpty().sortedBy { it.createdAt }
+            val isOpen = e.id == open
             val replaced = data.subs.entries.firstOrNull { it.value == e.id }?.key?.let { ExerciseLibrary.byId(it) }
-            row.findViewById<TextView>(R.id.tvSxName).text = if (replaced != null) "${e.name} ⇄" else e.name
             val range = Progression.repRange(e)
-            val todaySets = entities.filter { it.exerciseId == e.id && it.date == today.toString() }.sortedBy { it.createdAt }
-            row.findViewById<TextView>(R.id.tvSxModel).text = insight.estimate?.let { est ->
-                val pm = ((est.upper - est.lower) / 2).roundToInt()
-                val trend = est.weeklyChangePct.let { t -> (if (t >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(t)).replace('.', ',') }
-                "1RM ≈ ${LogSetSheet.rm(est.e1rm)} kg (±$pm) · $trend % týdně · ${est.sessions}× zapsáno · " +
-                    (if (e.id in chartOpen) "graf ▴" else "graf ▾")
-            } ?: ("Rozsah ${range.min}–${range.max} opakování · " +
-                if (todaySets.isEmpty()) "zatím bez zápisu" else "první zápis dnes, odhad 1RM od příště")
-            if (replaced != null) row.findViewById<TextView>(R.id.tvSxModel).let { it.text = "Náhrada za ${replaced.name} (jen dnes) · " + it.text }
-            row.findViewById<View>(R.id.rowExHeader).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }
-            if (insight.estimate != null) bindStrengthChart(row, e.id, history, today.toEpochDay().toInt())
-            row.findViewById<View>(R.id.btnSxSwap).setOnClickListener { pickSubstitute(replaced ?: e, current = e, inSession = ids.toSet()) }
-
-            row.findViewById<TextView>(R.id.tvSxReady).text = readyW?.let { "${LogSetSheet.kg(it)} kg × ${insight.readyReps}" }
+            val target = readyW?.let { "${LogSetSheet.kg(it)} kg × ${insight.readyReps}" }
                 ?: if (Progression.increment(e) == 0.0) "${insight.readyReps} opakování" else "${range.min}–${range.max} ×"
+            styleCard(row, isOpen, done = todaySets.isNotEmpty())
+            row.findViewById<TextView>(R.id.tvSxIndex).text = if (todaySets.isNotEmpty() && !isOpen) "✓" else (i + 1).toString()
+            row.findViewById<TextView>(R.id.tvSxName).text = if (replaced != null) "${e.name} ⇄" else e.name
+            row.findViewById<TextView>(R.id.tvSxState).text = when {
+                isOpen -> "▴"
+                todaySets.isNotEmpty() -> cz(todaySets.size, "série", "série", "sérií")
+                else -> target
+            }
+            row.findViewById<View>(R.id.bodySx).visibility = if (isOpen) View.VISIBLE else View.GONE
+            row.findViewById<View>(R.id.rowExHeader).apply {
+                contentDescription = e.name + if (isOpen) ", otevřeno" else ", klepnutím otevřeš"
+                setOnClickListener { focus(if (isOpen) "" else e.id) }
+            }
+            row.findViewById<View>(R.id.btnSxHow).setOnClickListener { ExerciseDetailSheet.show(childFragmentManager, e.id) }
+            row.findViewById<View>(R.id.btnSxSwap).setOnClickListener { pickSubstitute(replaced ?: e, current = e, inSession = ids.toSet()) }
+            row.findViewById<TextView>(R.id.tvSxReady).text = target
             row.findViewById<TextView>(R.id.tvSxNext).text = insight.suggestion?.reason
-                ?: "Najdi váhu na ${range.min}–${range.max} opakování, 2–3 pracovní série – příště poradím."
+                ?: "Najdi váhu na ${range.min}–${range.max} opakování. Příště poradím."
 
+            // Vývoj: minule, odhad 1RM a graf – k zápisu série není potřeba, proto až na klepnutí
             row.findViewById<TextView>(R.id.tvSxLast).apply {
                 val last = insight.last
                 visibility = if (last != null) View.VISIBLE else View.GONE
                 text = last?.let { s -> "Minule (${date(s.day)}): " + s.sets.joinToString(" · ") { label(it.weightKg, it.reps, it.slowEccentric, it.rir, it.kind) } } ?: ""
             }
+            row.findViewById<TextView>(R.id.tvSxModel).text = (if (replaced != null) "Náhrada za ${replaced.name} (jen dnes). " else "") + (insight.estimate?.let { est ->
+                val pm = ((est.upper - est.lower) / 2).roundToInt()
+                val trend = est.weeklyChangePct.let { t -> (if (t >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(t)).replace('.', ',') }
+                "Odhad maxima na jedno opakování (1RM): ${LogSetSheet.rm(est.e1rm)} kg ± $pm, $trend % týdně."
+            } ?: "Odhad maxima ukážu po dalším tréninku.")
+            if (isOpen) bindMore(row, e.id, history, today.toEpochDay().toInt(), insight.estimate != null)
 
             val chips = row.findViewById<ChipGroup>(R.id.chipsSxToday)
             todaySets.forEachIndexed { n, s ->
@@ -355,48 +379,70 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
                 text = if (todaySets.isEmpty()) "Zapsat sérii" else "Zapsat ${todaySets.size + 1}. sérii"
                 setOnClickListener { openLog(null, null) }
             }
+            if (isOpen && todaySets.isNotEmpty()) SessionFocus.next(ids, setsOf.keys, e.id)?.let { n -> ExerciseLibrary.byId(n) }?.let { n ->
+                row.findViewById<TextView>(R.id.btnSxNextEx).apply {
+                    visibility = View.VISIBLE
+                    text = "Další: ${n.name}  ›"
+                    setOnClickListener { focus(n.id) }
+                }
+            }
             box.addView(row)
         }
     }
 
-    /**
-     * Graf síly (docs/adr/0204): klepnutí na řádek „1RM ≈ … · graf ▾“ rozbalí pod hlavičkou cviku graf odhadu 1RM
-     * za posledních 12 týdnů. Klepnutí na název dál otevírá detail cviku.
-     */
-    private fun bindStrengthChart(row: View, exerciseId: String, history: List<LoggedSet>, today: Int) {
+    /** Otevře cvik (ostatní se sbalí) a posune na něj; "" = sbalit vše. */
+    private fun focus(id: String) {
+        openId = id
+        lastData?.let { render(it) }
+        val v = view ?: return
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        if (id.isEmpty()) return
+        val box = v.findViewById<LinearLayout>(R.id.llSessionExercises)
+        box.post {
+            val card = (0 until box.childCount).map { box.getChildAt(it) }
+                .firstOrNull { it.findViewById<View>(R.id.bodySx)?.visibility == View.VISIBLE } ?: return@post
+            view?.findViewById<androidx.core.widget.NestedScrollView>(R.id.scrollSession)
+                ?.smoothScrollTo(0, (box.top + card.top - 8 * resources.displayMetrics.density).toInt())
+        }
+    }
+
+    /** Stav cviku je poznat z barvy: bílá s tmavým rámem = na řadě, zelená = zapsáno, písková = čeká. */
+    private fun styleCard(row: View, open: Boolean, done: Boolean) {
+        val card = row.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardSx)
+        val ctx = requireContext()
+        card.setCardBackgroundColor(ContextCompat.getColor(ctx, when { open -> R.color.white; done -> R.color.session_done; else -> R.color.session_waiting }))
+        card.strokeWidth = if (open) (2 * resources.displayMetrics.density).toInt() else 0
+        card.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brand_dark)))
+    }
+
+    /** „Vývoj“ (docs/adr/0204, 0207): minule, odhad 1RM a graf za 12 týdnů pod jedním klepnutím. */
+    private fun bindMore(row: View, exerciseId: String, history: List<LoggedSet>, today: Int, hasEstimate: Boolean) {
         val ctx = requireContext()
         val d = resources.displayMetrics.density
-        val model = row.findViewById<TextView>(R.id.tvSxModel)
-        val header = row.findViewById<View>(R.id.rowExHeader)
-        val card = header.parent as android.widget.LinearLayout
-        val panel = android.widget.LinearLayout(ctx).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(0, (8 * d).toInt(), 0, 0)
-        }
+        val btn = row.findViewById<TextView>(R.id.btnSxMore)
+        val panel = row.findViewById<LinearLayout>(R.id.boxSxMore)
+        var filled = false
         fun fill() {
-            panel.removeAllViews()
-            val data = StrengthChart.build(history, today)
-            if (data == null) {
-                panel.addView(TextView(ctx).apply {
-                    text = "Graf ukážu od ${StrengthChart.MIN_SESSIONS} tréninků za posledních ${StrengthChart.WEEKS} týdnů."
-                    textSize = 12.5f; setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark)); alpha = 0.7f
-                })
-                return
-            }
-            panel.addView(StrengthChartView(ctx).apply { this.data = data })
-            panel.addView(TextView(ctx).apply {
-                text = data.summary + ".\nBod = nejlepší série tréninku, čára = odhad 1RM, světlé pásmo = nejistota odhadu."
-                textSize = 12f; setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark)); alpha = 0.75f
+            if (filled || !hasEstimate) return
+            filled = true
+            fun note(t: String) = panel.addView(TextView(ctx).apply {
+                text = t; textSize = 12.5f; setTextColor(ContextCompat.getColor(ctx, R.color.brand_dark)); alpha = 0.75f
                 setPadding(0, (4 * d).toInt(), 0, 0)
             })
+            val data = StrengthChart.build(history, today)
+            if (data == null) { note("Graf ukážu od ${StrengthChart.MIN_SESSIONS} tréninků za posledních ${StrengthChart.WEEKS} týdnů."); return }
+            panel.addView(StrengthChartView(ctx).apply { this.data = data })
+            note(data.summary + ".\nBod = nejlepší série tréninku, čára = odhad 1RM, světlé pásmo = nejistota odhadu.")
         }
-        card.addView(panel, 1)
-        model.setPadding(0, (3 * d).toInt(), 0, (3 * d).toInt())
-        panel.visibility = if (exerciseId in chartOpen) View.VISIBLE.also { fill() } else View.GONE
-        model.setOnClickListener {
-            val open = exerciseId !in chartOpen
-            if (open) { chartOpen += exerciseId; fill(); panel.visibility = View.VISIBLE } else { chartOpen -= exerciseId; panel.visibility = View.GONE }
-            model.text = model.text.toString().replace(if (open) "graf ▾" else "graf ▴", if (open) "graf ▴" else "graf ▾")
+        fun show(open: Boolean) {
+            if (open) fill()
+            panel.visibility = if (open) View.VISIBLE else View.GONE
+            btn.text = if (open) "Vývoj ▴" else "Vývoj ▾"
+        }
+        show(exerciseId in moreOpen)
+        btn.setOnClickListener {
+            if (!moreOpen.remove(exerciseId)) moreOpen += exerciseId
+            show(exerciseId in moreOpen)
         }
     }
 
@@ -418,6 +464,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
             .setTitle("Náhrada za ${original.name}")
             .setItems(labels.toTypedArray()) { _, i ->
                 Substitutes.set(ctx, LocalDate.now().toString(), editKey ?: key(), original.id, targets[i])
+                openId = targets[i] ?: original.id
                 observe()
             }
             .setNegativeButton("Zrušit", null)
@@ -514,7 +561,7 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
     }
 
     private fun label(w: Double, r: Int, slow: Boolean, rir: Int = StrengthModel.DEFAULT_RIR, kind: SetKind = SetKind.WORK) =
-        (if (w <= 0.0) "$r ×" else "${LogSetSheet.kg(w)} kg × $r") + listOfNotNull(kind.short.takeIf { it.isNotEmpty() }, if (slow) "pomalu" else null, if (rir != StrengthModel.DEFAULT_RIR) "RIR $rir" else null)
+        (if (w <= 0.0) "$r ×" else "${LogSetSheet.kg(w)} kg × $r") + listOfNotNull(kind.short.takeIf { it.isNotEmpty() }, if (slow) "pomalu" else null, if (rir != StrengthModel.DEFAULT_RIR) "rezerva $rir" else null)
             .takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")").orEmpty()
 
     private fun date(day: Int) = LocalDate.ofEpochDay(day.toLong()).let { "${it.dayOfMonth}. ${it.monthValue}." }

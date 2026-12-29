@@ -122,6 +122,8 @@ class PlanFragment : Fragment() {
         val fab = view?.findViewById<com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton>(R.id.fabQuickWorkout) ?: return
         fab.removeCallbacks(fabTicker)
         val e = QuickWorkout.today(requireContext())
+        // V Síle začíná trénink kartou nahoře; činka zůstává jen pro kardio a rozběhnutý / naplánovaný zápis (docs/adr/0207)
+        fab.visibility = if (isKardioMode || (e != null && e.finishedAt == 0L)) View.VISIBLE else View.GONE
         when {
             e != null && e.running() -> {
                 fab.text = "${e.label} · ${e.minutes()} min"
@@ -156,6 +158,7 @@ class PlanFragment : Fragment() {
                 isKardioMode = toKardio
                 trainingPrefs.edit().putBoolean("is_kardio_mode", toKardio).apply()
                 applyTheme(view, toKardio, animated = true)
+                refreshQuickFab()
                 view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
 
                 val rv = view.findViewById<RecyclerView>(R.id.rvTrainingPlan)
@@ -489,10 +492,15 @@ class PlanFragment : Fragment() {
                 title.text = "Dnes volno"
                 sub.text = "V plánu dnes nemáš silový trénink. Chceš si i tak zacvičit? Vyber si Push, Pull, Nohy nebo Celé tělo."
                 start.text = "Vybrat trénink"
+                view.findViewById<View>(R.id.btnWorkoutSummary).visibility = View.GONE
                 start.setOnClickListener { pickWorkout(history, todayDay) }
                 consumeAutoStart(start)
             }
-            view.findViewById<View>(R.id.btnPickWorkout).setOnClickListener { pickWorkout(history, todayDay) }
+            // ve volný den vybírá už hlavní tlačítko
+            view.findViewById<View>(R.id.btnPickWorkout).apply {
+                visibility = if (kind != null) View.VISIBLE else View.GONE
+                setOnClickListener { pickWorkout(history, todayDay) }
+            }
         }
     }
 
@@ -512,7 +520,8 @@ class PlanFragment : Fragment() {
             val counts = WorkoutTemplates.Kind.entries.flatMap { k -> WorkoutTemplates.VARIANTS.map { WorkoutTemplates.key(k, it) } }
                 .associateWith { WorkoutRepository.templateIds(ctx, it).size }
             if (!isAdded) return@launch
-            cz.uhk.macroflow.training.log.WorkoutPickerSheet.show(requireContext(), history, todayDay, counts, todayKind) { k, v ->
+            cz.uhk.macroflow.training.log.WorkoutPickerSheet.show(requireContext(), history, todayDay, counts, todayKind,
+                onQuick = { if (isAdded) QuickWorkoutSheet.show(childFragmentManager) }) { k, v ->
                 WorkoutSessionSheet.show(childFragmentManager, k, v)
             }
         }

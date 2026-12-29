@@ -7,9 +7,10 @@ package cz.uhk.macroflow.training.log
 object WorkoutTemplates {
 
     enum class Kind(val label: String, val planType: String) {
-        PUSH("PUSH", "push"), PULL("PULL", "pull"), LEGS("LEGS", "legs"),
+        // stejná jména jako v týdenním plánu (PowerWeek) – jeden trénink nesmí mít dvě jména (docs/adr/0207)
+        PUSH("Push", "push"), PULL("Pull", "pull"), LEGS("Nohy", "legs"),
         /** Celé tělo (docs/adr/0134) – plán má den „full“, dřív se pro něj šablona nenabízela. */
-        FULL("FULL", "full");
+        FULL("Celé tělo", "full");
 
         companion object {
             fun fromPlanType(type: String?): Kind? = entries.firstOrNull { it.planType == type?.lowercase() }

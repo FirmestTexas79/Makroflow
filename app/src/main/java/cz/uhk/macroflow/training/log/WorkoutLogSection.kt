@@ -107,7 +107,7 @@ class WorkoutLogSection(private val fragment: Fragment, private val root: View, 
     private fun kg(v: Double) = LogSetSheet.kg(v)
 
     private fun setLabel(w: Double, r: Int, slow: Boolean = false, rir: Int = StrengthModel.DEFAULT_RIR, kind: SetKind = SetKind.WORK) =
-        (if (w <= 0.0) "$r ×" else "${kg(w)} kg × $r") + listOfNotNull(kind.short.takeIf { it.isNotEmpty() }, if (slow) "pomalu" else null, if (rir != StrengthModel.DEFAULT_RIR) "RIR $rir" else null)
+        (if (w <= 0.0) "$r ×" else "${kg(w)} kg × $r") + listOfNotNull(kind.short.takeIf { it.isNotEmpty() }, if (slow) "pomalu" else null, if (rir != StrengthModel.DEFAULT_RIR) "rezerva $rir" else null)
             .takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")").orEmpty()
 
     private fun date(day: Int) = LocalDate.ofEpochDay(day.toLong()).let { "${it.dayOfMonth}. ${it.monthValue}." }

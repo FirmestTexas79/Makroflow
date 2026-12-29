@@ -146,6 +146,8 @@ object LogSetSheet {
         val eqView = v.findViewById<EquipmentView>(R.id.equipmentView)
         val tvEq = v.findViewById<TextView>(R.id.tvEquipmentSummary)
         val chipsEq = v.findViewById<ChipGroup>(R.id.chipsEquipment)
+        val boxEq = v.findViewById<View>(R.id.boxEquipment)
+        boxEq.visibility = if (prefs.getBoolean(RIG_OPEN_KEY, false)) View.VISIBLE else View.GONE
         fun subText() = when {
             bodyweight -> "Váha = přidaná zátěž (vesta, kotouč); 0 = jen vlastní váha"
             rig != null -> rig!!.hint
@@ -196,7 +198,14 @@ object LogSetSheet {
         fun refreshEquipment() {
             val r = rig ?: return
             eqView.set(r, w())
-            tvEq.text = RigMath.summary(r, w())
+            tvEq.text = RigMath.summary(r, w()) + if (boxEq.visibility == View.VISIBLE) "  ▴" else "  ▾"
+        }
+        // obrázek a volba náčiní jen na klepnutí (docs/adr/0207); kdo ho chce mít otevřený, zůstane mu
+        tvEq.setOnClickListener {
+            val open = boxEq.visibility != View.VISIBLE
+            boxEq.visibility = if (open) View.VISIBLE else View.GONE
+            prefs.edit().putBoolean(RIG_OPEN_KEY, open).apply()
+            refreshEquipment()
         }
         chipsEq.setOnCheckedStateChangeListener { group, ids ->
             val chosen = ids.firstOrNull()?.let { group.findViewById<View>(it)?.tag as? Rig } ?: return@setOnCheckedStateChangeListener
@@ -217,8 +226,9 @@ object LogSetSheet {
                 w() <= 0.0 -> "${r()} opakování s vlastní vahou"
                 e1 == null -> "Přes ${StrengthModel.MAX_REPS} opakování – do odhadu 1RM se nepočítá"
                 kind != SetKind.WARMUP && Progression.isRecord(w(), prevBest) -> "Nejvyšší váha, co jsi zvedl – rekord 🏆 · odhad 1RM ${rm(e1)} kg"
-                else -> "Odhad 1RM ${rm(e1)} kg"
-            }.let { if (swLbs.isChecked && typed() > 0.0) "${plain(typed())} lb = ${kg(w())} kg · $it" else it }
+                else -> ""   // odhad 1RM patří do Vývoje cviku, ne do zápisu (docs/adr/0207)
+            }.let { if (swLbs.isChecked && typed() > 0.0) listOf("${plain(typed())} lb = ${kg(w())} kg", it).filter { t -> t.isNotEmpty() }.joinToString(" · ") else it }
+            tvE.visibility = if (tvE.text.isEmpty()) View.GONE else View.VISIBLE
             tvUnit.text = if (swLbs.isChecked) "lb ⇄" else "kg ⇄"
             tvUnit.contentDescription = if (swLbs.isChecked) "Píšeš v librách, uloží se v kilogramech. Klepnutím přepneš na kilogramy"
                 else "Kilogramy. Klepnutím přepneš na libry, uloží se v kilogramech"
@@ -269,12 +279,19 @@ object LogSetSheet {
         val toggles = v.findViewById<android.widget.LinearLayout>(R.id.rowSetToggles)
         toggles.addView(SetToggleTile.create(ctx, R.drawable.ic_line_hourglass, "pomalu",
             "Pomalé spouštění, negativní fáze asi 3 sekundy a déle", swSlow.isChecked) { on -> swSlow.isChecked = on })
-        SetTag.entries.forEach { t ->
+        // „lehké“ a „do selhání“ říká už rezerva (3+ / 0) – dvakrát se na totéž neptáme (docs/adr/0207)
+        listOf(SetTag.PAIN, SetTag.FORM).forEach { t ->
             toggles.addView(SetToggleTile.create(ctx, SetToggleTile.icon(t), SetToggleTile.shortLabel(t), "Štítek ${t.label}", false) { on ->
                 if (on) tags += t else tags -= t
-                if (on && t == SetTag.FAILURE) { rir = 0; refresh() }
             })
         }
+        val more = v.findViewById<TextView>(R.id.btnLogMore)
+        fun showTags(open: Boolean) {
+            toggles.visibility = if (open) View.VISIBLE else View.GONE
+            more.text = "Bolest, technika, pomalu " + if (open) "▴" else "▾"
+        }
+        showTags(swSlow.isChecked)   // převzaté „pomalu“ z minulé série musí být vidět
+        more.setOnClickListener { showTags(toggles.visibility != View.VISIBLE) }
 
         val chipsKind = v.findViewById<ChipGroup>(R.id.chipsSetKind)
         val po = ProgressiveOverload.paramsFor(exercise)
@@ -283,8 +300,8 @@ object LogSetSheet {
                 id = View.generateViewId(); tag = k
                 text = when (k) {
                     SetKind.WORK -> k.label
-                    SetKind.WARMUP -> "${k.label} ~${(po.warmupPct * 100).toInt()} %"
-                    SetKind.BACKOFF -> "${k.label} ~${(po.backoffPct * 100).toInt()} %"
+                    SetKind.WARMUP -> "Rozehřátí"
+                    SetKind.BACKOFF -> "Dojezd"
                 }
                 isCheckable = true; isCheckedIconVisible = false; isChecked = k == SetKind.WORK
                 chipBackgroundColor = ColorStateList(states, intArrayOf(dark, ctx.getColor(R.color.brand_primary_alpha10)))
@@ -315,7 +332,7 @@ object LogSetSheet {
                 date = LocalDate.now().toString(), createdAt = System.currentTimeMillis(),
                 exerciseId = exercise.id, weightKg = weight, reps = reps,
                 slowEccentric = swSlow.isChecked, template = template, rir = rir, kind = kind.name,
-                tags = SetTag.encode(tags)
+                tags = SetTag.encode(if (rir == 0 && kind != SetKind.WARMUP) tags + SetTag.FAILURE else tags)
             )
             // rekord = nová nejvyšší váha, ne lepší odhad 1RM (docs/adr/0197)
             val isPr = kind != SetKind.WARMUP && Progression.isRecord(Progression.recordWeight(entity.toLogged()), prevBest)
@@ -344,6 +361,7 @@ object LogSetSheet {
     /** Zvolené náčiní cviků („rig_<id>“) – čte i převod starých zápisů (docs/adr/0141). */
     fun rigPrefs(ctx: Context) = ctx.getSharedPreferences(RIG_PREFS, Context.MODE_PRIVATE)
     private const val LBS_KEY = "auto_lbs"
+    private const val RIG_OPEN_KEY = "rig_picture_open"
 
     /** Kilogramy pro výpisy: nejvýš dvě desetinná místa, nuly na konci pryč (80 · 82,5 · 20,41). */
     fun kg(v: Double) = plain(v).replace('.', ',')
