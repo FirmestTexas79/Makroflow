@@ -27,15 +27,12 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvSessionTitle"
-                android:layout_width="0dp"
+                style="@style/PageBadge.Training"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-black"
-                android:maxLines="1"
-                android:textColor="@color/brand_cream"
-                android:textSize="26sp" />
+                android:text="TRÉNINK" />
+
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
 
             <ImageButton
                 android:id="@+id/btnEditTemplate"
@@ -57,6 +54,16 @@
                 android:src="@drawable/ic_close"
                 app:tint="@color/brand_cream" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSessionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-black"
+            android:maxLines="1"
+            android:textColor="@color/brand_cream"
+            android:textSize="30sp" />
 
         <TextView
             android:id="@+id/tvSessionSub"

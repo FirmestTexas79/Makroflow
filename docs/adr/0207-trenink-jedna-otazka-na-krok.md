@@ -20,7 +20,9 @@ Každá obrazovka odpovídá na jednu otázku, má jednu hlavní akci a zbytek j
 
 - **Trénink:** otevřený je jen cvik na řadě (`SessionFocus`), ostatní jsou jeden řádek. Po zápisu nabídne „Další: …“.
   Nahoře pevná tmavá hlavička s postupem. Varianta A/B jen před první sérií.
-- **Barvy mají význam:** bílá s tmavým rámem = na řadě, zelená = zapsáno, písková = čeká, oranžová = cíl.
+- **Barvy mají význam:** bílá s tmavým rámem = na řadě, olivová = zapsáno, krémová = čeká, oranžová = cíl.
+  Jen existující barvy značky (`brand_*`, `profile_card`), hlavička vypadá jako karta „Dnešní trénink“ se štítkem
+  `PageBadge.Training` (upraveno v 0208).
 - **Vývoj** = minule + odhad 1RM + graf (dřív tři místa na kartě).
 - **Zápis:** pořadí druh → váha → co naložit → opakování → rezerva. Obrázek náčiní je sbalený (zapamatuje se).
   „Lehké“ a „selhání“ zmizely, protože totéž říká rezerva (3+ / 0). Při rezervě 0 se štítek FAILURE uloží sám,

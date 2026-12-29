@@ -406,13 +406,13 @@ class WorkoutSessionSheet : BottomSheetDialogFragment() {
         }
     }
 
-    /** Stav cviku je poznat z barvy: bílá s tmavým rámem = na řadě, zelená = zapsáno, písková = čeká. */
+    /** Stav cviku je poznat z barvy: bílá s tmavým rámem = na řadě, olivová = zapsáno, krémová = čeká. Jen barvy značky. */
     private fun styleCard(row: View, open: Boolean, done: Boolean) {
         val card = row.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardSx)
         val ctx = requireContext()
-        card.setCardBackgroundColor(ContextCompat.getColor(ctx, when { open -> R.color.white; done -> R.color.session_done; else -> R.color.session_waiting }))
-        card.strokeWidth = if (open) (2 * resources.displayMetrics.density).toInt() else 0
-        card.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brand_dark)))
+        card.setCardBackgroundColor(ContextCompat.getColor(ctx, when { open -> R.color.white; done -> R.color.brand_primary_alpha20; else -> R.color.profile_card }))
+        card.strokeWidth = ((if (open) 2 else 1) * resources.displayMetrics.density).toInt()
+        card.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, if (open) R.color.brand_dark else R.color.brand_dark_alpha12)))
     }
 
     /** „Vývoj“ (docs/adr/0204, 0207): minule, odhad 1RM a graf za 12 týdnů pod jedním klepnutím. */

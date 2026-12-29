@@ -10,7 +10,7 @@ Přehled dne (střed lišty)
 ├ Snědeno .................... upravit / smazat jídlo
 ├ Co dnes sníst? ............. návrh na zbytek dne
 ├ Voda ....................... přidat vodu
-├ Trénink (dlaždice) ......... JEN hodiny – na trénink nevede  ⚠
+├ Trénink (dlaždice) ......... Plán (0208)
 ├ Trenér s kamerou
 └ Metabolický architekt ...... tuk, protokol, makra
 Plán (0207)
@@ -22,7 +22,7 @@ Plán (0207)
 └ Týden na těle → Atlas → Cvik → Zapsat sérii   ⚠ 3 okna na sobě
 Snacky
 ├ Hledat / oddíl → porce
-└ Přidat ..................... 8 možností   ⚠
+└ Do špajzky ................. nová potravina + inspirace (0208)
 Historie
 └ jedna dlouhá stránka: kalendář, den, váha, rok, tělo
 Profil
@@ -30,7 +30,7 @@ Profil
 ├ Týdenní report, Co se aplikace naučila
 └ účet
 Boční menu
-└ Profil*, Úspěchy, Nastavení (7 skupin), PDF report, Makrodex*, Batoh*, Odhlásit*
+└ Úspěchy, Nastavení (7 skupin), PDF report, O aplikaci, Odhlásit*
 + Přidat jídlo (na každé stránce) → Složit / Zopakovat / Nové
 ```
 `*` = druhá cesta na stejné místo.
@@ -43,17 +43,19 @@ Mapa: Deník · Aréna · Parta → Nájezd · Zvuk · Nápověda · Odejít
 
 ## Moc hluboko
 1. Atlas → sval → cvik → zapsat sérii: pět klepnutí, tři okna na sobě a série se uloží bez tréninku, do kterého patří.
-2. Snacky → Přidat → Složit jídlo → surovina → nová surovina.
+2. Přidat jídlo → Složit → surovina → nová surovina.
 3. Deník Makrosvěta: 10 záložek v jedné řadě.
 
 ## Opakuje se
-1. Přidání jídla: horní tlačítko (`QuickFoodSheet`) a Snacky → Přidat mají Složit, Zopakovat i novou potravinu.
-2. „Co dnes sníst?“ (Přehled) = „Ideální den“ (Snacky → Přidat): stejné okno, dvě jména.
+1. ~~Přidání jídla má dvě nabídky~~ vyřešeno v 0208.
+2. ~~„Co dnes sníst?“ = „Ideální den“~~ vyřešeno v 0208 (jedno jméno).
 3. Hodnocení na čtyřech místech: Historie, Týdenní report, Co se aplikace naučila, PDF report.
-4. Makrodex a Kapsa/Batoh v bočním menu i v Deníku Makrosvěta.
-5. Profil a odhlášení: lišta / stránka Profil i boční menu.
+4. ~~Makrodex a Kapsa/Batoh v bočním menu i v Deníku Makrosvěta~~ vyřešeno v 0208.
+5. Odhlášení: Profil i boční menu – a každé dělá něco jiného, viz níže.
 6. Váha jde zadat v rituálu i v Profilu.
 
 ## Chyby nalezené cestou
-- Dlaždice Trénink na Přehledu píše „TRÉNINK HOTOVÝ · dobrá práce“ jen podle hodin (čas + 75 min), i když se necvičilo.
+- ~~Dlaždice Trénink píše „hotový“ podle hodin~~ opraveno v 0208.
+- Odhlášení z bočního menu smaže data z telefonu, odhlášení z Profilu je nechá (další účet je uvidí). Čeká na Samuelovo
+  rozhodnutí, který způsob platí.
 - Mrtvý kód bez cesty: `CheckInFragment`, `DisclaimerFragment`, `PieChartView`.

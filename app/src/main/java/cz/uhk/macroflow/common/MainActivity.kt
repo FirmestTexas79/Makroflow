@@ -761,13 +761,9 @@ class MainActivity : AppCompatActivity() {
             drawerLayout.closeDrawer(GravityCompat.END)
 
             when (item.itemId) {
-                // ── Sbírka ────────────────────────────────────────────
-                R.id.nav_pokedex       -> replaceFragment(MakrodexFragment())
-                R.id.nav_inventory     -> replaceFragment(InventoryFragment())
                 R.id.nav_generate_report -> showReportSetupDialog()
 
                 // ── Profil & Nastavení ────────────────────────────────
-                R.id.drawerProfile -> replaceFragment(ProfileFragment())
                 R.id.drawerAppSettings   -> replaceFragment(AppSettingsFragment())
                 R.id.drawerSettings      -> replaceFragment(SettingsFragment())
                 R.id.drawerAchievements  -> replaceFragment(AchievementsFragment())

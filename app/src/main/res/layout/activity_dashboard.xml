@@ -403,7 +403,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:contentDescription="Čas dnešního tréninku, klepni a změň"
+                    android:contentDescription="Dnešní trénink, klepnutím otevřeš Plán"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/brand_dark"
                     app:cardCornerRadius="24dp"
@@ -426,9 +426,8 @@
                             <ImageView android:id="@+id/ivWorkoutIcon" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/bg_status_pill" android:backgroundTint="#33E9B072" android:importantForAccessibility="no" android:padding="6dp" android:src="@drawable/ic_ls_lift" app:tint="@color/brand_accent_warm" />
                             <TextView android:id="@+id/tvWorkoutLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:letterSpacing="0.12" android:text="TRÉNINK" android:textColor="@color/brand_accent_warm" android:textSize="10sp" android:textStyle="bold" />
                         </LinearLayout>
-                        <TextView android:id="@+id/tvTodayWorkoutPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:fontFamily="sans-serif-black" android:text="@string/workout_set_time" android:textColor="@color/brand_cream" android:textSize="22sp" />
+                        <TextView android:id="@+id/tvTodayWorkoutPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:fontFamily="sans-serif-black" android:ellipsize="end" android:maxLines="1" android:text="Trénink" android:textColor="@color/brand_cream" android:textSize="20sp" />
                         <TextView android:id="@+id/tvWorkoutSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:alpha="0.7" android:maxLines="1" android:ellipsize="end" android:textColor="@color/brand_cream" android:textSize="11sp" />
-                        <ProgressBar android:id="@+id/progressWorkout" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1000" android:progressDrawable="@drawable/progress_dash_workout" android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

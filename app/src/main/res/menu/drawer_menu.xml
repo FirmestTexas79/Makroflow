@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Boční menu (docs/adr/0018): vlastní ikony, české názvy, vývojářské položky jen v debug buildu
+<!-- Boční menu (docs/adr/0018, 0208): jen to, kam nevede spodní lišta ani Makrosvět; vlastní ikony, české názvy, vývojářské položky jen v debug buildu
      (skupinu groupDebug skrývá MainActivity podle BuildConfig.DEBUG). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <group android:id="@+id/groupMain">
-
-        <item
-            android:id="@+id/drawerProfile"
-            android:icon="@drawable/ic_nav_profile"
-            android:title="@string/title_profile"
-            android:checkable="true" />
 
         <item
             android:id="@+id/drawerAchievements"
@@ -27,19 +21,6 @@
             android:id="@+id/nav_generate_report"
             android:icon="@drawable/ic_description"
             android:title="@string/label_generate_report" />
-
-        <item android:title="@string/label_my_collection">
-            <menu>
-                <item
-                    android:id="@+id/nav_pokedex"
-                    android:icon="@drawable/ic_nav_dex"
-                    android:title="@string/label_pokedex_editor" />
-                <item
-                    android:id="@+id/nav_inventory"
-                    android:icon="@drawable/ic_nav_bag"
-                    android:title="@string/label_inventory" />
-            </menu>
-        </item>
 
     </group>
 

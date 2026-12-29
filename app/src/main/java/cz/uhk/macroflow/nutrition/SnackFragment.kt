@@ -535,15 +535,11 @@ class SnackFragment : Fragment() {
         val v = layoutInflater.inflate(R.layout.sheet_snack_add, null)
         dialog.setContentView(v)
         cz.uhk.macroflow.common.SheetChrome.expand(dialog)
-        cz.uhk.macroflow.common.SheetChrome.header(v, "Přidat jídlo", "Jak chceš jídlo zadat?") { dialog.dismiss() }
+        cz.uhk.macroflow.common.SheetChrome.header(v, "Do špajzky", "Nová potravina, příště ji jen klepneš") { dialog.dismiss() }
         v.findViewById<View>(R.id.addManual).setOnClickListener { dialog.dismiss(); showEditSheet(null, null) }
         v.findViewById<View>(R.id.addBarcode).setOnClickListener { dialog.dismiss(); scanBarcode { showEditSheet(null, it) } }
         v.findViewById<View>(R.id.addPhoto).setOnClickListener { dialog.dismiss(); startPhoto() }
-        v.findViewById<View>(R.id.addMeal).setOnClickListener {
-            dialog.dismiss(); MealBuilderSheet(timing == Timing.PRE).show(parentFragmentManager, "MealBuilder")
-        }
         v.findViewById<View>(R.id.addSwipe).setOnClickListener { dialog.dismiss(); FoodSwipeDialog().show(parentFragmentManager, "FoodSwipe") }
-        v.findViewById<View>(R.id.addRepeat).setOnClickListener { dialog.dismiss(); showRepeat() }
         v.findViewById<View>(R.id.addDayPlan).setOnClickListener {
             dialog.dismiss(); cz.uhk.macroflow.nutrition.plan.DayPlanSheet.show(parentFragmentManager, timing == Timing.PRE)
         }

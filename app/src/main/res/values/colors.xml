@@ -80,8 +80,4 @@
     <!-- Světlá karta na krémovém pozadí (profil a další sekce) -->
     <color name="exercise_mistake">#A63D2A</color>
     <color name="profile_card">#FBF8E8</color>
-    <!-- Trénink (docs/adr/0207): cíl, hotový cvik, čekající cvik -->
-    <color name="session_target">#F6D9A8</color>
-    <color name="session_done">#D3E4B8</color>
-    <color name="session_waiting">#F0ECD2</color>
 </resources>

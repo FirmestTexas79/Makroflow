@@ -73,7 +73,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_search_soft"
-                android:backgroundTint="@color/session_target"
+                android:backgroundTint="@color/brand_accent_warm_alpha30"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp">
@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.1"
                     android:text="CÍL NA DNES"
-                    android:textColor="@color/brand_dark"
+                    android:textColor="@color/brand_accent_deep"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
 

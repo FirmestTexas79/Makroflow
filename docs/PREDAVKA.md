@@ -1,6 +1,6 @@
-# Předávka pro další chat (stav k 29. 12. 2026, ADR 0207)
+# Předávka pro další chat (stav k 29. 12. 2026, ADR 0208)
 
-> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0207). Samuelovi odpovídej **vždy česky**
+> **Pro nový chat:** přečti tenhle soubor celý, pak poslední ADR (0188–0208). Samuelovi odpovídej **vždy česky**
 > (i mezi kroky, nikdy nepřepínej do angličtiny), texty v aplikaci a ADR piš česky. Stav odpovídá commitu, který
 > tenhle soubor naposledy změnil (`git log -1 -- docs/PREDAVKA.md`).
 
@@ -12,6 +12,7 @@
 
 | ADR | co | stav |
 |---|---|---|
+| 0208 | **Jedna cesta na jednu věc**: dlaždice Trénink podle skutečnosti a vede do Plánu (`WorkoutTile`), „Do špajzky“ ve Snacích, kratší boční menu | na masteru, build a testy OK, vzhled neověřen |
 | 0207 | **Trénink: jedna otázka na krok** – otevřený jen cvik na řadě (`log/SessionFocus.kt`), tmavá hlavička s postupem, „Vývoj“, zjednodušený zápis série, jeden výběr „Jiný trénink“, jména Push/Pull/Nohy/Celé tělo. Strom celé aplikace a neudělané nálezy: `docs/STROM.md` | na masteru, build a testy OK, **není v telefonu a vzhled nikdo neviděl** |
 | 0188 | zápis série na jednu obrazovku (Uložit dole, štítky jako dlaždice, kg ⇄ lb) | v telefonu |
 | 0189 | Louka a Město kreslí vlastní generátory (`gen_meadow.py`, `gen_town.py`) – pryč obrázek s vodoznakem Gemini a kopie známé hry | v telefonu |

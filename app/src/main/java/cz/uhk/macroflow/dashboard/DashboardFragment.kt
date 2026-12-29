@@ -30,7 +30,6 @@ import cz.uhk.macroflow.nutrition.ConsumedFoodSheet
 import cz.uhk.macroflow.data.FirebaseRepository
 import cz.uhk.macroflow.common.MainActivity
 import cz.uhk.macroflow.common.MakroflowNotifications
-import cz.uhk.macroflow.common.MakroflowTimePicker
 import cz.uhk.macroflow.R
 import cz.uhk.macroflow.energy.FoodEnergy
 import cz.uhk.macroflow.training.TrainerFragment
@@ -358,82 +357,53 @@ class DashboardFragment : Fragment() {
         val type = prefs.getString("type_$dayName", "rest")?.uppercase() ?: "REST"
         val time = TrainingTimeManager.getTrainingTimeForToday(context)
         val rest = type == "REST"
+        val name = cz.uhk.macroflow.training.plan.PowerWeek.type(type).label
         view.findViewById<TextView>(R.id.tvTrainingStatus)?.text =
-            if (rest) "🌿  ODPOČINEK" else "🏋  $type" + (time?.let { "  ·  $it" } ?: "")
+            if (rest) "🌿  ODPOČINEK" else "🏋  ${name.uppercase()}" + (time?.let { "  ·  $it" } ?: "")
         view.findViewById<TextView>(R.id.tvDashSub)?.text = when {
             rest -> "Dnes regeneruješ. Jídlo a spánek dělají svaly."
-            time != null -> "Dnes tě čeká ${type.lowercase().replaceFirstChar { it.uppercase() }} v $time. Ať to stojí za to."
-            else -> "Dnes je ${type.lowercase().replaceFirstChar { it.uppercase() }} den. Nastav si čas tréninku."
+            time != null -> "Dnešní trénink: $name v $time. Ať to stojí za to."
+            else -> "Dnešní trénink: $name, kdykoli během dne."
         }
         updateWorkoutCard(view)
     }
 
     private fun setupWorkoutCard(view: View) {
-        val ctx = context ?: return
         val card = view.findViewById<MaterialCardView>(R.id.cardTodayWorkout) ?: return
-        val dayName = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
         updateWorkoutCard(view)
+        // vede na trénink (docs/adr/0208); hodina se mění v Plánu klepnutím na den
         card.setOnClickListener {
-            val existing = TrainingTimeManager.getTrainingTimeForToday(ctx)
-            val initH = existing?.split(":")?.getOrNull(0)?.toIntOrNull() ?: 7
-            val initM = existing?.split(":")?.getOrNull(1)?.toIntOrNull() ?: 0
-            MakroflowTimePicker.Companion.show(
-                parentFragmentManager, initH, initM, "Čas dnešního tréninku"
-            ) { h, m ->
-                TrainingTimeManager.setTrainingTime(ctx, dayName, String.format("%02d:%02d", h, m))
-                updateWorkoutCard(view)
-                updateTrainingStatusUI(view, ctx)
-                MakroflowNotifications.rescheduleWorkout(ctx)
-                card.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-            }
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            (activity as? cz.uhk.macroflow.common.MainActivity)?.replaceFragment(cz.uhk.macroflow.training.PlanFragment())
         }
     }
 
-    /** Dlaždice tréninku: nastavit čas / za kolik začíná / probíhá (s průběhem) / hotovo / volno. */
+    /** Dlaždice tréninku podle toho, co se dnes opravdu cvičilo ([cz.uhk.macroflow.training.WorkoutTile]), ne podle hodin. */
     private fun updateWorkoutCard(view: View) {
-        val ctx = context ?: return
-        val tvTime = view.findViewById<TextView>(R.id.tvTodayWorkoutPill) ?: return
-        val tvSub = view.findViewById<TextView>(R.id.tvWorkoutSub)
-        val tvLabel = view.findViewById<TextView>(R.id.tvWorkoutLabel)
-        val bar = view.findViewById<ProgressBar>(R.id.progressWorkout)
+        val ctx = context?.applicationContext ?: return
         val dayName = SimpleDateFormat("EEEE", Locale.ENGLISH).format(Date())
-        val rest = (ctx.getSharedPreferences("TrainingPrefs", Context.MODE_PRIVATE).getString("type_$dayName", "rest") ?: "rest").equals("rest", true)
-        val timeStr = TrainingTimeManager.getTrainingTimeForToday(ctx)
-        bar?.visibility = View.GONE
-        tvTime.setTextColor(ctx.getColor(R.color.brand_cream))
-        if (timeStr == null) {
-            tvLabel?.text = if (rest) "VOLNO" else "TRÉNINK"
-            tvTime.text = if (rest) "Odpočinek" else "Nastavit čas"
-            tvTime.textSize = 20f
-            tvSub?.text = if (rest) "Regenerace je taky trénink" else "Klepni a vyber, kdy jdeš cvičit"
-            return
-        }
-        val h = timeStr.split(":")[0].toIntOrNull() ?: 0
-        val m = timeStr.split(":")[1].toIntOrNull() ?: 0
-        val startMin = h * 60 + m
-        val endMin = startMin + 75
-        val now = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
-        fun hm(min: Int) = "%02d:%02d".format((min / 60) % 24, min % 60)
-        fun dur(min: Int) = if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min"
-        tvTime.text = timeStr
-        tvTime.textSize = 26f
-        when {
-            now < startMin -> {
-                tvLabel?.text = "TRÉNINK"
-                tvSub?.text = "za ${dur(startMin - now)} · do ${hm(endMin)}"
-                tvTime.setTextColor(ctx.getColor(R.color.brand_accent_warm))
+        val type = cz.uhk.macroflow.training.plan.PowerWeek.type(
+            ctx.getSharedPreferences("TrainingPrefs", Context.MODE_PRIVATE).getString("type_$dayName", "rest"))
+        val startMin = TrainingTimeManager.getTrainingTimeForToday(ctx)?.split(":")
+            ?.let { p -> p.getOrNull(0)?.toIntOrNull()?.let { h -> h * 60 + (p.getOrNull(1)?.toIntOrNull() ?: 0) } }
+        val quick = cz.uhk.macroflow.training.QuickWorkout.today(ctx)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val day = java.time.LocalDate.now().toString()
+            val logged = withContext(Dispatchers.IO) { AppDatabase.getDatabase(ctx).workoutDao().betweenSync(day, day) }
+            val sets = logged.count { it.kind != "WARMUP" }
+            // „Dokončit trénink“ bez rychlého zápisu značí jen konec – platí, když po něm nepřibyla série
+            val ended = logged.isNotEmpty() && cz.uhk.macroflow.training.QuickWorkout.endedAt(ctx) >= logged.maxOf { it.createdAt }
+            val now = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+            val st = cz.uhk.macroflow.training.WorkoutTile.of(
+                plan = quick?.label ?: type.label.takeIf { type.key != "rest" }, startMin = startMin, nowMin = now, sets = sets,
+                runningMin = quick?.takeIf { it.running() }?.minutes(), finished = ended || (quick?.finishedAt ?: 0L) > 0L)
+            view.findViewById<TextView>(R.id.tvWorkoutLabel)?.text = st.label
+            view.findViewById<TextView>(R.id.tvTodayWorkoutPill)?.apply {
+                text = st.title
+                setTextColor(ctx.getColor(if (st.accent) R.color.brand_accent_warm else R.color.brand_cream))
             }
-            now < endMin -> {
-                tvLabel?.text = "PRÁVĚ PROBÍHÁ"
-                tvSub?.text = "ještě ${dur(endMin - now)} · do ${hm(endMin)}"
-                tvTime.setTextColor(ctx.getColor(R.color.brand_accent_warm))
-                bar?.visibility = View.VISIBLE
-                bar?.progress = ((now - startMin) * 1000 / 75)
-            }
-            else -> {
-                tvLabel?.text = "TRÉNINK HOTOVÝ"
-                tvSub?.text = "${hm(startMin)} – ${hm(endMin)} · dobrá práce"
-            }
+            view.findViewById<TextView>(R.id.tvWorkoutSub)?.text = st.sub
+            view.findViewById<View>(R.id.cardTodayWorkout)?.contentDescription = "Trénink: ${st.title}, ${st.sub}. Klepnutím otevřeš Plán"
         }
     }
 
